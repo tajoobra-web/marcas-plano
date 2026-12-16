@@ -32,6 +32,7 @@ body.filt #fBadge{display:inline}
 #viewer{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
 #stage{position:relative;margin:8px;display:inline-block;background:#fff;box-shadow:0 2px 8px #0003}
 #cv{display:block}
+#loupe{position:fixed;width:170px;height:170px;border-radius:50%;border:3px solid #0f172a;box-shadow:0 6px 20px #0007;pointer-events:none;z-index:50;display:none;background:#fff}
 #hd{position:absolute;left:0;top:0;display:none;pointer-events:none}
 #ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 body.edit #ov{pointer-events:all;touch-action:none;cursor:crosshair}
@@ -191,6 +192,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   <button id="mDone" class="pri">Terminar</button>
   <button id="mCancel">✕</button>
 </div>
+<canvas id="loupe"></canvas>
 <main id="viewer">
   <div id="stage"><canvas id="cv"></canvas><canvas id="hd"></canvas><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <div id="empty">Pulsa <b>&nbsp;+ Plano&nbsp;</b> para cargar un PDF del proyecto.<br>Todo se guarda solo en este dispositivo.</div>
@@ -281,6 +283,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <button id="mInstall" class="pri" style="display:none">📲 Instalar la app en este dispositivo</button>
     <div class="meta" id="mInstallHint"></div>
     <button id="mPencil"></button>
+    <button id="mLoupe"></button>
     <div class="meta" id="mFilt"></div>
     <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
     <button id="mShowMed" class="only-seg"></button>
@@ -798,7 +801,7 @@ viewer.addEventListener('touchstart',e=>{
   const f=fingers(e);
   if(f.length>=2&&S.pdf){
     e.preventDefault();PAN=null;
-    S.multi=true;S.tap=null;if(S.drag){S.drag=null;}if(S.sk.cur&&S.sk.cur.touch){S.sk.cur=null;}redraw();
+    S.multi=true;S.tap=null;loupeHide();if(S.drag){S.drag=null;}if(S.sk.cur&&S.sk.cur.touch){S.sk.cur=null;}redraw();
     const [a,b]=f,m=tmid(a,b),sr=stage.getBoundingClientRect();
     PZ={d0:tdist(a,b),m0:m,L0:sr.left,T0:sr.top,W0:sr.width,H0:sr.height,k:1,m};
   }else if(f.length===1&&S.pencil&&S.mode!=='ver'&&S.pdf){
@@ -1583,12 +1586,40 @@ const capt=e=>{try{ov.setPointerCapture(e.pointerId);}catch{}};
 let rafId=0;const redraw=()=>{if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;drawMarks();});};
 // Punto, medir, contar y calibrar actúan al LEVANTAR (toque corto, sin moverse y sin segundo dedo):
 // así, poner dos dedos para hacer zoom o desplazarse no deja marcas por error.
+/* ---------- 🔍 Lupa bajo el dedo o el lápiz: ampliación ×3 con cruz ---------- */
+S.loupe=localStorage.getItem('loupe')!=='0';
+const LZ=3,LS=170,lp=$('#loupe');let lpEv=null,lpRaf=0;
+function loupeQueue(e){lpEv={x:e.clientX,y:e.clientY};if(!lpRaf)lpRaf=requestAnimationFrame(loupeDraw);}
+function loupeHide(){S.lpId=null;lpEv=null;lp.style.display='none';}
+function loupeLabel(){const cal=curCal(),p=S.tap?.p||S.vd&&S.sk.strokes[S.vd.si]?.[S.vd.vi];if(!cal||!p)return '';
+  const last=S.mode==='metro'?S.mt.pts.at(-1):S.mode==='rot'&&inpOf()==='pts'?S.sk.pend.at(-1):S.mode==='medir'?S.meas.pts.at(-1):null;
+  return last?fnum(measValue('lin',[last,p],cal.mpp))+' m':'';}
+function loupeDraw(){lpRaf=0;const e=lpEv;
+  if(!e||!S.loupe||S.mode==='ver'||S.multi||S.lpId==null){lp.style.display='none';return;}
+  const dpr=devicePixelRatio||1,N=Math.round(LS*dpr);if(lp.width!==N){lp.width=lp.height=N;}
+  const x=lp.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);
+  // el plano base y, encima, la capa nítida si cubre la zona
+  for(const c of [cv,hd]){if(!c.width||getComputedStyle(c).display==='none')continue;const R=c.getBoundingClientRect();if(!R.width)continue;
+    const kx=c.width/R.width,ky=c.height/R.height,h=LS/2/LZ;
+    try{x.drawImage(c,(e.x-R.left-h)*kx,(e.y-R.top-h)*ky,2*h*kx,2*h*ky,0,0,N,N);}catch{}}
+  // cruz en el punto exacto
+  x.strokeStyle='#dc2626';x.lineWidth=1.5*dpr;x.beginPath();const m=N/2,g=8*dpr;
+  x.moveTo(0,m);x.lineTo(m-g,m);x.moveTo(m+g,m);x.lineTo(N,m);x.moveTo(m,0);x.lineTo(m,m-g);x.moveTo(m,m+g);x.lineTo(m,N);x.stroke();
+  x.beginPath();x.arc(m,m,2*dpr,0,7);x.fillStyle='#dc2626';x.fill();
+  const L=loupeLabel();if(L){x.font=`bold ${15*dpr}px system-ui,sans-serif`;x.textAlign='center';x.lineWidth=4*dpr;x.strokeStyle='#fff';x.strokeText(L,m,N-18*dpr);x.fillStyle='#0f172a';x.fillText(L,m,N-18*dpr);}
+  // encima del dedo; si no cabe, debajo
+  let L0=Math.min(innerWidth-LS-6,Math.max(6,e.x-LS/2)),T0=e.y-LS-70;if(T0<6)T0=e.y+70;
+  lp.style.left=L0+'px';lp.style.top=T0+'px';lp.style.display='block';
+}
+const updLoupe=()=>$('#mLoupe').textContent=S.loupe?'🔍 Lupa al marcar: ACTIVADA (mantén y arrastra para afinar el punto) — pulsar para desactivar':'🔍 Lupa al marcar: desactivada — pulsar para activar';
+$('#mLoupe').onclick=()=>{S.loupe=!S.loupe;localStorage.setItem('loupe',S.loupe?'1':'0');updLoupe();};
 ov.addEventListener('pointerdown',e=>{
   if(e.pointerType==='pen')S.penDown=true;
   if(S.mode==='ver'||e.target.closest('.mk'))return;
   if(!penAccept(e)||S.multi)return;
   e.preventDefault();const p=relPt(e);
   if(S.busy)return;
+  S.lpId=e.pointerId;loupeQueue(e);
   if(S.mode==='zona'||(S.mode==='rot'&&inpOf()==='rect')||(S.mode==='cnt'&&(S.csub==='find'||S.csub==='tag'))){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
   if(S.mode==='rot'&&inpOf()==='adj'){const h=hitHandle(p);if(h){S.vd={...h,id:e.pointerId};capt(e);}return;}
   if((S.mode==='rot'&&inpOf()==='mano')||(S.mode==='cnt'&&S.csub==='tap')){
@@ -1597,7 +1628,8 @@ ov.addEventListener('pointerdown',e=>{
   S.tap={id:e.pointerId,x:e.clientX,y:e.clientY,p};
 });
 ov.addEventListener('pointermove',e=>{
-  if(S.tap&&S.tap.id===e.pointerId&&Math.hypot(e.clientX-S.tap.x,e.clientY-S.tap.y)>(e.pointerType==='pen'?8:12))S.tap=null;
+  if(S.lpId===e.pointerId)loupeQueue(e);
+  if(S.tap&&S.tap.id===e.pointerId){if(S.loupe)S.tap.p=relPt(e);else if(Math.hypot(e.clientX-S.tap.x,e.clientY-S.tap.y)>(e.pointerType==='pen'?8:12))S.tap=null;}
   const v=S.vd;
   if(v&&v.id===e.pointerId){const s=S.sk.strokes[v.si];let p=relPt(e);
     const nb=v.vi===0?s[1]:v.vi===s.length-1?s[s.length-2]:null;
@@ -1613,9 +1645,10 @@ ov.addEventListener('pointermove',e=>{
     redraw();return;
   }
   if(!S.drag||S.drag.id!==e.pointerId)return;const p=relPt(e);S.drag.x1=p.x;S.drag.y1=p.y;redraw();});
-ov.addEventListener('pointercancel',e=>{if(e.pointerType==='pen')S.penDown=false;if(S.sk.cur)clearTimeout(S.sk.cur.ht);S.tap=null;S.drag=null;S.sk.cur=null;S.vd=null;redraw();});
+ov.addEventListener('pointercancel',e=>{loupeHide();if(e.pointerType==='pen')S.penDown=false;if(S.sk.cur)clearTimeout(S.sk.cur.ht);S.tap=null;S.drag=null;S.sk.cur=null;S.vd=null;redraw();});
 ov.addEventListener('pointerup',e=>{
   if(e.pointerType==='pen')S.penDown=false;
+  if(S.lpId===e.pointerId)loupeHide();
   if(S.vd&&S.vd.id===e.pointerId){S.vd=null;updMeas();redraw();return;}
   const c=S.sk.cur;
   if(c&&c.id===e.pointerId){
@@ -2561,7 +2594,7 @@ $('#fileGal').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
 $('#mkSave').onclick=saveMark;$('#mkCancel').onclick=closeDlg;$('#mkX').onclick=closeDlg;$('#mkDel').onclick=delMark;
 $('#dlgMark').addEventListener('cancel',e=>{e.preventDefault();closeDlg();});
 $('#btnMenu').onclick=async()=>{
-  installHint();updPencil();showMedTxt();showRegTxt();showAvTxt();
+  installHint();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();
   $('#mFilt').textContent=`Modo ${MODS[S.mod]} · Filtro: ${filtText()}`;
   $('#mReport').textContent=S.mod==='med'?'📄 Justificación de medición (imprimir / guardar PDF)':'📄 Informe de seguimiento (imprimir / guardar PDF)';
   $('#mCsv').textContent=S.mod==='med'?'📊 Exportar mediciones a Excel (CSV)':'📊 Exportar seguimiento a Excel (CSV)';
