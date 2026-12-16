@@ -86,6 +86,11 @@ textarea{min-height:70px;resize:vertical}
 body.rep #report{display:block}
 #bkBar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004;max-width:96vw;flex-wrap:wrap;font-size:14px}
 .rep-bar input{font-size:15px}
+#fdList{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:58vh;overflow:auto}
+#fdList button{text-align:left;padding:10px;display:flex;gap:8px;align-items:baseline}#fdList button small{color:#64748b;margin-left:auto;white-space:nowrap}
+#fdList h4{margin:8px 0 2px;font-size:13px;color:#475569}
+@keyframes fhl{0%{stroke-width:3;r:16}50%{stroke-width:8;r:30}100%{stroke-width:3;r:16}}
+.fhl{fill:none;stroke:#e11d48;animation:fhl .8s ease-in-out 4}
 .rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
 #report h1{font-size:20px;margin:4px 0}
 #report h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #000}
@@ -179,6 +184,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   <span class="grp"><button id="zOut">−</button><button id="zFit">Ajustar</button><button id="zIn">+</button></span>
   <span class="grp" id="modes"><button data-mode="ver" class="on">✋ Ver</button><button data-mode="rot" data-t="lin" class="only-med">✏️ Trazar</button><button data-mode="cnt" class="only-med">🔢 Contar</button><button data-mode="punto" class="only-med">📍 Nota</button><button data-mode="rot" data-t="area" class="only-med">🗺 Zonas</button><button data-mode="inc" class="only-seg">⚠ Incidencia</button><button data-mode="punto" class="only-seg">📍 Punto</button><button data-mode="zona" class="only-seg">▭ Zona</button><button data-mode="rot" class="only-seg">🖍 Avance</button><button data-mode="metro">📏 Metro</button></span>
   <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span>
+  <button id="btnFind" title="Buscar en el plano">🔎 Buscar</button>
   <button id="btnList">☰ Marcas <span id="nMarks">0</span><span id="fBadge">Filtro</span></button>
   <button id="btnMenu">⋯</button>
   <span id="offBadge" title="Sin conexión: la app sigue funcionando con lo guardado en el dispositivo">📴 Sin conexión</span>
@@ -353,6 +359,15 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <div id="shInfo" class="meta"></div>
   </div>
   <div class="df"><button id="shGo" class="pri" style="flex:1 1 100%;padding:12px">📤 Enviar (WhatsApp, correo…)</button><button id="shDown">⬇ Descargar imagen</button><button id="shCopy">📋 Copiar texto</button></div>
+</dialog>
+
+<dialog id="dlgFind">
+  <div class="dh"><span>🔎 Buscar en el plano</span><button onclick="dlgFind.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db">
+    <input id="fdQ" placeholder="UTA-24E, FC-03, válvula, Norte…" autocomplete="off" style="width:100%;font-size:16px;padding:10px">
+    <div id="fdInfo" class="meta"></div>
+    <div id="fdList"></div>
+  </div>
 </dialog>
 
 <dialog id="dlgPhoto">
@@ -1601,6 +1616,7 @@ function drawMarks(){
     P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:5,fill:'#fff',stroke:CY,'stroke-width':2.5})));
     if(cal&&!area)for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],t=el('text',{x:(a.x+b.x)/2*W,y:(a.y+b.y)/2*H-8,'text-anchor':'middle','font-size':14,'font-weight':800,fill:CY,stroke:'#fff','stroke-width':4,'paint-order':'stroke'});
       t.textContent=fnum(measValue('lin',[a,b],cal.mpp))+' m';ov.appendChild(t);}}
+  if(S.fhl&&S.fhl.page===S.page)ov.appendChild(el('circle',{class:'fhl',cx:S.fhl.x*W,cy:S.fhl.y*H,r:18}));
   if(S.mode==='cal'&&S.calPts.length){const P=S.calPts;
     if(P.length===2)ov.appendChild(el('line',{x1:P[0].x*W,y1:P[0].y*H,x2:P[1].x*W,y2:P[1].y*H,stroke:'#0891b2','stroke-width':3}));
     P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:6,fill:'#0891b2',stroke:'#fff','stroke-width':2})));}
@@ -2592,6 +2608,63 @@ async function buildDaily(day){
   $('#pdDate').onchange=e=>{if(e.target.value)buildDaily(e.target.value);};
 }
 $('#mDaily').onclick=()=>buildDaily();
+/* ---------- 🔎 Buscar en el plano: texto del PDF, marcas y zonas ---------- */
+S.txtIdx={};
+// índice del texto del PDF abierto (todas las páginas), una vez por plano
+async function textIndex(){
+  const id=S.plan.id;if(S.txtIdx[id])return S.txtIdx[id];
+  const out=[];
+  for(let pg=1;pg<=S.pdf.numPages;pg++){
+    $('#fdInfo').textContent=`Leyendo el texto del plano… página ${pg}/${S.pdf.numPages}`;
+    const page=await S.pdf.getPage(pg),vp=page.getViewport({scale:1}),tc=await page.getTextContent();
+    for(const it of tc.items){if(!it.str||!it.str.trim())continue;
+      const [a,b,,,e,f2]=it.transform,len=Math.hypot(a,b)||1,h=it.height||len;
+      const [x,y]=vp.convertToViewportPoint(e+(a/len)*it.width/2-(b/len)*h/2,f2+(b/len)*it.width/2+(a/len)*h/2);
+      out.push({pg,str:it.str.trim(),N:normTag(it.str),F:fold(it.str),x:x/vp.width,y:y/vp.height});}
+  }
+  return S.txtIdx[id]=out;
+}
+async function openFind(){if(!S.plan){toast('Carga primero un plano');return;}
+  $('#fdQ').value=S.fdLast||'';$('#fdList').innerHTML='';$('#fdInfo').textContent='';$('#dlgFind').showModal();
+  if(!matchMedia('(pointer:coarse)').matches)$('#fdQ').focus();if(S.fdLast)runFind();}
+let fdT=0;$('#fdQ').oninput=()=>{clearTimeout(fdT);fdT=setTimeout(runFind,250);};
+$('#fdQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(fdT);runFind().then(()=>$('#fdList button')?.click());}};
+async function runFind(){
+  const q=$('#fdQ').value.trim();S.fdLast=q;if(q.length<2){$('#fdList').innerHTML='';$('#fdInfo').textContent='Escribe al menos 2 caracteres';return;}
+  const nq=normTag(q),fq=fold(q),R=[];
+  // texto del PDF (exacto primero)
+  const idx=await textIndex();
+  const tx=idx.filter(t=>t.N.includes(nq)||t.F.includes(fq)).sort((a,b)=>(b.N===nq)-(a.N===nq)||a.pg-b.pg).slice(0,60);
+  // marcas (todos los planos) y zonas del plano
+  const fl=m=>[m.name,m.partida,m.zona,m.gremio,m.com].some(v=>fold(v).includes(fq));
+  const mk=(await allMarks()).filter(fl).slice(0,40);
+  const rg=[];for(const p of S.plans)for(const r of p.regions||[])if(fold(r.name).includes(fq))rg.push({p,r});
+  S.fdRes={tx,mk,rg};
+  const multi=S.plans.length>1,pg=n=>S.pdf.numPages>1?` · pág. ${n}`:'';
+  let h='';
+  if(tx.length)h+=`<h4>En el plano (${tx.length}${tx.length===60?'+':''})</h4>`+tx.map((t,i)=>`<button data-k="tx" data-i="${i}">📄 ${esc(t.str.slice(0,60))}<small>${pg(t.pg)}</small></button>`).join('');
+  if(mk.length)h+=`<h4>Marcas (${mk.length})</h4>`+mk.map((m,i)=>`<button data-k="mk" data-i="${i}">${m.mod==='med'?'📐':QIE[m.cat]||'📍'} ${lbl(m)} ${esc(m.name||m.partida||'')}${m.zona?' · '+esc(m.zona):''}<small>${multi?esc(pn(m.planId)):''}${pg(m.page)}</small></button>`).join('');
+  if(rg.length)h+=`<h4>Zonas del plano (${rg.length})</h4>`+rg.map(({p,r},i)=>`<button data-k="rg" data-i="${i}">🗺 ${esc(r.name)}<small>${multi?esc(planLabel(p)):''}</small></button>`).join('');
+  $('#fdList').innerHTML=h;
+  $('#fdInfo').textContent=h?'':`No aparece «${q}» en el texto del plano, en las marcas ni en las zonas.`+(idx.length<5?' Este PDF casi no tiene texto (rótulos dibujados): prueba con Contar › Etiqueta, que lee la imagen.':'');
+}
+$('#fdList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;$('#dlgFind').close();
+  if(k==='mk'){await goMark(S.fdRes.mk[i]);return;}
+  if(k==='tx'){const t=S.fdRes.tx[i];await goTo(S.plan.id,t.pg,t.x,t.y);return;}
+  const {p,r}=S.fdRes.rg[i],P=r.polys[0];await goTo(p.id,r.page,P.reduce((a,q)=>a+q.x,0)/P.length,P.reduce((a,q)=>a+q.y,0)/P.length);};
+// lleva la vista a un punto del plano, con zoom suficiente, y lo señala
+async function goTo(planId,page,x,y){
+  if(hasSess()&&!confirm('Hay una medición sin terminar. ¿Descartarla?'))return;
+  if(S.mode!=='ver'){clearSess();setMode('ver');document.body.classList.remove('measuring');}
+  if(S.plan.id!==planId){await openPlan(planId);renderTree();}
+  if(page!==S.page){S.page=page;localStorage.setItem('page_'+S.plan.id,page);}
+  const pw=(await S.pdf.getPage(S.page)).getViewport({scale:1}).width;
+  S.scale=Math.min(MAXS,Math.max(S.scale,viewer.clientWidth*5/pw));await render();
+  viewer.scrollLeft=stage.offsetLeft+x*cv.clientWidth-viewer.clientWidth/2;
+  viewer.scrollTop=stage.offsetTop+y*cv.clientHeight-viewer.clientHeight/2;
+  S.fhl={page:S.page,x,y};drawMarks();setTimeout(()=>{S.fhl=null;drawMarks();},3400);
+}
+$('#btnFind').onclick=openFind;
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
 /* ---------- Exportar / copia de seguridad ---------- */
