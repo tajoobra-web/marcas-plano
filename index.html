@@ -323,6 +323,16 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   <div class="df"><button id="ppNone">Sin partida</button><span style="flex:1"></span><button onclick="dlgPart.close()">Cerrar</button></div>
 </dialog>
 
+<dialog id="dlgReg">
+  <div class="dh"><span>🗺 Zona del plano</span><button onclick="dlgReg.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db">
+    <label>Nombre<input id="rgName" list="dlZonas" autocomplete="off"></label>
+    <div id="rgInfo" class="meta"></div>
+    <button type="button" id="rgRep" class="only-med" style="width:100%;margin-top:8px;padding:12px">📋 Repetir este grupo en otros sitios del plano</button>
+  </div>
+  <div class="df"><button id="rgDel" class="dan">Borrar zona</button><span style="flex:1"></span><button onclick="dlgReg.close()">Cancelar</button><button id="rgSave" class="pri">Guardar</button></div>
+</dialog>
+
 <dialog id="dlgPhoto">
   <div class="dh"><span>Dibujar en la foto</span><button id="peX" style="background:none;color:#fff;border:none">✕</button></div>
   <div id="peTools">
@@ -863,7 +873,7 @@ function measValue(t,pts,mpp){
   return Math.abs(A)/2*mpp*mpp;
 }
 /* ---------- Sesiones de medición: 📏 medir por puntos · 🖍 rotulador · 🔢 contar ---------- */
-const TOOLS=['medir','rot','cnt','metro'];
+const TOOLS=['medir','rot','cnt','metro','rep'];
 // forma de introducir en Trazar / Superficie: a mano · por puntos · rectángulo
 const inpOf=()=>isSeg()?'mano':S.inp[S.sk.t]||(S.sk.t==='area'?'rect':'mano');
 /* ---------- Trazo corregible: recta al mantener, enganche y ajuste de puntos ---------- */
@@ -903,12 +913,47 @@ async function saveRegion(polys){
   if(sin.length&&confirm(`${sin.length} marca(s) sin zona caen dentro de «${r.name}». ¿Asignarles esa zona?`)){
     for(const m of sin){m.zona=r.name;m.updated=Date.now();await dbPut('marks',m);}S.marks=await dbByPlan(S.plan.id);renderList();}
   toast(`Zona «${r.name}» creada: lo que marques dentro tomará esa zona`);return true;}
-async function editRegion(r){
-  const n=prompt(`Zona del plano «${r.name}».\nNuevo nombre (déjalo vacío para borrar la zona):`,r.name);if(n==null)return;
-  if(!n.trim()){if(!confirm(`¿Borrar la zona del plano «${r.name}»? Las marcas no se tocan.`))return;S.plan.regions=S.plan.regions.filter(x=>x.id!==r.id);}
-  else{const old=r.name;r.name=n.trim();const ms=S.marks.filter(m=>m.zona===old);
-    if(ms.length&&old!==r.name&&confirm(`¿Cambiar también «${old}» → «${r.name}» en ${ms.length} marca(s) de este plano?`)){for(const m of ms){m.zona=r.name;m.updated=Date.now();await dbPut('marks',m);}S.marks=await dbByPlan(S.plan.id);renderList();}}
-  await dbPut('plans',S.plan);drawMarks();}
+// marcas de Medición cuyo punto de anclaje cae dentro de la zona
+const marksIn=r=>S.marks.filter(m=>m.mod==='med'&&m.page===r.page&&r.polys.some(P=>inPoly(P,m.x,m.y)));
+function editRegion(r){
+  S.rgEd=r;$('#rgName').value=r.name;
+  const ms=marksIn(r),cp=(S.plan.regions||[]).filter(x=>x.of===r.id).length,src=r.of&&(S.plan.regions||[]).find(x=>x.id===r.of);
+  $('#rgInfo').innerHTML=(src?`Copia del grupo «${esc(src.name)}». `:'')+(cp?`<b>Grupo tipo repetido ${cp} vez/veces</b> (copias independientes). `:'')
+    +(ms.length?`Dentro hay ${ms.length} marca(s) de medición: `+ms.map(m=>`${lbl(m)} ${esc(m.partida||'sin partida')} ${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):''}`).join(' · ')
+      :'No hay marcas de medición dentro.');
+  $('#rgRep').disabled=!ms.length;fillLists();$('#dlgReg').showModal();
+}
+$('#rgSave').onclick=async()=>{const r=S.rgEd,n=$('#rgName').value.trim();if(!n){alert('Pon un nombre (o usa «Borrar zona»).');return;}
+  const old=r.name;r.name=n;const ms=S.marks.filter(m=>m.zona===old);
+  if(ms.length&&old!==n&&confirm(`¿Cambiar también «${old}» → «${n}» en ${ms.length} marca(s) de este plano?`)){for(const m of ms){m.zona=n;m.updated=Date.now();await dbPut('marks',m);}S.marks=await dbByPlan(S.plan.id);renderList();}
+  await dbPut('plans',S.plan);$('#dlgReg').close();drawMarks();};
+$('#rgDel').onclick=async()=>{const r=S.rgEd;if(!confirm(`¿Borrar la zona del plano «${r.name}»? Las marcas no se tocan.`))return;
+  S.plan.regions=S.plan.regions.filter(x=>x.id!==r.id);await dbPut('plans',S.plan);$('#dlgReg').close();drawMarks();};
+/* ---------- 📋 Repetir grupo: copia la zona y sus marcas en cada sitio donde se repite ---------- */
+$('#rgRep').onclick=()=>{const r=S.rgEd;$('#dlgReg').close();setMode('rep');if(S.mode!=='rep')return;
+  S.rep={src:r,ref:null,hist:[],n:marksIn(r).length};updMeas();setRepHint();drawMarks();};
+function setRepHint(){const R=S.rep;if(!R)return;
+  $('#hint').textContent=!R.ref?`Repetir «${R.src.name}»: toca un punto de referencia del grupo (p. ej. una esquina o un pilar)`
+    :'Toca ese mismo punto en cada sitio donde se repite el grupo · ↶ quita la última copia · Terminar al acabar';}
+const moveGeo=(o,dx,dy)=>{const mv=p=>({x:p.x+dx,y:p.y+dy});const g={x:o.x+dx,y:o.y+dy};
+  if(o.pts)g.pts=o.pts.map(mv);if(o.strokes)g.strokes=o.strokes.map(st=>st.map(mv));if(o.cpts)g.cpts=o.cpts.map(mv);return g;};
+async function repTap(p){const R=S.rep;
+  if(!R.ref){R.ref=p;setRepHint();updMeas();redraw();return;}
+  const dx=p.x-R.ref.x,dy=p.y-R.ref.y,src=R.src;
+  const k=(S.plan.regions||[]).filter(x=>x.of===src.id).length+2;
+  const name=`${src.name} (${k})`;
+  const reg={id:uid(),page:src.page,name,polys:src.polys.map(P=>P.map(q=>({x:q.x+dx,y:q.y+dy}))),of:src.id};
+  S.plan.regions=[...(S.plan.regions||[]),reg];await dbPut('plans',S.plan);
+  let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);const ids=[];
+  for(const m of marksIn(src)){n++;
+    const c={...JSON.parse(JSON.stringify({...m,photos:[]})),...moveGeo(m,dx,dy),id:uid(),n,created:Date.now(),zona:name,tipo:src.id,photos:[]};
+    delete c.updated;delete c.av;delete c.cst;delete c.ejec;delete c.ejSt;delete c.certs;delete c.mes;
+    await dbPut('marks',norm(c));ids.push(c.id);}
+  R.hist.push({reg:reg.id,ids});S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();
+  toast(`Copia «${name}»: ${ids.length} marca(s)`);}
+async function repUndo(){const R=S.rep,h=R?.hist.pop();if(!h){if(R?.ref){R.ref=null;setRepHint();updMeas();drawMarks();}return;}
+  for(const id of h.ids)await dbDel('marks',id);S.plan.regions=S.plan.regions.filter(x=>x.id!==h.reg);await dbPut('plans',S.plan);
+  S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();toast('Última copia quitada');}
 /* ---------- 📏 Metro: solo mide, no guarda ---------- */
 function mtTap(p){const P=S.mt.pts,R=ov.getBoundingClientRect(),q=P[P.length-1];
   if(q&&Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height)<14){S.mt.pts=[];toast('Nueva medida');}else P.push(p);updMeas();redraw();}
@@ -1004,7 +1049,7 @@ $('#csGo').onclick=async()=>{
 // lastTag: nombre de lo último buscado, para los que se añadan a mano
 const cntPts=()=>[...S.cnt,...S.found.filter(f=>!f.rm&&f.score>=S.thr)];
 const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.sk.pend.length+S.cnt.length+S.found.length>0;
-function clearSess(){S.sk.pend=[];S.mt.pts=[];S.editId=null;S.vd=null;S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
+function clearSess(){S.rep=null;S.sk.pend=[];S.mt.pts=[];S.editId=null;S.vd=null;S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
 const polyLenPt=s=>{let L=0;for(let i=1;i<s.length;i++)L+=segPt(s[i-1],s[i]);return L;};
 const polyAreaPt=s=>{let A=0;for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}return Math.abs(A)/2;};
 function rotValue(t,strokes,mpp){
@@ -1043,6 +1088,7 @@ function updMeas(){
       txt=!all.length?(io==='pts'?(P.length?'Sigue tocando puntos':t==='lin'?'Toca los puntos del recorrido':'Toca los vértices'):io==='rect'?'Arrastra un rectángulo':io==='adj'?'Nada que ajustar':t==='lin'?'Repasa el trazado':'Rodea la zona')
         :t==='area'?`${all.length} contorno${all.length>1?'s':''}`+(cal?` · ${fnum(rotValue('area',all,cal.mpp))} m²`:'')
         :cal?`${fnum(rotValue(t,all,cal.mpp))} ml · ${all.length} tramo${all.length>1?'s':''}`+(S.editId?' · corrigiendo':''):'Sin calibrar';}}
+  else if(tool==='rep'){const R=S.rep;txt=!R?'–':!R.ref?'Toca el punto de referencia':`${R.hist.length} copia${R.hist.length===1?'':'s'} · ${R.n} marca${R.n===1?'':'s'} por copia`;}
   else if(tool==='metro'){const P=S.mt.pts;
     if(!cal)txt='Sin calibrar';
     else if(S.mt.t==='d')txt=P.length<2?(P.length?'Toca el siguiente punto':'Toca 2 puntos'):`Σ ${fnum(measValue('lin',P,cal.mpp))} m`+(P.length>2?` · último ${fnum(measValue('lin',P.slice(-2),cal.mpp))} m`:'');
@@ -1052,11 +1098,13 @@ function updMeas(){
     else{const g={};P.forEach(p=>g[p.tag||'']=(g[p.tag||'']||0)+1);const ks=Object.keys(g);
       txt=`${P.length} ud`+(ks.length>1||ks[0]?' · '+ks.map(k=>`${k||'sin nombre'} ${g[k]}`).join(' · '):'');}}
   $('#mVal').textContent=txt;
-  $('#mDone').textContent=tool==='metro'?'Cerrar':S.editId?'Guardar trazado':'Terminar';document.body.classList.toggle('metro',tool==='metro');
+  if(tool==='rep')$('#mType').style.display='none';
+  $('#mDone').textContent=tool==='metro'?'Cerrar':tool==='rep'?'Terminar':S.editId?'Guardar trazado':'Terminar';document.body.classList.toggle('metro',tool==='metro'||tool==='rep');
 }
 async function finishMeas(){
   const tool=S.tool,cal=curCal();let geo=null;
   if(tool==='metro'){clearSess();setMode('ver');return;}
+  if(tool==='rep'){const k=S.rep?.hist.length||0;clearSess();setMode('ver');if(k)toast(`Grupo repetido ${k} vez/veces: cada copia se ejecuta y certifica por separado`);return;}
   if(tool==='medir'){const {t,pts}=S.meas;
     if(pts.length<(t==='lin'?2:3)){toast(t==='lin'?'Necesitas al menos 2 puntos':'Necesitas al menos 3 puntos');return;}
     const v=Math.round(measValue(t,pts,cal.mpp)*100)/100;
@@ -1431,7 +1479,7 @@ function drawMarks(){
   if(S.showReg)for(const r of regs()){const c=regColor(r.name),g=el('g',{class:'mk reg'});
     r.polys.forEach(P=>g.appendChild(el('polygon',{points:ptsAttr(P),fill:c,'fill-opacity':.06,stroke:c,'stroke-opacity':.7,'stroke-width':2,'stroke-dasharray':'10 6'})));
     const P=r.polys[0],x=Math.min(...P.map(p=>p.x))*W+6,y=Math.min(...P.map(p=>p.y))*H+18;
-    const t=el('text',{x,y,'font-size':15,'font-weight':800,fill:c,stroke:'#fff','stroke-width':4,'paint-order':'stroke'});t.textContent='🗺 '+r.name;g.appendChild(t);
+    const t=el('text',{x,y,'font-size':15,'font-weight':800,fill:c,stroke:'#fff','stroke-width':4,'paint-order':'stroke'});const nc=(S.plan.regions||[]).filter(x=>x.of===r.id).length;t.textContent='🗺 '+r.name+(nc?` · tipo ×${nc+1}`:'');g.appendChild(t);
     g.addEventListener('click',ev=>{ev.stopPropagation();editRegion(r);});ov.appendChild(g);}
   for(const m of S.marks){
     if(m.id===S.editId)continue;
@@ -1475,6 +1523,10 @@ function drawMarks(){
   if(S.tool==='cnt'&&S.sk.cur)ov.appendChild(el('polyline',{points:ptsAttr(S.sk.cur.pts),fill:'none',stroke:VI,'stroke-opacity':.5,'stroke-width':6,'stroke-linecap':'round'}));
   if(S.tool==='cnt')cntPts().forEach((p,i)=>{ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:11,fill:p.score!=null?'#f59e0b':VI,'fill-opacity':.35,stroke:p.score!=null?'#d97706':VI,'stroke-width':2.5}));
     const t=el('text',{x:p.x*W,y:p.y*H+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#3b0764'});t.textContent=i+1;ov.appendChild(t);});
+  if(S.tool==='rep'&&S.rep){const R=S.rep;
+    R.src.polys.forEach(P=>ov.appendChild(el('polygon',{points:ptsAttr(P),fill:'#7c3aed','fill-opacity':.08,stroke:'#7c3aed','stroke-width':4})));
+    if(R.ref){const x=R.ref.x*W,y=R.ref.y*H;ov.appendChild(el('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'#dc2626','stroke-width':3}));
+      ov.appendChild(el('line',{x1:x-14,y1:y,x2:x+14,y2:y,stroke:'#dc2626','stroke-width':2}));ov.appendChild(el('line',{x1:x,y1:y-14,x2:x,y2:y+14,stroke:'#dc2626','stroke-width':2}));}}
   if(S.tool==='metro'&&S.mt.pts.length){const P=S.mt.pts,CY='#0891b2',cal=curCal(),area=S.mt.t==='a';
     ov.appendChild(el(area&&P.length>2?'polygon':'polyline',{points:ptsAttr(P),fill:area?CY:'none','fill-opacity':.12,stroke:CY,'stroke-width':3}));
     P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:5,fill:'#fff',stroke:CY,'stroke-width':2.5})));
@@ -1556,6 +1608,7 @@ ov.addEventListener('pointerup',e=>{
     if(S.mode==='medir'){S.meas.pts.push(p);updMeas();redraw();return;}
     if(S.mode==='rot'&&inpOf()==='pts'){addPend(p);return;}
     if(S.mode==='metro'){mtTap(p);return;}
+    if(S.mode==='rep'&&S.rep){repTap(p);return;}
     if(S.mode==='cnt'){
       // tocar un elemento ya contado lo quita
       const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height)<14;
@@ -1600,10 +1653,12 @@ function setMode(m){
     medir:'Toca los puntos del recorrido',rot:isSeg()?{ok:'Pinta en VERDE lo ejecutado',wip:'Pinta en NARANJA lo que está en curso'}[S.sk.t]
       :{lin:{mano:'Repasa el trazado · mantén el lápiz quieto y se hace RECTA (sigue moviendo para ajustarla; vuelve a mantener para hacer esquina)',pts:'Toca los puntos del recorrido · toca el último otra vez para empezar otro tramo',adj:'Arrastra los puntos blancos para corregir el trazado'},
         area:{mano:'Rodea la zona del plano',pts:'Toca los vértices · toca el primero para cerrar',rect:'Arrastra un rectángulo con la zona del plano (Norte, pasillo, aseos tipo…)',adj:'Arrastra los puntos para ajustar el contorno'}}[S.sk.t][inpOf()],
+    rep:'Repetir grupo',
     metro:'Metro: toca los puntos a medir · toca el último otra vez para empezar otra medida · no se guarda nada',
     cnt:'Toca o tacha cada elemento',cal:'Calibrar: toca los 2 extremos de una cota conocida'}[m]||'')+(m!=='ver'?' · '+nav:'');
   if(S.tool)updMeas();
   if(m==='cnt')setCHint();
+  if(m==='rep')setRepHint();
   updPencil();drawMarks();
 }
 $('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -1620,6 +1675,7 @@ $('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else S.meas.t=t;
   updMeas();drawMarks();if(S.mode!=='ver')setMode(S.mode);};
 $('#mUndo').onclick=()=>{
+  if(S.tool==='rep'){repUndo();return;}
   if(S.tool==='metro')S.mt.pts.pop();
   else if(S.tool==='rot'){if(S.sk.pend.length)S.sk.pend.pop();else{S.sk.strokes.pop();S.sk.ty.pop();S.sk.tl.pop();}}
   else if(S.tool==='cnt'){if(S.cf){S.cf=null;setCHint();}else{const h=S.cHist.pop();if(h==='m')S.cnt.pop();else if(h)S.found=S.found.filter(f=>'f'+f.batch!==h);}}
