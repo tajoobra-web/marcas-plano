@@ -32,6 +32,7 @@ body.filt #fBadge{display:inline}
 #viewer{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
 #stage{position:relative;margin:8px;display:inline-block;background:#fff;box-shadow:0 2px 8px #0003}
 #cv{display:block}
+#hd{position:absolute;left:0;top:0;display:none;pointer-events:none}
 #ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 body.edit #ov{pointer-events:all;touch-action:none;cursor:crosshair}
 #ov .mk{pointer-events:all;cursor:pointer}
@@ -133,8 +134,13 @@ body.measuring #mbar{display:flex}
 .mic{padding:4px 10px;font-size:17px}
 .mic.rec{background:#dc2626;color:#fff;border-color:#dc2626;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.55}}
-#rowChapa{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-#rowChapa input{width:70px;padding:6px;border:1px solid #cbd5e1;border-radius:8px}
+#pzBox{margin-top:6px;border:1px solid #cbd5e1;border-radius:10px;padding:6px 8px;background:#f8fafc}
+#pzBox summary{font-weight:700;cursor:pointer;padding:2px 0}
+#pzCotas{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:6px 0}
+#pzCotas label{font-size:12px}#pzCotas input{width:100%;background:#fef9c3}
+#pzCotas label.pzI input{background:#dcfce7}
+#pzRes{margin:6px 0;font-size:13px;line-height:1.5}.pzErr{color:#b91c1c}
+#cThrBox{display:flex;align-items:center;gap:4px;font-size:12px}#cThr{width:90px}
 .th .ed{right:auto;left:3px}
 #dlgPhoto{width:min(1100px,98vw)}
 #peTools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px 10px;border-bottom:1px solid #e2e8f0}
@@ -167,13 +173,16 @@ body.measuring #mbar{display:flex}
 <div id="hint"></div>
 <div id="mbar">
   <span class="grp" id="mType"><button data-t="lin" class="on">Longitud</button><button data-t="area">Área</button></span>
+  <span class="grp" id="cType"><button data-c="tap" class="on">👆 Tocar</button><button data-c="find">🔍 Buscar iguales</button></span>
+  <button id="cAll" style="display:none">Toda la página</button>
   <b id="mVal">–</b>
+  <span id="cThrBox" style="display:none">Parecido<input type="range" id="cThr" min="50" max="95" value="75"><span id="cThrV">75 %</span></span>
   <button id="mUndo" title="Quitar último punto">↶</button>
   <button id="mDone" class="pri">Terminar</button>
   <button id="mCancel">✕</button>
 </div>
 <main id="viewer">
-  <div id="stage"><canvas id="cv"></canvas><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="stage"><canvas id="cv"></canvas><canvas id="hd"></canvas><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <div id="empty">Pulsa <b>&nbsp;+ Plano&nbsp;</b> para cargar un PDF del proyecto.<br>Todo se guarda solo en este dispositivo.</div>
 </main>
 
@@ -224,8 +233,15 @@ body.measuring #mbar{display:flex}
         <label>Cantidad<input id="mkCant" inputmode="decimal" placeholder="0,00"></label>
         <label>Unidad<select id="mkUd"></select></label>
       </div>
-      <div id="rowChapa" class="meta">Conducto: <input id="chA" inputmode="numeric" placeholder="ancho"> × <input id="chB" inputmode="numeric" placeholder="alto"> mm
-        <button type="button" id="chApply">→ m² de chapa</button><span>(solo ancho = circular Ø)</span></div>
+      <details id="pzBox"><summary>🧮 Pieza de conducto · cálculo plantilla v13</summary>
+        <div class="two"><label>Tipo de pieza<select id="pzTipo"></select></label><label>Nº de piezas<input id="pzN" inputmode="numeric" value="1"></label></div>
+        <div id="pzHelp" class="meta"></div>
+        <div id="pzCotas"><label>A<input id="pz_A" inputmode="decimal" placeholder="mm"></label><label>B<input id="pz_B" inputmode="decimal" placeholder="mm"></label><label>L1<input id="pz_L1" inputmode="decimal" placeholder="mm"></label><label>D<input id="pz_D" inputmode="decimal" placeholder="mm"></label><label>A2<input id="pz_A2" inputmode="decimal" placeholder="mm"></label><label>B2<input id="pz_B2" inputmode="decimal" placeholder="mm"></label><label>L2<input id="pz_L2" inputmode="decimal" placeholder="mm"></label><label>A3<input id="pz_A3" inputmode="decimal" placeholder="mm"></label><label>B3<input id="pz_B3" inputmode="decimal" placeholder="mm"></label><label>L3<input id="pz_L3" inputmode="decimal" placeholder="mm"></label><label>A4<input id="pz_A4" inputmode="decimal" placeholder="mm"></label><label>B4<input id="pz_B4" inputmode="decimal" placeholder="mm"></label><label>L4<input id="pz_L4" inputmode="decimal" placeholder="mm"></label><label>O<input id="pz_O" inputmode="decimal" placeholder="mm"></label></div>
+        <div class="two" id="pzUTrow"><label>Unión transversal (UT)<select id="pzUT"></select></label><label id="pzUTmL">UT manual (mm)<input id="pzUTm" inputmode="decimal"></label></div>
+        <div id="pzRes"></div>
+        <button type="button" id="pzApply" class="pri">Usar como cantidad</button>
+        <div class="meta">Cotas en mm, como en el plano. Mínimo 1 m² por pieza y redondeo a 2 decimales, como la plantilla.</div>
+      </details>
     </fieldset>
     <label>Comentario<div class="inrow"><textarea id="mkCom" placeholder="Qué se ve, qué falta, con quién se habla…"></textarea><button type="button" class="mic" data-t="mkCom" title="Dictar" style="align-self:flex-start">🎤</button></div></label>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -323,7 +339,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fdate=t=>new Date(t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const fday=s=>s?s.split('-').reverse().join('/'):'';
 // Formato español 1.234,56 (también con 4 cifras, que toLocaleString deja sin punto)
-const fnum=v=>{const [e,d]=Math.abs(Number(v)).toFixed(2).split('.');return (v<0?'-':'')+e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+d;};
+const fnum=(v,n=2)=>{const [e,d]=Math.abs(Number(v)).toFixed(n).split('.');return (v<0?'-':'')+e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'');};
 const fmes=s=>{if(!s)return'';const[y,m]=s.split('-');const t=new Date(+y,+m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const thisMonth=()=>today().slice(0,7);
@@ -363,7 +379,7 @@ const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(no
 
 /* ---------- Estado y filtros ---------- */
 const S={plans:[],plan:null,pdf:null,page:1,scale:1,marks:[],mode:'ver',drag:null,edit:null,photos:[],hl:null,pw:1,ph:1,
-  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],cur:null},cnt:[],tool:null,
+  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],cur:null},cnt:[],tool:null,found:[],cHist:[],csub:'tap',cf:null,thr:.75,cfBatch:0,cfRot:true,busy:false,
   pencil:localStorage.getItem('pencil')==='1',penDown:false,multi:false,
   mod:localStorage.getItem('mod')||'seg',folders:[],loadInto:null,
   // scope: 'p' plano actual · 'f:<id>' carpeta (con subcarpetas) · 'all' todos los planos
@@ -628,28 +644,61 @@ async function openPlan(id){
 }
 
 /* ---------- Visor ---------- */
-let rTask=null;
+let rTask=null,hdTask=null,hdTimer=0,hdSeq=0;
+const hd=$('#hd');
+// Plano completo a resolución limitada (memoria del iPad) + "lupa" nítida de la zona visible
 async function render(){
   if(!S.pdf)return;
   const page=await S.pdf.getPage(S.page);
   const vp=page.getViewport({scale:S.scale});
   const v1=page.getViewport({scale:1});S.pw=v1.width;S.ph=v1.height;
   let dpr=Math.min(window.devicePixelRatio||1,2);
-  dpr=Math.min(dpr,Math.sqrt(16e6/(vp.width*vp.height)));
+  dpr=Math.min(dpr,Math.sqrt(8e6/(vp.width*vp.height)));
   cv.width=Math.floor(vp.width*dpr);cv.height=Math.floor(vp.height*dpr);
   cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
+  S.baseDpr=dpr;
+  hd.style.display='none';if(hdTask){hdTask.cancel();hdTask=null;}
   if(rTask)rTask.cancel();
   rTask=page.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:[dpr,0,0,dpr,0,0]});
   drawMarks();updInfo();
   try{await rTask.promise;}catch(e){if(e&&e.name!=='RenderingCancelledException')console.error(e);}
+  schedHd();
 }
+// Vuelve a dibujar nítida la zona visible cuando el plano se queda quieto
+function schedHd(){clearTimeout(hdTimer);hdTimer=setTimeout(renderHd,140);}
+async function renderHd(){
+  if(!S.pdf||PZ)return;
+  const want=Math.min(window.devicePixelRatio||1,3);
+  if(S.baseDpr>=want*0.98){hd.style.display='none';return;} // el plano completo ya está nítido
+  const seq=++hdSeq;
+  const W=cv.clientWidth,H=cv.clientHeight;
+  // zona visible en coordenadas del plano (px CSS) con un margen alrededor
+  const vx=viewer.scrollLeft-stage.offsetLeft,vy=viewer.scrollTop-stage.offsetTop;
+  const vw=viewer.clientWidth,vh=viewer.clientHeight,mx=vw*.25,my=vh*.25;
+  const x0=Math.max(0,Math.floor(vx-mx)),y0=Math.max(0,Math.floor(vy-my));
+  const x1=Math.min(W,Math.ceil(vx+vw+mx)),y1=Math.min(H,Math.ceil(vy+vh+my));
+  if(x1<=x0||y1<=y0)return;
+  let dpr=want;dpr=Math.min(dpr,Math.sqrt(12e6/((x1-x0)*(y1-y0))));
+  const page=await S.pdf.getPage(S.page);if(seq!==hdSeq)return;
+  const vp=page.getViewport({scale:S.scale});
+  const c=document.createElement('canvas');c.width=Math.floor((x1-x0)*dpr);c.height=Math.floor((y1-y0)*dpr);
+  if(hdTask)hdTask.cancel();
+  hdTask=page.render({canvasContext:c.getContext('2d'),viewport:vp,transform:[dpr,0,0,dpr,-x0*dpr,-y0*dpr]});
+  try{await hdTask.promise;}catch(e){return;}
+  if(seq!==hdSeq)return;
+  hd.width=c.width;hd.height=c.height;hd.getContext('2d').drawImage(c,0,0);
+  hd.style.left=x0+'px';hd.style.top=y0+'px';hd.style.width=(x1-x0)+'px';hd.style.height=(y1-y0)+'px';hd.style.display='block';
+  c.width=c.height=0;
+}
+viewer.addEventListener('scroll',()=>{if(S.pdf)schedHd();},{passive:true});
+window.addEventListener('resize',()=>{if(S.pdf)schedHd();});
 async function fit(){
   if(!S.pdf)return;
   const page=await S.pdf.getPage(S.page);
   S.scale=Math.max(.1,(viewer.clientWidth-20)/page.getViewport({scale:1}).width);
   await render();
 }
-const MAXS=12,MINS=.1;
+const MAXS=24,MINS=.1;
 // Zoom manteniendo fijo el punto de pantalla (sx,sy); sin punto, el centro de la vista
 async function zoomAt(f,sx,sy){
   if(!S.pdf)return;
@@ -769,8 +818,10 @@ function measValue(t,pts,mpp){
 }
 /* ---------- Sesiones de medición: 📏 medir por puntos · 🖍 rotulador · 🔢 contar ---------- */
 const TOOLS=['medir','rot','cnt'];
-const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.cnt.length>0;
-function clearSess(){S.meas.pts=[];S.sk.strokes=[];S.sk.cur=null;S.cnt=[];S.tool=null;}
+// lastTag: nombre de lo último buscado, para los que se añadan a mano
+const cntPts=()=>[...S.cnt,...S.found.filter(f=>!f.rm&&f.score>=S.thr)];
+const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.cnt.length+S.found.length>0;
+function clearSess(){S.meas.pts=[];S.sk.strokes=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
 const polyLenPt=s=>{let L=0;for(let i=1;i<s.length;i++)L+=segPt(s[i-1],s[i]);return L;};
 const polyAreaPt=s=>{let A=0;for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}return Math.abs(A)/2;};
 function rotValue(t,strokes,mpp){
@@ -789,7 +840,8 @@ function simplify(pts,epsPt){
 }
 function updMeas(){
   const tool=S.tool,cal=curCal();
-  $('#mType').style.display=tool==='cnt'?'none':'';
+  $('#mType').style.display=tool==='cnt'?'none':'';$('#cType').style.display=tool==='cnt'?'':'none';
+  if(tool!=='cnt')$('#cAll').style.display='none';
   const tb=$('#mType').querySelectorAll('button');
   tb[0].textContent=tool==='rot'?'🖍 Trazado (ml)':'Longitud';tb[1].textContent=tool==='rot'?'🖍 Área (m²)':'Área';
   const t=tool==='rot'?S.sk.t:S.meas.t;tb.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -798,7 +850,10 @@ function updMeas(){
     txt=ok&&cal?`${fnum(measValue(t,pts,cal.mpp))} ${t==='lin'?'ml':'m²'}`:(t==='lin'?'Toca 2+ puntos':'Toca 3+ puntos');}
   else if(tool==='rot'){const n=S.sk.strokes.length;
     txt=!n?(t==='lin'?'Repasa el trazado':'Rodea la zona'):cal?`${fnum(rotValue(t,S.sk.strokes,cal.mpp))} ${t==='lin'?'ml':'m²'} · ${n} trazo${n>1?'s':''}`:'Sin calibrar';}
-  else if(tool==='cnt'){txt=S.cnt.length?`${S.cnt.length} ud`:'Toca cada elemento';}
+  else if(tool==='cnt'){const P=cntPts();
+    if(!P.length)txt=S.csub==='find'?'Rodea una muestra':'Toca cada elemento';
+    else{const g={};P.forEach(p=>g[p.tag||'']=(g[p.tag||'']||0)+1);const ks=Object.keys(g);
+      txt=`${P.length} ud`+(ks.length>1||ks[0]?' · '+ks.map(k=>`${k||'sin nombre'} ${g[k]}`).join(' · '):'');}}
   $('#mVal').textContent=txt;
 }
 function finishMeas(){
@@ -811,11 +866,218 @@ function finishMeas(){
     if(!strokes.length){toast('Aún no hay ningún trazo');return;}
     const v=Math.round(rotValue(t,strokes,cal.mpp)*100)/100;
     geo={x:strokes[0][0].x,y:strokes[0][0].y,strokes:strokes.map(s=>s.map(p=>({x:p.x,y:p.y}))),geom:t==='lin'?'stroke':'lasso',medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}
-  else if(tool==='cnt'){if(!S.cnt.length){toast('Aún no has contado nada');return;}
-    const n=S.cnt.length;geo={x:S.cnt[0].x,y:S.cnt[0].y,cpts:S.cnt.map(p=>({x:p.x,y:p.y})),geom:'cnt',medido:n,cant:n,ud:'ud'};}
+  else if(tool==='cnt'){const P=cntPts();if(!P.length){toast('Aún no has contado nada');return;}
+    // una marca por elemento (etiqueta) contado
+    const g=new Map();P.forEach(p=>{const k=p.tag||'';if(!g.has(k))g.set(k,[]);g.get(k).push(p);});
+    const mk=(k,L)=>({x:L[0].x,y:L[0].y,cpts:L.map(p=>({x:p.x,y:p.y})),geom:'cnt',medido:L.length,cant:L.length,ud:'ud',cat:'med',...(k?{name:k,partida:k}:{})});
+    if(g.size>1){
+      if(!confirm(`Se guardarán ${g.size} marcas de conteo:\n`+[...g].map(([k,L])=>`· ${k||'sin nombre'}: ${L.length} ud`).join('\n')))return;
+      clearSess();setMode('ver');saveCounts([...g].map(([k,L])=>mk(k,L)));return;}
+    const [[k,L]]=[...g];geo=mk(k,L);}
   if(!geo)return;
   geo.cat='med';clearSess();setMode('ver');newMark(geo);
 }
+async function saveCounts(list){
+  let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);
+  for(const geo of list){n++;await dbPut('marks',norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'med',name:'',
+    zona:localStorage.getItem('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo}));}
+  S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
+  toast(`${list.length} marcas de conteo guardadas: revisa zona y mes en ☰ Marcas`);
+}
+/* ---------- 🔍 Buscar iguales: encuentra en el plano los elementos idénticos a una muestra ---------- */
+// Dibuja una zona del plano (coordenadas normalizadas 0–1) a k px por punto PDF, sobre fondo blanco
+async function renderRegion(r,k){
+  const page=await S.pdf.getPage(S.page);
+  const vp=page.getViewport({scale:k});
+  const X0=Math.floor(r.x*vp.width),Y0=Math.floor(r.y*vp.height);
+  const w=Math.max(1,Math.ceil(r.w*vp.width)),h=Math.max(1,Math.ceil(r.h*vp.height));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  await page.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-X0,-Y0]}).promise;
+  return {c,ctx,X0,Y0,w,h,vw:vp.width,vh:vp.height};
+}
+// "Tinta" de cada píxel, ponderada por el parecido al color de la muestra (rojo no confunde con azul)
+function inkMap(id,w,h,c0){
+  const d=id.data,f=new Float32Array(w*h);
+  for(let i=0,j=0;i<f.length;i++,j+=4){
+    const r=d[j],g=d[j+1],b=d[j+2],ink=1-(r+g+b)/765;
+    if(ink<.06){f[i]=0;continue;}
+    let s=1;if(c0){const dist=Math.hypot(r-c0[0],g-c0[1],b-c0[2])/441;s=Math.max(0,1-dist*2.2);}
+    f[i]=ink*s;
+  }
+  return f;
+}
+function inkColor(id){
+  const d=id.data;let R=0,G=0,B=0,W=0;
+  for(let j=0;j<d.length;j+=4){const ink=1-(d[j]+d[j+1]+d[j+2])/765;if(ink>.25){R+=d[j]*ink;G+=d[j+1]*ink;B+=d[j+2]*ink;W+=ink;}}
+  return W?[R/W,G/W,B/W]:null;
+}
+function down2(f,w,h){
+  const W=w>>1,H=h>>1,o=new Float32Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=2*y*w+2*x;o[y*W+x]=(f[i]+f[i+1]+f[i+w]+f[i+w+1])/4;}
+  return {f:o,w:W,h:H};
+}
+function rot90(t){const {f,w,h}=t,o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[x*h+(h-1-y)]=f[y*w+x];return {f:o,w:h,h:w};}
+function prepTpl(t){
+  const n=t.w*t.h;let s=0;for(const v of t.f)s+=v;const m=s/n;
+  const z=new Float32Array(n);let q=0;for(let i=0;i<n;i++){z[i]=t.f[i]-m;q+=z[i]*z[i];}
+  return {...t,z,sum:s,norm:Math.sqrt(q)};
+}
+function integ(f,w,h){
+  const I=new Float64Array((w+1)*(h+1)),Q=new Float64Array((w+1)*(h+1));
+  for(let y=0;y<h;y++){let a=0,b=0;for(let x=0;x<w;x++){const v=f[y*w+x];a+=v;b+=v*v;const k=(y+1)*(w+1)+x+1;I[k]=I[k-w-1]+a;Q[k]=Q[k-w-1]+b;}}
+  return {I,Q};
+}
+// Correlación normalizada de la plantilla en (x,y)
+function nccAt(F,w,T,x,y,S1,S2){
+  const n=T.w*T.h,v=S2-S1*S1/n;if(v<=1e-6)return 0;
+  let a=0;const z=T.z;
+  for(let j=0;j<T.h;j++){const o=(y+j)*w+x,p=j*T.w;for(let i=0;i<T.w;i++)a+=z[p+i]*F[o+i];}
+  return a/(T.norm*Math.sqrt(v));
+}
+function boxSum(I,w,x,y,tw,th){const W=w+1;return I[(y+th)*W+x+tw]-I[y*W+x+tw]-I[(y+th)*W+x]+I[y*W+x];}
+// Busca la plantilla en una imagen: primero a media resolución, luego afina
+function matchImg(F,w,h,tpls,thr){
+  const lo=down2(F,w,h),IL=integ(lo.f,lo.w,lo.h),IF=integ(F,w,h),out=[];
+  for(const T of tpls){
+    const t=T.lo,cands=[];
+    for(let y=0;y+t.h<=lo.h;y++)for(let x=0;x+t.w<=lo.w;x++){
+      const s1=boxSum(IL.I,lo.w,x,y,t.w,t.h);
+      if(s1<t.sum*.55||s1>t.sum*1.8)continue; // descarta zonas en blanco o demasiado cargadas
+      const sc=nccAt(lo.f,lo.w,t,x,y,s1,boxSum(IL.Q,lo.w,x,y,t.w,t.h));
+      if(sc>=thr-.12)cands.push([x,y,sc]);
+    }
+    cands.sort((a,b)=>b[2]-a[2]);
+    const r=Math.max(2,Math.min(t.w,t.h)*.5),kept=[];
+    for(const c of cands){if(kept.length>3000)break;if(kept.every(k=>Math.abs(k[0]-c[0])>r||Math.abs(k[1]-c[1])>r))kept.push(c);}
+    const f=T.hi;
+    for(const [cx,cy] of kept){
+      let best=0,bx=0,by=0;
+      for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+        const x=cx*2+dx,y=cy*2+dy;if(x<0||y<0||x+f.w>w||y+f.h>h)continue;
+        const sc=nccAt(F,w,f,x,y,boxSum(IF.I,w,x,y,f.w,f.h),boxSum(IF.Q,w,x,y,f.w,f.h));
+        if(sc>best){best=sc;bx=x;by=y;}
+      }
+      if(best>=.5)out.push({x:bx+f.w/2,y:by+f.h/2,score:best,tw:f.w,th:f.h});
+    }
+  }
+  // quita repetidos (girados o solapados): se queda el de mejor parecido
+  out.sort((a,b)=>b.score-a.score);
+  const res=[];for(const o of out)if(res.every(k=>Math.hypot(k.x-o.x,k.y-o.y)>Math.min(o.tw,o.th)*.6))res.push(o);
+  return res;
+}
+// Paso 1: la muestra
+async function cfSample(r){
+  const pw=r.w*S.pw,ph=r.h*S.ph;if(pw<=0||ph<=0)return;
+  const k=Math.min(8,Math.max(.5,48/Math.max(pw,ph)));
+  const R=await renderRegion(r,k),id=R.ctx.getImageData(0,0,R.w,R.h);
+  // recorta a lo dibujado dentro del recuadro
+  let x0=R.w,y0=R.h,x1=-1,y1=-1;const d=id.data;
+  for(let y=0;y<R.h;y++)for(let x=0;x<R.w;x++){const j=(y*R.w+x)*4;if(d[j]+d[j+1]+d[j+2]<600){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<0){toast('No hay nada dibujado dentro del recuadro');return;}
+  x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(R.w-1,x1+2);y1=Math.min(R.h-1,y1+2);
+  const tw=x1-x0+1,th=y1-y0+1;
+  if(tw<8||th<8){toast('Muestra demasiado pequeña: amplía el plano y rodéala otra vez');return;}
+  const tid=R.ctx.getImageData(x0,y0,tw,th),c0=inkColor(tid);
+  const f=inkMap(tid,tw,th,c0);
+  const base={f,w:tw,h:th},tpls=[];
+  let t=base;
+  for(let i=0;i<(S.cfRot?4:1);i++){
+    const hi=prepTpl(t),lo=prepTpl(down2(t.f,t.w,t.h));
+    if(lo.norm>0)tpls.push({hi,lo});
+    t=rot90(t);
+  }
+  const nr={x:(R.X0+x0)/R.vw,y:(R.Y0+y0)/R.vh,w:tw/R.vw,h:th/R.vh};
+  S.cf={step:'zone',k,c0,tpls,box:nr,tag:''};
+  setCHint();drawMarks();
+  // nombre del elemento: texto del PDF o, si no hay, lectura de la imagen (OCR)
+  let tag=await readTag(nr).catch(()=>'');
+  const nm=prompt('Nombre del elemento (se usará como partida y para agruparlo).\n'+(tag?'Leído en el plano: '+tag:'No se ha podido leer un texto: escríbelo si quieres.'),tag||'');
+  if(S.cf)S.cf.tag=(nm||'').trim();
+  S.lastTag=(nm||'').trim();
+  setCHint();
+}
+// Paso 2: la zona (o la página entera)
+async function cfZone(r){
+  const cf=S.cf;if(!cf||!cf.tpls.length)return;
+  const k=cf.k,pageW=S.pw*k,pageH=S.ph*k;
+  const ZX0=r.x*pageW,ZY0=r.y*pageH,ZW=r.w*pageW,ZH=r.h*pageH;
+  const tmax=Math.max(cf.tpls[0].hi.w,cf.tpls[0].hi.h);
+  const T=1600,ov=tmax+8,tiles=[];
+  for(let y=ZY0;y<ZY0+ZH;y+=T-ov)for(let x=ZX0;x<ZX0+ZW;x+=T-ov)
+    tiles.push({x,y,w:Math.min(T,ZX0+ZW-x),h:Math.min(T,ZY0+ZH-y)});
+  S.busy=true;const found=[];const batch=++S.cfBatch;
+  try{
+    for(let i=0;i<tiles.length;i++){
+      const tl=tiles[i];if(tl.w<tmax||tl.h<tmax)continue;
+      $('#mVal').textContent=`Buscando… ${Math.round(i/tiles.length*100)} %`;
+      await new Promise(res=>setTimeout(res,0));
+      const R=await renderRegion({x:tl.x/pageW,y:tl.y/pageH,w:tl.w/pageW,h:tl.h/pageH},k);
+      const F=inkMap(R.ctx.getImageData(0,0,R.w,R.h),R.w,R.h,cf.c0);
+      for(const m of matchImg(F,R.w,R.h,cf.tpls,.5))
+        found.push({x:(R.X0+m.x)/pageW,y:(R.Y0+m.y)/pageH,score:m.score,r:Math.min(m.tw,m.th)/2/pageW});
+      R.c.width=R.c.height=0;
+    }
+  }finally{S.busy=false;}
+  // repetidos entre recuadros solapados y puntos ya contados
+  found.sort((a,b)=>b.score-a.score);
+  const all=cntPts(),add=[];
+  for(const f of found){
+    const near=p=>Math.hypot((p.x-f.x)*S.pw,(p.y-f.y)*S.ph)<f.r*S.pw*1.2;
+    if(all.some(near)||add.some(near))continue;
+    add.push({x:f.x,y:f.y,score:f.score,tag:cf.tag,batch});
+  }
+  S.found.push(...add);S.cHist.push('f'+batch);
+  const n=add.filter(f=>f.score>=S.thr).length;
+  $('#cThrBox').style.display='';
+  toast(n?`Encontrados ${n}${cf.tag?' «'+cf.tag+'»':''}. Revisa: toca uno para quitarlo. La barra «Parecido» ajusta cuántos salen.`:'No se ha encontrado ninguno igual con este parecido. Baja la barra «Parecido».');
+  S.cf=null;setCHint();updMeas();drawMarks();
+}
+// Texto dentro de un recuadro: primero el texto real del PDF; si no lo hay, OCR
+async function readTag(r){
+  const page=await S.pdf.getPage(S.page),vp=page.getViewport({scale:1});
+  const tc=await page.getTextContent(),hits=[];
+  for(const it of tc.items){
+    if(!it.str||!it.str.trim())continue;
+    const [x,y]=vp.convertToViewportPoint(it.transform[4],it.transform[5]);
+    const nx=x/vp.width,ny=y/vp.height;
+    if(nx>=r.x-.002&&nx<=r.x+r.w+.002&&ny>=r.y-.002&&ny<=r.y+r.h+.004)hits.push([ny,nx,it.str.trim()]);
+  }
+  if(hits.length){hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return hits.map(h=>h[2]).join(' ').trim();}
+  return await ocrTag(r);
+}
+let ocrW=null;
+async function ocrTag(r){
+  if(!navigator.onLine&&!localStorage.getItem('ocrOK'))return '';
+  toast('Leyendo la etiqueta…');
+  if(!window.Tesseract){
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  }
+  if(!ocrW){
+    const ctl=!!navigator.serviceWorker?.controller;
+    ocrW=await Tesseract.createWorker('eng',1,ctl?{workerPath:'vendor/tesseract.worker.min.js',workerBlobURL:false}:{});
+    await ocrW.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./ '});
+  }
+  const pw=r.w*S.pw,ph=r.h*S.ph;
+  const k=Math.min(12,Math.max(1,90/Math.min(pw,ph)));
+  const R=await renderRegion(r,k);
+  // borde blanco alrededor: el OCR lee mejor
+  const c=document.createElement('canvas');c.width=R.w+40;c.height=R.h+40;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(R.c,20,20);
+  const {data}=await ocrW.recognize(c);
+  localStorage.setItem('ocrOK','1');
+  const t=(data.text||'').replace(/\s+/g,' ').trim();
+  return data.confidence>=45&&/[A-Z0-9]/.test(t)?t:'';
+}
+function setCHint(){
+  if(S.mode!=='cnt')return;
+  const cf=S.cf;
+  $('#cAll').style.display=S.csub==='find'&&cf?.step==='zone'?'':'none';
+  $('#hint').textContent=S.csub==='tap'?'Toca cada elemento para contarlo · toca uno contado para quitarlo · dedos: mover y zoom'
+    :!cf?'Buscar iguales: rodea UN elemento de muestra (símbolo o etiqueta) arrastrando un recuadro'
+    :`Muestra${cf.tag?' «'+cf.tag+'»':''} lista: arrastra la zona donde buscar, o pulsa «Toda la página»`;
+}
+
 async function doCal(){
   const [a,b]=S.calPts;const dpt=segPt(a,b);
   const s=prompt('Distancia REAL entre los dos puntos, en metros (p. ej. 7,20).\n\nO escribe la escala del PDF, p. ej. 1:100 (solo si el PDF está a escala exacta).','');
@@ -864,7 +1126,8 @@ function drawMarks(){
     P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:5,fill:VI,stroke:'#fff','stroke-width':1.5})));}
   if(S.tool==='rot'){const area=S.sk.t==='area';
     [...S.sk.strokes,...(S.sk.cur?[S.sk.cur.pts]:[])].forEach(s=>ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(s),fill:area?VI:'none','fill-opacity':.2,stroke:VI,'stroke-opacity':.55,'stroke-width':area?3:10,'stroke-linejoin':'round','stroke-linecap':'round'})));}
-  if(S.tool==='cnt')S.cnt.forEach((p,i)=>{ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:11,fill:VI,'fill-opacity':.35,stroke:VI,'stroke-width':2.5}));
+  if(S.tool==='cnt'&&S.cf?.box){const b=S.cf.box;ov.appendChild(el('rect',{x:b.x*W-3,y:b.y*H-3,width:b.w*W+6,height:b.h*H+6,fill:'none',stroke:'#f59e0b','stroke-width':3,'stroke-dasharray':'5 3'}));}
+  if(S.tool==='cnt')cntPts().forEach((p,i)=>{ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:11,fill:p.score!=null?'#f59e0b':VI,'fill-opacity':.35,stroke:p.score!=null?'#d97706':VI,'stroke-width':2.5}));
     const t=el('text',{x:p.x*W,y:p.y*H+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#3b0764'});t.textContent=i+1;ov.appendChild(t);});
   if(S.mode==='cal'&&S.calPts.length){const P=S.calPts;
     if(P.length===2)ov.appendChild(el('line',{x1:P[0].x*W,y1:P[0].y*H,x2:P[1].x*W,y2:P[1].y*H,stroke:'#0891b2','stroke-width':3}));
@@ -889,7 +1152,8 @@ ov.addEventListener('pointerdown',e=>{
   if(S.mode==='ver'||e.target.closest('.mk'))return;
   if(!penAccept(e)||S.multi)return;
   e.preventDefault();const p=relPt(e);
-  if(S.mode==='zona'){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
+  if(S.busy)return;
+  if(S.mode==='zona'||(S.mode==='cnt'&&S.csub==='find')){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
   if(S.mode==='rot'){S.sk.cur={id:e.pointerId,pts:[p],touch:e.pointerType==='touch',sx:e.clientX,sy:e.clientY};capt(e);redraw();return;}
   S.tap={id:e.pointerId,x:e.clientX,y:e.clientY,p};
 });
@@ -919,12 +1183,21 @@ ov.addEventListener('pointerup',e=>{
   if(t&&t.id===e.pointerId&&!S.multi){const p=t.p;
     if(S.mode==='punto'){newMark({x:p.x,y:p.y});return;}
     if(S.mode==='medir'){S.meas.pts.push(p);updMeas();redraw();return;}
-    if(S.mode==='cnt'){S.cnt.push(p);updMeas();redraw();return;}
+    if(S.mode==='cnt'){
+      // tocar un elemento ya contado lo quita
+      const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height)<14;
+      const i=S.cnt.findIndex(hit);if(i>=0){S.cnt.splice(i,1);updMeas();redraw();return;}
+      const fd=S.found.find(q=>!q.rm&&q.score>=S.thr&&hit(q));if(fd){fd.rm=true;updMeas();redraw();return;}
+      if(S.csub==='find')return;
+      S.cnt.push({...p,tag:S.lastTag||''});S.cHist.push('m');updMeas();redraw();return;}
     if(S.mode==='cal'){if(S.calPts.length>=2)return;S.calPts.push(p);redraw();if(S.calPts.length===2)setTimeout(doCal,80);return;}
   }
   const d=S.drag;if(!d)return;S.drag=null;
   if(S.multi){redraw();return;}
   const x=Math.min(d.x0,d.x1),y=Math.min(d.y0,d.y1),w=Math.abs(d.x1-d.x0),h=Math.abs(d.y1-d.y0);
+  if(S.mode==='cnt'){redraw();
+    if(w<.002&&h<.002){toast(S.cf?'Arrastra un recuadro con la zona donde buscar':'Arrastra un recuadro alrededor de la muestra');return;}
+    if(S.cf)cfZone({x,y,w,h});else cfSample({x,y,w,h});return;}
   if(w<.005&&h<.005){redraw();toast('Arrastra para dibujar la zona');return;}
   newMark({x,y,w,h});
 });
@@ -947,12 +1220,20 @@ function setMode(m){
     medir:'Toca los puntos del recorrido',rot:S.sk.t==='lin'?'Repasa el conducto o la tubería: cada trazo suma':'Rodea la superficie a sombrear: cada contorno suma',
     cnt:'Toca cada equipo, rejilla, válvula o compuerta',cal:'Calibrar: toca los 2 extremos de una cota conocida'}[m]||'')+(m!=='ver'?' · '+nav:'');
   if(S.tool)updMeas();
+  if(m==='cnt')setCHint();
   updPencil();drawMarks();
 }
 $('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(S.tool==='rot')S.sk.t=b.dataset.t;else S.meas.t=b.dataset.t;
   updMeas();drawMarks();if(S.mode!=='ver')setMode(S.mode);};
-$('#mUndo').onclick=()=>{if(S.tool==='rot')S.sk.strokes.pop();else if(S.tool==='cnt')S.cnt.pop();else S.meas.pts.pop();updMeas();drawMarks();};
+$('#mUndo').onclick=()=>{
+  if(S.tool==='rot')S.sk.strokes.pop();
+  else if(S.tool==='cnt'){if(S.cf){S.cf=null;setCHint();}else{const h=S.cHist.pop();if(h==='m')S.cnt.pop();else if(h)S.found=S.found.filter(f=>'f'+f.batch!==h);}}
+  else S.meas.pts.pop();updMeas();drawMarks();};
+$('#cType').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.csub=b.dataset.c;S.cf=null;
+  document.querySelectorAll('#cType button').forEach(x=>x.classList.toggle('on',x===b));setCHint();updMeas();drawMarks();};
+$('#cAll').onclick=()=>cfZone({x:0,y:0,w:1,h:1});
+$('#cThr').oninput=e=>{S.thr=e.target.value/100;$('#cThrV').textContent=e.target.value+' %';updMeas();drawMarks();};
 $('#mDone').onclick=finishMeas;
 $('#mCancel').onclick=()=>{if(hasSess()&&!confirm('¿Descartar la medición en curso?'))return;clearSess();setMode('ver');};
 $('#calInfo').onclick=startCal;
@@ -976,16 +1257,174 @@ function newMark(geo){
 const geoName=m=>({lin:'medición lineal',area:'medición de área',stroke:'trazado a mano',lasso:'área a mano',cnt:'conteo'})[m.geom]||(m.w?'zona':'punto');
 // unidad de lo medido sobre el plano según la herramienta
 const medUd=m=>m.geom==='lin'||m.geom==='stroke'?'ml':m.geom==='cnt'?'ud':'m²';
-$('#chApply').onclick=()=>{
-  const m=S.edit,a=parseNum($('#chA').value),b=parseNum($('#chB').value);
-  if(m.medido==null){toast('Esta marca no tiene longitud medida');return;}
-  if(!a||Number.isNaN(a)){alert('Indica el ancho (o el Ø si es circular) en mm.');return;}
-  if(Number.isNaN(b)){alert('Alto no válido.');return;}
-  const per=b?2*(a+b)/1000:Math.PI*a/1000;
-  const v=Math.round(per*m.medido*100)/100;
-  $('#mkCant').value=fnum(v);$('#mkUd').value='m²';
-  m.seccion=b?`${a}x${b}`:`Ø${a}`;
-  toast(`${fnum(m.medido)} ml × ${fnum(per)} m perímetro = ${fnum(v)} m²`);
+/* ---------- 🧮 Pieza de conducto: cálculo de la plantilla de medición de conductos v13 ---------- */
+// [tipo, familia, usa UT, cotas {clave:'P'|'N'|'I'}, plantilla de albarán, ángulo, ayuda]
+const PZ_T=[
+ ['Tramo',1,1,{A:'P',B:'P',L1:'P'},'{A}x{B} L{L1}',0,'A y B: sección. L1: longitud axial del tramo.'],
+ ['Tubo',1,1,{A:'P',B:'P',L1:'P'},'{A}x{B} L{L1}',0,'Tubo de longitud estándar (Criptana: 1390 mm). A y B: sección. L1: longitud axial.'],
+ ['Carrete',1,1,{A:'P',B:'P',L1:'P'},'{A}x{B} L{L1}',0,'A y B: sección. L1: longitud axial del carrete.'],
+ ['Reducción',15,1,{A:'P',B:'P',L1:'P',A2:'P',B2:'P'},'{A}x{B} a {A2}x{B2} L{L1}',0,'Las dos secciones en cualquier orden; se mide con el mayor de cada lado. S = 2(máx A + máx B)(L1+UT).'],
+ ['Codo',2,1,{A:'P',B:'P',L1:'N'},'{A}x{B} radio {L1}',90,'Codo de 90°: A en el plano de giro, B perpendicular. L1 = radio interior r1. L = π·(A + r1)/2.'],
+ ['Codo 45º',2,1,{A:'P',B:'P',L1:'N'},'{A}x{B} radio {L1}',45,'Codo de 45º: L = π·(A + r1)/4 (criterio propio, pendiente de confirmar).'],
+ ['Codo recto',3,1,{A:'P',B:'P',L1:'P',D:'P'},'{A}x{B} C{L1} D{D}',0,'A y B: sección. C en L1 y D, según dibujo UNE.'],
+ ['Codo p. recta',18,1,{A:'P',B:'P',L1:'N',L2:'P'},'{A}x{B} radio {L1} + recta {L2}',0,'Codo de 90° con tramo recto: L1 = radio interior; L2 = recta. S = 2(A+B)(π(A+r1)/2 + recta + UT).'],
+ ['Codo reducido',2,1,{A:'P',B:'P',L1:'N',A2:'I',B2:'I'},'{A}x{B} a {A2}x{B2} radio {L1}',90,'A×B = entrada (la mayor), L1 = radio interior. A2×B2 = salida, solo identifica.'],
+ ['Zapato',15,1,{A:'P',B:'P',L1:'P',A2:'P',B2:'P'},'{A}x{B} a {A2}x{B2} L{L1}',0,'Las dos secciones en cualquier orden; mayor de cada lado. S = 2(máx A + máx B)(L1+UT).'],
+ ['Cuello',1,1,{A:'P',B:'P',L1:'P'},'{A}x{B} L{L1}',0,'A y B: sección. L1: longitud axial.'],
+ ['Cuello telescópico',4,1,{A:'P',B:'P',L1:'P',A2:'P',B2:'P',L2:'P'},'{A}x{B} L{L1} / Rama 2 {A2}x{B2} L{L2}',0,'A1, B1, L1 y A2, B2, L2: los dos tramos del dibujo UNE.'],
+ ['Vierteaguas',5,0,{A:'P',B:'P'},'{A}x{B}',0,'A y B según UNE. No usa UT.'],
+ ['Desvío',6,1,{A:'P',B:'P',L1:'P',D:'P'},'{A}x{B} L{L1} D{D}',0,'A y B: sección. L1: L del dibujo. D: desvío. S = 2(A+B)(L+UT+D/2).'],
+ ['Reducción c/desvío',16,1,{A:'P',B:'P',L1:'P',D:'P',A2:'P',B2:'P'},'{A}x{B} a {A2}x{B2} L{L1} D{D}',0,'Mayor de cada lado. S = 2(máx A + máx B)(L+UT+D/2) (criterio propio).'],
+ ['Desvío lateral y vertical',14,1,{A:'P',B:'P',L1:'P',D:'P',L2:'P'},'{A}x{B} L{L1} D{D} y D{L2}',0,'D y D2 (en L2): desplazamientos. S = 2(A+B)(L+UT+(D+D2)/2) (criterio propio).'],
+ ['Reducción c/desvío lateral y vertical',17,1,{A:'P',B:'P',L1:'P',D:'P',A2:'P',B2:'P',L2:'P'},'{A}x{B} a {A2}x{B2} L{L1} D{D} y D{L2}',0,'Mayor de cada lado; D y D2 (en L2). S = 2(máx A + máx B)(L+UT+(D+D2)/2).'],
+ ['Tapa',7,0,{A:'P',B:'P'},'{A}x{B}',0,'A y B: dimensiones de la tapa. No usa UT.'],
+ ['Deflector',8,0,{B:'P',L1:'P'},'B{B} L{L1}',0,'B y longitud L en L1. S = B·L.'],
+ ['Deflector de codo',19,0,{A:'P',B:'P',L1:'N'},'d1/1 en codo {A}x{B} radio {L1}',0,'A, B y r1 DEL CODO. Nº de piezas = nº de deflectores. S = B·π(r1 + A/3)/2. Sin mínimo de 1 m².'],
+ ['Pantalón',1,1,{A:'P',B:'P',L1:'P'},'{A}x{B} L{L1}',0,'A, B y L1: dimensiones globales del dibujo UNE.'],
+ ['Bifurcación',9,1,{A:'P',B:'P',L1:'P',A2:'I',B2:'I',A3:'P',B3:'P',L3:'N'},'{A}x{B} a {A2}x{B2} a {A3}x{B3}',0,'Entrada A×B con L1 recta y rama curva A3×B3 con r3. A2×B2 solo identifica.'],
+ ['Bifurcación doble',10,1,{A:'I',B:'I',A2:'P',B2:'P',L2:'N',A3:'P',B3:'P',L3:'N'},'{A}x{B} a {A2}x{B2} a {A3}x{B3}',0,'Ramas A2×B2 con r2 y A3×B3 con r3. Entrada A×B solo identifica.'],
+ ['Bifurcación triple',11,1,{A:'P',B:'P',L1:'P',A2:'P',B2:'P',L2:'N',A3:'P',B3:'P',L3:'N',A4:'I',B4:'I',L4:'I'},'{A}x{B} a {A2}x{B2} a {A3}x{B3} a {A4}x{B4}',0,'Entrada A×B con L1; ramas A2×B2 (r2) y A3×B3 (r3). Cuarta boca solo identifica.'],
+ ['Tolva',12,0,{A:'P',B:'P',L1:'P',O:'P'},'{A}x{B} a Ø{O} H{L1}',0,'Tolva centrada: A, B, altura H en L1 y Ø. C = máx(A,B,Ø); L = 2 + máx(0; H − (C/2+0,05)); S = 4·C·L.'],
+ ['Tolva excéntrica',0,0,{A:'P',B:'P',L1:'P',O:'P'},'{A}x{B} a Ø{O} H{L1}',0,'Sin fórmula en la plantilla: queda pendiente de criterio.'],
+ ['Conducto circular',20,0,{L1:'P',O:'P'},'Ø{O} L{L1}',0,'Ø y longitud L1. ml = máx(L1; 1 m) por pieza.'],
+ ['Codo circular 90º',22,0,{O:'P'},'Ø{O}',90,'Solo Ø. 1 ml por pieza.'],
+ ['Codo circular 45º',22,0,{O:'P'},'Ø{O}',45,'Solo Ø. 1 ml por pieza.'],
+ ['Reducción circular',23,0,{L1:'P',A2:'P',O:'P'},'Ø{O} a Ø{A2} L{L1}',0,'Ø1, Ø2 (en A2) y L1. 1 ml por pieza en el Ø mayor.'],
+ ['Injerto en rectangular',21,0,{L1:'P',O:'P'},'Ø{O} L{L1}',0,'Ø y longitud del cuello. 1 ml por pieza.'],
+ ['Injerto en rectangular helicoidal',24,0,{L1:'P',O:'P'},'Ø{O} L{L1}',0,'Ø y cuello. 1 ml por pieza, no se aísla.'],
+ ['Manguito circular',25,0,{L1:'P',O:'P'},'Ø{O} L{L1}',0,'Ø y longitud. ml = L1, sin mínimo.'],
+ ['Lona',26,0,{A:'P',B:'P'},'{A}x{B}',0,'Boca A×B. ml = 2(A+B) + 0,05 m por lona.'],
+ ['Helicoidal',0,0,{},'· criterio pendiente',0,'Sin fórmula validada en la plantilla: no suma.'],
+ ['Se anula',-1,0,{},'sin ejecución',0,'La pieza no se ejecutó: 0 m².'],
+];
+const PZ_K=['A','B','L1','D','A2','B2','L2','A3','B3','L3','A4','B4','L4','O'];
+const PZ_UT={'Vaina':.024,'Perfil integral (según lado mayor)':'PI','Perfil integral 20 (METU 20)':.12,'Perfil integral 30 (METU 30)':.17,'Otra (mm)':'M'};
+const pzRow=t=>PZ_T.find(r=>r[0]===t);
+function pzLabel(k,fam){
+  if(k==='L1')return [2,18,19].includes(fam)?'r1 radio int.':fam===3?'C':fam===12?'H altura':fam===8?'L':'L1 longitud';
+  if(k==='L2')return [10,11].includes(fam)?'r2 radio int.':[14,17].includes(fam)?'D2 desvío':fam===18?'Recta':'L2 longitud';
+  if(k==='L3')return 'r3 radio int.';if(k==='L4')return 'L4 / r4';if(k==='D')return fam===3?'D':'D desvío';
+  if(k==='O')return 'Ø';if(k==='A2'&&fam===23)return 'Ø2';
+  return k==='A'?'A':k==='B'?'B':k;
+}
+// cotas en mm (como se leen en el plano); la plantilla trabaja en metros
+function pzCalc(p){
+  const row=pzRow(p.tipo);if(!row)return {err:'Elige el tipo de pieza'};
+  const [tipo,fam,usaUT,req,tpl,ang]=row;
+  const n=p.n;if(!(n>0)||n%1)return {err:'Nº de piezas: entero mayor que 0'};
+  const v={};const falta=[],rango=[];
+  for(const k of PZ_K){const x=p.c[k];v[k]=x==null||x===''||Number.isNaN(x)?null:x/1000;}
+  for(const [k,t] of Object.entries(req)){
+    if(t==='I')continue;
+    if(v[k]==null||(t==='P'&&!(v[k]>0))||(t==='N'&&!(v[k]>=0)))falta.push(pzLabel(k,fam));
+  }
+  if(fam===-1)return {fam,tipo,s:0,sp:0,total:0,ud:'m²',f:'Se anula: 0 m²',lect:'sin ejecución'};
+  if(falta.length)return {err:'Faltan cotas: '+falta.join(', ')};
+  for(const k of ['A','B','A2','B2','A3','B3','A4','B4','O'])if(v[k]!=null&&req[k]&&req[k]!=='I'&&(v[k]>3||v[k]<.05))rango.push(k);
+  for(const k of ['L1','L2','L3','L4','D'])if(v[k]!=null&&v[k]>30)rango.push(k);
+  if(rango.length)return {err:'Cota fuera de rango (¿unidades?): '+rango.join(', ')+'. Las cotas van en mm.'};
+  if(fam===0)return {err:'«'+tipo+'»: la plantilla no tiene fórmula (pendiente de criterio).'};
+  // lado mayor (mm), espesor de chapa y UT
+  const secs=['A','B','A2','B2','A3','B3','A4','B4','O'].map(k=>v[k]).filter(x=>x!=null);
+  const lm=secs.length?Math.max(...secs)*1000:null;
+  const esp=lm==null?null:lm<=500?.6:lm<=900?.8:lm<=1200?1:1.2;
+  let ut=0,utTxt='';
+  if(usaUT){
+    const u=PZ_UT[p.ut];
+    if(u==null)return {err:'Elige el tipo de unión (UT)'};
+    if(u==='PI'){ut=lm>900?.17:.12;utTxt=`perfil integral ${lm>900?'METU 30':'METU 20'}`;}
+    else if(u==='M'){if(!(p.utm>=0))return {err:'Escribe la UT manual en mm'};ut=p.utm/1000;utTxt='manual';}
+    else {ut=u;utTxt=p.ut.toLowerCase();}
+  }
+  const {A,B,L1,D,A2,B2,L2,A3,B3,L3,O}=v,PI=Math.PI,mxA=Math.max(A||0,A2||0),mxB=Math.max(B||0,B2||0);
+  const arc=(a,r,g=90)=>PI*(a+r)*g/180;
+  let s,f;
+  switch(fam){
+    case 1:s=2*(A+B)*(L1+ut);f='2(A+B)·(L1+UT)';break;
+    case 2:{const L=arc(A,L1,ang||90);s=2*(A+B)*(L+ut);f=`2(A+B)·(π(A+r1)·${ang||90}/180+UT) · L = ${fnum(L,3)} m`;break;}
+    case 3:s=2*(A+B)*(L1+D+ut);f='2(A+B)·(C+D+UT)';break;
+    case 4:s=2*(A+B)*(L1+ut)+2*(A2+B2)*(L2+ut);f='2(A1+B1)·(L1+UT) + 2(A2+B2)·(L2+UT)';break;
+    case 5:s=3*(A+B);f='3·(A+B)';break;
+    case 6:s=2*(A+B)*(L1+ut+D/2);f='2(A+B)·(L+UT+D/2)';break;
+    case 7:s=.8*(A+B);f='0,8·(A+B)';break;
+    case 8:s=B*L1;f='B·L';break;
+    case 9:s=2*(A+B)*(L1+ut)+2*(A3+B3)*(arc(A3,L3)+ut);f='2(A1+B1)·(L1+UT) + 2(A3+B3)·(π(A3+r3)/2+UT)';break;
+    case 10:s=2*(A2+B2)*(arc(A2,L2)+ut)+2*(A3+B3)*(arc(A3,L3)+ut);f='2(A2+B2)·(π(A2+r2)/2+UT) + 2(A3+B3)·(π(A3+r3)/2+UT)';break;
+    case 11:s=2*(A+B)*(L1+ut)+2*(A2+B2)*(arc(A2,L2)+ut)+2*(A3+B3)*(arc(A3,L3)+ut);f='2(A1+B1)(L1+UT) + 2(A2+B2)(π(A2+r2)/2+UT) + 2(A3+B3)(π(A3+r3)/2+UT)';break;
+    case 12:{const C=Math.max(A,B,O),L=2+Math.max(0,L1-(C/2+.05));s=4*C*L;f=`4·C·L · C = ${fnum(C,3)} m · L = ${fnum(L,3)} m`;break;}
+    case 14:s=2*(A+B)*(L1+ut+(D+L2)/2);f='2(A+B)·(L+UT+(D+D2)/2)';break;
+    case 15:s=2*(mxA+mxB)*(L1+ut);f='2(máx(A;A2)+máx(B;B2))·(L1+UT)';break;
+    case 16:s=2*(mxA+mxB)*(L1+ut+D/2);f='2(máx(A;A2)+máx(B;B2))·(L+UT+D/2)';break;
+    case 17:s=2*(mxA+mxB)*(L1+ut+(D+L2)/2);f='2(máx(A;A2)+máx(B;B2))·(L+UT+(D+D2)/2)';break;
+    case 18:s=2*(A+B)*(arc(A,L1)+L2+ut);f='2(A+B)·(π(A+r1)/2 + recta + UT)';break;
+    case 19:s=B*PI*(L1+A/3)/2;f='B·π(r1 + A/3)/2';break;
+  }
+  const lect=tpl.replace(/\{(\w+)\}/g,(_,k)=>p.c[k]==null||Number.isNaN(p.c[k])?'?':String(Math.round(p.c[k])));
+  if(fam>=20){ // conducto circular y lona: ml
+    const ml={20:Math.max(L1,1),21:1,22:1,23:1,24:1,25:L1,26:2*(A+B)+.05}[fam];
+    const fm={20:'máx(L1; 1 m)',21:'1 ml por pieza',22:'1 ml por pieza',23:'1 ml por pieza (Ø mayor)',24:'1 ml por pieza',25:'L1',26:'2(A+B) + 0,05'}[fam];
+    const sp=Math.round(ml*100)/100;
+    return {fam,tipo,s:ml,sp,total:Math.round(sp*n*100)/100,ud:'ml',f:'ml = '+fm,lect,lm,esp:null,ut:0,utTxt:''};
+  }
+  // mínimo de 1 m² por pieza (salvo el deflector de codo) y redondeo a 2 decimales antes de multiplicar
+  const sp=Math.round((fam===19?s:Math.max(s,1))*100)/100;
+  return {fam,tipo,s,sp,total:Math.round(sp*n*100)/100,ud:'m²',f:'S = '+f,lect,lm,esp,ut,utTxt,min:fam!==19&&s<1};
+}
+function pzRead(){
+  // en mm se acepta «1.390» como mil trescientos noventa
+  const num=x=>{x=String(x??'').trim();return /^\d{1,3}(\.\d{3})+$/.test(x)?Number(x.replace(/\./g,'')):parseNum(x);};
+  const c={};for(const k of PZ_K){const e=$('#pz_'+k);c[k]=e&&e.closest('label').style.display!=='none'?num(e.value):null;}
+  return {tipo:$('#pzTipo').value,n:num($('#pzN').value),c,ut:$('#pzUT').value,utm:num($('#pzUTm').value)};
+}
+function pzForm(){
+  const row=pzRow($('#pzTipo').value)||PZ_T[0],[tipo,fam,usaUT,req,,ang,help]=row;
+  $('#pzHelp').textContent=help;
+  for(const k of PZ_K){const lb=$('#pz_'+k).closest('label');lb.style.display=req[k]?'':'none';
+    lb.className=req[k]==='I'?'pzI':'';lb.firstChild.textContent=pzLabel(k,fam)+(req[k]==='I'?' (identifica)':'');}
+  $('#pzUTrow').style.display=usaUT?'':'none';
+  $('#pzUTmL').style.display=PZ_UT[$('#pzUT').value]==='M'?'':'none';
+  pzShow();
+}
+function pzShow(){
+  const r=pzCalc(pzRead()),o=$('#pzRes');
+  if(r.err){o.innerHTML='<span class="pzErr">⚠ '+esc(r.err)+'</span>';$('#pzApply').disabled=true;return;}
+  $('#pzApply').disabled=false;
+  o.innerHTML=`<b>${esc(r.tipo)} ${esc(r.lect)}</b><br>${esc(r.f)}${r.utTxt?` · UT ${fnum(r.ut,3)} m (${esc(r.utTxt)})`:''}`
+    +`<br>${r.ud==='ml'?'ml':'m²'} por pieza: <b>${fnum(r.sp)}</b>${r.min?' (mínimo 1 m²)':''} × ${r.fam===-1?0:pzRead().n} = <b>${fnum(r.total)} ${r.ud}</b>`
+    +(r.esp?` · chapa ${fnum(r.esp,1)} mm (lado mayor ${fnum(r.lm,0)} mm)`:'');
+}
+function pzFill(m){
+  const p=m.pieza;
+  const last=localStorage.getItem('pzTipo')||'Tramo';
+  $('#pzTipo').value=p?.tipo||last;$('#pzN').value=p?.n??(m.geom==='cnt'&&m.medido?m.medido:1);
+  $('#pzUT').value=p?.ut||localStorage.getItem('pzUT')||'Vaina';$('#pzUTm').value=p?.utm??'';
+  for(const k of PZ_K)$('#pz_'+k).value=p?.c?.[k]!=null&&!Number.isNaN(p.c[k])?String(p.c[k]).replace('.',','):'';
+  if(!p){
+    const sc=(m.seccion||'').replace('Ø','').split('x');if(sc[0])$('#pz_A').value=sc[0];if(sc[1])$('#pz_B').value=sc[1];
+    const fam=(pzRow($('#pzTipo').value)||[])[1];
+    if((m.geom==='lin'||m.geom==='stroke')&&m.medido&&[1,15,6,16,14,17,20,25].includes(fam))$('#pz_L1').value=String(Math.round(m.medido*1000));
+  }
+  $('#pzBox').open=!!p||m.geom==='lin'||m.geom==='stroke';
+  pzForm();
+}
+$('#pzTipo').innerHTML=PZ_T.map(r=>`<option>${esc(r[0])}</option>`).join('');
+$('#pzUT').innerHTML=Object.keys(PZ_UT).map(k=>`<option>${esc(k)}</option>`).join('');
+$('#pzTipo').onchange=()=>{
+  const m=S.edit,fam=(pzRow($('#pzTipo').value)||[])[1];
+  if(m&&(m.geom==='lin'||m.geom==='stroke')&&m.medido){
+    const auto=String(Math.round(m.medido*1000)),isLen=[1,15,6,16,14,17,20,25].includes(fam);
+    // la longitud trazada solo vale como L1 en piezas donde L1 es una longitud (no en codos, tolvas…)
+    if(isLen&&!$('#pz_L1').value)$('#pz_L1').value=auto;else if(!isLen&&$('#pz_L1').value===auto)$('#pz_L1').value='';}
+  pzForm();};
+$('#pzBox').addEventListener('input',e=>{if(e.target.id==='pzUT')pzForm();else pzShow();});
+$('#pzUT').onchange=pzForm;
+$('#pzApply').onclick=()=>{
+  const p=pzRead(),r=pzCalc(p);if(r.err)return;
+  S.edit.pieza={...p,total:r.total,ud:r.ud,lect:r.lect,sp:r.sp};
+  S.edit.seccion=`${r.tipo} ${r.lect}`;
+  $('#mkCant').value=fnum(r.total);$('#mkUd').value=r.ud;
+  localStorage.setItem('pzTipo',p.tipo);if(p.ut)localStorage.setItem('pzUT',p.ut);
+  toast(`${r.tipo} ${r.lect}: ${fnum(r.total)} ${r.ud}`);
 };
 function openMark(m){S.edit={...norm(m)};fillDlg();}
 function fillDlg(){
@@ -993,8 +1432,7 @@ function fillDlg(){
   $('#mkTitle').textContent=(m._new?'Nueva marca':'Marca')+(m.mod==='med'?' de medición ':' de seguimiento ')+'nº '+lbl(m);
   $('#mkMeta').textContent=`${S.plans.find(p=>p.id===m.planId)?.name||''} · pág. ${m.page} · ${geoName(m)} · creada ${fdate(m.created)}${m.updated?' · editada '+fdate(m.updated):''}`
     +(m.medido!=null?` · medido sobre plano: ${fnum(m.medido)} ${medUd(m)}`:'')+(m.seccion?` · sección ${m.seccion} mm`:'');
-  $('#rowChapa').style.display=(m.geom==='lin'||m.geom==='stroke')?'':'none';
-  const sc=(m.seccion||'').replace('Ø','').split('x');$('#chA').value=sc[0]||'';$('#chB').value=sc[1]||'';
+  pzFill(m);
   $('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
   $('#mkCierre').value=m.cierre||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
   $('#mkUd').value=m.ud||'';$('#mkMes').value=m.mes||'';$('#mkCom').value=m.com;

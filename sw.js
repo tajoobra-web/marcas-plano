@@ -1,12 +1,14 @@
 // Service worker de "Marcas en plano": permite abrir y usar la app sin cobertura.
 // Al publicar una versión nueva de la app, sube el número de CACHE para que los móviles la descarguen.
-const CACHE = 'marcas-plano-v8';
+const CACHE = 'marcas-plano-v9';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const LOCAL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const CDN = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js'];
 // Rutas propias que sirven el visor de PDF guardado (el "worker" tiene que ser del mismo origen que la app)
-const VENDOR = { 'vendor/pdf.min.js': CDN[0], 'vendor/pdf.worker.min.js': CDN[1] };
+// Lector de etiquetas (OCR): se descarga y se guarda la primera vez que se usa con conexión
+const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
+const VENDOR = { 'vendor/pdf.min.js': CDN[0], 'vendor/pdf.worker.min.js': CDN[1], 'vendor/tesseract.worker.min.js': TESS + 'worker.min.js' };
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -67,5 +69,5 @@ self.addEventListener('fetch', e => {
     e.respondWith(netFirst(req));
     return;
   }
-  if (req.url.startsWith(PDFJS)) e.respondWith(fromCacheOrNet(req));
+  if (req.url.startsWith(PDFJS) || url.hostname === 'cdn.jsdelivr.net') e.respondWith(fromCacheOrNet(req));
 });
