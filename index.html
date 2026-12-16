@@ -164,7 +164,7 @@ body.measuring #mbar{display:flex}
   <input type="file" id="filePlan" accept="application/pdf" hidden>
   <span class="grp"><button id="pPrev">◀</button><span id="pInfo">–</span><button id="pNext">▶</button></span>
   <span class="grp"><button id="zOut">−</button><button id="zFit">Ajustar</button><button id="zIn">+</button></span>
-  <span class="grp" id="modes"><button data-mode="ver" class="on">✋ Ver</button><button data-mode="punto">📍 Punto</button><button data-mode="zona">▭ Zona</button><button data-mode="medir" class="only-med">📏 Medir</button><button data-mode="rot" class="only-med">🖍 Rotulador</button><button data-mode="cnt" class="only-med">🔢 Contar</button></span>
+  <span class="grp" id="modes"><button data-mode="ver" class="on">✋ Ver</button><button data-mode="punto">📍 Punto</button><button data-mode="zona">▭ Zona</button><button data-mode="medir" class="only-med">📏 Medir</button><button data-mode="rot">🖍 Rotulador</button><button data-mode="cnt" class="only-med">🔢 Contar</button></span>
   <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span>
   <button id="btnList">☰ Marcas <span id="nMarks">0</span><span id="fBadge">Filtro</span></button>
   <button id="btnMenu">⋯</button>
@@ -173,7 +173,7 @@ body.measuring #mbar{display:flex}
 <div id="hint"></div>
 <div id="mbar">
   <span class="grp" id="mType"><button data-t="lin" class="on">Longitud</button><button data-t="area">Área</button></span>
-  <span class="grp" id="cType"><button data-c="tap" class="on">👆 Tocar</button><button data-c="find">🔍 Buscar iguales</button></span>
+  <span class="grp" id="cType"><button data-c="tap" class="on">👆 Tocar</button><button data-c="find">🔍 Buscar iguales</button><button data-c="tag">🔤 Etiqueta</button></span>
   <button id="cAll" style="display:none">Toda la página</button>
   <b id="mVal">–</b>
   <span id="cThrBox" style="display:none">Parecido<input type="range" id="cThr" min="50" max="95" value="75"><span id="cThrV">75 %</span></span>
@@ -379,7 +379,7 @@ const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(no
 
 /* ---------- Estado y filtros ---------- */
 const S={plans:[],plan:null,pdf:null,page:1,scale:1,marks:[],mode:'ver',drag:null,edit:null,photos:[],hl:null,pw:1,ph:1,
-  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],cur:null},cnt:[],tool:null,found:[],cHist:[],csub:'tap',cf:null,thr:.75,cfBatch:0,cfRot:true,busy:false,
+  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],ty:[],cur:null},cnt:[],tool:null,found:[],cHist:[],csub:'tap',cf:null,thr:.75,cfBatch:0,cfRot:true,busy:false,
   pencil:localStorage.getItem('pencil')==='1',penDown:false,multi:false,
   mod:localStorage.getItem('mod')||'seg',folders:[],loadInto:null,
   // scope: 'p' plano actual · 'f:<id>' carpeta (con subcarpetas) · 'all' todos los planos
@@ -415,7 +415,8 @@ function filtText(){const f=S.f,p=[];
 function filtChanged(){document.body.classList.toggle('filt',!!filtActive());drawMarks();renderList();updInfo();}
 // Color: en Seguimiento por tipo; en Medición por partida
 function mcolor(m){
-  if(m.mod!=='med')return (CATS[m.cat]||CATS.otr).c;
+  // rotulador de seguimiento: verde si está ejecutado (resuelta), naranja si no
+  if(m.mod!=='med')return m.hl?(m.est==='res'?'#16a34a':'#f97316'):(CATS[m.cat]||CATS.otr).c;
   // mismo color para la misma partida en todos los planos e informes
   const p=(m.partida||'').trim().toLowerCase();let h=0;for(const ch of p)h=(h*31+ch.charCodeAt(0))>>>0;
   return PCOLORS[h%PCOLORS.length];
@@ -821,7 +822,7 @@ const TOOLS=['medir','rot','cnt'];
 // lastTag: nombre de lo último buscado, para los que se añadan a mano
 const cntPts=()=>[...S.cnt,...S.found.filter(f=>!f.rm&&f.score>=S.thr)];
 const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.cnt.length+S.found.length>0;
-function clearSess(){S.meas.pts=[];S.sk.strokes=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
+function clearSess(){S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
 const polyLenPt=s=>{let L=0;for(let i=1;i<s.length;i++)L+=segPt(s[i-1],s[i]);return L;};
 const polyAreaPt=s=>{let A=0;for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}return Math.abs(A)/2;};
 function rotValue(t,strokes,mpp){
@@ -842,14 +843,17 @@ function updMeas(){
   const tool=S.tool,cal=curCal();
   $('#mType').style.display=tool==='cnt'?'none':'';$('#cType').style.display=tool==='cnt'?'':'none';
   if(tool!=='cnt')$('#cAll').style.display='none';
-  const tb=$('#mType').querySelectorAll('button');
-  tb[0].textContent=tool==='rot'?'🖍 Trazado (ml)':'Longitud';tb[1].textContent=tool==='rot'?'🖍 Área (m²)':'Área';
-  const t=tool==='rot'?S.sk.t:S.meas.t;tb.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const opts=tool!=='rot'?[['lin','Longitud'],['area','Área']]:isSeg()?[['ok','🟩 Ejecutado'],['wip','🟧 En curso']]:[['lin','🖍 Trazado (ml)'],['area','🖍 Área (m²)'],['ud','🖍 Unidades (ud)']];
+  const t=tool==='rot'?S.sk.t:S.meas.t;
+  $('#mType').innerHTML=opts.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('');
   let txt='–';
   if(tool==='medir'){const pts=S.meas.pts,ok=t==='lin'?pts.length>=2:pts.length>=3;
     txt=ok&&cal?`${fnum(measValue(t,pts,cal.mpp))} ${t==='lin'?'ml':'m²'}`:(t==='lin'?'Toca 2+ puntos':'Toca 3+ puntos');}
   else if(tool==='rot'){const n=S.sk.strokes.length;
-    txt=!n?(t==='lin'?'Repasa el trazado':'Rodea la zona'):cal?`${fnum(rotValue(t,S.sk.strokes,cal.mpp))} ${t==='lin'?'ml':'m²'} · ${n} trazo${n>1?'s':''}`:'Sin calibrar';}
+    if(isSeg()){const a=S.sk.ty.filter(x=>x==='ok').length,b=n-a;
+      txt=!n?'Pinta lo '+(t==='ok'?'ejecutado':'que está en curso'):[a?`🟩 ${a}`:'',b?`🟧 ${b}`:''].filter(Boolean).join(' · ')+` trazo${n>1?'s':''}`;}
+    else if(t==='ud')txt=n?`${n} ud`:'Marca cada elemento';
+    else txt=!n?(t==='lin'?'Repasa el trazado':'Rodea la zona'):cal?`${fnum(rotValue(t,S.sk.strokes,cal.mpp))} ${t==='lin'?'ml':'m²'} · ${n} trazo${n>1?'s':''}`:'Sin calibrar';}
   else if(tool==='cnt'){const P=cntPts();
     if(!P.length)txt=S.csub==='find'?'Rodea una muestra':'Toca cada elemento';
     else{const g={};P.forEach(p=>g[p.tag||'']=(g[p.tag||'']||0)+1);const ks=Object.keys(g);
@@ -864,8 +868,19 @@ function finishMeas(){
     geo={x:pts[0].x,y:pts[0].y,pts:pts.map(p=>({x:p.x,y:p.y})),geom:t,medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}
   else if(tool==='rot'){const {t,strokes}=S.sk;
     if(!strokes.length){toast('Aún no hay ningún trazo');return;}
+    const cp=s=>s.map(p=>({x:p.x,y:p.y}));
+    if(isSeg()){ // un avance verde (ejecutado) y/o uno naranja (en curso)
+      const grp=['ok','wip'].map(k=>[k,strokes.filter((_,i)=>S.sk.ty[i]===k)]).filter(g=>g[1].length);
+      const mk=([k,L])=>{const ml=cal?Math.round(rotValue('lin',L,cal.mpp)*100)/100:null;
+        return {x:L[0][0].x,y:L[0][0].y,strokes:L.map(cp),geom:'stroke',hl:true,cat:'ava',est:k==='ok'?'res':'cur',name:k==='ok'?'Ejecutado':'En curso',medido:ml};};
+      if(grp.length>1){clearSess();setMode('ver');saveCounts(grp.map(mk),'seg');return;}
+      clearSess();setMode('ver');newMark(mk(grp[0]));return;}
+    if(t==='ud'){ // cada trazo es una unidad de obra
+      const c=strokes.map(s=>{const x=s.reduce((a,p)=>a+p.x,0)/s.length,y=s.reduce((a,p)=>a+p.y,0)/s.length;return {x,y};});
+      geo={x:c[0].x,y:c[0].y,strokes:strokes.map(cp),cpts:c,geom:'cnt',medido:c.length,cant:c.length,ud:'ud'};}
+    else{
     const v=Math.round(rotValue(t,strokes,cal.mpp)*100)/100;
-    geo={x:strokes[0][0].x,y:strokes[0][0].y,strokes:strokes.map(s=>s.map(p=>({x:p.x,y:p.y}))),geom:t==='lin'?'stroke':'lasso',medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}
+    geo={x:strokes[0][0].x,y:strokes[0][0].y,strokes:strokes.map(s=>s.map(p=>({x:p.x,y:p.y}))),geom:t==='lin'?'stroke':'lasso',medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}}
   else if(tool==='cnt'){const P=cntPts();if(!P.length){toast('Aún no has contado nada');return;}
     // una marca por elemento (etiqueta) contado
     const g=new Map();P.forEach(p=>{const k=p.tag||'';if(!g.has(k))g.set(k,[]);g.get(k).push(p);});
@@ -877,12 +892,12 @@ function finishMeas(){
   if(!geo)return;
   geo.cat='med';clearSess();setMode('ver');newMark(geo);
 }
-async function saveCounts(list){
-  let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);
-  for(const geo of list){n++;await dbPut('marks',norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'med',name:'',
+async function saveCounts(list,mod='med'){
+  let n=S.marks.filter(m=>m.mod===mod).reduce((a,m)=>Math.max(a,m.n),0);
+  for(const geo of list){n++;await dbPut('marks',norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod,name:'',cierre:geo.est==='res'?today():'',
     zona:localStorage.getItem('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo}));}
   S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
-  toast(`${list.length} marcas de conteo guardadas: revisa zona y mes en ☰ Marcas`);
+  toast(mod==='seg'?`${list.length} marcas de avance guardadas (verde y naranja)`:`${list.length} marcas de conteo guardadas: revisa zona y mes en ☰ Marcas`);
 }
 /* ---------- 🔍 Buscar iguales: encuentra en el plano los elementos idénticos a una muestra ---------- */
 // Dibuja una zona del plano (coordenadas normalizadas 0–1) a k px por punto PDF, sobre fondo blanco
@@ -1050,14 +1065,8 @@ let ocrW=null;
 async function ocrTag(r){
   if(!navigator.onLine&&!localStorage.getItem('ocrOK'))return '';
   toast('Leyendo la etiqueta…');
-  if(!window.Tesseract){
-    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-  }
-  if(!ocrW){
-    const ctl=!!navigator.serviceWorker?.controller;
-    ocrW=await Tesseract.createWorker('eng',1,ctl?{workerPath:'vendor/tesseract.worker.min.js',workerBlobURL:false}:{});
-    await ocrW.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./ '});
-  }
+  await ensureOCR();
+  await ocrW.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./ '});
   const pw=r.w*S.pw,ph=r.h*S.ph;
   const k=Math.min(12,Math.max(1,90/Math.min(pw,ph)));
   const R=await renderRegion(r,k);
@@ -1069,11 +1078,112 @@ async function ocrTag(r){
   const t=(data.text||'').replace(/\s+/g,' ').trim();
   return data.confidence>=45&&/[A-Z0-9]/.test(t)?t:'';
 }
+/* ---------- 🔤 Contar por etiqueta: escribe el tag y cuenta las veces que aparece en la zona ---------- */
+const normTag=s=>String(s||'').toUpperCase().replace(/[\s_]/g,'').replace(/[–—]/g,'-');
+function lev1(a,b){ // ¿se diferencian como mucho en 1 carácter?
+  if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;
+  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++e>1)return false;
+    if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}
+  return e+(a.length-i)+(b.length-j)<=1;
+}
+async function ensureOCR(){
+  if(!window.Tesseract){
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  }
+  if(!ocrW){
+    const ctl=!!navigator.serviceWorker?.controller;
+    ocrW=await Tesseract.createWorker('eng',1,ctl?{workerPath:'vendor/tesseract.worker.min.js',workerBlobURL:false}:{});
+  }
+  localStorage.setItem('ocrOK','1');
+  return ocrW;
+}
+// 1) texto real del PDF (exacto e instantáneo)
+async function tagText(r,nt){
+  const page=await S.pdf.getPage(S.page),vp=page.getViewport({scale:1});
+  const tc=await page.getTextContent(),out=[];let any=0;
+  for(const it of tc.items){
+    if(!it.str||!it.str.trim())continue;
+    const [a,b,,,e,f]=it.transform,len=Math.hypot(a,b)||1,ux=a/len,uy=b/len;
+    const [x0,y0]=vp.convertToViewportPoint(e,f);
+    if(x0/vp.width<r.x||x0/vp.width>r.x+r.w||y0/vp.height<r.y||y0/vp.height>r.y+r.h)continue;
+    any++;
+    const S0=it.str.toUpperCase(),N0=normTag(it.str);
+    let idx=0;
+    while(true){
+      const k=N0.indexOf(nt,idx);if(k<0)break;idx=k+nt.length;
+      // posición aproximada del tag dentro del texto
+      const fr=(k+nt.length/2)/Math.max(1,N0.length),dx=it.width*fr,h=it.height||len;
+      const [px,py]=vp.convertToViewportPoint(e+ux*dx-uy*h/2,f+uy*dx+ux*h/2);
+      out.push({x:px/vp.width,y:py/vp.height,score:.99,r:Math.max(h,it.width/Math.max(1,S0.length)*nt.length)/2/vp.width});
+    }
+  }
+  return {out,any};
+}
+// 2) si el plano no tiene texto (rótulos dibujados como líneas): lectura de la imagen (OCR)
+async function tagOCR(r,nt){
+  const w=await ensureOCR();
+  await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_./ '});
+  const k=3,pageW=S.pw*k,pageH=S.ph*k,T=1800,ov=160,tiles=[];
+  const ZX0=r.x*pageW,ZY0=r.y*pageH,ZW=r.w*pageW,ZH=r.h*pageH;
+  for(let y=ZY0;y<ZY0+ZH;y+=T-ov)for(let x=ZX0;x<ZX0+ZW;x+=T-ov)tiles.push({x,y,w:Math.min(T,ZX0+ZW-x),h:Math.min(T,ZY0+ZH-y)});
+  if(tiles.length>12&&!confirm(`La zona es grande: leerla con OCR llevará unos ${Math.round(tiles.length*6/60)+1} min en el iPad.\n¿Seguir? (Mejor: una zona más pequeña)`))return null;
+  const out=[];
+  for(let i=0;i<tiles.length;i++){
+    const tl=tiles[i];if(tl.w<20||tl.h<20)continue;
+    $('#mVal').textContent=`Leyendo… ${Math.round(i/tiles.length*100)} %`;
+    const R=await renderRegion({x:tl.x/pageW,y:tl.y/pageH,w:tl.w/pageW,h:tl.h/pageH},k);
+    // solo lo oscuro (los rótulos suelen ir en negro): quita colores y tramas que confunden al OCR
+    const id=R.ctx.getImageData(0,0,R.w,R.h),d=id.data;
+    for(let j=0;j<d.length;j+=4){const v=(d[j]+d[j+1]+d[j+2])/3<120?0:255;d[j]=d[j+1]=d[j+2]=v;}
+    R.ctx.putImageData(id,0,0);
+    const {data}=await w.recognize(R.c);
+    for(const wd of data.words||[]){
+      const t=normTag(wd.text);if(t.length<2)continue;
+      // exacta · contenida entre otros caracteres leídos (p. ej. «1C3M1» por el círculo) · con 1 carácter distinto
+      const exact=t===nt;let inside=false;
+      if(!exact){const i=t.indexOf(nt);if(i>=0&&t.length<=nt.length+3){const pv=t[i-1]||'',nx=t[i+nt.length]||'';
+        inside=!(/\d/.test(nx)&&/\d/.test(nt.slice(-1)))&&!(/[A-Z]/.test(pv)&&/[A-Z]/.test(nt[0]));}}
+      const near=!exact&&!inside&&nt.length>=4&&lev1(t,nt);
+      if(!exact&&!inside&&!near)continue;
+      const b=wd.bbox;
+      out.push({x:(R.X0+(b.x0+b.x1)/2)/pageW,y:(R.Y0+(b.y0+b.y1)/2)/pageH,score:exact?.95:inside?.8:.65,r:Math.max(b.x1-b.x0,b.y1-b.y0)/2/pageW});
+    }
+    R.c.width=R.c.height=0;
+  }
+  return out;
+}
+async function tagZone(r){
+  if(!S.ctag){const t=prompt('Etiqueta a contar (p. ej. RCC-05, FC-03, VS-25):',S.lastTag||'');if(!t||!t.trim())return;S.ctag=t.trim();}
+  const nt=normTag(S.ctag);if(nt.length<2){toast('Etiqueta demasiado corta');return;}
+  S.busy=true;let found=[],via='texto del PDF';
+  try{
+    $('#mVal').textContent='Buscando…';
+    const tx=await tagText(r,nt);found=tx.out;
+    if(!found.length&&tx.any<3){ // no hay texto en la zona: los rótulos están dibujados
+      if(!navigator.onLine&&!localStorage.getItem('ocrOK')){toast('Sin texto en el PDF y sin conexión para descargar el lector (OCR) la primera vez');return;}
+      via='lectura de imagen (OCR)';const o=await tagOCR(r,nt);if(o==null)return;found=o;}
+  }catch(e){console.error(e);toast('No se ha podido leer la zona');return;}
+  finally{S.busy=false;updMeas();}
+  const batch=++S.cfBatch,all=cntPts(),add=[];
+  found.sort((a,b)=>b.score-a.score);
+  for(const f of found){
+    const near=p=>Math.hypot((p.x-f.x)*S.pw,(p.y-f.y)*S.ph)<Math.max(f.r*S.pw*1.2,3);
+    if(all.some(near)||add.some(near))continue;
+    add.push({x:f.x,y:f.y,score:f.score,tag:S.ctag,batch});
+  }
+  S.found.push(...add);S.cHist.push('f'+batch);S.lastTag=S.ctag;
+  const ok=add.filter(f=>f.score>=S.thr).length,dud=add.length-ok;
+  $('#cThrBox').style.display=dud||ok?'':'none';
+  toast(ok||dud?`«${S.ctag}»: ${ok} encontradas (${via})`+(dud?` · ${dud} dudosas: baja «Parecido» para verlas`:'')+'. Toca una para quitarla.'
+    :`No aparece «${S.ctag}» en esa zona (${via}).`);
+  updMeas();drawMarks();
+}
 function setCHint(){
   if(S.mode!=='cnt')return;
   const cf=S.cf;
-  $('#cAll').style.display=S.csub==='find'&&cf?.step==='zone'?'':'none';
-  $('#hint').textContent=S.csub==='tap'?'Toca cada elemento para contarlo · toca uno contado para quitarlo · dedos: mover y zoom'
+  $('#cAll').style.display=(S.csub==='find'&&cf?.step==='zone')||(S.csub==='tag'&&S.ctag)?'':'none';
+  $('#hint').textContent=S.csub==='tag'?(S.ctag?`Contar «${S.ctag}»: arrastra la zona donde buscar, o pulsa «Toda la página»`:'Escribe la etiqueta a contar')
+    :S.csub==='tap'?'Toca cada elemento para contarlo · toca uno contado para quitarlo · dedos: mover y zoom'
     :!cf?'Buscar iguales: rodea UN elemento de muestra (símbolo o etiqueta) arrastrando un recuadro'
     :`Muestra${cf.tag?' «'+cf.tag+'»':''} lista: arrastra la zona donde buscar, o pulsa «Toda la página»`;
 }
@@ -1106,9 +1216,9 @@ function drawMarks(){
   const ptsAttr=pts=>pts.map(p=>`${p.x*W},${p.y*H}`).join(' ');
   for(const m of S.marks){
     if(m.page!==S.page||!pass(m))continue;
-    const c=mcolor(m),res=m.mod==='seg'&&m.est==='res',g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
-    if(m.strokes)m.strokes.forEach(s=>g.appendChild(el(m.geom==='lasso'?'polygon':'polyline',{points:ptsAttr(s),fill:m.geom==='lasso'?c:'none','fill-opacity':.25,stroke:c,'stroke-opacity':.55,'stroke-width':m.geom==='lasso'?3:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
-    else if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:c,'fill-opacity':.35,stroke:c,'stroke-width':2.5})));
+    const c=mcolor(m),res=m.mod==='seg'&&m.est==='res'&&!m.hl,g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
+    if(m.strokes)m.strokes.forEach(s=>g.appendChild(el(m.geom==='lasso'?'polygon':'polyline',{points:ptsAttr(s),fill:m.geom==='lasso'?c:'none','fill-opacity':.25,stroke:c,'stroke-opacity':.55,'stroke-width':m.geom==='lasso'?3:m.hl?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
+    if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:c,'fill-opacity':.35,stroke:c,'stroke-width':2.5})));
     else if(m.pts)g.appendChild(el(m.geom==='area'?'polygon':'polyline',{points:ptsAttr(m.pts),fill:m.geom==='area'?c:'none','fill-opacity':.15,stroke:c,'stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'}));
     else if(m.w)g.appendChild(el('rect',{x:m.x*W,y:m.y*H,width:m.w*W,height:m.h*H,fill:c,'fill-opacity':.12,stroke:c,'stroke-width':2.5,'stroke-dasharray':'8 4'}));
     const cx=m.x*W,cy=m.y*H;
@@ -1124,8 +1234,11 @@ function drawMarks(){
   if(S.tool==='medir'&&S.meas.pts.length){const P=S.meas.pts,area=S.meas.t==='area';
     ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(P),fill:area?VI:'none','fill-opacity':.15,stroke:VI,'stroke-width':3,'stroke-dasharray':'6 3'}));
     P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:5,fill:VI,stroke:'#fff','stroke-width':1.5})));}
-  if(S.tool==='rot'){const area=S.sk.t==='area';
-    [...S.sk.strokes,...(S.sk.cur?[S.sk.cur.pts]:[])].forEach(s=>ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(s),fill:area?VI:'none','fill-opacity':.2,stroke:VI,'stroke-opacity':.55,'stroke-width':area?3:10,'stroke-linejoin':'round','stroke-linecap':'round'})));}
+  if(S.tool==='rot'){const area=S.sk.t==='area',HC={ok:'#16a34a',wip:'#f97316'};
+    const L=[...S.sk.strokes.map((s,i)=>[s,S.sk.ty[i]]),...(S.sk.cur?[[S.sk.cur.pts,S.sk.t]]:[])];
+    L.forEach(([s,ty])=>ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(s),fill:area?VI:'none','fill-opacity':.2,stroke:HC[ty]||VI,'stroke-opacity':.55,'stroke-width':area?3:HC[ty]?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
+    if(S.sk.t==='ud')S.sk.strokes.forEach((s,i)=>{const x=s.reduce((a,p)=>a+p.x,0)/s.length*W,y=s.reduce((a,p)=>a+p.y,0)/s.length*H;
+      ov.appendChild(el('circle',{cx:x,cy:y,r:10,fill:'#fff',stroke:VI,'stroke-width':2}));const t=el('text',{x,y:y+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:VI});t.textContent=i+1;ov.appendChild(t);});}
   if(S.tool==='cnt'&&S.cf?.box){const b=S.cf.box;ov.appendChild(el('rect',{x:b.x*W-3,y:b.y*H-3,width:b.w*W+6,height:b.h*H+6,fill:'none',stroke:'#f59e0b','stroke-width':3,'stroke-dasharray':'5 3'}));}
   if(S.tool==='cnt')cntPts().forEach((p,i)=>{ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:11,fill:p.score!=null?'#f59e0b':VI,'fill-opacity':.35,stroke:p.score!=null?'#d97706':VI,'stroke-width':2.5}));
     const t=el('text',{x:p.x*W,y:p.y*H+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#3b0764'});t.textContent=i+1;ov.appendChild(t);});
@@ -1153,7 +1266,7 @@ ov.addEventListener('pointerdown',e=>{
   if(!penAccept(e)||S.multi)return;
   e.preventDefault();const p=relPt(e);
   if(S.busy)return;
-  if(S.mode==='zona'||(S.mode==='cnt'&&S.csub==='find')){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
+  if(S.mode==='zona'||(S.mode==='cnt'&&(S.csub==='find'||S.csub==='tag'))){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
   if(S.mode==='rot'){S.sk.cur={id:e.pointerId,pts:[p],touch:e.pointerType==='touch',sx:e.clientX,sy:e.clientY};capt(e);redraw();return;}
   S.tap={id:e.pointerId,x:e.clientX,y:e.clientY,p};
 });
@@ -1175,7 +1288,8 @@ ov.addEventListener('pointerup',e=>{
     if(!S.multi){
       // tolerancia: 2,5 px de pantalla, pasada a unidades del PDF
       const s=simplify(c.pts,2.5/S.scale);
-      if(s.length>=2&&polyLenPt(s)*S.scale>=6){S.sk.strokes.push(S.sk.t==='area'&&s.length<3?c.pts:s);}
+      if(s.length>=2&&polyLenPt(s)*S.scale>=6){S.sk.strokes.push(S.sk.t==='area'&&s.length<3?c.pts:s);S.sk.ty.push(S.sk.t);}
+      else if(S.sk.t==='ud'){S.sk.strokes.push([c.pts[0],c.pts[0]]);S.sk.ty.push('ud');}
     }
     updMeas();redraw();return;
   }
@@ -1188,7 +1302,7 @@ ov.addEventListener('pointerup',e=>{
       const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height)<14;
       const i=S.cnt.findIndex(hit);if(i>=0){S.cnt.splice(i,1);updMeas();redraw();return;}
       const fd=S.found.find(q=>!q.rm&&q.score>=S.thr&&hit(q));if(fd){fd.rm=true;updMeas();redraw();return;}
-      if(S.csub==='find')return;
+      if(S.csub!=='tap')return;
       S.cnt.push({...p,tag:S.lastTag||''});S.cHist.push('m');updMeas();redraw();return;}
     if(S.mode==='cal'){if(S.calPts.length>=2)return;S.calPts.push(p);redraw();if(S.calPts.length===2)setTimeout(doCal,80);return;}
   }
@@ -1196,14 +1310,18 @@ ov.addEventListener('pointerup',e=>{
   if(S.multi){redraw();return;}
   const x=Math.min(d.x0,d.x1),y=Math.min(d.y0,d.y1),w=Math.abs(d.x1-d.x0),h=Math.abs(d.y1-d.y0);
   if(S.mode==='cnt'){redraw();
-    if(w<.002&&h<.002){toast(S.cf?'Arrastra un recuadro con la zona donde buscar':'Arrastra un recuadro alrededor de la muestra');return;}
-    if(S.cf)cfZone({x,y,w,h});else cfSample({x,y,w,h});return;}
+    if(w<.002&&h<.002){toast(S.csub==='tag'?'Arrastra un recuadro con la zona donde contar':S.cf?'Arrastra un recuadro con la zona donde buscar':'Arrastra un recuadro alrededor de la muestra');return;}
+    if(S.csub==='tag')tagZone({x,y,w,h});else if(S.cf)cfZone({x,y,w,h});else cfSample({x,y,w,h});return;}
   if(w<.005&&h<.005){redraw();toast('Arrastra para dibujar la zona');return;}
   newMark({x,y,w,h});
 });
 function setMode(m){
-  if(['medir','cal','rot','cnt'].includes(m)&&isSeg())m='ver';
-  if((m==='medir'||m==='rot')&&!curCal()){toast('Primero calibra esta página: toca 2 puntos de una cota conocida');m='cal';}
+  if(['medir','cal','cnt'].includes(m)&&isSeg())m='ver';
+  if(m==='rot'){
+    if(isSeg()){if(!['ok','wip'].includes(S.sk.t))S.sk.t='ok';}
+    else{if(['ok','wip'].includes(S.sk.t))S.sk.t='lin';
+      if(S.sk.t!=='ud'&&!curCal()){S.sk.t='ud';toast('Página sin calibrar: el rotulador solo cuenta unidades. Calibra (📐) para medir ml o m².');}}}
+  if(m==='medir'&&!curCal()){toast('Primero calibra esta página: toca 2 puntos de una cota conocida');m='cal';}
   // cambiar de herramienta con una medición a medias: se pregunta antes de descartarla
   const discard=hasSess()&&m!=='ver'&&m!==S.tool;
   if(discard&&!confirm('Hay una medición sin terminar. ¿Descartarla?'))return;
@@ -1217,22 +1335,31 @@ function setMode(m){
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   const nav=S.pencil?'dedos: mover y zoom':'2 dedos: mover y zoom';
   $('#hint').textContent=({punto:'Toca el plano donde quieras dejar la marca',zona:'Arrastra para marcar la zona',
-    medir:'Toca los puntos del recorrido',rot:S.sk.t==='lin'?'Repasa el conducto o la tubería: cada trazo suma':'Rodea la superficie a sombrear: cada contorno suma',
+    medir:'Toca los puntos del recorrido',rot:{lin:'Repasa el conducto o la tubería: cada trazo suma',area:'Rodea la superficie a sombrear: cada contorno suma',ud:'Marca cada unidad de obra (válvula, filtro, fancoil…) con un trazo o un toque: cada uno es 1 ud',
+      ok:'Pinta en VERDE lo ejecutado',wip:'Pinta en NARANJA lo que está en curso'}[S.sk.t],
     cnt:'Toca cada equipo, rejilla, válvula o compuerta',cal:'Calibrar: toca los 2 extremos de una cota conocida'}[m]||'')+(m!=='ver'?' · '+nav:'');
   if(S.tool)updMeas();
   if(m==='cnt')setCHint();
   updPencil();drawMarks();
 }
-$('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(S.tool==='rot')S.sk.t=b.dataset.t;else S.meas.t=b.dataset.t;
+$('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+  if(S.tool==='rot'){
+    if(t===S.sk.t)return;
+    if(!isSeg()){
+      if(t!=='ud'&&!curCal()){toast('Para medir ml o m² calibra antes esta página');setMode('cal');return;}
+      if(S.sk.strokes.length&&!confirm('Cambiar de tipo descarta los trazos sin terminar. ¿Seguir?'))return;
+      S.sk.strokes=[];S.sk.ty=[];}
+    S.sk.t=t;}
+  else S.meas.t=t;
   updMeas();drawMarks();if(S.mode!=='ver')setMode(S.mode);};
 $('#mUndo').onclick=()=>{
-  if(S.tool==='rot')S.sk.strokes.pop();
+  if(S.tool==='rot'){S.sk.strokes.pop();S.sk.ty.pop();}
   else if(S.tool==='cnt'){if(S.cf){S.cf=null;setCHint();}else{const h=S.cHist.pop();if(h==='m')S.cnt.pop();else if(h)S.found=S.found.filter(f=>'f'+f.batch!==h);}}
   else S.meas.pts.pop();updMeas();drawMarks();};
 $('#cType').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.csub=b.dataset.c;S.cf=null;
+  if(S.csub==='tag'){const t=prompt('Etiqueta a contar (p. ej. RCC-05, FC-03, VS-25):',S.ctag||S.lastTag||'');S.ctag=(t||'').trim();}
   document.querySelectorAll('#cType button').forEach(x=>x.classList.toggle('on',x===b));setCHint();updMeas();drawMarks();};
-$('#cAll').onclick=()=>cfZone({x:0,y:0,w:1,h:1});
+$('#cAll').onclick=()=>S.csub==='tag'?tagZone({x:0,y:0,w:1,h:1}):cfZone({x:0,y:0,w:1,h:1});
 $('#cThr').oninput=e=>{S.thr=e.target.value/100;$('#cThrV').textContent=e.target.value+' %';updMeas();drawMarks();};
 $('#mDone').onclick=finishMeas;
 $('#mCancel').onclick=()=>{if(hasSess()&&!confirm('¿Descartar la medición en curso?'))return;clearSess();setMode('ver');};
@@ -1658,11 +1785,11 @@ function resetFilters(){
 
 /* ---------- Informes ---------- */
 function paintMarks(ctx,W,H,marks,k){
-  for(const m of marks){const c=mcolor(m);ctx.save();ctx.globalAlpha=m.mod==='seg'&&m.est==='res'?.5:1;
-    if(m.strokes){ctx.save();ctx.strokeStyle=c;ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=(m.geom==='lasso'?3:10)*k;
+  for(const m of marks){const c=mcolor(m);ctx.save();ctx.globalAlpha=m.mod==='seg'&&m.est==='res'&&!m.hl?.5:1;
+    if(m.strokes){ctx.save();ctx.strokeStyle=c;ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=(m.geom==='lasso'?3:m.hl?14:10)*k;
       for(const st of m.strokes){ctx.beginPath();st.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));
         if(m.geom==='lasso'){ctx.closePath();ctx.fillStyle=c+'40';ctx.fill();}ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;}ctx.restore();}
-    else if(m.cpts){ctx.save();for(const p of m.cpts){ctx.beginPath();ctx.arc(p.x*W,p.y*H,9*k,0,7);ctx.fillStyle=c+'59';ctx.fill();ctx.lineWidth=2.5*k;ctx.strokeStyle=c;ctx.stroke();}ctx.restore();}
+    if(m.cpts){ctx.save();for(const p of m.cpts){ctx.beginPath();ctx.arc(p.x*W,p.y*H,9*k,0,7);ctx.fillStyle=c+'59';ctx.fill();ctx.lineWidth=2.5*k;ctx.strokeStyle=c;ctx.stroke();}ctx.restore();}
     else if(m.pts){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=5*k;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();
       m.pts.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));
       if(m.geom==='area'){ctx.closePath();ctx.fillStyle=c+'26';ctx.fill();}ctx.stroke();ctx.restore();}
