@@ -84,6 +84,8 @@ textarea{min-height:70px;resize:vertical}
 #toast.show{opacity:.92}
 #report{display:none;position:fixed;inset:0;overflow:auto;background:#fff;z-index:50;padding:20px;color:#000}
 body.rep #report{display:block}
+#bkBar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004;max-width:96vw;flex-wrap:wrap;font-size:14px}
+.rep-bar input{font-size:15px}
 .rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
 #report h1{font-size:20px;margin:4px 0}
 #report h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #000}
@@ -291,6 +293,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <button id="mShowMed" class="only-seg"></button>
     <button id="mShowReg"></button>
     <button id="mShowAv" class="only-med"></button>
+    <button id="mDaily">🗓 Parte del día (medido, avance e incidencias)</button>
     <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
     <button id="mCsv">📊 Exportar a Excel (CSV) con el filtro actual</button>
     <button id="mBackup">💾 Copia de seguridad (exportar todo)</button>
@@ -387,6 +390,13 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 
 <div id="viewImg"><img alt=""></div>
 <div id="report"></div>
+<div id="bkBar" style="display:none"><span id="bkTxt"></span><button id="bkGo" class="pri">💾 Hacer copia</button><button id="bkLater">Mañana</button></div>
+<dialog id="dlgBk">
+  <div class="dh"><span>💾 Copia de seguridad</span><button onclick="dlgBk.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db"><div id="bkInfo"></div>
+    <p class="meta">En el iPad, «Guardar en Archivos» y elige iCloud Drive o «En mi iPad». Para recuperar: ⋯ › Restaurar copia.</p></div>
+  <div class="df"><button id="bkDown">⬇ Descargar</button><span style="flex:1"></span><button id="bkShare" class="pri">💾 Guardar en Archivos / iCloud</button></div>
+</dialog>
 <div id="toast"></div>
 
 <script>
@@ -445,8 +455,9 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasP
   r.onerror=()=>rej(r.error);});}
 const os=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
-const dbPut=(s,v)=>rq(os(s,'readwrite').put(v));
-const dbDel=(s,k)=>rq(os(s,'readwrite').delete(k));
+const touchData=()=>localStorage.setItem('lastChange',Date.now());
+const dbPut=(s,v)=>{touchData();return rq(os(s,'readwrite').put(v));};
+const dbDel=(s,k)=>{touchData();return rq(os(s,'readwrite').delete(k));};
 const dbGet=(s,k)=>rq(os(s).get(k));
 const dbAll=s=>rq(os(s).getAll());
 const allMarks=async()=>(await dbAll('marks')).map(norm);
@@ -2106,6 +2117,7 @@ $('#ctGo').onclick=async()=>{
     m.certs.sort((a,b)=>a.mes.localeCompare(b.mes));m.updated=Date.now();await dbPut('marks',m);}
   if(S.plan)S.marks=await dbByPlan(S.plan.id);
   toast(`Certificado ${fmes(mes)}: ${sel.length} unidad(es)`);renderCert();renderList();drawMarks();
+  if(confirm('Certificación registrada. ¿Hacer ahora una copia de seguridad?')){$('#dlgCert').close();backup();}
 };
 $('#ctUndo').onclick=async()=>{
   const mes=$('#ctMes').value;const marks=(await filterSource()).filter(m=>m.mod==='med'&&pass(m)&&(m.certs||[]).some(c=>c.mes===mes));
@@ -2543,6 +2555,43 @@ async function buildReport(){
   }
   const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
 }
+/* ---------- 🗓 Parte del día ---------- */
+async function buildDaily(day){
+  day=day||today();const t0=new Date(day+'T00:00').getTime(),t1=t0+86400000,inD=t=>t>=t0&&t<t1;
+  const all=await allMarks(),med=all.filter(m=>m.mod==='med'),seg=all.filter(m=>m.mod==='seg');
+  const medD=med.filter(m=>inD(m.created)),avD=seg.filter(m=>m.hl&&inD(m.created)),incD=seg.filter(m=>!m.hl&&inD(m.created));
+  const resD=seg.filter(m=>!m.hl&&m.est==='res'&&m.cierre===day),open=seg.filter(m=>!m.hl&&m.est!=='res');
+  const fotos=all.reduce((a,m)=>a+(m.photos||[]).filter(p=>inD(p.date)).length,0);
+  const multi=new Set(all.map(m=>m.planId)).size>1,pl=m=>multi?esc(pn(m.planId))+' · ':'';
+  $('#dlgMenu').close();$('#panel').classList.remove('open');toast('Generando parte…');
+  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button><input type="date" id="pdDate" value="${day}"><button onclick="closeReport()">Cerrar</button></div>`;
+  h+=`<h1>Parte del día — ${fday(day)}</h1><div><b>Generado:</b> ${fdate(Date.now())}</div>`;
+  const ml=L=>L.reduce((a,m)=>a+(m.medido||0),0);
+  h+=`<h2>Resumen</h2>`+sumTable([
+    ['Mediciones nuevas',`${medD.length} marca(s)`],
+    ['Avance pintado: ejecutado',avD.some(m=>m.est==='res')?`${avD.filter(m=>m.est==='res').length} trazo(s)`+(ml(avD.filter(m=>m.est==='res'))?` · ${fnum(ml(avD.filter(m=>m.est==='res')))} ml`:''):'—'],
+    ['Avance pintado: en curso',avD.some(m=>m.est!=='res')?`${avD.filter(m=>m.est!=='res').length} trazo(s)`+(ml(avD.filter(m=>m.est!=='res'))?` · ${fnum(ml(avD.filter(m=>m.est!=='res')))} ml`:''):'—'],
+    ['Incidencias nuevas',`${incD.length} ud`],['Incidencias resueltas',`${resD.length} ud`],['Incidencias abiertas ahora (todas las fechas)',`${open.length} ud`],['Fotos del día',`${fotos} ud`]
+  ].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join(''),['Concepto','Valor']);
+  // medido hoy por partida y zona
+  if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
+    h+=`<h2>Medido hoy</h2>`+sumTable(Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const[p,z,u]=k.split('\u0000');return `<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k])} ${esc(u)}</td></tr>`;}).join(''),['Partida','Zona / UTA','Cantidad']);
+    const sc=medD.filter(m=>m.cant==null);if(sc.length)h+=`<p><b>Sin cantidad:</b> ${sc.map(lbl).join(', ')} — no se suman (no se asume 0).</p>`;}
+  // avance pintado
+  if(avD.length){const g={};for(const m of avD){const k=(m.est==='res'?'🟩 Ejecutado':'🟧 En curso')+'\u0000'+(m.zona||'Sin asignar (sin zona)');(g[k]??={n:0,ml:0,sin:0});g[k].n++;if(m.medido!=null)g[k].ml+=m.medido;else g[k].sin++;}
+    h+=`<h2>Avance pintado</h2>`+sumTable(Object.keys(g).sort().map(k=>{const[e,z]=k.split('\u0000'),o=g[k];return `<tr><td>${e}</td><td>${esc(z)}</td><td class="n">${o.n}</td><td class="n">${o.ml?fnum(o.ml)+' ml':'—'}${o.sin?` (${o.sin} sin calibrar)`:''}</td></tr>`;}).join(''),['Estado','Zona','Trazos','Longitud']);}
+  const card=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b> &nbsp; <span class="est" style="background:${e.c}">${e.n}</span><br>
+    ${pl(m)}Zona: ${esc(m.zona||'—')} · Responsable: ${esc(m.gremio||'—')} · ${fdate(m.created)}${comHtml(m)}${photosHtml(m)}</div>`;};
+  if(incD.length)h+=`<h2>Incidencias nuevas</h2>`+incD.sort(byPlanN).map(card).join('');
+  if(resD.length)h+=`<h2>Incidencias resueltas</h2>`+resD.sort(byPlanN).map(card).join('');
+  if(open.length){const by={};open.forEach(m=>{const k=(CATS[m.cat]||CATS.otr).n+'\u0000'+(m.gremio||'Sin asignar');by[k]=(by[k]||0)+1;});
+    h+=`<h2>Incidencias abiertas ahora</h2>`+sumTable(Object.keys(by).sort().map(k=>{const[t,g]=k.split('\u0000');return `<tr><td>${t}</td><td>${esc(g)}</td><td class="n">${by[k]} ud</td></tr>`;}).join(''),['Tipo','Responsable','Abiertas']);}
+  if(!medD.length&&!avD.length&&!incD.length&&!resD.length)h+=`<p><b>No hay nada registrado el ${fday(day)}.</b></p>`;
+  const dm=[...medD,...avD,...incD,...resD];if(dm.length)h+=await planImages([...new Map(dm.map(m=>[m.id,m])).values()]);
+  const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
+  $('#pdDate').onchange=e=>{if(e.target.value)buildDaily(e.target.value);};
+}
+$('#mDaily').onclick=()=>buildDaily();
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
 /* ---------- Exportar / copia de seguridad ---------- */
@@ -2575,9 +2624,29 @@ async function backup(){
   const plans=await Promise.all((await dbAll('plans')).map(async ({blob,...p})=>({...p,pdf:await b2u(blob)})));
   const folders=await dbAll('folders');
   const marks=await Promise.all((await allMarks()).map(async m=>({...m,photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,data:await b2u(p.blob),...(p.orig?{orig:await b2u(p.orig)}:{})})))})));
-  download(new Blob([JSON.stringify({app:'marcasPlano',v:3,date:Date.now(),folders,plans,marks})],{type:'application/json'}),`copia-marcas-plano_${stamp()}.json`);
-  $('#dlgMenu').close();
+  const blob=new Blob([JSON.stringify({app:'marcasPlano',v:3,date:Date.now(),folders,plans,marks})],{type:'application/json'});
+  S.bk={blob,name:`copia-marcas-plano_${stamp()}.json`};
+  $('#bkInfo').innerHTML=`<b>Copia lista:</b> ${plans.length} plano(s), ${marks.length} marca(s), ${marks.reduce((a,m)=>a+(m.photos||[]).length,0)} foto(s) · ${fnum(blob.size/1048576,1)} MB`;
+  $('#dlgMenu').close();$('#dlgBk').showModal();
 }
+const bkDone=()=>{localStorage.setItem('lastBackup',Date.now());$('#bkBar').style.display='none';};
+$('#bkShare').onclick=async()=>{const f=new File([S.bk.blob],S.bk.name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:S.bk.name});bkDone();$('#dlgBk').close();toast('Copia guardada');}catch(e){if(e.name!=='AbortError')toast('No se ha podido compartir: usa Descargar');}}
+  else{download(S.bk.blob,S.bk.name);bkDone();$('#dlgBk').close();toast('Copia descargada');}};
+$('#bkDown').onclick=()=>{download(S.bk.blob,S.bk.name);bkDone();$('#dlgBk').close();toast('Copia descargada');};
+// aviso: hay cambios sin copia desde hace más de un día
+function bkCheck(){
+  const lc=+localStorage.getItem('lastChange')||0,lb=+localStorage.getItem('lastBackup')||0,sn=+localStorage.getItem('bkSnooze')||0,now=Date.now();
+  const show=lc>lb&&now-Math.max(lb,lc-86400000)>=20*3600000&&now>sn&&!document.body.classList.contains('rep');
+  if(show)$('#bkTxt').textContent=`Hay cambios sin copia de seguridad ${lb?'desde el '+fdate(lb):'(nunca se ha hecho una)'}.`;
+  $('#bkBar').style.display=show?'':'none';
+}
+$('#bkGo').onclick=()=>{$('#bkBar').style.display='none';backup();};
+$('#bkLater').onclick=()=>{const t=new Date();t.setHours(24,0,0,0);localStorage.setItem('bkSnooze',t.getTime());$('#bkBar').style.display='none';};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkCheck();});
+setTimeout(bkCheck,4000);
+// que el navegador no borre los datos de la app por falta de espacio
+navigator.storage?.persist?.().catch(()=>{});
 async function restore(file){
   try{
     const d=JSON.parse(await file.text());if(d.app!=='marcasPlano')throw new Error('Archivo no válido');
