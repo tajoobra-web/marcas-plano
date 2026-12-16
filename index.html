@@ -131,6 +131,7 @@ body.mod-med .dh{background:#14532d}
 body.measuring #mbar{display:flex}
 #actBox{display:flex;gap:4px}#actBox input{width:150px;padding:6px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:14px}#actBox input#actZ{width:95px}#actPB{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#1e293b;color:#fff;border:1px solid #475569}#actPB.set{background:#312e81;border-color:#a78bfa}
 body.metro #actBox{display:none}
+#actCnt{flex-basis:100%;text-align:center;font-size:13px;color:#ddd6fe;padding:2px 4px}
 #ppQ{width:100%;font-size:16px;padding:10px}#ppList{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:52vh;overflow:auto}
 #ppList button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:12px;font-size:15px}#ppList button i{font-style:normal;font-size:12px;background:#e2e8f0;color:#334155;border-radius:6px;padding:2px 6px;white-space:nowrap}
 #ppList .pr{display:flex;gap:6px}#ppList .pr button[data-i]{flex:1}#ppList button.x{padding:0 14px;color:#b91c1c;justify-content:center}
@@ -187,6 +188,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   <button id="cAll" style="display:none">Toda la página</button>
   <span id="actBox" class="only-med"><input id="actP" type="hidden"><button type="button" id="actPB"></button><input id="actZ" list="dlZonas" placeholder="Zona/UTA" autocomplete="off"></span>
   <b id="mVal">–</b>
+  <div id="actCnt" class="only-med" style="display:none"></div>
   <span id="cThrBox" style="display:none">Parecido<input type="range" id="cThr" min="50" max="95" value="75"><span id="cThrV">75 %</span></span>
   <button id="mUndo" title="Quitar último punto">↶</button>
   <button id="mDone" class="pri">Terminar</button>
@@ -1045,12 +1047,31 @@ $('#ppPasteGo').onclick=()=>{
     let ud='';const rest=c.filter(x=>{const u=U.get(x.toLowerCase());if(u&&!ud){ud=u;return false;}return true;}).filter(x=>!/^[\d.,]+$/.test(x));
     const name=rest.join(' · ');if(!name||a.some(o=>o.n===name))continue;a.push({n:name,ud,t:0});n++;}
   catSet(a);toast(`${n} partida(s) añadidas a la lista`);openPart(S.ppT);};
-function updActBtn(){const p=actP();$('#actPB').textContent=p?'📋 '+p:'📋 Partida…';$('#actPB').classList.toggle('set',!!p);}
+function updActBtn(){const p=actP();$('#actPB').textContent=p?'📋 '+p:'📋 Partida…';$('#actPB').classList.toggle('set',!!p);refreshAct();}
+/* ---------- 📊 Contador en vivo de la partida activa ---------- */
+async function refreshAct(){const p=actP();
+  if(!p){S.actSt=null;renderAct();return;}
+  const all=(await allMarks()).filter(m=>m.mod==='med'&&m.partida===p),q=all.filter(m=>m.cant!=null);
+  const t0=new Date();t0.setHours(0,0,0,0);const z=actZ(),by={};
+  for(const m of q){const o=by[m.ud||'—']??={tot:0,zona:0,hoy:0};o.tot+=m.cant;if(z&&m.zona===z)o.zona+=m.cant;if(m.created>=t0.getTime())o.hoy+=m.cant;}
+  S.actSt={p,z,by,sin:all.length-q.length};renderAct();}
+// lo que se está midiendo ahora y aún no se ha guardado
+function sessQty(){
+  if(S.tool==='cnt'){const n=cntPts().length;return n?n+' ud':'';}
+  if(S.tool==='rot'&&S.sk.t==='lin'){const cal=curCal();if(!cal)return '';const P=S.sk.pend,all=[...S.sk.strokes,...(P.length>=2?[P]:[])];
+    return all.length?fnum(rotValue('lin',all,cal.mpp))+' ml':'';}
+  return '';}
+function renderAct(){const box=$('#actCnt'),st=S.actSt;
+  if(!st||isSeg()||!['rot','cnt'].includes(S.tool)||S.sk.t==='area'&&S.tool==='rot'||S.editId){box.style.display='none';return;}
+  const parts=Object.entries(st.by).map(([u,o])=>`total ${fnum(o.tot)} ${u}`+(st.z?` · ${st.z} ${fnum(o.zona)}`:'')+` · hoy +${fnum(o.hoy)}`);
+  const ses=sessQty();
+  box.textContent=`📊 ${st.p}: `+(parts.join(' | ')||'aún nada medido')+(ses?` · midiendo +${ses}`:'')+(st.sin?` · ${st.sin} sin cantidad`:'');
+  box.style.display='';}
 $('#actPB').onclick=()=>openPart('act');$('#mkPartPick').onclick=()=>openPart('ficha');
 // partida activa: lo que se termina se guarda directamente con ella, sin abrir la ficha
 const actP=()=>$('#actP').value.trim(),actZ=()=>$('#actZ').value.trim();
 $('#actP').value=localStorage.getItem('actP')||'';$('#actZ').value=localStorage.getItem('actZ')||'';updActBtn();
-$('#actP').onchange=()=>{localStorage.setItem('actP',actP());drawMarks();};$('#actZ').onchange=()=>localStorage.setItem('actZ',actZ());
+$('#actP').onchange=()=>{localStorage.setItem('actP',actP());drawMarks();};$('#actZ').onchange=()=>{localStorage.setItem('actZ',actZ());refreshAct();};
 async function quickSave(list){
   let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);const out=[];
   for(const geo of list){n++;const m=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'med',cat:'med',name:'',
@@ -1062,7 +1083,7 @@ async function quickSave(list){
   const tool=S.tool;S.sk.pend=[];S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=tool;$('#cThrBox').style.display='none';
   updMeas();if(S.mode==='cnt')setCHint();drawMarks();
   toast('Guardado · '+out.map(m=>`${lbl(m)} ${m.partida||'(sin partida)'}: ${fnum(m.cant)} ${m.ud}`).join(' · ')+' — toca la marca para completar la ficha');
-  return out;
+  refreshAct();return out;
 }
 // resumen del conteo por elemento antes de guardar
 function openCntSum(groups){
@@ -1136,6 +1157,7 @@ function updMeas(){
   $('#mVal').textContent=txt;
   if(tool==='rep')$('#mType').style.display='none';
   $('#mDone').textContent=tool==='metro'?'Cerrar':tool==='rep'?'Terminar':S.editId?'Guardar trazado':'Terminar';document.body.classList.toggle('metro',tool==='metro'||tool==='rep');
+  renderAct();
 }
 async function finishMeas(){
   const tool=S.tool,cal=curCal();let geo=null;
@@ -1714,7 +1736,7 @@ function setMode(m){
   document.body.classList.toggle('drawing',[...TOOLS,'cal'].includes(m));
   document.body.classList.toggle('measuring',!!S.tool);
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m&&(!b.dataset.t||isSeg()||b.dataset.t===S.sk.t)));
-  if(m==='rot'||m==='cnt')fillLists();
+  if(m==='rot'||m==='cnt'){fillLists();refreshAct();}
   const nav=S.pencil?'dedos: mover y zoom':'2 dedos: mover y zoom';
   $('#hint').textContent=({punto:'Toca el plano donde quieras dejar la marca',zona:'Arrastra para marcar la zona',
     medir:'Toca los puntos del recorrido',rot:isSeg()?{ok:'Pinta en VERDE lo ejecutado',wip:'Pinta en NARANJA lo que está en curso'}[S.sk.t]
