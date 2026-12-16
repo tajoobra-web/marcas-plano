@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Marcas en plano</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marcas plano">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;color:#1f2937;background:#e5e7eb}
+body{display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit}
+button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+button:active{background:#e2e8f0}
+button.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+button.pri{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+button.dan{color:#b91c1c;border-color:#fca5a5}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#0f172a;color:#fff}
+#bar select{max-width:200px;padding:6px;border-radius:8px}
+.grp{display:inline-flex;gap:2px;align-items:center}
+#pInfo{min-width:54px;text-align:center;font-size:13px}
+#nMarks{background:#dc2626;color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
+#fBadge{display:none;background:#facc15;color:#000;border-radius:10px;padding:0 6px;font-size:11px;margin-left:4px}
+body.filt #fBadge{display:inline}
+#viewer{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+#stage{position:relative;margin:8px;display:inline-block;background:#fff;box-shadow:0 2px 8px #0003}
+#cv{display:block}
+#ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+body.edit #ov{pointer-events:all;touch-action:none;cursor:crosshair}
+#ov .mk{pointer-events:all;cursor:pointer}
+#ov .mk.res{opacity:.45}
+#ov .mk.hl circle{stroke:#facc15;stroke-width:4}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#475569;padding:20px}
+#hint{position:fixed;left:50%;transform:translateX(-50%);top:60px;background:#1e3a8a;color:#fff;padding:6px 12px;border-radius:16px;font-size:13px;display:none;z-index:5}
+body.edit #hint{display:block}
+#panel{position:fixed;right:0;top:0;bottom:0;width:min(400px,100%);background:#fff;box-shadow:-4px 0 16px #0003;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column;z-index:10}
+#panel.open{transform:none}
+#panel header{padding:10px;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:7px}
+#panel .row{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#panel .row select{flex:1;min-width:0;padding:6px;border:1px solid #cbd5e1;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;padding:3px 8px;border-radius:12px;border:2px solid var(--c);background:#fff}
+.chip.on{background:var(--c);color:#fff}
+#list{flex:1;overflow:auto}
+.it{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;align-items:flex-start}
+.it:active{background:#f1f5f9}
+.it.res{opacity:.6}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.it .tx{flex:1;min-width:0}
+.it .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .s{font-size:12px;color:#64748b}
+.it img{width:48px;height:48px;object-fit:cover;border-radius:6px;flex:none}
+.est{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;color:#fff;font-weight:600}
+dialog{border:none;border-radius:12px;padding:0;width:min(560px,96vw);max-height:94vh;box-shadow:0 10px 40px #0005}
+dialog::backdrop{background:#0006}
+.dh{padding:12px 14px;background:#0f172a;color:#fff;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.db{padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:calc(94vh - 110px)}
+.df{padding:10px 14px;border-top:1px solid #e2e8f0;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+fieldset{border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:8px;margin:0}
+legend{font-size:12px;font-weight:600;color:#1e3a8a;padding:0 4px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#475569;min-width:0}
+label input,label select,label textarea{padding:8px;border:1px solid #cbd5e1;border-radius:8px;color:#111;font-size:15px;width:100%;min-width:0}
+textarea{min-height:70px;resize:vertical}
+.meta{font-size:12px;color:#64748b}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+.th{position:relative}
+.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in}
+.th button{position:absolute;top:3px;right:3px;padding:1px 7px;background:#000a;color:#fff;border:none;border-radius:10px}
+.menu button{width:100%;text-align:left;padding:10px}
+#viewImg{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:30}
+#viewImg img{max-width:100%;max-height:100%}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none}
+#toast.show{opacity:.92}
+#report{display:none;position:fixed;inset:0;overflow:auto;background:#fff;z-index:50;padding:20px;color:#000}
+body.rep #report{display:block}
+.rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
+#report h1{font-size:20px;margin:4px 0}
+#report h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #000}
+#report h3{font-size:14px;margin:12px 0 4px}
+#report table{border-collapse:collapse;font-size:12px;margin:4px 0}
+#report td,#report th{border:1px solid #999;padding:3px 8px;text-align:left}
+#report td.n{text-align:right;white-space:nowrap}
+#report tr.sub td{font-weight:700;background:#f1f5f9}
+#report .pl{width:100%;border:1px solid #999}
+.sums{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.card{border:1px solid #999;border-radius:6px;padding:8px;margin:8px 0;page-break-inside:avoid;font-size:12px}
+.card .ph{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.card .ph img{width:calc(33% - 4px);max-height:220px;object-fit:cover}
+body.drawing #ov .mk{pointer-events:none}
+#viewer{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#offBadge{display:none;font-size:12px;background:#b45309;color:#fff;border-radius:8px;padding:3px 8px}
+body.offline #offBadge{display:inline}
+#stage{transform-origin:0 0}
+#btnTree{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+#tree{position:fixed;left:0;top:0;bottom:0;width:min(400px,100%);background:#fff;box-shadow:4px 0 16px #0003;transform:translateX(-105%);transition:transform .2s;display:flex;flex-direction:column;z-index:11}
+#tree.open{transform:none}
+#tree header{padding:10px;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:7px}
+#tree .row{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#tList{flex:1;overflow:auto;padding:4px 0}
+.tn{display:flex;align-items:center;gap:6px;padding:7px 8px;cursor:pointer;border-bottom:1px solid #f8fafc;font-size:14px}
+.tn:hover{background:#f1f5f9}
+.tn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn .more{padding:2px 8px;border:none;background:none;font-size:16px}
+.tn.fo .nm{font-weight:600}
+.tn.cur{background:#dbeafe}
+.tn.old{opacity:.6;font-size:13px}
+.tn .rv{font-size:11px;background:#e2e8f0;border-radius:6px;padding:0 5px}
+.tn .vg{color:#ca8a04}
+.tn .ct{font-size:11px;color:#fff;background:#64748b;border-radius:8px;padding:0 6px}
+.tn .pth{display:block;font-size:11px;color:#64748b;font-weight:400}
+body.mod-med .only-seg,body.mod-seg .only-med{display:none!important}
+body.mod-med #bar{background:#14532d}
+body.mod-med .dh{background:#14532d}
+#modSw{background:#ffffff22;border-radius:10px;padding:2px}
+#modSw button{border:none;background:none;color:#fff;font-weight:600}
+#modSw button.on{background:#fff;color:#0f172a}
+#calInfo{font-size:11px;padding:2px 6px;border-radius:8px;background:#334155;cursor:pointer}
+#calInfo.ok{background:#166534}
+#mbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px;border-radius:12px;display:none;gap:6px;align-items:center;z-index:6;box-shadow:0 4px 16px #0006;flex-wrap:wrap;justify-content:center}
+body.measuring #mbar{display:flex}
+#mVal{min-width:90px;text-align:center;font-size:17px}
+.inrow{display:flex;gap:6px}
+.inrow input,.inrow textarea{flex:1}
+.mic{padding:4px 10px;font-size:17px}
+.mic.rec{background:#dc2626;color:#fff;border-color:#dc2626;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+#rowChapa{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#rowChapa input{width:70px;padding:6px;border:1px solid #cbd5e1;border-radius:8px}
+.th .ed{right:auto;left:3px}
+#dlgPhoto{width:min(1100px,98vw)}
+#peTools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px 10px;border-bottom:1px solid #e2e8f0}
+#peTools .col{width:26px;height:26px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px #94a3b8}
+#peTools .col.on{box-shadow:0 0 0 3px #1e3a8a}
+#peWrap{display:flex;justify-content:center;background:#334155;padding:6px}
+#pe{max-width:100%;max-height:68vh;touch-action:none;cursor:crosshair;display:block}
+@media print{
+  body.rep>*:not(#report){display:none!important}
+  #report{position:static;padding:0;overflow:visible}
+  .rep-bar{display:none}
+  .pg{page-break-before:always}
+}
+</style>
+</head>
+<body>
+<header id="bar">
+  <span class="grp" id="modSw"><button data-m="med">📐 Medición</button><button data-m="seg">🔧 Seguimiento</button></span>
+  <button id="btnTree" title="Planos">📂 <span id="curPlan">Planos</span></button>
+  <button id="btnAddPlan">+ Plano</button>
+  <input type="file" id="filePlan" accept="application/pdf" hidden>
+  <span class="grp"><button id="pPrev">◀</button><span id="pInfo">–</span><button id="pNext">▶</button></span>
+  <span class="grp"><button id="zOut">−</button><button id="zFit">Ajustar</button><button id="zIn">+</button></span>
+  <span class="grp" id="modes"><button data-mode="ver" class="on">✋ Ver</button><button data-mode="punto">📍 Punto</button><button data-mode="zona">▭ Zona</button><button data-mode="medir" class="only-med">📏 Medir</button><button data-mode="rot" class="only-med">🖍 Rotulador</button><button data-mode="cnt" class="only-med">🔢 Contar</button></span>
+  <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span>
+  <button id="btnList">☰ Marcas <span id="nMarks">0</span><span id="fBadge">Filtro</span></button>
+  <button id="btnMenu">⋯</button>
+  <span id="offBadge" title="Sin conexión: la app sigue funcionando con lo guardado en el dispositivo">📴 Sin conexión</span>
+</header>
+<div id="hint"></div>
+<div id="mbar">
+  <span class="grp" id="mType"><button data-t="lin" class="on">Longitud</button><button data-t="area">Área</button></span>
+  <b id="mVal">–</b>
+  <button id="mUndo" title="Quitar último punto">↶</button>
+  <button id="mDone" class="pri">Terminar</button>
+  <button id="mCancel">✕</button>
+</div>
+<main id="viewer">
+  <div id="stage"><canvas id="cv"></canvas><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="empty">Pulsa <b>&nbsp;+ Plano&nbsp;</b> para cargar un PDF del proyecto.<br>Todo se guarda solo en este dispositivo.</div>
+</main>
+
+<aside id="tree">
+  <header>
+    <div class="row"><b>Planos</b><button id="btnCloseTree">✕</button></div>
+    <div class="row"><button id="tNewRoot">+ Carpeta</button><button id="tAddPlan" class="pri">+ Cargar plano</button></div>
+    <input id="tSearch" placeholder="Buscar plano…" style="padding:6px;border:1px solid #cbd5e1;border-radius:8px">
+  </header>
+  <div id="tList"></div>
+</aside>
+
+<aside id="panel">
+  <header>
+    <div class="row"><b>Marcas y filtros</b><button id="btnClosePanel">✕</button></div>
+    <div class="chips only-seg" id="chipsCat"></div>
+    <div class="chips only-seg" id="chipsEst"></div>
+    <div class="row"><select id="fGremio" class="only-seg"></select><select id="fPartida" class="only-med"></select><select id="fMes" class="only-med"></select></div>
+    <div class="row">
+      <select id="fScope" style="flex:1;min-width:0;padding:6px;border:1px solid #cbd5e1;border-radius:8px"></select>
+      <input id="txtSearch" placeholder="Buscar (título, zona, partida…)" style="padding:6px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:0">
+    </div>
+    <div class="row"><span class="meta" id="fCount"></span>
+      <span><button id="fReset">Quitar filtros</button> <button id="fReport" class="pri">📄 Informe</button></span></div>
+  </header>
+  <div id="list"></div>
+</aside>
+
+<dialog id="dlgMark">
+  <div class="dh"><span id="mkTitle">Nueva marca</span><button id="mkX" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db">
+    <div class="meta" id="mkMeta"></div>
+    <div class="two only-seg">
+      <label>Tipo<select id="mkCat"></select></label>
+      <label>Estado<select id="mkEst"></select></label>
+    </div>
+    <label>Título<div class="inrow"><input id="mkName" placeholder="Ej.: Habitación tipo 1.12 terminada / Choque con bandeja"><button type="button" class="mic" data-t="mkName" title="Dictar">🎤</button></div></label>
+    <div class="two">
+      <label>Zona / UTA / estancia<input id="mkZona" list="dlZonas" placeholder="Ej.: S01 · UTA-24E"><datalist id="dlZonas"></datalist></label>
+      <label class="only-seg">Responsable / gremio<input id="mkGremio" list="dlGremios" placeholder="Ej.: Electricidad"><datalist id="dlGremios"></datalist></label>
+      <label class="only-med">Mes de certificación<input type="month" id="mkMes"></label>
+    </div>
+    <div class="only-seg"><label id="lbCierre">Fecha de cierre<input type="date" id="mkCierre"></label></div>
+    <fieldset class="only-med">
+      <legend>Medición</legend>
+      <div class="three">
+        <label>Partida<input id="mkPartida" list="dlPartidas" placeholder="Ej.: Conducto chapa"><datalist id="dlPartidas"></datalist></label>
+        <label>Cantidad<input id="mkCant" inputmode="decimal" placeholder="0,00"></label>
+        <label>Unidad<select id="mkUd"></select></label>
+      </div>
+      <div id="rowChapa" class="meta">Conducto: <input id="chA" inputmode="numeric" placeholder="ancho"> × <input id="chB" inputmode="numeric" placeholder="alto"> mm
+        <button type="button" id="chApply">→ m² de chapa</button><span>(solo ancho = circular Ø)</span></div>
+    </fieldset>
+    <label>Comentario<div class="inrow"><textarea id="mkCom" placeholder="Qué se ve, qué falta, con quién se habla…"></textarea><button type="button" class="mic" data-t="mkCom" title="Dictar" style="align-self:flex-start">🎤</button></div></label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="btnCam">📷 Hacer foto</button>
+      <button id="btnGal">🖼 Desde galería</button>
+      <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fileGal" accept="image/*" multiple hidden>
+    </div>
+    <div id="thumbs"></div>
+  </div>
+  <div class="df">
+    <button id="mkDel" class="dan">Eliminar</button>
+    <span style="flex:1"></span>
+    <button id="mkCancel">Cancelar</button>
+    <button id="mkSave" class="pri">Guardar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgMenu">
+  <div class="dh"><span>Opciones</span><button onclick="dlgMenu.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db menu">
+    <button id="mInstall" class="pri" style="display:none">📲 Instalar la app en este dispositivo</button>
+    <div class="meta" id="mInstallHint"></div>
+    <button id="mPencil"></button>
+    <div class="meta" id="mFilt"></div>
+    <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
+    <button id="mCsv">📊 Exportar a Excel (CSV) con el filtro actual</button>
+    <button id="mBackup">💾 Copia de seguridad (exportar todo)</button>
+    <button id="mRestore">♻️ Restaurar copia de seguridad</button>
+    <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+    <button id="mRename">✏️ Editar plano actual (nombre, revisión, carpeta)</button>
+    <button id="mDelPlan" class="dan">🗑 Eliminar plano actual y sus marcas</button>
+    <div class="meta" id="mStorage"></div>
+  </div>
+</dialog>
+
+<dialog id="dlgPhoto">
+  <div class="dh"><span>Dibujar en la foto</span><button id="peX" style="background:none;color:#fff;border:none">✕</button></div>
+  <div id="peTools">
+    <span class="grp" id="peTool">
+      <button data-t="pen" class="on">✏️ Lápiz</button><button data-t="arrow">➚ Flecha</button><button data-t="ell">◯ Círculo</button><button data-t="rect">▭ Rect.</button><button data-t="text">T Texto</button>
+    </span>
+    <span class="grp" id="peCol"></span>
+    <button id="peUndo">↶ Deshacer</button>
+    <button id="peOrig" class="dan">Volver a la original</button>
+  </div>
+  <div id="peWrap"><canvas id="pe"></canvas></div>
+  <div class="df"><button id="peCancel">Cancelar</button><button id="peSave" class="pri">Guardar dibujo</button></div>
+</dialog>
+
+<dialog id="dlgPlan">
+  <div class="dh"><span id="dpTitle">Clasificar plano</span><button id="dpX" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db">
+    <div class="meta" id="dpFile"></div>
+    <label>Nombre del plano<input id="dpName"></label>
+    <label>Revisión<input id="dpRev" placeholder="Ej.: R00, R01…"></label>
+    <label>Carpeta (ruta; las carpetas que no existan se crean)<input id="dpPath" list="dlPaths" placeholder="Obra / Planta / Instalación"><datalist id="dlPaths"></datalist></label>
+    <div class="meta">Separa los niveles con « / ». Ej.: <i>HSD-EdificioB / S01 · Sótano 1 / Climatización · conductos</i>. Déjalo vacío para «Sin clasificar».</div>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="dpVig" style="width:auto"> Revisión vigente de este plano</label>
+    <div class="meta" id="dpRevs"></div>
+  </div>
+  <div class="df"><button id="dpCancel">Cancelar</button><button id="dpSave" class="pri">Guardar</button></div>
+</dialog>
+
+<dialog id="dlgAct">
+  <div class="dh"><span id="daTitle"></span><button onclick="dlgAct.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db menu" id="daList"></div>
+</dialog>
+
+<div id="viewImg"><img alt=""></div>
+<div id="report"></div>
+<div id="toast"></div>
+
+<script>
+/* ---------- Catálogos ---------- */
+// Tipos del modo Seguimiento ("med" queda solo para las marcas del modo Medición)
+const CATS={
+  ref:{n:'Referencia de ejecución',c:'#2563eb'},
+  ava:{n:'Avance',c:'#0d9488'},
+  inc:{n:'Incidencia / interferencia',c:'#dc2626'},
+  pen:{n:'Pendiente / remate',c:'#d97706'},
+  otr:{n:'Otro',c:'#6b7280'},
+  med:{n:'Medición',c:'#16a34a'}
+};
+const SEGCATS=Object.fromEntries(Object.entries(CATS).filter(([k])=>k!=='med'));
+const MODS={med:'Medición / certificación',seg:'Seguimiento de obra'};
+const PCOLORS=['#16a34a','#7c3aed','#0891b2','#c2410c','#be185d','#4d7c0f','#1d4ed8','#a16207','#0f766e','#9333ea'];
+const ESTS={abi:{n:'Abierta',c:'#dc2626'},cur:{n:'En curso',c:'#d97706'},res:{n:'Resuelta',c:'#16a34a'}};
+const GREMIOS=['Climatización (propio)','Fontanería (propio)','Electricidad','PCI','Constructora / albañilería','Falsos techos','Carpintería / cerrajería','Ingeniería / DF','Otro'];
+const UDS=['ml','m²','ud','kg','h','PA'];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fdate=t=>new Date(t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fday=s=>s?s.split('-').reverse().join('/'):'';
+// Formato español 1.234,56 (también con 4 cifras, que toLocaleString deja sin punto)
+const fnum=v=>{const [e,d]=Math.abs(Number(v)).toFixed(2).split('.');return (v<0?'-':'')+e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+d;};
+const fmes=s=>{if(!s)return'';const[y,m]=s.split('-');const t=new Date(+y,+m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const thisMonth=()=>today().slice(0,7);
+const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN;};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200);}
+// Completa campos que no existían en marcas antiguas (v1)
+// y asigna el modo a las marcas anteriores a la v4: medición si tenía cantidad, recorrido o era "Avance / medición"
+const norm=m=>{const r={est:'abi',cierre:'',gremio:'',partida:'',cant:null,ud:'',mes:'',pts:null,geom:'',medido:null,seccion:'',...m};
+  if(!r.mod)r.mod=(r.cat==='med'||r.cant!=null||r.pts)?'med':'seg';
+  if(r.mod==='med')r.cat='med';else if(r.cat==='med')r.cat='ava';
+  return r;};
+const lbl=m=>(m.mod==='med'?'M':'')+m.n;
+const PT_M=0.0254/72; // 1 punto PDF en metros (a tamaño real del PDF)
+
+// Con la app instalada (service worker activo) el visor de PDF se sirve desde lo guardado: funciona sin cobertura
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc=navigator.serviceWorker?.controller?'vendor/pdf.worker.min.js':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ---------- Base de datos local (IndexedDB) ---------- */
+let db;
+// v2: añade el almacén de carpetas (árbol de planos). Los datos de v1 se conservan.
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasPlano',2);
+  r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);
+    if(!has('plans'))d.createObjectStore('plans',{keyPath:'id'});
+    if(!has('marks'))d.createObjectStore('marks',{keyPath:'id'}).createIndex('plan','planId');
+    if(!has('folders'))d.createObjectStore('folders',{keyPath:'id'});};
+  r.onblocked=()=>alert('Hay otra pestaña con una versión anterior de la app abierta. Ciérrala o recárgala para continuar.');
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();alert('La app se ha actualizado en otra pestaña. Recarga esta página.');};res(d);};
+  r.onerror=()=>rej(r.error);});}
+const os=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const dbPut=(s,v)=>rq(os(s,'readwrite').put(v));
+const dbDel=(s,k)=>rq(os(s,'readwrite').delete(k));
+const dbGet=(s,k)=>rq(os(s).get(k));
+const dbAll=s=>rq(os(s).getAll());
+const allMarks=async()=>(await dbAll('marks')).map(norm);
+const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(norm);
+
+/* ---------- Estado y filtros ---------- */
+const S={plans:[],plan:null,pdf:null,page:1,scale:1,marks:[],mode:'ver',drag:null,edit:null,photos:[],hl:null,pw:1,ph:1,
+  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],cur:null},cnt:[],tool:null,
+  pencil:localStorage.getItem('pencil')==='1',penDown:false,multi:false,
+  mod:localStorage.getItem('mod')||'seg',folders:[],loadInto:null,
+  // scope: 'p' plano actual · 'f:<id>' carpeta (con subcarpetas) · 'all' todos los planos
+  f:{cats:new Set(Object.keys(SEGCATS)),est:new Set(Object.keys(ESTS)),gremio:'',partida:'',mes:'',q:'',scope:'p'}};
+const cv=$('#cv'),ov=$('#ov'),viewer=$('#viewer');
+const NOG='(sin gremio)',NOM='(sin mes)',NOP='(sin partida)';
+const isSeg=()=>S.mod==='seg';
+function pass(m){const f=S.f;
+  if(m.mod!==S.mod)return false;
+  if(isSeg()){
+    if(!f.cats.has(m.cat)||!f.est.has(m.est))return false;
+    if(f.gremio&&(f.gremio===NOG?m.gremio:m.gremio!==f.gremio))return false;
+  }else{
+    if(f.partida&&(f.partida===NOP?m.partida:m.partida!==f.partida))return false;
+    if(f.mes&&(f.mes===NOM?m.mes:m.mes!==f.mes))return false;
+  }
+  if(f.q&&![m.name,m.zona,m.com,m.partida,m.gremio].join(' ').toLowerCase().includes(f.q))return false;
+  return true;}
+const filtActive=()=>isSeg()?(S.f.cats.size<Object.keys(SEGCATS).length||S.f.est.size<Object.keys(ESTS).length||S.f.gremio||S.f.q)
+  :(S.f.partida||S.f.mes||S.f.q);
+function filtText(){const f=S.f,p=[];
+  if(isSeg()){
+    if(f.cats.size<Object.keys(SEGCATS).length)p.push('Tipo: '+[...f.cats].map(k=>CATS[k].n).join(', '));
+    if(f.est.size<Object.keys(ESTS).length)p.push('Estado: '+[...f.est].map(k=>ESTS[k].n).join(', '));
+    if(f.gremio)p.push('Gremio: '+f.gremio);
+  }else{
+    if(f.partida)p.push('Partida: '+f.partida);
+    if(f.mes)p.push('Mes: '+(f.mes===NOM?NOM:fmes(f.mes)));
+  }
+  if(f.q)p.push('Texto: "'+f.q+'"');
+  p.push(f.scope==='all'?'Todos los planos':f.scope.startsWith('f:')?'Carpeta: '+folderPath(f.scope.slice(2)):'Plano actual');
+  return p.join(' · ');}
+function filtChanged(){document.body.classList.toggle('filt',!!filtActive());drawMarks();renderList();updInfo();}
+// Color: en Seguimiento por tipo; en Medición por partida
+function mcolor(m){
+  if(m.mod!=='med')return (CATS[m.cat]||CATS.otr).c;
+  // mismo color para la misma partida en todos los planos e informes
+  const p=(m.partida||'').trim().toLowerCase();let h=0;for(const ch of p)h=(h*31+ch.charCodeAt(0))>>>0;
+  return PCOLORS[h%PCOLORS.length];
+}
+function setMod(mod){
+  S.mod=mod;localStorage.setItem('mod',mod);
+  document.body.classList.toggle('mod-med',mod==='med');document.body.classList.toggle('mod-seg',mod==='seg');
+  document.querySelectorAll('#modSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===mod));
+  clearSess();setMode('ver');document.body.classList.remove('measuring');
+  $('#txtSearch').placeholder=mod==='med'?'Buscar (título, zona, partida…)':'Buscar (título, zona, gremio…)';
+  filtChanged();renderTree();
+}
+$('#modSw').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==S.mod){setMod(b.dataset.m);toast('Modo '+MODS[b.dataset.m]);}};
+
+/* ---------- Planos ---------- */
+const planLabel=p=>p?p.name+(p.rev?' '+p.rev:''):'?';
+async function refreshPlans(selectId){
+  S.plans=(await dbAll('plans')).sort((a,b)=>a.added-b.added);
+  S.folders=await dbAll('folders');
+  const id=selectId||localStorage.getItem('lastPlan');
+  const p=S.plans.find(x=>x.id===id)||S.plans[0];
+  if(p){await openPlan(p.id);}else{S.plan=null;S.pdf=null;S.marks=[];$('#empty').style.display='flex';$('#stage').style.display='none';updInfo();}
+  updCur();renderTree();
+}
+function updCur(){$('#curPlan').textContent=S.plan?planLabel(S.plan):'Planos';$('#btnTree').title=S.plan?(folderPath(S.plan.folderId)||'Sin clasificar')+' / '+planLabel(S.plan):'Planos';}
+
+/* ---------- Árbol de carpetas ---------- */
+const fById=id=>S.folders.find(f=>f.id===id);
+const cmpN=(a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'});
+function folderPath(id){const p=[];let f=fById(id),g=0;while(f&&g++<50){p.unshift(f.name);f=fById(f.parentId);}return p.join(' / ');}
+function descIds(id){const out=[];const walk=x=>S.folders.filter(f=>f.parentId===x).forEach(f=>{out.push(f.id);walk(f.id);});walk(id);return out;}
+function ancestors(id){const out=[];let f=fById(id),g=0;while(f&&g++<50){out.push(f);f=fById(f.parentId);}return out;}
+function allPaths(){return S.folders.map(f=>folderPath(f.id)).sort(cmpN);}
+// Crea (si falta) cada nivel de la ruta "A / B / C" y devuelve el id de la última carpeta (null = Sin clasificar)
+async function ensurePath(path){
+  const parts=String(path||'').split('/').map(s=>s.trim()).filter(Boolean);
+  let parent=null;
+  for(const name of parts){
+    let f=S.folders.find(x=>(x.parentId||null)===parent&&x.name.toLowerCase()===name.toLowerCase());
+    if(!f){f={id:uid(),name,parentId:parent,created:Date.now()};await dbPut('folders',f);S.folders.push(f);}
+    parent=f.id;
+  }
+  return parent;
+}
+// Revisión y grupo a partir del nombre del archivo
+const REV_RE=/(?:^|[^A-Z0-9])(?:REV\.?\s*|R)(\d{1,2})(?![0-9])/i;
+function detectRev(name){const m=name.match(REV_RE);return m?'R'+m[1].padStart(2,'0'):'';}
+function groupKey(p){return (p.group||p.name.replace(REV_RE,'')).toLowerCase().replace(/[\s_\-.]+/g,' ').trim();}
+// Propone ruta obra / planta / instalación a partir del nombre del archivo
+const INST=[[/HVAC[_\- ]?COND|CONDUCT|COND(?![A-Z])|VENTIL/,'Climatización · conductos'],[/HVAC[_\- ]?(TUB|HID)|TUBER|HIDR|CLIM.{0,6}TUB/,'Tubería clima'],
+  [/FONT|PLUMB|SANEA|\bAFS\b|\bACS\b/,'Fontanería'],[/ESQUEM|ESQ[_\- ]|PRINCIP|SCHEM/,'Esquemas de principio'],[/ELEC/,'Electricidad'],[/PCI|INCEND/,'PCI'],[/HVAC|CLIMA/,'Climatización']];
+function suggestPath(fileName){
+  const up=fileName.toUpperCase();
+  const roots=S.folders.filter(f=>!f.parentId).sort((a,b)=>cmpN(a.name,b.name));
+  const root=fById(localStorage.getItem('lastRoot'))||roots[0];
+  const parts=[root?root.name:'Obra'];
+  let m,pl=null;
+  if(m=up.match(/(?:^|[^A-Z0-9])B(\d{1,2})P(\d{2})(?![0-9])/))pl={code:`B${+m[1]}P${m[2]}`,name:`Bloque ${+m[1]} Planta ${m[2]}`};
+  else if(m=up.match(/(?:^|[^A-Z0-9])S(\d{1,2})(?![0-9])/)){const n=String(+m[1]).padStart(2,'0');pl={code:'S'+n,name:'Sótano '+(+m[1])};}
+  else if(m=up.match(/(?:^|[^A-Z0-9])P(\d{2})(?![0-9])/))pl={code:'P'+m[1],name:'Planta '+m[1]};
+  else if(/(?:^|[^A-Z0-9])SM(?![A-Z0-9])/.test(up))pl={code:'SM',name:'Sala de máquinas'};
+  else if(/CUBIERTA|(?:^|[^A-Z0-9])CUB(?![A-Z])/.test(up))pl={code:'CUB',name:'Cubierta'};
+  const childOf=(parentName,parentId)=>S.folders.filter(f=>f.parentId===parentId);
+  let parentId=root?root.id:undefined;
+  if(pl){
+    const ex=parentId?childOf(null,parentId).find(f=>f.name.toUpperCase().startsWith(pl.code)):null;
+    parts.push(ex?ex.name:`${pl.code} · ${pl.name}`);parentId=ex?ex.id:undefined;
+  }
+  const inst=INST.find(([re])=>re.test(up));
+  if(inst){const ex=parentId?childOf(null,parentId).find(f=>f.name.toLowerCase()===inst[1].toLowerCase()):null;parts.push(ex?ex.name:inst[1]);}
+  return parts.join(' / ');
+}
+// Diálogo de clasificación (al cargar) y de edición de un plano
+let DP=null;
+function openPlanDlg(o){
+  DP=o;
+  $('#dpTitle').textContent=o.file?'Clasificar plano nuevo':'Editar plano';
+  $('#dpFile').textContent=o.file?`Archivo: ${o.file.name} (${(o.file.size/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})} MB)`:'';
+  $('#dpName').value=o.name;$('#dpRev').value=o.rev;$('#dpPath').value=o.path;$('#dpVig').checked=o.vigente;
+  $('#dlPaths').innerHTML=allPaths().map(p=>`<option value="${esc(p)}">`).join('');
+  updRevsHint();$('#dlgPlan').showModal();
+}
+function updRevsHint(){
+  if(!DP)return;
+  const key=groupKey({name:$('#dpName').value});
+  const others=S.plans.filter(p=>p.id!==DP.id&&groupKey(p)===key);
+  $('#dpRevs').textContent=others.length?'Otras revisiones de este plano: '+others.map(p=>(p.rev||'(sin rev.)')+(p.vigente?' ★':'')+' en '+(folderPath(p.folderId)||'Sin clasificar')).join(' · '):'';
+}
+$('#dpName').oninput=updRevsHint;
+$('#dpCancel').onclick=$('#dpX').onclick=()=>{DP=null;$('#dlgPlan').close();};
+$('#dpSave').onclick=async()=>{
+  const name=$('#dpName').value.trim();if(!name){alert('Pon un nombre al plano.');return;}
+  const rev=$('#dpRev').value.trim().toUpperCase();
+  const folderId=await ensurePath($('#dpPath').value);
+  const p=DP.file?{id:uid(),added:Date.now(),blob:DP.file}:await dbGet('plans',DP.id);
+  Object.assign(p,{name,rev,folderId,group:''});p.group=groupKey(p);
+  const vig=$('#dpVig').checked;p.vigente=vig;
+  if(vig)for(const o of S.plans.filter(o=>o.id!==p.id&&groupKey(o)===p.group&&o.vigente)){const full=await dbGet('plans',o.id);full.vigente=false;await dbPut('plans',full);}
+  await dbPut('plans',p);
+  const root=ancestors(folderId).pop();if(root)localStorage.setItem('lastRoot',root.id);
+  if(folderId)openTreeTo(folderId);
+  const isNew=!!DP.file;DP=null;$('#dlgPlan').close();
+  toast(isNew?'Plano cargado':'Plano actualizado');
+  await refreshPlans(isNew||S.plan?.id===p.id?p.id:S.plan?.id);
+};
+async function addPlanFile(file){
+  if(!file)return;
+  S.folders=await dbAll('folders');
+  const base=file.name.replace(/\.pdf$/i,''),rev=detectRev(base);
+  const key=groupKey({name:base});
+  const prev=S.plans.filter(p=>groupKey(p)===key);
+  // si ya hay revisiones de este plano, se propone la misma carpeta
+  // "Cargar plano aquí" desde una carpeta manda; si no, misma carpeta que sus otras revisiones; si no, la propuesta por el nombre
+  const path=S.loadInto?folderPath(S.loadInto):prev.length?folderPath(prev[prev.length-1].folderId):suggestPath(base);
+  S.loadInto=null;
+  openPlanDlg({file,name:base.replace(REV_RE,'').replace(/[\s_\-.]+$/,''),rev,path,vigente:true});
+}
+function editPlan(id){
+  const p=S.plans.find(x=>x.id===id);if(!p)return;
+  openPlanDlg({id,name:p.name,rev:p.rev||'',path:folderPath(p.folderId),vigente:!!p.vigente});
+}
+async function setVigente(id){
+  const p=await dbGet('plans',id);const k=groupKey(p);
+  for(const o of S.plans.filter(o=>groupKey(o)===k)){const full=await dbGet('plans',o.id);full.vigente=o.id===id;await dbPut('plans',full);}
+  toast('Revisión vigente: '+planLabel(p));await refreshPlans(S.plan?.id);
+}
+async function delPlan(id){
+  const p=S.plans.find(x=>x.id===id);if(!p)return;
+  const ms=(await allMarks()).filter(m=>m.planId===id);
+  if(!confirm(`¿Eliminar el plano "${planLabel(p)}" y sus ${ms.length} marca(s) con fotos? No se puede deshacer (salvo que tengas copia de seguridad).`))return;
+  for(const m of ms)await dbDel('marks',m.id);await dbDel('plans',id);
+  if(S.plan?.id===id){localStorage.removeItem('lastPlan');S.plan=null;}
+  await refreshPlans(S.plan?.id);renderList();
+}
+// Carpetas: crear, renombrar, mover, eliminar (solo vacías)
+async function newFolder(parentId){
+  const n=prompt(parentId?`Nueva subcarpeta dentro de "${folderPath(parentId)}":`:'Nombre de la carpeta (p. ej. la obra):');
+  if(!n||!n.trim())return;
+  const f={id:uid(),name:n.trim(),parentId:parentId||null,created:Date.now()};await dbPut('folders',f);S.folders.push(f);
+  if(parentId)openTreeTo(parentId);renderTree();
+}
+async function renameFolder(id){const f=fById(id);const n=prompt('Nuevo nombre:',f.name);if(!n||!n.trim())return;f.name=n.trim();await dbPut('folders',f);renderTree();updCur();}
+async function moveFolder(id){
+  const f=fById(id),bad=new Set([id,...descIds(id)]);
+  const opts=S.folders.filter(x=>!bad.has(x.id)).map(x=>({id:x.id,p:folderPath(x.id)})).sort((a,b)=>cmpN(a.p,b.p));
+  actMenu(`Mover "${f.name}" a…`,[{t:'(nivel superior)',fn:()=>doMove(null)},...opts.map(o=>({t:o.p,fn:()=>doMove(o.id)}))]);
+  async function doMove(pid){f.parentId=pid;await dbPut('folders',f);if(pid)openTreeTo(pid);renderTree();updCur();}
+}
+async function delFolder(id){
+  if(S.folders.some(f=>f.parentId===id)||S.plans.some(p=>p.folderId===id)){alert('La carpeta no está vacía. Mueve o elimina antes sus planos y subcarpetas.');return;}
+  if(!confirm(`¿Eliminar la carpeta "${fById(id).name}"?`))return;
+  await dbDel('folders',id);S.folders=S.folders.filter(f=>f.id!==id);renderTree();
+}
+function actMenu(title,items){
+  $('#daTitle').textContent=title;const L=$('#daList');L.innerHTML='';
+  items.forEach(it=>{const b=document.createElement('button');b.textContent=it.t;if(it.dan)b.className='dan';b.onclick=()=>{$('#dlgAct').close();it.fn();};L.appendChild(b);});
+  $('#dlgAct').showModal();
+}
+const treeOpen=new Set(JSON.parse(localStorage.getItem('treeOpen')||'[]'));
+const saveOpen=()=>localStorage.setItem('treeOpen',JSON.stringify([...treeOpen]));
+function openTreeTo(fid){[fid,...ancestors(fid).map(f=>f.id)].forEach(i=>treeOpen.add(i));saveOpen();}
+let markCount={};
+async function renderTree(){
+  if(!db)return;
+  markCount={};(await allMarks()).forEach(m=>{if(m.mod===S.mod)markCount[m.planId]=(markCount[m.planId]||0)+1;});
+  const L=$('#tList'),q=$('#tSearch').value.trim().toLowerCase();L.innerHTML='';
+  const planRow=(p,depth,old,showPath)=>{
+    const d=document.createElement('div');d.className='tn'+(S.plan?.id===p.id?' cur':'')+(old?' old':'');d.style.paddingLeft=(8+depth*16)+'px';
+    d.innerHTML=`<span>${old?'↳':'📄'}</span><span class="nm">${esc(p.name)}${showPath?`<span class="pth">${esc(folderPath(p.folderId)||'Sin clasificar')}</span>`:''}</span>
+      ${p.rev?`<span class="rv">${esc(p.rev)}</span>`:''}${p.vigente?'<span class="vg" title="Vigente">★</span>':''}
+      ${markCount[p.id]?`<span class="ct" title="Marcas del modo actual">${markCount[p.id]}</span>`:''}<button class="more">⋯</button>`;
+    d.onclick=e=>{if(e.target.closest('.more'))return;openPlan(p.id).then(()=>{updCur();renderTree();renderList();if(window.innerWidth<700)$('#tree').classList.remove('open');});};
+    d.querySelector('.more').onclick=()=>actMenu(planLabel(p),[
+      {t:'📂 Abrir',fn:()=>d.click()},
+      {t:'✏️ Editar (nombre, revisión, carpeta)',fn:()=>editPlan(p.id)},
+      ...(p.vigente?[]:[{t:'★ Marcar como revisión vigente',fn:()=>setVigente(p.id)}]),
+      {t:'🗑 Eliminar plano y sus marcas',dan:true,fn:()=>delPlan(p.id)}]);
+    L.appendChild(d);
+  };
+  if(q){
+    const hits=S.plans.filter(p=>(planLabel(p)+' '+folderPath(p.folderId)).toLowerCase().includes(q)).sort((a,b)=>cmpN(planLabel(a),planLabel(b)));
+    hits.forEach(p=>planRow(p,0,false,true));
+    if(!hits.length)L.innerHTML='<p class="meta" style="padding:12px">Ningún plano coincide.</p>';
+    return;
+  }
+  const plansIn=fid=>{
+    const ps=S.plans.filter(p=>(p.folderId||null)===fid);const groups={};
+    ps.forEach(p=>(groups[groupKey(p)]??=[]).push(p));
+    return Object.values(groups).map(g=>{g.sort((a,b)=>cmpN(b.rev||'',a.rev||''));const main=g.find(p=>p.vigente)||g[0];return{main,old:g.filter(p=>p!==main)};})
+      .sort((a,b)=>cmpN(a.main.name,b.main.name));
+  };
+  const countAll=fid=>S.plans.filter(p=>p.folderId===fid).length+S.folders.filter(f=>f.parentId===fid).reduce((a,f)=>a+countAll(f.id),0);
+  const folderRow=(f,depth)=>{
+    const open=treeOpen.has(f.id);
+    const d=document.createElement('div');d.className='tn fo';d.style.paddingLeft=(8+depth*16)+'px';
+    d.innerHTML=`<span>${open?'▾':'▸'} 📁</span><span class="nm">${esc(f.name)}</span><span class="meta">${countAll(f.id)}</span><button class="more">⋯</button>`;
+    d.onclick=e=>{if(e.target.closest('.more'))return;open?treeOpen.delete(f.id):treeOpen.add(f.id);saveOpen();renderTree();};
+    d.querySelector('.more').onclick=()=>actMenu(f.name,[
+      {t:'📄 Cargar plano aquí',fn:()=>{S.loadInto=f.id;$('#filePlan').click();}},
+      {t:'📁 Nueva subcarpeta',fn:()=>newFolder(f.id)},
+      {t:'✏️ Renombrar',fn:()=>renameFolder(f.id)},
+      {t:'↔️ Mover a…',fn:()=>moveFolder(f.id)},
+      {t:'🗑 Eliminar carpeta (solo si está vacía)',dan:true,fn:()=>delFolder(f.id)}]);
+    L.appendChild(d);
+    if(open){
+      S.folders.filter(x=>x.parentId===f.id).sort((a,b)=>cmpN(a.name,b.name)).forEach(x=>folderRow(x,depth+1));
+      plansIn(f.id).forEach(g=>{planRow(g.main,depth+1,false);g.old.forEach(o=>planRow(o,depth+2,true));});
+    }
+  };
+  S.folders.filter(f=>!f.parentId).sort((a,b)=>cmpN(a.name,b.name)).forEach(f=>folderRow(f,0));
+  const loose=plansIn(null);
+  if(loose.length){const h=document.createElement('div');h.className='tn fo';h.innerHTML='<span>📥</span><span class="nm">Sin clasificar</span>';L.appendChild(h);
+    loose.forEach(g=>{planRow(g.main,1,false);g.old.forEach(o=>planRow(o,2,true));});}
+  if(!S.folders.length&&!S.plans.length)L.innerHTML='<p class="meta" style="padding:12px">Sin planos. Pulsa «+ Cargar plano».</p>';
+}
+async function loadPdf(p){return pdfjsLib.getDocument({data:await p.blob.arrayBuffer()}).promise;}
+async function openPlan(id){
+  const p=await dbGet('plans',id);if(!p)return;
+  if(!window.pdfjsLib){alert('No se ha podido cargar el visor de PDF (necesita conexión la primera vez).');return;}
+  S.plan=p;localStorage.setItem('lastPlan',id);updCur();
+  S.pdf=await loadPdf(p);
+  S.page=Math.min(+(localStorage.getItem('page_'+id)||1),S.pdf.numPages);
+  S.marks=await dbByPlan(id);
+  $('#empty').style.display='none';$('#stage').style.display='inline-block';
+  await fit();
+}
+
+/* ---------- Visor ---------- */
+let rTask=null;
+async function render(){
+  if(!S.pdf)return;
+  const page=await S.pdf.getPage(S.page);
+  const vp=page.getViewport({scale:S.scale});
+  const v1=page.getViewport({scale:1});S.pw=v1.width;S.ph=v1.height;
+  let dpr=Math.min(window.devicePixelRatio||1,2);
+  dpr=Math.min(dpr,Math.sqrt(16e6/(vp.width*vp.height)));
+  cv.width=Math.floor(vp.width*dpr);cv.height=Math.floor(vp.height*dpr);
+  cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
+  if(rTask)rTask.cancel();
+  rTask=page.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:[dpr,0,0,dpr,0,0]});
+  drawMarks();updInfo();
+  try{await rTask.promise;}catch(e){if(e&&e.name!=='RenderingCancelledException')console.error(e);}
+}
+async function fit(){
+  if(!S.pdf)return;
+  const page=await S.pdf.getPage(S.page);
+  S.scale=Math.max(.1,(viewer.clientWidth-20)/page.getViewport({scale:1}).width);
+  await render();
+}
+const MAXS=12,MINS=.1;
+// Zoom manteniendo fijo el punto de pantalla (sx,sy); sin punto, el centro de la vista
+async function zoomAt(f,sx,sy){
+  if(!S.pdf)return;
+  const vr=viewer.getBoundingClientRect();
+  if(sx==null){sx=vr.left+viewer.clientWidth/2;sy=vr.top+viewer.clientHeight/2;}
+  const cr=cv.getBoundingClientRect();
+  const fx=(sx-cr.left)/cr.width,fy=(sy-cr.top)/cr.height;
+  S.scale=Math.min(MAXS,Math.max(MINS,S.scale*f));
+  await render();
+  viewer.scrollLeft=stage.offsetLeft+fx*cv.clientWidth-(sx-vr.left);
+  viewer.scrollTop=stage.offsetTop+fy*cv.clientHeight-(sy-vr.top);
+}
+const zoom=f=>zoomAt(f);
+
+/* ---------- Gestos: pellizco, dos dedos, doble toque, Ctrl+rueda ---------- */
+const stage=$('#stage');
+let PZ=null;
+const tdist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+const tmid=(a,b)=>({x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2});
+// Dedos: con el modo Pencil activo, 1 dedo mueve el plano y 2 dedos hacen zoom; el lápiz es el que marca.
+// Mientras el lápiz está apoyado se ignoran los demás contactos (rechazo de la palma).
+const fingers=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
+let PAN=null;
+viewer.addEventListener('touchstart',e=>{
+  if(S.penDown){e.preventDefault();return;}
+  const f=fingers(e);
+  if(f.length>=2&&S.pdf){
+    e.preventDefault();PAN=null;
+    S.multi=true;S.tap=null;if(S.drag){S.drag=null;}if(S.sk.cur&&S.sk.cur.touch){S.sk.cur=null;}redraw();
+    const [a,b]=f,m=tmid(a,b),sr=stage.getBoundingClientRect();
+    PZ={d0:tdist(a,b),m0:m,L0:sr.left,T0:sr.top,W0:sr.width,H0:sr.height,k:1,m};
+  }else if(f.length===1&&S.pencil&&S.mode!=='ver'&&S.pdf){
+    e.preventDefault();
+    PAN={x:f[0].clientX,y:f[0].clientY,sl:viewer.scrollLeft,st:viewer.scrollTop};
+  }
+},{passive:false});
+viewer.addEventListener('touchmove',e=>{
+  if(S.penDown){e.preventDefault();return;}
+  const f=fingers(e);
+  if(PZ&&f.length>=2){
+    e.preventDefault();
+    const [a,b]=f,m=tmid(a,b);
+    let k=tdist(a,b)/PZ.d0;k=Math.min(MAXS/S.scale,Math.max(MINS/S.scale,k));
+    PZ.k=k;PZ.m=m;
+    const ux=PZ.m0.x-PZ.L0,uy=PZ.m0.y-PZ.T0; // punto del plano que estaba bajo los dedos
+    stage.style.transform=`translate(${(m.x-PZ.L0)-ux*k}px,${(m.y-PZ.T0)-uy*k}px) scale(${k})`;
+  }else if(PAN&&f.length===1){
+    e.preventDefault();
+    viewer.scrollLeft=PAN.sl-(f[0].clientX-PAN.x);viewer.scrollTop=PAN.st-(f[0].clientY-PAN.y);
+  }
+},{passive:false});
+async function endPinch(){
+  const z=PZ;PZ=null;if(!z)return;
+  const fx=(z.m0.x-z.L0)/z.W0,fy=(z.m0.y-z.T0)/z.H0;
+  const vr=viewer.getBoundingClientRect();
+  stage.style.transform='';
+  if(Math.abs(z.k-1)>.02){S.scale*=z.k;await render();}
+  viewer.scrollLeft=stage.offsetLeft+fx*cv.clientWidth-(z.m.x-vr.left);
+  viewer.scrollTop=stage.offsetTop+fy*cv.clientHeight-(z.m.y-vr.top);
+}
+let lastTap=null;
+viewer.addEventListener('touchend',e=>{
+  const f=fingers(e);
+  if(PZ&&f.length<2)endPinch();
+  if(!f.length)PAN=null;
+  if(e.touches.length===0){
+    if(S.multi){setTimeout(()=>S.multi=false,80);lastTap=null;return;}
+    // doble toque con el dedo en modo Ver: acerca ×2 en ese punto
+    const t=e.changedTouches[0];
+    if(t&&t.touchType!=='stylus'&&S.mode==='ver'&&!e.target.closest('.mk')){
+      const now=Date.now();
+      if(lastTap&&now-lastTap.t<320&&Math.hypot(t.clientX-lastTap.x,t.clientY-lastTap.y)<30){e.preventDefault();zoomAt(2,t.clientX,t.clientY);lastTap=null;}
+      else lastTap={t:now,x:t.clientX,y:t.clientY};
+    }
+  }
+},{passive:false});
+viewer.addEventListener('touchcancel',()=>{if(PZ){stage.style.transform='';PZ=null;}PAN=null;S.multi=false;});
+
+// iPhone: evita el zoom de toda la página
+document.addEventListener('gesturestart',e=>e.preventDefault());
+// PC: Ctrl + rueda (o pellizco en el touchpad) acerca en el punto del ratón
+let wz=null;
+viewer.addEventListener('wheel',e=>{
+  if(!e.ctrlKey||!S.pdf)return;
+  e.preventDefault();
+  const f=Math.exp(-e.deltaY*0.0025);
+  if(!wz)wz={k:1,x:e.clientX,y:e.clientY,L0:stage.getBoundingClientRect().left,T0:stage.getBoundingClientRect().top};
+  wz.k=Math.min(MAXS/S.scale,Math.max(MINS/S.scale,wz.k*f));wz.x=e.clientX;wz.y=e.clientY;
+  const ux=wz.x-wz.L0,uy=wz.y-wz.T0;
+  stage.style.transform=`translate(${ux-ux*wz.k}px,${uy-uy*wz.k}px) scale(${wz.k})`;
+  clearTimeout(wz.h);
+  wz.h=setTimeout(async()=>{const z=wz;wz=null;stage.style.transform='';if(Math.abs(z.k-1)>.02)await zoomAt(z.k,z.x,z.y);},180);
+},{passive:false});
+async function goPage(n){
+  if(!S.pdf)return;n=Math.max(1,Math.min(S.pdf.numPages,n));
+  if(n===S.page)return;if(hasSess()&&!confirm('Hay una medición sin terminar en esta página. ¿Descartarla?'))return;clearSess();if(S.mode!=='ver')setMode('ver');document.body.classList.remove('measuring');S.page=n;localStorage.setItem('page_'+S.plan.id,n);await render();
+}
+function updInfo(){
+  $('#pInfo').textContent=S.pdf?`${S.page}/${S.pdf.numPages}`:'–';
+  const cal=curCal(),ci=$('#calInfo');
+  ci.classList.toggle('ok',!!cal);
+  ci.textContent=!S.pdf?'Sin calibrar':cal?`📐 ≈1:${Math.round(cal.mpp/PT_M)}`:'📐 Sin calibrar';
+  const v=S.marks.filter(pass).length,tot=S.marks.filter(m=>m.mod===S.mod).length;
+  $('#nMarks').textContent=filtActive()?`${v}/${tot}`:tot;
+}
+
+/* ---------- Marcas sobre el plano ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+/* ---------- Calibración y medición ---------- */
+const curCal=()=>S.plan?.cal?.[S.page]||null;
+const segPt=(a,b)=>Math.hypot((b.x-a.x)*S.pw,(b.y-a.y)*S.ph);
+function measValue(t,pts,mpp){
+  if(t==='lin'){let L=0;for(let i=1;i<pts.length;i++)L+=segPt(pts[i-1],pts[i]);return L*mpp;}
+  let A=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}
+  return Math.abs(A)/2*mpp*mpp;
+}
+/* ---------- Sesiones de medición: 📏 medir por puntos · 🖍 rotulador · 🔢 contar ---------- */
+const TOOLS=['medir','rot','cnt'];
+const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.cnt.length>0;
+function clearSess(){S.meas.pts=[];S.sk.strokes=[];S.sk.cur=null;S.cnt=[];S.tool=null;}
+const polyLenPt=s=>{let L=0;for(let i=1;i<s.length;i++)L+=segPt(s[i-1],s[i]);return L;};
+const polyAreaPt=s=>{let A=0;for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}return Math.abs(A)/2;};
+function rotValue(t,strokes,mpp){
+  return t==='lin'?strokes.reduce((a,s)=>a+polyLenPt(s),0)*mpp:strokes.reduce((a,s)=>a+polyAreaPt(s),0)*mpp*mpp;
+}
+// Simplifica el trazo a mano (Douglas-Peucker): quita el temblor del pulso para no inflar la longitud
+function simplify(pts,epsPt){
+  if(pts.length<3)return pts;
+  const P=pts.map(p=>({x:p.x*S.pw,y:p.y*S.ph}));
+  const dseg=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;let t=l2?((p.x-a.x)*dx+(p.y-a.y)*dy)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);};
+  const keep=new Array(P.length).fill(false);keep[0]=keep[P.length-1]=true;
+  const st=[[0,P.length-1]];
+  while(st.length){const[a,b]=st.pop();let md=0,mi=-1;for(let i=a+1;i<b;i++){const d=dseg(P[i],P[a],P[b]);if(d>md){md=d;mi=i;}}
+    if(md>epsPt){keep[mi]=true;st.push([a,mi],[mi,b]);}}
+  return pts.filter((p,i)=>keep[i]);
+}
+function updMeas(){
+  const tool=S.tool,cal=curCal();
+  $('#mType').style.display=tool==='cnt'?'none':'';
+  const tb=$('#mType').querySelectorAll('button');
+  tb[0].textContent=tool==='rot'?'🖍 Trazado (ml)':'Longitud';tb[1].textContent=tool==='rot'?'🖍 Área (m²)':'Área';
+  const t=tool==='rot'?S.sk.t:S.meas.t;tb.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  let txt='–';
+  if(tool==='medir'){const pts=S.meas.pts,ok=t==='lin'?pts.length>=2:pts.length>=3;
+    txt=ok&&cal?`${fnum(measValue(t,pts,cal.mpp))} ${t==='lin'?'ml':'m²'}`:(t==='lin'?'Toca 2+ puntos':'Toca 3+ puntos');}
+  else if(tool==='rot'){const n=S.sk.strokes.length;
+    txt=!n?(t==='lin'?'Repasa el trazado':'Rodea la zona'):cal?`${fnum(rotValue(t,S.sk.strokes,cal.mpp))} ${t==='lin'?'ml':'m²'} · ${n} trazo${n>1?'s':''}`:'Sin calibrar';}
+  else if(tool==='cnt'){txt=S.cnt.length?`${S.cnt.length} ud`:'Toca cada elemento';}
+  $('#mVal').textContent=txt;
+}
+function finishMeas(){
+  const tool=S.tool,cal=curCal();let geo=null;
+  if(tool==='medir'){const {t,pts}=S.meas;
+    if(pts.length<(t==='lin'?2:3)){toast(t==='lin'?'Necesitas al menos 2 puntos':'Necesitas al menos 3 puntos');return;}
+    const v=Math.round(measValue(t,pts,cal.mpp)*100)/100;
+    geo={x:pts[0].x,y:pts[0].y,pts:pts.map(p=>({x:p.x,y:p.y})),geom:t,medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}
+  else if(tool==='rot'){const {t,strokes}=S.sk;
+    if(!strokes.length){toast('Aún no hay ningún trazo');return;}
+    const v=Math.round(rotValue(t,strokes,cal.mpp)*100)/100;
+    geo={x:strokes[0][0].x,y:strokes[0][0].y,strokes:strokes.map(s=>s.map(p=>({x:p.x,y:p.y}))),geom:t==='lin'?'stroke':'lasso',medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}
+  else if(tool==='cnt'){if(!S.cnt.length){toast('Aún no has contado nada');return;}
+    const n=S.cnt.length;geo={x:S.cnt[0].x,y:S.cnt[0].y,cpts:S.cnt.map(p=>({x:p.x,y:p.y})),geom:'cnt',medido:n,cant:n,ud:'ud'};}
+  if(!geo)return;
+  geo.cat='med';clearSess();setMode('ver');newMark(geo);
+}
+async function doCal(){
+  const [a,b]=S.calPts;const dpt=segPt(a,b);
+  const s=prompt('Distancia REAL entre los dos puntos, en metros (p. ej. 7,20).\n\nO escribe la escala del PDF, p. ej. 1:100 (solo si el PDF está a escala exacta).','');
+  S.calPts=[];
+  if(s==null){setMode('ver');return;}
+  let mpp,how;const e=s.match(/^\s*1\s*:\s*(\d+(?:[.,]\d+)?)\s*$/);
+  if(e){mpp=PT_M*parseNum(e[1]);how='Escala '+s.trim();}
+  else{const d=parseNum(s);if(!d||d<=0||Number.isNaN(d)){alert('Valor no válido.');setMode('ver');return;}
+    if(dpt<1){alert('Los dos puntos están demasiado juntos.');setMode('ver');return;}
+    mpp=d/dpt;how=`Cota conocida: ${fnum(d)} m`;}
+  S.plan.cal={...(S.plan.cal||{}),[S.page]:{mpp,how,date:Date.now()}};
+  await dbPut('plans',S.plan);
+  setMode('ver');updInfo();
+  toast(`Calibrado (${how}) ≈ 1:${Math.round(mpp/PT_M)}`);
+}
+function startCal(){
+  if(!S.plan){toast('Carga primero un plano');return;}
+  const c=curCal();
+  if(c&&!confirm(`Esta página ya está calibrada (${c.how}, ≈1:${Math.round(c.mpp/PT_M)}).\n¿Volver a calibrar?`))return;
+  setMode('cal');
+}
+
+function drawMarks(){
+  const W=parseFloat(cv.style.width)||0,H=parseFloat(cv.style.height)||0;
+  ov.setAttribute('width',W);ov.setAttribute('height',H);ov.innerHTML='';
+  const ptsAttr=pts=>pts.map(p=>`${p.x*W},${p.y*H}`).join(' ');
+  for(const m of S.marks){
+    if(m.page!==S.page||!pass(m))continue;
+    const c=mcolor(m),res=m.mod==='seg'&&m.est==='res',g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
+    if(m.strokes)m.strokes.forEach(s=>g.appendChild(el(m.geom==='lasso'?'polygon':'polyline',{points:ptsAttr(s),fill:m.geom==='lasso'?c:'none','fill-opacity':.25,stroke:c,'stroke-opacity':.55,'stroke-width':m.geom==='lasso'?3:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
+    else if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:c,'fill-opacity':.35,stroke:c,'stroke-width':2.5})));
+    else if(m.pts)g.appendChild(el(m.geom==='area'?'polygon':'polyline',{points:ptsAttr(m.pts),fill:m.geom==='area'?c:'none','fill-opacity':.15,stroke:c,'stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    else if(m.w)g.appendChild(el('rect',{x:m.x*W,y:m.y*H,width:m.w*W,height:m.h*H,fill:c,'fill-opacity':.12,stroke:c,'stroke-width':2.5,'stroke-dasharray':'8 4'}));
+    const cx=m.x*W,cy=m.y*H;
+    const L=lbl(m),r=L.length>2?16:13;
+    g.appendChild(el('circle',{cx,cy,r,fill:c,stroke:'#fff','stroke-width':2}));
+    const t=el('text',{x:cx,y:cy+4.5,'text-anchor':'middle','font-size':L.length>2?11:13,'font-weight':700,fill:'#fff'});t.textContent=L;g.appendChild(t);
+    if(res){const k=el('text',{x:cx+12,y:cy-8,'font-size':14,'font-weight':900,fill:'#16a34a'});k.textContent='✓';g.appendChild(k);}
+    else if(m.photos&&m.photos.length)g.appendChild(el('circle',{cx:cx+11,cy:cy-11,r:5,fill:'#facc15',stroke:'#000','stroke-width':1}));
+    g.addEventListener('click',ev=>{ev.stopPropagation();openMark(m);});
+    ov.appendChild(g);
+  }
+  const VI='#7c3aed';
+  if(S.tool==='medir'&&S.meas.pts.length){const P=S.meas.pts,area=S.meas.t==='area';
+    ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(P),fill:area?VI:'none','fill-opacity':.15,stroke:VI,'stroke-width':3,'stroke-dasharray':'6 3'}));
+    P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:5,fill:VI,stroke:'#fff','stroke-width':1.5})));}
+  if(S.tool==='rot'){const area=S.sk.t==='area';
+    [...S.sk.strokes,...(S.sk.cur?[S.sk.cur.pts]:[])].forEach(s=>ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(s),fill:area?VI:'none','fill-opacity':.2,stroke:VI,'stroke-opacity':.55,'stroke-width':area?3:10,'stroke-linejoin':'round','stroke-linecap':'round'})));}
+  if(S.tool==='cnt')S.cnt.forEach((p,i)=>{ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:11,fill:VI,'fill-opacity':.35,stroke:VI,'stroke-width':2.5}));
+    const t=el('text',{x:p.x*W,y:p.y*H+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#3b0764'});t.textContent=i+1;ov.appendChild(t);});
+  if(S.mode==='cal'&&S.calPts.length){const P=S.calPts;
+    if(P.length===2)ov.appendChild(el('line',{x1:P[0].x*W,y1:P[0].y*H,x2:P[1].x*W,y2:P[1].y*H,stroke:'#0891b2','stroke-width':3}));
+    P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:6,fill:'#0891b2',stroke:'#fff','stroke-width':2})));}
+  if(S.drag){const d=S.drag;ov.appendChild(el('rect',{x:Math.min(d.x0,d.x1)*W,y:Math.min(d.y0,d.y1)*H,width:Math.abs(d.x1-d.x0)*W,height:Math.abs(d.y1-d.y0)*H,fill:'#1e3a8a','fill-opacity':.1,stroke:'#1e3a8a','stroke-width':2}));}
+}
+function relPt(e){const r=ov.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};}
+// Lápiz (Apple Pencil, S Pen…): la primera vez que se usa se activa el modo Pencil
+function penAccept(e){
+  if(e.pointerType==='pen'){
+    if(!S.pencil){S.pencil=true;localStorage.setItem('pencil','1');toast('✏️ Modo Pencil activado: el lápiz marca y los dedos mueven el plano');setMode(S.mode);}
+    return true;
+  }
+  return !(e.pointerType==='touch'&&S.pencil);
+}
+const capt=e=>{try{ov.setPointerCapture(e.pointerId);}catch{}};
+let rafId=0;const redraw=()=>{if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;drawMarks();});};
+// Punto, medir, contar y calibrar actúan al LEVANTAR (toque corto, sin moverse y sin segundo dedo):
+// así, poner dos dedos para hacer zoom o desplazarse no deja marcas por error.
+ov.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='pen')S.penDown=true;
+  if(S.mode==='ver'||e.target.closest('.mk'))return;
+  if(!penAccept(e)||S.multi)return;
+  e.preventDefault();const p=relPt(e);
+  if(S.mode==='zona'){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
+  if(S.mode==='rot'){S.sk.cur={id:e.pointerId,pts:[p],touch:e.pointerType==='touch',sx:e.clientX,sy:e.clientY};capt(e);redraw();return;}
+  S.tap={id:e.pointerId,x:e.clientX,y:e.clientY,p};
+});
+ov.addEventListener('pointermove',e=>{
+  if(S.tap&&S.tap.id===e.pointerId&&Math.hypot(e.clientX-S.tap.x,e.clientY-S.tap.y)>(e.pointerType==='pen'?8:12))S.tap=null;
+  const c=S.sk.cur;
+  if(c&&c.id===e.pointerId){
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of (evs.length?evs:[e])){if(Math.hypot(ev.clientX-c.sx,ev.clientY-c.sy)>=1.5){c.pts.push(relPt(ev));c.sx=ev.clientX;c.sy=ev.clientY;}}
+    redraw();return;
+  }
+  if(!S.drag||S.drag.id!==e.pointerId)return;const p=relPt(e);S.drag.x1=p.x;S.drag.y1=p.y;redraw();});
+ov.addEventListener('pointercancel',e=>{if(e.pointerType==='pen')S.penDown=false;S.tap=null;S.drag=null;S.sk.cur=null;redraw();});
+ov.addEventListener('pointerup',e=>{
+  if(e.pointerType==='pen')S.penDown=false;
+  const c=S.sk.cur;
+  if(c&&c.id===e.pointerId){
+    S.sk.cur=null;
+    if(!S.multi){
+      // tolerancia: 2,5 px de pantalla, pasada a unidades del PDF
+      const s=simplify(c.pts,2.5/S.scale);
+      if(s.length>=2&&polyLenPt(s)*S.scale>=6){S.sk.strokes.push(S.sk.t==='area'&&s.length<3?c.pts:s);}
+    }
+    updMeas();redraw();return;
+  }
+  const t=S.tap;S.tap=null;
+  if(t&&t.id===e.pointerId&&!S.multi){const p=t.p;
+    if(S.mode==='punto'){newMark({x:p.x,y:p.y});return;}
+    if(S.mode==='medir'){S.meas.pts.push(p);updMeas();redraw();return;}
+    if(S.mode==='cnt'){S.cnt.push(p);updMeas();redraw();return;}
+    if(S.mode==='cal'){if(S.calPts.length>=2)return;S.calPts.push(p);redraw();if(S.calPts.length===2)setTimeout(doCal,80);return;}
+  }
+  const d=S.drag;if(!d)return;S.drag=null;
+  if(S.multi){redraw();return;}
+  const x=Math.min(d.x0,d.x1),y=Math.min(d.y0,d.y1),w=Math.abs(d.x1-d.x0),h=Math.abs(d.y1-d.y0);
+  if(w<.005&&h<.005){redraw();toast('Arrastra para dibujar la zona');return;}
+  newMark({x,y,w,h});
+});
+function setMode(m){
+  if(['medir','cal','rot','cnt'].includes(m)&&isSeg())m='ver';
+  if((m==='medir'||m==='rot')&&!curCal()){toast('Primero calibra esta página: toca 2 puntos de una cota conocida');m='cal';}
+  // cambiar de herramienta con una medición a medias: se pregunta antes de descartarla
+  const discard=hasSess()&&m!=='ver'&&m!==S.tool;
+  if(discard&&!confirm('Hay una medición sin terminar. ¿Descartarla?'))return;
+  if(discard||(m!=='ver'&&!TOOLS.includes(m)))clearSess();
+  if(TOOLS.includes(m))S.tool=m;
+  if(m!=='cal')S.calPts=[];
+  // pasar a ✋ Ver no borra la medición en curso
+  S.mode=m;document.body.classList.toggle('edit',m!=='ver');
+  document.body.classList.toggle('drawing',[...TOOLS,'cal'].includes(m));
+  document.body.classList.toggle('measuring',!!S.tool);
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  const nav=S.pencil?'dedos: mover y zoom':'2 dedos: mover y zoom';
+  $('#hint').textContent=({punto:'Toca el plano donde quieras dejar la marca',zona:'Arrastra para marcar la zona',
+    medir:'Toca los puntos del recorrido',rot:S.sk.t==='lin'?'Repasa el conducto o la tubería: cada trazo suma':'Rodea la superficie a sombrear: cada contorno suma',
+    cnt:'Toca cada equipo, rejilla, válvula o compuerta',cal:'Calibrar: toca los 2 extremos de una cota conocida'}[m]||'')+(m!=='ver'?' · '+nav:'');
+  if(S.tool)updMeas();
+  updPencil();drawMarks();
+}
+$('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(S.tool==='rot')S.sk.t=b.dataset.t;else S.meas.t=b.dataset.t;
+  updMeas();drawMarks();if(S.mode!=='ver')setMode(S.mode);};
+$('#mUndo').onclick=()=>{if(S.tool==='rot')S.sk.strokes.pop();else if(S.tool==='cnt')S.cnt.pop();else S.meas.pts.pop();updMeas();drawMarks();};
+$('#mDone').onclick=finishMeas;
+$('#mCancel').onclick=()=>{if(hasSess()&&!confirm('¿Descartar la medición en curso?'))return;clearSess();setMode('ver');};
+$('#calInfo').onclick=startCal;
+function updPencil(){const b=$('#mPencil');if(b)b.textContent=S.pencil?'✏️ Modo Pencil: ACTIVADO (el lápiz marca, los dedos mueven) — pulsar para desactivar':'✏️ Modo Pencil: desactivado — se activa solo al usar el lápiz';}
+
+/* ---------- Ficha de la marca ---------- */
+$('#mkCat').innerHTML=Object.entries(SEGCATS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('#mkEst').innerHTML=Object.entries(ESTS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('#mkUd').innerHTML='<option value="">—</option>'+UDS.map(u=>`<option>${u}</option>`).join('');
+function syncCierre(){const r=$('#mkEst').value==='res';$('#lbCierre').style.display=r?'':'none';if(r&&!$('#mkCierre').value)$('#mkCierre').value=today();}
+$('#mkEst').onchange=syncCierre;
+function newMark(geo){
+  if(!S.plan)return;
+  // numeración independiente en cada modo (Medición: M1, M2…; Seguimiento: 1, 2…)
+  const n=S.marks.filter(m=>m.mod===S.mod).reduce((a,m)=>Math.max(a,m.n),0)+1;
+  const lc=localStorage.getItem('lastCat');
+  S.edit=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:S.mod,cat:S.mod==='med'?'med':(SEGCATS[lc]?lc:'ref'),name:'',
+    zona:localStorage.getItem('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo,_new:true});
+  S.drag=null;fillDlg();
+}
+const geoName=m=>({lin:'medición lineal',area:'medición de área',stroke:'trazado a mano',lasso:'área a mano',cnt:'conteo'})[m.geom]||(m.w?'zona':'punto');
+// unidad de lo medido sobre el plano según la herramienta
+const medUd=m=>m.geom==='lin'||m.geom==='stroke'?'ml':m.geom==='cnt'?'ud':'m²';
+$('#chApply').onclick=()=>{
+  const m=S.edit,a=parseNum($('#chA').value),b=parseNum($('#chB').value);
+  if(m.medido==null){toast('Esta marca no tiene longitud medida');return;}
+  if(!a||Number.isNaN(a)){alert('Indica el ancho (o el Ø si es circular) en mm.');return;}
+  if(Number.isNaN(b)){alert('Alto no válido.');return;}
+  const per=b?2*(a+b)/1000:Math.PI*a/1000;
+  const v=Math.round(per*m.medido*100)/100;
+  $('#mkCant').value=fnum(v);$('#mkUd').value='m²';
+  m.seccion=b?`${a}x${b}`:`Ø${a}`;
+  toast(`${fnum(m.medido)} ml × ${fnum(per)} m perímetro = ${fnum(v)} m²`);
+};
+function openMark(m){S.edit={...norm(m)};fillDlg();}
+function fillDlg(){
+  const m=S.edit;
+  $('#mkTitle').textContent=(m._new?'Nueva marca':'Marca')+(m.mod==='med'?' de medición ':' de seguimiento ')+'nº '+lbl(m);
+  $('#mkMeta').textContent=`${S.plans.find(p=>p.id===m.planId)?.name||''} · pág. ${m.page} · ${geoName(m)} · creada ${fdate(m.created)}${m.updated?' · editada '+fdate(m.updated):''}`
+    +(m.medido!=null?` · medido sobre plano: ${fnum(m.medido)} ${medUd(m)}`:'')+(m.seccion?` · sección ${m.seccion} mm`:'');
+  $('#rowChapa').style.display=(m.geom==='lin'||m.geom==='stroke')?'':'none';
+  const sc=(m.seccion||'').replace('Ø','').split('x');$('#chA').value=sc[0]||'';$('#chB').value=sc[1]||'';
+  $('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
+  $('#mkCierre').value=m.cierre||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
+  $('#mkUd').value=m.ud||'';$('#mkMes').value=m.mes||'';$('#mkCom').value=m.com;
+  $('#mkDel').style.display=m._new?'none':'';
+  syncCierre();
+  S.photos=(m.photos||[]).map(p=>({...p,url:URL.createObjectURL(p.blob)}));
+  fillLists();drawThumbs();$('#dlgMark').showModal();
+}
+async function fillLists(){
+  const all=await allMarks();
+  const uniq=k=>[...new Set(all.map(m=>m[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const opts=a=>a.map(v=>`<option value="${esc(v)}">`).join('');
+  $('#dlZonas').innerHTML=opts(uniq('zona'));
+  $('#dlPartidas').innerHTML=opts(uniq('partida'));
+  $('#dlGremios').innerHTML=opts([...new Set([...GREMIOS,...uniq('gremio')])]);
+}
+function drawThumbs(){
+  $('#thumbs').innerHTML='';
+  S.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='th';
+    d.innerHTML=`<img src="${p.url}"><button class="ed" title="Dibujar en la foto">✏️</button><button class="rm" title="Quitar foto">✕</button>`;
+    d.querySelector('img').onclick=()=>showImg(p.url);
+    d.querySelector('.ed').onclick=()=>openEditor(i);
+    d.querySelector('.rm').onclick=()=>{if(confirm('¿Quitar esta foto?')){S.photos.splice(i,1);drawThumbs();}};
+    $('#thumbs').appendChild(d);});
+}
+function closeDlg(){stopDict();S.photos.forEach(p=>URL.revokeObjectURL(p.url));S.photos=[];S.edit=null;$('#dlgMark').close();drawMarks();}
+async function saveMark(){
+  const m=S.edit;
+  const cant=parseNum($('#mkCant').value);
+  if(Number.isNaN(cant)){alert('La cantidad no es un número válido (usa coma para decimales, p. ej. 12,50).');return;}
+  const ud=$('#mkUd').value;
+  if(cant!=null&&!ud){alert('Indica la unidad de la cantidad (ml, m², ud…).');return;}
+  const est=$('#mkEst').value;
+  Object.assign(m,{cat:m.mod==='med'?'med':$('#mkCat').value,est,name:$('#mkName').value.trim(),zona:$('#mkZona').value.trim(),gremio:$('#mkGremio').value.trim(),
+    cierre:est==='res'?($('#mkCierre').value||today()):'',partida:$('#mkPartida').value.trim(),cant,ud:cant==null?'':ud,
+    mes:$('#mkMes').value,com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
+  if(!m._new)m.updated=Date.now();
+  const isNew=m._new;delete m._new;
+  await dbPut('marks',m);
+  if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);localStorage.setItem('lastZona',m.zona);
+  S.marks=await dbByPlan(S.plan.id);
+  closeDlg();setMode('ver');updInfo();renderList();
+  toast((isNew?'Marca guardada':'Marca actualizada')+(pass(m)?'':' (oculta por el filtro)'));
+}
+async function delMark(){
+  if(!confirm('¿Eliminar esta marca y sus fotos?'))return;
+  await dbDel('marks',S.edit.id);S.marks=await dbByPlan(S.plan.id);closeDlg();updInfo();renderList();toast('Marca eliminada');
+}
+async function compress(file){
+  let img;
+  try{img=await createImageBitmap(file,{imageOrientation:'from-image'});}
+  catch{img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file);});}
+  const k=Math.min(1,1600/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+}
+async function addPhotos(files){
+  for(const f of files){
+    try{const blob=await compress(f);S.photos.push({id:uid(),blob,date:f.lastModified||Date.now(),url:URL.createObjectURL(blob)});}
+    catch(e){console.error(e);toast('No se pudo leer una foto');}
+  }
+  drawThumbs();
+}
+/* ---------- Dictado por voz ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function stopDict(){if(rec){try{rec.stop();}catch{}}}
+function joinTxt(a,b){b=(b||'').trim();if(!b)return a;if(!a.trim())return b[0].toUpperCase()+b.slice(1);return a.replace(/\s*$/,'')+(/[.!?]$/.test(a.trim())?' '+b[0].toUpperCase()+b.slice(1):' '+b);}
+function dictate(btn){
+  if(rec){stopDict();return;}
+  if(!SR){alert('Este navegador no tiene dictado por voz.\n\nAlternativa: en el móvil, toca el campo y usa el micrófono del teclado (funciona igual y no depende de la app).');return;}
+  if(!localStorage.getItem('dictOK')&&!confirm('AVISO: el dictado lo hace el propio navegador y puede enviar el audio a su servicio de reconocimiento (Google en Chrome, Microsoft en Edge, Apple en Safari) para pasarlo a texto. La app no guarda el audio.\n\nNo dictes datos que no deban salir del dispositivo.\n\n¿Usar el dictado?'))return;
+  localStorage.setItem('dictOK','1');
+  const target=$('#'+btn.dataset.t),base=target.value;let fin='';
+  rec=new SR();rec.lang='es-ES';rec.interimResults=true;rec.continuous=target.tagName==='TEXTAREA';
+  rec.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=' '+r[0].transcript;else inter+=' '+r[0].transcript;}
+    target.value=joinTxt(base,fin+inter);};
+  rec.onerror=e=>toast('Dictado: '+({'not-allowed':'permiso de micrófono denegado','no-speech':'no se ha oído nada','network':'sin conexión (el dictado necesita internet)','audio-capture':'no hay micrófono'}[e.error]||e.error));
+  rec.onend=()=>{target.value=joinTxt(base,fin);btn.classList.remove('rec');rec=null;};
+  btn.classList.add('rec');
+  try{rec.start();toast('Habla… (toca 🎤 otra vez para parar)');}catch(e){btn.classList.remove('rec');rec=null;toast('No se pudo iniciar el dictado');}
+}
+document.querySelectorAll('.mic').forEach(b=>b.onclick=e=>{e.preventDefault();dictate(b);});
+
+/* ---------- Dibujar en la foto ---------- */
+const PE={i:-1,img:null,shapes:[],cur:null,tool:'pen',col:'#ef4444'};
+const pe=$('#pe'),pctx=pe.getContext('2d');
+const PCOLS=['#ef4444','#facc15','#22c55e','#3b82f6','#ffffff','#000000'];
+$('#peCol').innerHTML=PCOLS.map((c,i)=>`<button class="col${i?'':' on'}" data-c="${c}" style="background:${c}"></button>`).join('');
+$('#peCol').onclick=e=>{const b=e.target.closest('.col');if(!b)return;PE.col=b.dataset.c;document.querySelectorAll('#peCol .col').forEach(x=>x.classList.toggle('on',x===b));};
+$('#peTool').onclick=e=>{const b=e.target.closest('button');if(!b)return;PE.tool=b.dataset.t;document.querySelectorAll('#peTool button').forEach(x=>x.classList.toggle('on',x===b));};
+async function blobImg(b){try{return await createImageBitmap(b);}catch{return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(b);});}}
+async function openEditor(i){
+  PE.i=i;PE.shapes=[];PE.cur=null;
+  PE.img=await blobImg(S.photos[i].blob);
+  pe.width=PE.img.width;pe.height=PE.img.height;
+  $('#peOrig').style.display=S.photos[i].orig?'':'none';
+  peDraw();$('#dlgPhoto').showModal();
+}
+const lw=()=>Math.max(4,Math.round(Math.max(pe.width,pe.height)/220));
+function drawShape(s){
+  const w=lw();pctx.save();pctx.strokeStyle=pctx.fillStyle=s.c;pctx.lineWidth=w;pctx.lineCap=pctx.lineJoin='round';
+  pctx.shadowColor='rgba(0,0,0,.6)';pctx.shadowBlur=w;
+  if(s.t==='pen'){pctx.beginPath();s.pts.forEach((p,i)=>i?pctx.lineTo(p.x,p.y):pctx.moveTo(p.x,p.y));pctx.stroke();}
+  else if(s.t==='rect'){pctx.strokeRect(Math.min(s.a.x,s.b.x),Math.min(s.a.y,s.b.y),Math.abs(s.b.x-s.a.x),Math.abs(s.b.y-s.a.y));}
+  else if(s.t==='ell'){pctx.beginPath();pctx.ellipse((s.a.x+s.b.x)/2,(s.a.y+s.b.y)/2,Math.abs(s.b.x-s.a.x)/2||1,Math.abs(s.b.y-s.a.y)/2||1,0,0,7);pctx.stroke();}
+  else if(s.t==='arrow'){const ang=Math.atan2(s.b.y-s.a.y,s.b.x-s.a.x),h=w*5;
+    pctx.beginPath();pctx.moveTo(s.a.x,s.a.y);pctx.lineTo(s.b.x,s.b.y);pctx.stroke();
+    pctx.beginPath();pctx.moveTo(s.b.x,s.b.y);pctx.lineTo(s.b.x-h*Math.cos(ang-.45),s.b.y-h*Math.sin(ang-.45));
+    pctx.lineTo(s.b.x-h*Math.cos(ang+.45),s.b.y-h*Math.sin(ang+.45));pctx.closePath();pctx.fill();}
+  else if(s.t==='text'){const fs=Math.round(Math.max(pe.width,pe.height)/28);pctx.font=`bold ${fs}px sans-serif`;pctx.textBaseline='top';
+    pctx.shadowBlur=0;pctx.lineWidth=fs/6;pctx.strokeStyle=s.c==='#000000'?'#fff':'#000';pctx.strokeText(s.s,s.a.x,s.a.y);pctx.fillText(s.s,s.a.x,s.a.y);}
+  pctx.restore();
+}
+function peDraw(){pctx.drawImage(PE.img,0,0);PE.shapes.forEach(drawShape);if(PE.cur)drawShape(PE.cur);}
+function pePt(e){const r=pe.getBoundingClientRect();return{x:(e.clientX-r.left)*pe.width/r.width,y:(e.clientY-r.top)*pe.height/r.height};}
+pe.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&S.pencil)return;
+  e.preventDefault();const p=pePt(e);
+  if(PE.tool==='text'){const s=prompt('Texto a escribir en la foto:');if(s&&s.trim()){PE.shapes.push({t:'text',c:PE.col,a:p,s:s.trim()});peDraw();}return;}
+  PE.cur=PE.tool==='pen'?{t:'pen',c:PE.col,pts:[p]}:{t:PE.tool,c:PE.col,a:p,b:p};
+  pe.setPointerCapture(e.pointerId);
+});
+pe.addEventListener('pointermove',e=>{if(!PE.cur)return;const p=pePt(e);if(PE.cur.t==='pen')PE.cur.pts.push(p);else PE.cur.b=p;peDraw();});
+pe.addEventListener('pointerup',()=>{if(!PE.cur)return;PE.shapes.push(PE.cur);PE.cur=null;peDraw();});
+$('#peUndo').onclick=()=>{PE.shapes.pop();peDraw();};
+$('#peCancel').onclick=$('#peX').onclick=()=>$('#dlgPhoto').close();
+$('#peSave').onclick=async()=>{
+  if(!PE.shapes.length){$('#dlgPhoto').close();return;}
+  const p=S.photos[PE.i];const blob=await new Promise(r=>pe.toBlob(r,'image/jpeg',.85));
+  if(!p.orig)p.orig=p.blob; // se guarda la foto original para poder volver a ella
+  p.blob=blob;URL.revokeObjectURL(p.url);p.url=URL.createObjectURL(blob);
+  $('#dlgPhoto').close();drawThumbs();toast('Dibujo aplicado (se guarda al pulsar Guardar en la ficha)');
+};
+$('#peOrig').onclick=()=>{
+  const p=S.photos[PE.i];if(!p.orig)return;
+  if(!confirm('¿Quitar todos los dibujos y volver a la foto original?'))return;
+  p.blob=p.orig;delete p.orig;URL.revokeObjectURL(p.url);p.url=URL.createObjectURL(p.blob);
+  $('#dlgPhoto').close();drawThumbs();toast('Foto original restaurada');
+};
+
+function showImg(u){const v=$('#viewImg');v.querySelector('img').src=u;v.style.display='flex';}
+$('#viewImg').onclick=()=>$('#viewImg').style.display='none';
+
+/* ---------- Lista y filtros ---------- */
+function chips(id,cat,set){
+  $(id).innerHTML=Object.entries(cat).map(([k,v])=>`<button class="chip${set.has(k)?' on':''}" data-k="${k}" style="--c:${v.c}">${v.n}</button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.classList.toggle('on');filtChanged();};
+}
+chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);
+let thumbUrls=[];
+async function filterSource(){
+  const sc=S.f.scope;
+  if(sc==='p')return S.marks;
+  const all=await allMarks();if(sc==='all')return all;
+  const fid=sc.slice(2),fids=new Set([fid,...descIds(fid)]);
+  const pids=new Set(S.plans.filter(p=>fids.has(p.folderId)).map(p=>p.id));
+  return all.filter(m=>pids.has(m.planId));
+}
+function fillScope(){
+  const o=[['p','Plano actual']];
+  if(S.plan)ancestors(S.plan.folderId).forEach(f=>o.push(['f:'+f.id,'Carpeta: '+folderPath(f.id)]));
+  o.push(['all','Todos los planos']);
+  if(!o.some(x=>x[0]===S.f.scope))S.f.scope='p';
+  $('#fScope').innerHTML=o.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');$('#fScope').value=S.f.scope;
+}
+const pn=id=>planLabel(S.plans.find(p=>p.id===id));
+const byPlanN=(a,b)=>a.planId===b.planId?a.n-b.n:pn(a.planId).localeCompare(pn(b.planId));
+function fillSel(sel,label,vals,none,cur,fmt=v=>v){
+  const v=[...vals];if(cur&&!v.includes(cur))v.push(cur);
+  $(sel).innerHTML=`<option value="">${label}: todos</option>`+v.map(g=>`<option value="${esc(g)}">${esc(g===none?none:fmt(g))}</option>`).join('');
+  $(sel).value=cur;
+}
+async function renderList(){
+  thumbUrls.forEach(u=>URL.revokeObjectURL(u));thumbUrls=[];
+  fillScope();
+  const src=(await filterSource()).filter(m=>m.mod===S.mod);
+  const uniq=k=>[...new Set(src.map(m=>m[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const gs=uniq('gremio');if(src.some(m=>!m.gremio))gs.push(NOG);
+  const ps=uniq('partida');if(src.some(m=>!m.partida))ps.push(NOP);
+  const ms=uniq('mes').reverse();if(src.some(m=>!m.mes))ms.push(NOM);
+  fillSel('#fGremio','Gremio',gs,NOG,S.f.gremio);
+  fillSel('#fPartida','Partida',ps,NOP,S.f.partida);
+  fillSel('#fMes','Mes',ms,NOM,S.f.mes,fmes);
+  const rows=src.filter(pass).sort(byPlanN);
+  $('#fCount').textContent=`${rows.length} de ${src.length} marca(s)`;
+  const L=$('#list');L.innerHTML=rows.length?'':'<p class="meta" style="padding:12px">Sin marcas con este filtro.</p>';
+  for(const m of rows){
+    const d=document.createElement('div');
+    let img='';if(m.photos?.length){const u=URL.createObjectURL(m.photos[0].blob);thumbUrls.push(u);img=`<img src="${u}">`;}
+    const where=`${S.f.scope!=='p'?esc(pn(m.planId))+' · ':''}pág. ${m.page} · ${fdate(m.created)} · ${m.photos?.length||0} foto(s)`;
+    if(m.mod==='med'){
+      d.className='it';
+      d.innerHTML=`<div class="dot" style="background:${mcolor(m)}">${lbl(m)}</div><div class="tx"><div class="t">${esc(m.name||m.partida||'(sin título)')}</div>
+        <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${esc(m.partida||NOP)}</div>
+        <div class="s">${esc(m.zona||'Sin zona')} · ${m.mes?fmes(m.mes):NOM} · ${geoName(m)}</div>
+        <div class="s">${where}</div></div>${img}`;
+    }else{
+      const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;d.className='it'+(m.est==='res'?' res':'');
+      d.innerHTML=`<div class="dot" style="background:${c.c}">${lbl(m)}</div><div class="tx"><div class="t">${esc(m.name||'(sin título)')}</div>
+        <div class="s"><span class="est" style="background:${e.c}">${e.n}</span> ${c.n}${m.gremio?' · '+esc(m.gremio):''}</div>
+        <div class="s">${m.zona?esc(m.zona):''}</div>
+        <div class="s">${where}</div></div>${img}`;
+    }
+    d.onclick=()=>goMark(m);L.appendChild(d);
+  }
+}
+async function goMark(m){
+  if(!S.plan||m.planId!==S.plan.id){await openPlan(m.planId);renderTree();}
+  if(m.page!==S.page){S.page=m.page;await render();}
+  S.hl=m.id;drawMarks();
+  const W=cv.clientWidth,H=cv.clientHeight;
+  viewer.scrollTo({left:m.x*W-viewer.clientWidth/2,top:m.y*H-viewer.clientHeight/2,behavior:'smooth'});
+  if(window.innerWidth<700)$('#panel').classList.remove('open');
+  setTimeout(()=>{S.hl=null;drawMarks();},2500);
+}
+function resetFilters(){
+  S.f.cats.clear();Object.keys(SEGCATS).forEach(k=>S.f.cats.add(k));S.f.est.clear();Object.keys(ESTS).forEach(k=>S.f.est.add(k));
+  S.f.gremio='';S.f.partida='';S.f.mes='';S.f.q='';$('#txtSearch').value='';
+  chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);filtChanged();
+}
+
+/* ---------- Informes ---------- */
+function paintMarks(ctx,W,H,marks,k){
+  for(const m of marks){const c=mcolor(m);ctx.save();ctx.globalAlpha=m.mod==='seg'&&m.est==='res'?.5:1;
+    if(m.strokes){ctx.save();ctx.strokeStyle=c;ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=(m.geom==='lasso'?3:10)*k;
+      for(const st of m.strokes){ctx.beginPath();st.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));
+        if(m.geom==='lasso'){ctx.closePath();ctx.fillStyle=c+'40';ctx.fill();}ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;}ctx.restore();}
+    else if(m.cpts){ctx.save();for(const p of m.cpts){ctx.beginPath();ctx.arc(p.x*W,p.y*H,9*k,0,7);ctx.fillStyle=c+'59';ctx.fill();ctx.lineWidth=2.5*k;ctx.strokeStyle=c;ctx.stroke();}ctx.restore();}
+    else if(m.pts){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=5*k;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();
+      m.pts.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));
+      if(m.geom==='area'){ctx.closePath();ctx.fillStyle=c+'26';ctx.fill();}ctx.stroke();ctx.restore();}
+    else if(m.w){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=3*k;ctx.setLineDash([10*k,5*k]);ctx.fillStyle=c+'22';
+      ctx.fillRect(m.x*W,m.y*H,m.w*W,m.h*H);ctx.strokeRect(m.x*W,m.y*H,m.w*W,m.h*H);ctx.restore();}
+    const L=lbl(m),r=(L.length>2?20:16)*k;
+    ctx.beginPath();ctx.arc(m.x*W,m.y*H,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.5*k;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font=`bold ${(L.length>2?13:16)*k}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L,m.x*W,m.y*H+1);ctx.restore();}
+}
+function sumTable(rows,head){return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table>`;}
+function quantities(marks){
+  // Agrupa por partida + unidad, y dentro por zona. Lo que no tiene partida o zona sale como "Sin asignar".
+  const withQ=marks.filter(m=>m.cant!=null);
+  let out='';
+  if(!withQ.length)out='<p>Ninguna marca del filtro tiene cantidad.</p>';
+  else{
+    const g={};
+    for(const m of withQ){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+m.ud,z=m.zona||'Sin asignar (sin zona)';(g[k]??={})[z]=(g[k][z]||0)+m.cant;}
+    let r='';
+    for(const k of Object.keys(g).sort((a,b)=>a.localeCompare(b,'es'))){const[p,u]=k.split('\u0000');let tot=0;
+      for(const z of Object.keys(g[k]).sort((a,b)=>a.localeCompare(b,'es'))){tot+=g[k][z];r+=`<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k][z])} ${esc(u)}</td></tr>`;}
+      r+=`<tr class="sub"><td colspan="2">Total ${esc(p)}</td><td class="n">${fnum(tot)} ${esc(u)}</td></tr>`;}
+    out=sumTable(r,['Partida','Zona / UTA','Cantidad']);
+  }
+  const sinCant=marks.filter(m=>m.cant==null);
+  if(sinCant.length)out+=`<p><b>Aviso:</b> ${sinCant.length} marca(s) sin cantidad (${sinCant.map(lbl).join(', ')}): no se suman y no se asumen 0.</p>`;
+  return out;
+}
+async function planImages(marks){
+  let h='';const plans=[...new Set(marks.map(m=>m.planId))];
+  for(const pid of plans){
+    const p=S.plans.find(x=>x.id===pid);if(!p)continue;
+    const pdf=S.plan&&S.plan.id===pid?S.pdf:await loadPdf(await dbGet('plans',pid));
+    const pm=marks.filter(m=>m.planId===pid);
+    for(const pg of [...new Set(pm.map(m=>m.page))].sort((a,b)=>a-b)){
+      const page=await pdf.getPage(pg);const v1=page.getViewport({scale:1});
+      const vp=page.getViewport({scale:2400/Math.max(v1.width,v1.height)});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const ctx=c.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+      await page.render({canvasContext:ctx,viewport:vp}).promise;
+      paintMarks(ctx,c.width,c.height,pm.filter(m=>m.page===pg),Math.max(c.width,c.height)/1000);
+      h+=`<h2 class="pg">${esc(p.name)} — página ${pg}</h2><img class="pl" src="${c.toDataURL('image/jpeg',.85)}">`;
+    }
+  }
+  return h;
+}
+const photosHtml=m=>{const ph=(m.photos||[]).map(p=>{const u=URL.createObjectURL(p.blob);thumbUrls.push(u);return `<img src="${u}">`;}).join('');
+  return ph?`<div class="ph">${ph}</div>`:'<div class="meta">Sin fotos</div>';};
+const comHtml=m=>m.com?`<div style="margin-top:4px;white-space:pre-wrap">${esc(m.com)}</div>`:'';
+const dates=m=>`Creada ${fdate(m.created)}${m.updated?' · Editada '+fdate(m.updated):''}`;
+async function buildReport(){
+  const marks=(await filterSource()).filter(pass).sort(byPlanN);
+  if(!marks.length){toast('No hay marcas con este filtro');return;}
+  $('#dlgMenu').close();$('#panel').classList.remove('open');toast('Generando informe…');
+  const multi=new Set(marks.map(m=>m.planId)).size>1;
+  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button><button onclick="closeReport()">Cerrar</button></div>`;
+  const head=t=>`<h1>${t}</h1>
+    <div><b>Planos:</b> ${[...new Set(marks.map(m=>pn(m.planId)))].map(esc).join(', ')}</div>
+    <div><b>Filtro:</b> ${esc(filtText())}</div>
+    <div><b>Fecha informe:</b> ${fdate(Date.now())} &nbsp; <b>Marcas:</b> ${marks.length} ud</div>`;
+  if(S.mod==='med'){
+    h+=head('Justificación de medición'+(S.f.mes&&S.f.mes!==NOM?' — '+fmes(S.f.mes):''));
+    h+=`<h2>Cantidades por partida y zona</h2>${quantities(marks)}`;
+    h+=await planImages(marks);
+    h+=`<h2 class="pg">Detalle de mediciones</h2>`;
+    for(const m of marks){const c=mcolor(m);
+      h+=`<div class="card"><b style="color:${c}">● ${lbl(m)} — ${esc(m.partida||'Sin partida')}</b> &nbsp; <b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b>
+        ${m.name?' &nbsp; '+esc(m.name):''}<br>
+        ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)}${m.medido!=null?` (medido sobre plano: ${fnum(m.medido)} ${medUd(m)}${m.seccion?', sección '+esc(m.seccion)+' mm':''})`:''}
+        · Zona/UTA: ${esc(m.zona||'—')} · Mes cert.: ${m.mes?fmes(m.mes):'—'} · ${dates(m)}
+        ${comHtml(m)}${photosHtml(m)}</div>`;}
+  }else{
+    const cnt=(cat,key)=>Object.entries(cat).map(([k,v])=>[v.n,marks.filter(m=>m[key]===k).length]).filter(x=>x[1]);
+    const byG={};marks.forEach(m=>{const g=m.gremio||'Sin asignar';(byG[g]??={abi:0,cur:0,res:0})[m.est]++;});
+    h+=head('Informe de seguimiento de obra');
+    h+=`<h2>Resumen</h2><div class="sums">
+      ${sumTable(cnt(SEGCATS,'cat').map(([n,c])=>`<tr><td>${n}</td><td class="n">${c} ud</td></tr>`).join(''),['Tipo','Nº'])}
+      ${sumTable(cnt(ESTS,'est').map(([n,c])=>`<tr><td>${n}</td><td class="n">${c} ud</td></tr>`).join(''),['Estado','Nº'])}
+      ${sumTable(Object.keys(byG).sort((a,b)=>a.localeCompare(b,'es')).map(g=>`<tr><td>${esc(g)}</td><td class="n">${byG[g].abi}</td><td class="n">${byG[g].cur}</td><td class="n">${byG[g].res}</td></tr>`).join(''),['Gremio','Abiertas','En curso','Resueltas'])}
+      </div>`;
+    h+=await planImages(marks);
+    h+=`<h2 class="pg">Detalle de marcas</h2>`;
+    for(const m of marks){const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;
+      h+=`<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b>
+        &nbsp; <span class="est" style="background:${e.c}">${e.n}${m.est==='res'&&m.cierre?' '+fday(m.cierre):''}</span><br>
+        ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)} · Zona/UTA: ${esc(m.zona||'—')} · Gremio: ${esc(m.gremio||'—')} · ${dates(m)}
+        ${comHtml(m)}${photosHtml(m)}</div>`;}
+  }
+  const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
+}
+function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
+
+/* ---------- Exportar / copia de seguridad ---------- */
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+const stamp=()=>today();
+async function exportCsv(){
+  const rows0=(await filterSource()).filter(pass);
+  if(!rows0.length){toast('No hay marcas con este filtro');return;}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const dec=(v,d=4)=>v==null?'':String(Math.round(v*10**d)/10**d).replace('.',',');
+  const geoCols=m=>[geoName(m),dec(m.x),dec(m.y),dec(m.w),dec(m.h)];
+  let rows;
+  if(S.mod==='med'){
+    rows=[['Plano','Nº','Página','Partida','Cantidad','Unidad','Zona/UTA','Mes certificación','Medido sobre plano','Ud medido','Sección (mm)','Título','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)']];
+    rows0.sort(byPlanN).forEach(m=>rows.push([pn(m.planId),lbl(m),m.page,m.partida,dec(m.cant,2),m.ud,m.zona,m.mes?fmes(m.mes):'',dec(m.medido,2),
+      m.medido!=null?(medUd(m)):'',m.seccion,m.name,m.com,fdate(m.created),m.updated?fdate(m.updated):'',m.photos?.length||0,...geoCols(m)]));
+  }else{
+    rows=[['Plano','Nº','Página','Tipo','Estado','Fecha cierre','Título','Zona/UTA','Gremio','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)']];
+    rows0.sort(byPlanN).forEach(m=>rows.push([pn(m.planId),lbl(m),m.page,(CATS[m.cat]||CATS.otr).n,(ESTS[m.est]||ESTS.abi).n,fday(m.cierre),
+      m.name,m.zona,m.gremio,m.com,fdate(m.created),m.updated?fdate(m.updated):'',m.photos?.length||0,...geoCols(m)]));
+  }
+  download(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),`${S.mod==='med'?'medicion':'seguimiento'}_${stamp()}.csv`);
+  $('#dlgMenu').close();toast(`CSV con ${rows0.length} marca(s)`);
+}
+const b2u=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});
+const u2b=u=>fetch(u).then(r=>r.blob());
+async function backup(){
+  toast('Preparando copia…');
+  // todo el plano (nombre, revisión, carpeta, vigente, calibración) menos el PDF, que va aparte en base64
+  const plans=await Promise.all((await dbAll('plans')).map(async ({blob,...p})=>({...p,pdf:await b2u(blob)})));
+  const folders=await dbAll('folders');
+  const marks=await Promise.all((await allMarks()).map(async m=>({...m,photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,data:await b2u(p.blob),...(p.orig?{orig:await b2u(p.orig)}:{})})))})));
+  download(new Blob([JSON.stringify({app:'marcasPlano',v:3,date:Date.now(),folders,plans,marks})],{type:'application/json'}),`copia-marcas-plano_${stamp()}.json`);
+  $('#dlgMenu').close();
+}
+async function restore(file){
+  try{
+    const d=JSON.parse(await file.text());if(d.app!=='marcasPlano')throw new Error('Archivo no válido');
+    if(!confirm(`Se añadirán/actualizarán ${(d.folders||[]).length} carpeta(s), ${d.plans.length} plano(s) y ${d.marks.length} marca(s). ¿Continuar?`))return;
+    for(const f of d.folders||[])await dbPut('folders',f);
+    for(const {pdf,...p} of d.plans)await dbPut('plans',{...p,blob:await u2b(pdf)});
+    for(const m of d.marks)await dbPut('marks',{...norm(m),photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,blob:await u2b(p.data),...(p.orig?{orig:await u2b(p.orig)}:{})})))});
+    $('#dlgMenu').close();toast('Copia restaurada');await refreshPlans();renderList();
+  }catch(e){alert('No se pudo restaurar: '+e.message);}
+}
+
+/* ---------- Eventos ---------- */
+$('#btnAddPlan').onclick=()=>$('#filePlan').click();
+$('#filePlan').onchange=e=>{addPlanFile(e.target.files[0]);e.target.value='';};
+$('#btnTree').onclick=()=>{$('#tree').classList.toggle('open');renderTree();};
+$('#btnCloseTree').onclick=()=>$('#tree').classList.remove('open');
+$('#tNewRoot').onclick=()=>newFolder(null);
+$('#tAddPlan').onclick=()=>$('#filePlan').click();
+$('#tSearch').oninput=renderTree;
+$('#fScope').onchange=e=>{S.f.scope=e.target.value;filtChanged();};
+$('#pPrev').onclick=()=>goPage(S.page-1);$('#pNext').onclick=()=>goPage(S.page+1);
+$('#zIn').onclick=()=>zoom(1.4);$('#zOut').onclick=()=>zoom(1/1.4);$('#zFit').onclick=fit;
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!S.plan&&b.dataset.mode!=='ver'){toast('Carga primero un plano');return;}setMode(b.dataset.mode);};
+$('#btnList').onclick=()=>{$('#panel').classList.toggle('open');renderList();};
+$('#btnClosePanel').onclick=()=>$('#panel').classList.remove('open');
+$('#txtSearch').oninput=e=>{S.f.q=e.target.value.trim().toLowerCase();filtChanged();};
+$('#fGremio').onchange=e=>{S.f.gremio=e.target.value;filtChanged();};
+$('#fMes').onchange=e=>{S.f.mes=e.target.value;filtChanged();};
+$('#fPartida').onchange=e=>{S.f.partida=e.target.value;filtChanged();};
+$('#fReset').onclick=resetFilters;$('#fReport').onclick=buildReport;
+$('#btnCam').onclick=()=>$('#fileCam').click();$('#btnGal').onclick=()=>$('#fileGal').click();
+$('#fileCam').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
+$('#fileGal').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
+$('#mkSave').onclick=saveMark;$('#mkCancel').onclick=closeDlg;$('#mkX').onclick=closeDlg;$('#mkDel').onclick=delMark;
+$('#dlgMark').addEventListener('cancel',e=>{e.preventDefault();closeDlg();});
+$('#btnMenu').onclick=async()=>{
+  installHint();updPencil();
+  $('#mFilt').textContent=`Modo ${MODS[S.mod]} · Filtro: ${filtText()}`;
+  $('#mReport').textContent=S.mod==='med'?'📄 Justificación de medición (imprimir / guardar PDF)':'📄 Informe de seguimiento (imprimir / guardar PDF)';
+  $('#mCsv').textContent=S.mod==='med'?'📊 Exportar mediciones a Excel (CSV)':'📊 Exportar seguimiento a Excel (CSV)';
+  const est=navigator.storage?.estimate?await navigator.storage.estimate():null;
+  $('#mStorage').textContent=est?`Espacio usado en este dispositivo: ${(est.usage/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})} MB`:'';
+  $('#dlgMenu').showModal();};
+$('#mPencil').onclick=()=>{S.pencil=!S.pencil;localStorage.setItem('pencil',S.pencil?'1':'0');updPencil();setMode(S.mode);toast(S.pencil?'Modo Pencil activado':'Modo Pencil desactivado: el dedo también marca');};
+$('#mReport').onclick=buildReport;$('#mCsv').onclick=exportCsv;$('#mBackup').onclick=backup;
+$('#mRestore').onclick=()=>$('#fileRestore').click();
+$('#fileRestore').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value='';};
+$('#mRename').onclick=()=>{if(!S.plan)return;$('#dlgMenu').close();editPlan(S.plan.id);};
+$('#mDelPlan').onclick=()=>{if(!S.plan)return;$('#dlgMenu').close();delPlan(S.plan.id);};
+
+/* ---------- App instalable y sin conexión ---------- */
+const updOnline=()=>document.body.classList.toggle('offline',!navigator.onLine);
+addEventListener('online',updOnline);addEventListener('offline',updOnline);updOnline();
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#mInstall').style.display='';});
+addEventListener('appinstalled',()=>{installEvt=null;$('#mInstall').style.display='none';toast('App instalada');});
+$('#mInstall').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('#mInstall').style.display='none';};
+function installHint(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const sw=!!navigator.serviceWorker?.controller;
+  $('#mInstallHint').textContent=(standalone?'✅ Abierta como app instalada. ':ios?'Para instalar en iPhone/iPad: botón Compartir → «Añadir a pantalla de inicio». ':installEvt?'':'Para instalar: menú del navegador → «Instalar app» / «Añadir a pantalla de inicio». ')
+    +(sw?'Disponible sin conexión.':'Aún no está guardada para usar sin conexión (abre la app una vez con conexión).');
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){
+  navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW',e));
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('App actualizada: recarga para usar la versión nueva');had=true;});
+}
+
+(async()=>{
+  document.body.classList.add('mod-'+S.mod);
+  db=await openDB();
+  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+  await refreshPlans();
+  setMod(S.mod);
+})();
+</script>
+</body>
+</html>
