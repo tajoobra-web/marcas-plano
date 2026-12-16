@@ -91,6 +91,7 @@ body.rep #report{display:block}
 #fdList h4{margin:8px 0 2px;font-size:13px;color:#475569}
 @keyframes fhl{0%{stroke-width:3;r:16}50%{stroke-width:8;r:30}100%{stroke-width:3;r:16}}
 .fhl{fill:none;stroke:#e11d48;animation:fhl .8s ease-in-out 4}
+#undoGrp button{min-width:40px;font-size:18px}#undoGrp button:disabled{opacity:.35}
 .rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
 #report h1{font-size:20px;margin:4px 0}
 #report h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #000}
@@ -184,6 +185,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   <span class="grp"><button id="zOut">−</button><button id="zFit">Ajustar</button><button id="zIn">+</button></span>
   <span class="grp" id="modes"><button data-mode="ver" class="on">✋ Ver</button><button data-mode="rot" data-t="lin" class="only-med">✏️ Trazar</button><button data-mode="cnt" class="only-med">🔢 Contar</button><button data-mode="punto" class="only-med">📍 Nota</button><button data-mode="rot" data-t="area" class="only-med">🗺 Zonas</button><button data-mode="inc" class="only-seg">⚠ Incidencia</button><button data-mode="punto" class="only-seg">📍 Punto</button><button data-mode="zona" class="only-seg">▭ Zona</button><button data-mode="rot" class="only-seg">🖍 Avance</button><button data-mode="metro">📏 Metro</button></span>
   <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span>
+  <span class="grp" id="undoGrp"><button id="btnUndo" title="Deshacer (Ctrl+Z)" disabled>↶</button><button id="btnRedo" title="Rehacer (Ctrl+Y)" disabled>↷</button></span>
   <button id="btnFind" title="Buscar en el plano">🔎 Buscar</button>
   <button id="btnList">☰ Marcas <span id="nMarks">0</span><span id="fBadge">Filtro</span></button>
   <button id="btnMenu">⋯</button>
@@ -471,8 +473,22 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasP
 const os=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const touchData=()=>localStorage.setItem('lastChange',Date.now());
-const dbPut=(s,v)=>{touchData();return rq(os(s,'readwrite').put(v));};
-const dbDel=(s,k)=>{touchData();return rq(os(s,'readwrite').delete(k));};
+/* ---------- ↶ ↷ Deshacer general: cada cambio guardado recuerda cómo estaba antes ---------- */
+// Un grupo = todo lo que se guarda tras un mismo toque o tecla del usuario
+const UNDO_ST=['marks','plans','folders'];
+const US={st:[],re:[],nw:false,busy:false};
+document.addEventListener('pointerdown',()=>{US.nw=true;},true);
+document.addEventListener('keydown',()=>{US.nw=true;},true);
+async function undoRec(s,key){
+  if(US.busy||!UNDO_ST.includes(s)||key==null)return;
+  const prev=(await rq(os(s).get(key)))??null;
+  if(s==='plans'&&!prev)return; // dar de alta un plano no se deshace desde aquí
+  if(US.nw||!US.st.length){US.st.push({ops:[]});US.nw=false;US.re=[];if(US.st.length>40)US.st.shift();}
+  const g=US.st[US.st.length-1];if(!g.ops.some(o=>o.s===s&&o.key===key))g.ops.push({s,key,prev});
+  updUndo();
+}
+const dbPut=async(s,v)=>{await undoRec(s,v?.id);touchData();return rq(os(s,'readwrite').put(v));};
+const dbDel=async(s,k)=>{await undoRec(s,k);touchData();return rq(os(s,'readwrite').delete(k));};
 const dbGet=(s,k)=>rq(os(s).get(k));
 const dbAll=s=>rq(os(s).getAll());
 const allMarks=async()=>(await dbAll('marks')).map(norm);
@@ -2665,6 +2681,35 @@ async function goTo(planId,page,x,y){
   S.fhl={page:S.page,x,y};drawMarks();setTimeout(()=>{S.fhl=null;drawMarks();},3400);
 }
 $('#btnFind').onclick=openFind;
+// aplica un grupo (deshacer o rehacer) y devuelve el grupo contrario
+async function applyUndo(g){
+  const inv={ops:[]},what=[];US.busy=true;
+  try{for(const o of [...g.ops].reverse()){
+    const cur=(await rq(os(o.s).get(o.key)))??null;inv.ops.unshift({s:o.s,key:o.key,prev:cur});
+    if(o.prev)await rq(os(o.s,'readwrite').put(o.prev));else await rq(os(o.s,'readwrite').delete(o.key));
+    const m=o.prev||cur;
+    if(o.s==='marks')what.push(`${!cur?'recupera':!o.prev?'quita':'vuelve atrás'} ${lbl(m)}${m.partida?' '+m.partida:m.name?' '+m.name:''}`);
+    else if(o.s==='plans')what.push(`plano «${planLabel(m)}» (zonas, calibración…)`);
+    else what.push('carpeta');}}
+  finally{US.busy=false;}
+  touchData();
+  // refresco de lo que se ve
+  S.plans=(await dbAll('plans')).sort((a,b)=>a.added-b.added);S.folders=await dbAll('folders');
+  if(S.plan){const p=await dbGet('plans',S.plan.id);if(p){for(const k of Object.keys(S.plan))if(!(k in p))delete S.plan[k];Object.assign(S.plan,p);S.marks=await dbByPlan(S.plan.id);}else await refreshPlans();}
+  if(S.edit&&$('#dlgMark').open)closeDlg();
+  updInfo();updCur();renderTree();renderList();drawMarks();if(S.tool)updMeas();refreshAct?.();
+  return {inv,txt:what.slice(0,3).join(' · ')+(what.length>3?` · y ${what.length-3} más`:'')};
+}
+async function doUndo(){if(US.busy)return;const g=US.st.pop();if(!g){toast('Nada que deshacer');updUndo();return;}
+  const {inv,txt}=await applyUndo(g);US.re.push(inv);updUndo();toast('↶ Deshecho: '+txt);}
+async function doRedo(){if(US.busy)return;const g=US.re.pop();if(!g){toast('Nada que rehacer');updUndo();return;}
+  const {inv,txt}=await applyUndo(g);US.st.push(inv);updUndo();toast('↷ Rehecho: '+txt);}
+function updUndo(){const u=$('#btnUndo'),r=$('#btnRedo');if(!u)return;u.disabled=!US.st.length;r.disabled=!US.re.length;
+  u.title=US.st.length?`Deshacer el último cambio guardado (${US.st.length} en la lista) · Ctrl+Z`:'Nada que deshacer';}
+$('#btnUndo').onclick=()=>{if(hasSess()){toast('Hay una medición sin terminar: usa el ↶ de la barra de abajo, o termínala');return;}doUndo();};
+$('#btnRedo').onclick=doRedo;
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.target.closest?.('input,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;
+  const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();$('#btnUndo').click();}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();doRedo();}});
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
 /* ---------- Exportar / copia de seguridad ---------- */
