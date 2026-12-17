@@ -621,7 +621,9 @@ function out(){
     <button id="mShowReg"></button>
     <button id="mShowAv" class="only-med"></button>
     <div class="only-seg" style="margin-top:8px"><div class="meta"><b>Tipos de marca en el plano</b> · toca para ocultar o mostrar · <a href="#" id="capAll">todos</a> · <a href="#" id="capNone">ninguno</a></div><div class="chips" id="capCats"></div>
-      <div class="meta" style="margin-top:6px"><b>Estado</b></div><div class="chips" id="capEst"></div></div>
+      <div class="meta" style="margin-top:6px"><b>Estado</b></div><div class="chips" id="capEst"></div>
+      <details style="margin-top:8px"><summary class="meta"><b>🎨 Colores y códigos de cada capa</b></summary><div id="capCfg" style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 8px;align-items:center;margin-top:6px"></div>
+        <div class="meta">El código se numera solo por capa y por obra (carpeta principal). Cambiar el prefijo cambia el código en todas las marcas.</div></details></div>
     <div id="capDxf"></div></div>
 </dialog>
 <dialog id="dlgExport">
@@ -770,7 +772,7 @@ function out(){
 <div id="viewImg"><img alt=""></div>
 <div id="report"></div>
 <div id="inkBar">
-  <div class="ig seg"><button data-av="ok" title="Pintar ejecutado">🟩</button><button data-av="wip" title="Pintar en curso">🟧</button><button data-ik="pen" class="on" title="Boli"><svg class="ic"><use href="#i-boli"/></svg><span>Boli</span></button><button data-ik="era" title="Borrador"><svg class="ic"><use href="#i-borrador"/></svg><span>Borrador</span></button></div>
+  <div class="ig seg"><button data-av="ok" title="Pintar ejecutado">🟩</button><button data-av="wip" title="Pintar en curso">🟢</button><button data-ik="pen" class="on" title="Boli"><svg class="ic"><use href="#i-boli"/></svg><span>Boli</span></button><button data-ik="era" title="Borrador"><svg class="ic"><use href="#i-borrador"/></svg><span>Borrador</span></button></div>
   <div class="ig cols">
     <button data-ic="#111827" class="sw" style="--c:#111827" title="Negro"></button><button data-ic="#1d4ed8" class="sw" style="--c:#1d4ed8" title="Azul"></button><button data-ic="#dc2626" class="sw" style="--c:#dc2626" title="Rojo"></button><button data-ic="#ea580c" class="sw" style="--c:#ea580c" title="Naranja"></button><button data-ic="#16a34a" class="sw" style="--c:#16a34a" title="Verde"></button>
   </div>
@@ -796,15 +798,19 @@ function out(){
 /* ---------- Catálogos ---------- */
 // Tipos del modo Seguimiento ("med" queda solo para las marcas del modo Medición)
 const CATS={
-  ref:{n:'Referencia de ejecución',c:'#2563eb'},
-  ava:{n:'Avance',c:'#0d9488'},
-  inc:{n:'Incidencia',c:'#dc2626'},
-  itf:{n:'Interferencia',c:'#9333ea'},
-  obs:{n:'Obstrucción',c:'#7f1d1d'},
-  pen:{n:'Pendiente / remate',c:'#d97706'},
-  otr:{n:'Otro',c:'#6b7280'},
+  itf:{n:'Interferencia',c:'#dc2626',p:'ITF',f:'cir'},
+  obs:{n:'Obstrucción',c:'#ea580c',p:'OBS',f:'sq'},
+  pen:{n:'Pendiente',c:'#ca8a04',p:'PEN',f:'tri'},
+  eje:{n:'Trabajo ejecutado',c:'#16a34a',p:'EJE',f:'hex'},
+  ins:{n:'Inspección',c:'#2563eb',p:'INS',f:'dia'},
+  mod:{n:'Modificación',c:'#9333ea',p:'MOD',f:'pent'},
+  ava:{n:'Avance pintado',c:'#0d9488'},
+  otr:{n:'Otro',c:'#6b7280',p:'OTR',f:'cir'},
   med:{n:'Medición',c:'#16a34a'}
 };
+// colores y prefijos propios (Capas › Colores y códigos)
+try{const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');for(const [k,v] of Object.entries(cfg))if(CATS[k]){if(v.c)CATS[k].c=v.c;if(v.p)CATS[k].p=v.p;}}catch(e){}
+const OLDCAT={inc:'itf',ref:'ins'};
 const SEGCATS=Object.fromEntries(Object.entries(CATS).filter(([k])=>k!=='med'));
 const MODS={med:'Medición / certificación',seg:'Seguimiento de obra'};
 const PCOLORS=['#16a34a','#7c3aed','#0891b2','#c2410c','#be185d','#4d7c0f','#1d4ed8','#a16207','#0f766e','#9333ea'];
@@ -833,7 +839,13 @@ const norm=m=>{const r={est:'abi',cierre:'',plazo:'',gremio:'',partida:'',cant:n
   if(!r.mod)r.mod=(r.cat==='med'||r.cant!=null||r.pts)?'med':'seg';
   if(r.mod==='med')r.cat='med';else if(r.cat==='med')r.cat='ava';
   return r;};
-const lbl=m=>(m.mod==='med'?'M':'')+m.n;
+const segCode=m=>m.mod==='seg'&&!m.hl&&m.cn&&CATS[m.cat]?.p?CATS[m.cat].p+'-'+String(m.cn).padStart(3,'0'):'';
+const lbl=m=>segCode(m)||(m.mod==='med'?'M':'')+m.n;
+// en el plano: la forma y el color dicen el tipo; dentro, solo el número
+const mapLbl=m=>segCode(m)?String(m.cn):lbl(m);
+// formas: círculo, cuadrado, triángulo, hexágono, rombo, pentágono
+function shapePts(f,cx,cy,r){const poly=(n,rot,k=1)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return [cx+r*k*Math.cos(a),cy+r*k*Math.sin(a)];});
+  return f==='sq'?[[cx-r*.9,cy-r*.9],[cx+r*.9,cy-r*.9],[cx+r*.9,cy+r*.9],[cx-r*.9,cy+r*.9]]:f==='tri'?poly(3,-Math.PI/2,1.3):f==='hex'?poly(6,0,1.08):f==='dia'?poly(4,-Math.PI/2,1.25):f==='pent'?poly(5,-Math.PI/2,1.12):null;}
 const PT_M=0.0254/72; // 1 punto PDF en metros (a tamaño real del PDF)
 
 // Con la app instalada (service worker activo) el visor de PDF se sirve desde lo guardado: funciona sin cobertura
@@ -876,7 +888,7 @@ const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(no
 
 /* ---------- Estado y filtros ---------- */
 const S={plans:[],plan:null,pdf:null,page:1,scale:1,marks:[],mode:'ver',drag:null,edit:null,photos:[],hl:null,pw:1,ph:1,
-  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],ty:[],tl:[],cur:null,pend:[]},inp:JSON.parse(localStorage.getItem('inp')||'{}'),mt:{t:'d',pts:[]},qi:{t:localStorage.getItem('qiT')||'inc',ph:localStorage.getItem('qiPh')!=='0',ids:[]},showAvMed:localStorage.getItem('showAvMed')!=='0',showReg:localStorage.getItem('showReg')!=='0',showMed:localStorage.getItem('showMed')!=='0',cnt:[],tool:null,found:[],cHist:[],csub:'tap',cf:null,thr:.75,cfBatch:0,cfRot:true,busy:false,
+  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],ty:[],tl:[],cur:null,pend:[]},inp:JSON.parse(localStorage.getItem('inp')||'{}'),mt:{t:'d',pts:[]},qi:{t:(t=>OLDCAT[t]||t)(localStorage.getItem('qiT')||'itf'),ph:localStorage.getItem('qiPh')!=='0',ids:[]},showAvMed:localStorage.getItem('showAvMed')!=='0',showReg:localStorage.getItem('showReg')!=='0',showMed:localStorage.getItem('showMed')!=='0',cnt:[],tool:null,found:[],cHist:[],csub:'tap',cf:null,thr:.75,cfBatch:0,cfRot:true,busy:false,
   pencil:localStorage.getItem('pencil')==='1',penDown:false,multi:false,
   mod:localStorage.getItem('mod')||'seg',folders:[],loadInto:null,
   // scope: 'p' plano actual · 'f:<id>' carpeta (con subcarpetas) · 'all' todos los planos
@@ -913,7 +925,7 @@ function filtChanged(){document.body.classList.toggle('filt',!!filtActive());dra
 // Color: en Seguimiento por tipo; en Medición por partida
 function mcolor(m){
   // rotulador de seguimiento: verde si está ejecutado (resuelta), naranja si no
-  if(m.mod!=='med')return m.hl?(m.est==='res'?'#16a34a':'#f97316'):(CATS[m.cat]||CATS.otr).c;
+  if(m.mod!=='med')return m.hl?(m.est==='res'?'#16a34a':'#84cc16'):(CATS[m.cat]||CATS.otr).c;
   // mismo color para la misma partida en todos los planos e informes
   const p=(m.partida||'').trim().toLowerCase();let h=0;for(const ch of p)h=(h*31+ch.charCodeAt(0))>>>0;
   return PCOLORS[h%PCOLORS.length];
@@ -1759,9 +1771,9 @@ function updMeas(){
     const opts=S.sk.t==='area'?[['rect','▭ Rectángulo'],['pts','📍 Vértices'],['mano','✍ A mano'],['adj','✥ Ajustar']]:[['mano','✍ A mano'],['pts','📍 Por puntos'],['adj','✥ Ajustar puntos']];
     $('#mType').innerHTML=opts.map(([k,n])=>`<button data-i="${k}" class="${k===io?'on':''}">${n}</button>`).join('');}
   else if(tool==='inc'){
-    $('#mType').innerHTML=QI.map(k=>`<button data-t="${k}" class="${k===S.qi.t?'on':''}${k!=='ref'?' qbig':''}" style="${k!=='ref'?`border-left:5px solid ${CATS[k].c}`:''}">${QIE[k]} ${QIN[k]}</button>`).join('')
+    $('#mType').innerHTML=QI.map(k=>`<button data-t="${k}" class="${k===S.qi.t?'on':''} qbig" style="border-left:5px solid ${CATS[k].c}">${QIE[k]} ${QIN[k]}</button>`).join('')
       +`<button data-t="photo" class="${S.qi.ph?'on':''}">📷 ${S.qi.ph?'Con foto':'Sin foto'}</button>`;}
-  else{const opts=tool==='metro'?[['d','📏 Distancia'],['a','⬠ Área']]:tool!=='rot'?[['lin','Longitud'],['area','Área']]:[['ok','🟩 Ejecutado'],['wip','🟧 En curso'],...(S.sk.strokes.length?[['avadj','✥ Ajustar extremos'],['avgoma','🧽 Goma tramo']]:[]),...(isSeg()&&!S.editId?[['boli','✍️ Notas']]:[])];
+  else{const opts=tool==='metro'?[['d','📏 Distancia'],['a','⬠ Área']]:tool!=='rot'?[['lin','Longitud'],['area','Área']]:[['ok','🟩 Ejecutado'],['wip','🟢 En curso'],...(S.sk.strokes.length?[['avadj','✥ Ajustar extremos'],['avgoma','🧽 Goma tramo']]:[]),...(isSeg()&&!S.editId?[['boli','✍️ Notas']]:[])];
     const t=tool==='rot'?(S.avEd?'av'+S.avEd:S.sk.t):tool==='metro'?S.mt.t:S.meas.t;
     $('#mType').innerHTML=opts.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('');}
   const t=tool==='rot'?S.sk.t:S.meas.t;
@@ -1770,7 +1782,7 @@ function updMeas(){
     txt=ok&&cal?`${fnum(measValue(t,pts,cal.mpp))} ${t==='lin'?'ml':'m²'}`:(t==='lin'?'Toca 2+ puntos':'Toca 3+ puntos');}
   else if(tool==='rot'){const n=S.sk.strokes.length;
     if(avT()){const a=S.sk.ty.filter(x=>x==='ok').length,b=n-a;
-      txt=!n?'Pinta lo '+(t==='ok'?'ejecutado':'que está en curso'):[a?`🟩 ${a}`:'',b?`🟧 ${b}`:''].filter(Boolean).join(' · ')+` trazo${n>1?'s':''}`;}
+      txt=!n?'Pinta lo '+(t==='ok'?'ejecutado':'que está en curso'):[a?`🟩 ${a}`:'',b?`🟢 ${b}`:''].filter(Boolean).join(' · ')+` trazo${n>1?'s':''}`;}
     else if(t==='ud')txt=n?`${n} ud`:'Marca cada elemento';
     else{const P=S.sk.pend,all=[...S.sk.strokes,...(P.length>=(t==='area'?3:2)?[P]:[])],io=inpOf();
       txt=!all.length?(io==='pts'?(P.length?'Sigue tocando puntos':t==='lin'?'Toca los puntos del recorrido':'Toca los vértices'):io==='rect'?'Arrastra un rectángulo':io==='adj'?'Nada que ajustar':t==='lin'?'Repasa el trazado':'Rodea la zona')
@@ -1817,7 +1829,7 @@ function avErase(p){const R=16,W=cv.clientWidth,H=cv.clientHeight,S2=[],T2=[],L2
     out.filter(r=>r.length>1&&polyLenPt(r)*S.scale>=4).forEach(r=>{S2.push(r);T2.push(S.sk.ty[i]);L2.push(S.sk.tl[i]);});});
   if(hit){S.sk.strokes=S2;S.sk.ty=T2;S.sk.tl=L2;}return hit;}
 function avTapFlip(p){let bi=-1,bd=18;S.sk.strokes.forEach((s,i)=>{const d=avProj(s,p).d;if(d<bd){bd=d;bi=i;}});if(bi<0)return false;
-  avSnap();S.sk.ty[bi]=S.sk.ty[bi]==='ok'?'wip':'ok';toast(S.sk.ty[bi]==='ok'?'Trazo cambiado a 🟩 Ejecutado':'Trazo cambiado a 🟧 En curso');return true;}
+  avSnap();S.sk.ty[bi]=S.sk.ty[bi]==='ok'?'wip':'ok';toast(S.sk.ty[bi]==='ok'?'Trazo cambiado a 🟩 Ejecutado':'Trazo cambiado a 🟢 En curso');return true;}
 function editAvance(m){
   if(!m.strokes?.length)return;closeDlg();
   const k=m.est==='res'?'ok':'wip';S.sk.t=k;setMode('rot');if(S.mode!=='rot')return;
@@ -2299,15 +2311,16 @@ function drawMarks(){
       m.strokes.forEach(s=>g.appendChild(el('polyline',{points:ptsAttr(s),fill:'none',stroke:'#16a34a','stroke-opacity':.45,'stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'})));ov.appendChild(g);continue;}
     if(m.page!==S.page||!pass(m))continue;
     const c=mcolor(m),res=m.mod==='seg'&&isClosed(m)&&!m.hl,g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
-    if(m.strokes)m.strokes.forEach(s=>g.appendChild(el(m.geom==='lasso'?'polygon':'polyline',{points:ptsAttr(s),fill:m.geom==='lasso'?c:'none','fill-opacity':.25,stroke:c,'stroke-opacity':.55,'stroke-width':m.geom==='lasso'?3:m.hl?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
+    if(m.strokes)m.strokes.forEach(s=>g.appendChild(el(m.geom==='lasso'?'polygon':'polyline',{points:ptsAttr(s),fill:m.geom==='lasso'?c:'none','fill-opacity':.25,...(m.hl&&m.est!=='res'?{'stroke-dasharray':'18 9'}:{}),stroke:c,'stroke-opacity':.55,'stroke-width':m.geom==='lasso'?3:m.hl?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
     if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:c,'fill-opacity':.35,stroke:c,'stroke-width':2.5})));
     else if(m.pts)g.appendChild(el(m.geom==='area'?'polygon':'polyline',{points:ptsAttr(m.pts),fill:m.geom==='area'?c:'none','fill-opacity':.15,stroke:c,'stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'}));
     else if(m.w)g.appendChild(el('rect',{x:m.x*W,y:m.y*H,width:m.w*W,height:m.h*H,fill:c,'fill-opacity':.12,stroke:c,'stroke-width':2.5,'stroke-dasharray':'8 4'}));
     if(m.mod==='med'&&S.showAvMed)drawAvance(g,m,W,H,ptsAttr,true);
     const cx=m.x*W,cy=m.y*H;
-    const L=lbl(m),r=L.length>2?16:13;
-    g.appendChild(el('circle',{cx,cy,r,fill:c,stroke:'#fff','stroke-width':2}));
-    const t=el('text',{x:cx,y:cy+4.5,'text-anchor':'middle','font-size':L.length>2?11:13,'font-weight':700,fill:'#fff'});t.textContent=L;g.appendChild(t);
+    const L=mapLbl(m),r=L.length>2?16:13,sh=m.mod==='seg'&&!m.hl?shapePts(CATS[m.cat]?.f,cx,cy,r):null;
+    g.appendChild(sh?el('polygon',{points:sh.map(p=>p.join(',')).join(' '),fill:c,stroke:'#fff','stroke-width':2,'stroke-linejoin':'round'}):el('circle',{cx,cy,r,fill:c,stroke:'#fff','stroke-width':2}));
+    const t=el('text',{x:cx,y:cy+4.5+(CATS[m.cat]?.f==='tri'&&sh?3:0),'text-anchor':'middle','font-size':L.length>2?11:13,'font-weight':700,fill:'#fff'});t.textContent=L;g.appendChild(t);
+    if(segCode(m)){const tt=el('title',{});tt.textContent=lbl(m)+(m.name?' · '+m.name:'');g.appendChild(tt);}
     if(res){const k=el('text',{x:cx+12,y:cy-8,'font-size':14,'font-weight':900,fill:'#16a34a'});k.textContent='✓';g.appendChild(k);}
     else if(m.photos&&m.photos.length)g.appendChild(el('circle',{cx:cx+11,cy:cy-11,r:5,fill:'#facc15',stroke:'#000','stroke-width':1}));
     g.addEventListener('click',ev=>{ev.stopPropagation();openMark(m);});
@@ -2317,7 +2330,7 @@ function drawMarks(){
   if(S.tool==='medir'&&S.meas.pts.length){const P=S.meas.pts,area=S.meas.t==='area';
     ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(P),fill:area?VI:'none','fill-opacity':.15,stroke:VI,'stroke-width':3,'stroke-dasharray':'6 3'}));
     P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:5,fill:VI,stroke:'#fff','stroke-width':1.5})));}
-  if(S.tool==='rot'){const area=S.sk.t==='area',HC={ok:'#16a34a',wip:'#f97316'};
+  if(S.tool==='rot'){const area=S.sk.t==='area',HC={ok:'#16a34a',wip:'#84cc16'};
     const L=[...S.sk.strokes.map((s,i)=>[s,S.sk.ty[i]]),...(S.sk.cur?[[S.sk.cur.pts,S.sk.t]]:[])];
     L.forEach(([s,ty])=>ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(s),fill:area?VI:'none','fill-opacity':.2,stroke:HC[ty]||VI,'stroke-opacity':.55,'stroke-width':area?3:HC[ty]?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
     if(avT()&&S.avEd==='adj')S.sk.strokes.forEach((s,i)=>[s[0],s[s.length-1]].forEach((p,j)=>{const c=HC[S.sk.ty[i]]||VI;
@@ -2537,7 +2550,7 @@ $('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const t=b.dataset.t;
   if(t==='boli'){setMode('boli');return;}
   if(S.tool==='rot'&&avT()&&(t==='avadj'||t==='avgoma')){S.avEd=t==='avadj'?'adj':'goma';updMeas();drawMarks();setMode('rot');
-    toast(S.avEd==='adj'?'Arrastra el punto de inicio o de final: hacia atrás acorta, hacia fuera alarga · toca un trazo para cambiarlo de 🟩 a 🟧':'Pasa la goma por el trozo que sobra: si cortas por el medio, el trazo queda en dos');return;}
+    toast(S.avEd==='adj'?'Arrastra el punto de inicio o de final: hacia atrás acorta, hacia fuera alarga · toca un trazo para cambiarlo de 🟩 a 🟢':'Pasa la goma por el trozo que sobra: si cortas por el medio, el trazo queda en dos');return;}
   if(S.tool==='rot'&&avT()&&['ok','wip'].includes(t)&&S.avEd){S.avEd=null;S.sk.t=t;updMeas();drawMarks();setMode('rot');return;}
   if(S.tool==='rot'){
     if(t===S.sk.t)return;
@@ -2580,7 +2593,7 @@ function newMark(geo){
   // numeración independiente en cada modo (Medición: M1, M2…; Seguimiento: 1, 2…)
   const n=S.marks.filter(m=>m.mod===S.mod).reduce((a,m)=>Math.max(a,m.n),0)+1;
   const lc=localStorage.getItem('lastCat');
-  S.edit=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:S.mod,cat:S.mod==='med'?'med':(SEGCATS[lc]?lc:'ref'),name:'',
+  S.edit=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:S.mod,cat:S.mod==='med'?'med':(SEGCATS[lc]&&lc!=='ava'?lc:'ins'),name:'',
     zona:regionAt(S.page,geo.x,geo.y)||localStorage.getItem('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo,_new:true});
   S.drag=null;fillDlg();
 }
@@ -2761,7 +2774,7 @@ $('#pzApply').onclick=()=>{
    Cada marca de Medición es una unidad de obra medida (cant = medido total).
    · Ejecutado a origen: ejec (conteos: unidades en verde; trazados: parte repasada en verde; resto: en la ficha)
    · Certificaciones: certs [{mes,q,date}] → certificado anterior / del mes / pendiente de certificar */
-const AVC={2:'#16a34a',1:'#f97316'};
+const AVC={2:'#16a34a',1:'#84cc16'};
 const r2=v=>Math.round(v*100)/100;
 const isCnt=m=>m.geom==='cnt'&&Array.isArray(m.cpts);
 const linePolys=m=>m.geom==='stroke'?m.strokes:m.geom==='lin'&&m.pts?[m.pts]:null;
@@ -2904,21 +2917,32 @@ $('#ctUndo').onclick=async()=>{
   if(S.plan)S.marks=await dbByPlan(S.plan.id);toast('Certificación anulada');renderCert();renderList();drawMarks();
 };
 /* ---------- ⚠ Incidencia rápida: tipo + toque (+ foto) ---------- */
-const QI=['inc','obs','pen','itf','ref'],QIE={inc:'⚠',obs:'⛔',pen:'⏳',itf:'⚡',ref:'📌',ava:'🟩',otr:'•',med:'📐'},QIN={inc:'Incidencia',obs:'Obstrucción',pen:'Pendiente',itf:'Interferencia',ref:'Referencia'};
+const QI=['itf','obs','pen','eje','ins','mod'],QIE={itf:'⚡',obs:'⛔',pen:'⏳',eje:'✅',ins:'🔍',mod:'✏️',ava:'🟩',otr:'•',med:'📐'},QIN={itf:'Interferencia',obs:'Obstrucción',pen:'Pendiente',eje:'Ejecutado',ins:'Inspección',mod:'Modificación'};
 function qiTap(p){
   // la cámara se abre en el mismo toque (el iPad solo la deja abrir con un gesto del usuario)
   if(S.qi.ph)$('#fileQuick').click();
   const n=S.marks.filter(m=>m.mod==='seg').reduce((a,m)=>Math.max(a,m.n),0)+1,t=S.qi.t;
-  const m=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'seg',cat:t,est:'abi',name:QIN[t],x:p.x,y:p.y,
+  const m=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'seg',cat:t,est:'abi',name:QIN[t],x:p.x,y:p.y,cn:0,
     zona:regionAt(S.page,p.x,p.y)||'',gremio:'',com:'',photos:[],mes:thisMonth()});
   S.qi.last=m.id;S.qi.ids.push(m.id);
-  dbPut('marks',m).then(async()=>{S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();
+  nextCn(t,m.planId).then(c=>{m.cn=c;return dbPut('marks',m);}).then(async()=>{S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();
     toast(`${QIE[t]} ${QIN[t]} nº ${lbl(m)} guardada${m.zona?' en '+m.zona:''} · tócala para completar`);});
 }
 $('#fileQuick').onchange=async e=>{const files=[...e.target.files];e.target.value='';const id=S.qi.last;if(!files.length||!id)return;
   const m=await dbGet('marks',id);if(!m)return;
   for(const f of files){try{const blob=await compress(f);m.photos.push({id:uid(),blob,date:f.lastModified||Date.now(),fase:'ant'});}catch(err){console.error(err);toast('No se pudo leer la foto');}}
   await dbPut('marks',m);S.marks=await dbByPlan(S.plan.id);drawMarks();toast(`📷 Foto añadida a la nº ${lbl(m)}`);};
+const rootOf=pid=>{const p=S.plans.find(x=>x.id===pid);if(!p?.folderId)return '-';const a=ancestors(p.folderId);return (a[a.length-1]||{}).id||'-';};
+async function nextCn(cat,pid){const r=rootOf(pid),pids=new Set(S.plans.filter(p=>rootOf(p.id)===r).map(p=>p.id));
+  return (await allMarks()).filter(m=>m.mod==='seg'&&!m.hl&&m.cat===cat&&pids.has(m.planId)).reduce((a,m)=>Math.max(a,m.cn||0),0)+1;}
+// marcas antiguas: incidencia → interferencia, referencia → inspección; y su código por orden de fecha
+async function migrateSeg(){const all=(await allMarks()).filter(m=>m.mod==='seg'&&!m.hl).sort((a,b)=>a.created-b.created);let ch=0;
+  const max={};for(const m of all)if(m.cn){const k=rootOf(m.planId)+'|'+(OLDCAT[m.cat]||m.cat);max[k]=Math.max(max[k]||0,m.cn);}
+  for(const m of all){let d=false;if(OLDCAT[m.cat]){m.cat=OLDCAT[m.cat];if(m.name==='Incidencia')m.name='Interferencia';if(m.name==='Referencia')m.name='Inspección';d=true;}
+    if(!CATS[m.cat]){m.cat='otr';d=true;}
+    if(!m.cn&&CATS[m.cat].p){const k=rootOf(m.planId)+'|'+m.cat;m.cn=max[k]=(max[k]||0)+1;d=true;}
+    if(d){US.busy=true;try{await rq(os('marks','readwrite').put(m));}finally{US.busy=false;}ch++;}}
+  if(ch&&S.plan){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}return ch;}
 async function qiUndo(){const id=S.qi.ids.pop();if(!id){toast('Nada que deshacer');return;}
   S.qi.last=S.qi.ids.at(-1)||null;await dbDel('marks',id);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();toast('Última incidencia quitada');}
 /* ---------- 📤 Compartir: tarjeta (recorte del plano + foto + datos) para WhatsApp, correo… ---------- */
@@ -2994,7 +3018,7 @@ function fillDlg(){
   $('#mkShare').style.display=m._new?'none':'';
   $('#mkEditAv').style.display=!m._new&&m.hl&&m.strokes?.length?'':'none';
   $('#mkEditTr').style.display=!m._new&&m.mod==='med'&&(m.geom==='stroke'||(m.geom==='lin'&&m.pts))?'':'none';
-  $('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
+  m._cat0=m._new?null:m.cat;$('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
   $('#mkCierre').value=m.cierre||'';$('#mkPlazo').value=m.plazo||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
   $('#mkUd').value=m.ud||'';$('#mkCom').value=m.com;
   if(m.mod==='med')ejFill(m);
@@ -3042,6 +3066,7 @@ async function saveMark(){
     cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:$('#mkPartida').value.trim(),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
   if(!m._new)m.updated=Date.now();
+  if(m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p&&(!m.cn||m._cat0!==m.cat))m.cn=await nextCn(m.cat,m.planId);delete m._cat0;
   const isNew=m._new;delete m._new;
   await dbPut('marks',m);
   if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);localStorage.setItem('lastZona',m.zona);
@@ -3157,6 +3182,12 @@ function chips(id,cat,set){
   $(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.classList.toggle('on');filtChanged();};
 }
 chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);
+const SHN={cir:'●',sq:'■',tri:'▲',hex:'⬢',dia:'◆',pent:'⬟'};
+function capCfg(){$('#capCfg').innerHTML=Object.entries(CATS).filter(([k,v])=>v.p).map(([k,v])=>`<span style="color:${v.c};font-size:20px">${SHN[v.f]||'●'}</span><span>${v.n}</span>
+  <input type="color" data-k="${k}" value="${v.c}" style="width:40px;height:30px;padding:0;border:none"><input data-p="${k}" value="${v.p}" maxlength="4" style="width:56px;text-transform:uppercase">`).join('');
+  $('#capCfg').oninput=e=>{const k=e.target.dataset.k||e.target.dataset.p;if(!k)return;const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');cfg[k]??={};
+    if(e.target.dataset.k){CATS[k].c=cfg[k].c=e.target.value;}else{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return;CATS[k].p=cfg[k].p=v;}
+    localStorage.setItem('segCfg',JSON.stringify(cfg));drawMarks();renderList();capChips();};}
 function capChips(){const sync=()=>{chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);};
   chips('#capCats',SEGCATS,S.f.cats);chips('#capEst',ESTS,S.f.est);
   const wrap=id=>{const h=$(id).onclick;$(id).onclick=e=>{h(e);sync();drawMarks();};};wrap('#capCats');wrap('#capEst');}
@@ -3209,7 +3240,7 @@ async function renderList(){
         <div class="s">${where}</div></div>${img}`;
     }else{
       const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;d.className='it'+(isClosed(m)?' res':'');
-      d.innerHTML=`<div class="dot" style="background:${c.c}">${lbl(m)}</div><div class="tx"><div class="t">${esc(m.name||'(sin título)')}</div>
+      d.innerHTML=`<div class="dot" style="background:${c.c};${c.f==='sq'?'border-radius:4px':c.f==='dia'?'border-radius:3px;transform:rotate(45deg) scale(.85)':''}">${c.f==='dia'?`<span style="transform:rotate(-45deg)">${mapLbl(m)}</span>`:mapLbl(m)}</div><div class="tx"><div class="t">${segCode(m)?`<b style="color:${c.c}">${segCode(m)}</b> · `:''}${esc(m.name||'(sin título)')}</div>
         <div class="s"><span class="est" style="background:${e.c}">${e.n}</span> ${c.n}${m.gremio?' · '+esc(m.gremio):''}</div>
         <div class="s">${m.zona?esc(m.zona):''}${m.plazo&&!isClosed(m)?` <span class="${isVenc(m)?'venc':''}">⏰ ${isVenc(m)?'vencida ':'límite '}${fday(m.plazo)}</span>`:''}</div>
         <div class="s">${where}</div></div>${img}`;
@@ -3236,6 +3267,7 @@ function resetFilters(){
 function paintMarks(ctx,W,H,marks,k){
   for(const m of marks){const c=mcolor(m);ctx.save();ctx.globalAlpha=m.mod==='seg'&&isClosed(m)&&!m.hl?.5:1;
     if(m.strokes){ctx.save();ctx.strokeStyle=c;ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=(m.geom==='lasso'?3:m.hl?14:10)*k;
+      if(m.hl&&m.est!=='res')ctx.setLineDash([18*k,9*k]);
       for(const st of m.strokes){ctx.beginPath();st.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));
         if(m.geom==='lasso'){ctx.closePath();ctx.fillStyle=c+'40';ctx.fill();}ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;}ctx.restore();}
     if(m.cpts){ctx.save();for(const p of m.cpts){ctx.beginPath();ctx.arc(p.x*W,p.y*H,9*k,0,7);ctx.fillStyle=c+'59';ctx.fill();ctx.lineWidth=2.5*k;ctx.strokeStyle=c;ctx.stroke();}ctx.restore();}
@@ -3245,8 +3277,9 @@ function paintMarks(ctx,W,H,marks,k){
     else if(m.w){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=3*k;ctx.setLineDash([10*k,5*k]);ctx.fillStyle=c+'22';
       ctx.fillRect(m.x*W,m.y*H,m.w*W,m.h*H);ctx.strokeRect(m.x*W,m.y*H,m.w*W,m.h*H);ctx.restore();}
     if(m.mod==='med')paintAvance(ctx,m,W,H,k);
-    const L=lbl(m),r=(L.length>2?20:16)*k;
-    ctx.beginPath();ctx.arc(m.x*W,m.y*H,r,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.5*k;ctx.strokeStyle='#fff';ctx.stroke();
+    const L=mapLbl(m),r=(L.length>2?20:16)*k,sh=m.mod==='seg'&&!m.hl?shapePts(CATS[m.cat]?.f,m.x*W,m.y*H,r):null;
+    ctx.beginPath();if(sh){sh.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}else ctx.arc(m.x*W,m.y*H,r,0,7);
+    ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.5*k;ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.stroke();
     ctx.fillStyle='#fff';ctx.font=`bold ${(L.length>2?13:16)*k}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L,m.x*W,m.y*H+1);ctx.restore();}
 }
 function sumTable(rows,head){return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table>`;}
@@ -3431,7 +3464,7 @@ async function buildDaily(day,per,sc){
   if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
     h+=`<h2>Medido ${one?'hoy':'en el periodo'}</h2>`+sumTable(Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const[p,z,u]=k.split('\u0000');return `<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k])} ${esc(u)}</td></tr>`;}).join(''),['Partida','Zona / UTA','Cantidad']);
     const sc2=medD.filter(m=>m.cant==null);if(sc2.length)h+=`<p><b>Sin cantidad:</b> ${sc2.map(lbl).join(', ')} — no se suman (no se asume 0).</p>`;}
-  if(avD.length){const g={};for(const m of avD){const k=(m.est==='res'?'🟩 Ejecutado':'🟧 En curso')+'\u0000'+(m.zona||'Sin asignar (sin zona)');(g[k]??={n:0,ml:0,sin:0});g[k].n++;if(m.medido!=null)g[k].ml+=m.medido;else g[k].sin++;}
+  if(avD.length){const g={};for(const m of avD){const k=(m.est==='res'?'🟩 Ejecutado':'🟢 En curso')+'\u0000'+(m.zona||'Sin asignar (sin zona)');(g[k]??={n:0,ml:0,sin:0});g[k].n++;if(m.medido!=null)g[k].ml+=m.medido;else g[k].sin++;}
     h+=`<h2>Avance pintado</h2>`+sumTable(Object.keys(g).sort().map(k=>{const[e,z]=k.split('\u0000'),o=g[k];return `<tr><td>${e}</td><td>${esc(z)}</td><td class="n">${o.n}</td><td class="n">${o.ml?fnum(o.ml)+' ml':'—'}${o.sin?` (${o.sin} sin calibrar)`:''}</td></tr>`;}).join(''),['Estado','Zona','Trazos','Longitud']);}
   const card=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b> &nbsp; <span class="est" style="background:${e.c}">${e.n}${isClosed(m)&&m.cierre?' '+fday(m.cierre):''}</span><br>
     ${pl(m)}Zona: ${esc(m.zona||'—')} · Responsable: ${esc(m.gremio||'—')} · Alta ${fdate(m.created)}${m.plazo?` · Límite <span class="${isVenc(m)?'venc':''}">${fday(m.plazo)}</span>`:''}${comHtml(m)}${photosHtml(m)}</div>`;};
@@ -3735,7 +3768,7 @@ async function exportLegend(doc,PL,p,ms,o){
     nl(10);}
   const av=ms.filter(m=>m.hl);
   if(av.length){T('Avance pintado',40,12,true);nl(18);
-    for(const [e,n,c] of [['res','Ejecutado','#16a34a'],['cur','En curso','#f97316']]){const L=av.filter(m=>(m.est==='res')===(e==='res'));if(!L.length)continue;
+    for(const [e,n,c] of [['res','Ejecutado','#16a34a'],['cur','En curso','#84cc16']]){const L=av.filter(m=>(m.est==='res')===(e==='res'));if(!L.length)continue;
       const ml=L.reduce((a,m)=>a+(m.medido||0),0);pg.drawRectangle({x:40,y:y-2,width:10,height:10,color:hex(c),opacity:.6});T(n,58);T(`${L.length} trazo(s)`,330);T(ml?fnum(ml)+' ml':'sin calibrar',420);nl();}
     nl(10);}
   const sg=ms.filter(m=>m.mod==='seg'&&!m.hl);
@@ -3749,7 +3782,7 @@ async function exportLegend(doc,PL,p,ms,o){
 /* ---------- Capas · Informes · Cerrar jornada ---------- */
 $('#capAll').onclick=e=>{e.preventDefault();Object.keys(SEGCATS).forEach(k=>S.f.cats.add(k));capChips();chips('#chipsCat',SEGCATS,S.f.cats);filtChanged();};
 $('#capNone').onclick=e=>{e.preventDefault();S.f.cats.clear();capChips();chips('#chipsCat',SEGCATS,S.f.cats);filtChanged();};
-$('#btnCapas').onclick=()=>{capChips();if($('#capQ'))$('#capQ').value='';$('#capDxf').innerHTML='';renderDxfLayers();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();showInkTxt();$('#dlgCapas').showModal();};
+$('#btnCapas').onclick=()=>{capChips();capCfg();if($('#capQ'))$('#capQ').value='';$('#capDxf').innerHTML='';renderDxfLayers();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();showInkTxt();$('#dlgCapas').showModal();};
 $('#btnInf').onclick=()=>{$('#mFilt').textContent='Informe y Excel usan el filtro de ☰ Marcas: '+filtText();$('#dlgInf').showModal();};
 $('#dlgInf').addEventListener('click',e=>{if(e.target.closest('.db button'))$('#dlgInf').close();});
 $('#btnJor').onclick=async()=>{if(!S.plans.length){toast('No hay planos');return;}
@@ -3854,7 +3887,7 @@ async function restore(file){
       if(!blob)missing.push(p);await dbPut('plans',{...p,blob,...(old?.thumb&&blob===old?.blob?{thumb:old.thumb}:{})});}
     for(const m of d.marks)await dbPut('marks',{...norm(m),photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{}),
       blob:p.data?await u2b(p.data):fz(p.file),...(p.orig?{orig:await u2b(p.orig)}:p.origFile?{orig:fz(p.origFile)}:{})})))});
-    $('#dlgMenu').close();toast('Copia restaurada');await refreshPlans();renderList();
+    $('#dlgMenu').close();toast('Copia restaurada');await refreshPlans();await migrateSeg();renderList();
     if(missing.length)askMissing(missing);
   }catch(e){alert('No se pudo restaurar: '+e.message);}
 }
@@ -3963,6 +3996,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
   db=await openDB();
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await refreshPlans();
+  await migrateSeg();
   setMod(S.mod);
 })();
 </script>
