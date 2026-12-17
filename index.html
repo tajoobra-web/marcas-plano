@@ -373,7 +373,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   </div>
   <div class="df">
     <button id="mkDel" class="dan">Eliminar</button>
-    <button id="mkEditTr" class="only-med">✏️ Corregir trazado</button>
+    <button id="mkEditTr" class="only-med">✏️ Corregir trazado</button><button id="mkEditAv" style="display:none">✥ Editar avance (acortar, alargar, borrar un trozo)</button>
     <button id="mkShare">📤 Compartir</button>
     <span style="flex:1"></span>
     <button id="mkCancel">Cancelar</button>
@@ -1715,7 +1715,7 @@ function cntHit(p){const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x
 const cntPts=()=>[...S.cnt,...S.found.filter(f=>!f.rm&&(f.ok||f.score>=S.thr))];
 const dudPts=()=>S.found.filter(f=>!f.rm&&!f.ok&&f.score<S.thr&&f.score>=S.thr-DUD);
 const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.sk.pend.length+S.cnt.length+S.found.length>0;
-function clearSess(){S.qi.ids=[];S.rep=null;S.sk.pend=[];S.mt.pts=[];S.editId=null;S.vd=null;S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
+function clearSess(){S.avEd=null;S.avH=[];S.avd=null;S.gom=null;S.gomP=null;S.qi.ids=[];S.rep=null;S.sk.pend=[];S.mt.pts=[];S.editId=null;S.vd=null;S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
 const polyLenPt=s=>{let L=0;for(let i=1;i<s.length;i++)L+=segPt(s[i-1],s[i]);return L;};
 const polyAreaPt=s=>{let A=0;for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}return Math.abs(A)/2;};
 function rotValue(t,strokes,mpp){
@@ -1742,8 +1742,8 @@ function updMeas(){
   else if(tool==='inc'){
     $('#mType').innerHTML=QI.map(k=>`<button data-t="${k}" class="${k===S.qi.t?'on':''}${k!=='ref'?' qbig':''}" style="${k!=='ref'?`border-left:5px solid ${CATS[k].c}`:''}">${QIE[k]} ${QIN[k]}</button>`).join('')
       +`<button data-t="photo" class="${S.qi.ph?'on':''}">📷 ${S.qi.ph?'Con foto':'Sin foto'}</button>`;}
-  else{const opts=tool==='metro'?[['d','📏 Distancia'],['a','⬠ Área']]:tool!=='rot'?[['lin','Longitud'],['area','Área']]:[['ok','🟩 Ejecutado'],['wip','🟧 En curso'],...(isSeg()?[['boli','✍️ Notas']]:[])];
-    const t=tool==='rot'?S.sk.t:tool==='metro'?S.mt.t:S.meas.t;
+  else{const opts=tool==='metro'?[['d','📏 Distancia'],['a','⬠ Área']]:tool!=='rot'?[['lin','Longitud'],['area','Área']]:[['ok','🟩 Ejecutado'],['wip','🟧 En curso'],...(S.sk.strokes.length?[['avadj','✥ Ajustar extremos'],['avgoma','🧽 Goma tramo']]:[]),...(isSeg()&&!S.editId?[['boli','✍️ Notas']]:[])];
+    const t=tool==='rot'?(S.avEd?'av'+S.avEd:S.sk.t):tool==='metro'?S.mt.t:S.meas.t;
     $('#mType').innerHTML=opts.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('');}
   const t=tool==='rot'?S.sk.t:S.meas.t;
   let txt='–';
@@ -1772,6 +1772,38 @@ function updMeas(){
   $('#mDone').textContent=tool==='metro'?'Cerrar':tool==='rep'?'Terminar':S.editId?'Guardar trazado':'Terminar';document.body.classList.toggle('metro',tool==='metro'||tool==='rep');
   renderAct();
 }
+/* ---------- ✥ Editar avance: extremos, goma de tramo, color ---------- */
+const scrD=(a,b)=>Math.hypot((a.x-b.x)*cv.clientWidth,(a.y-b.y)*cv.clientHeight);
+function avSnap(){(S.avH??=[]).push(JSON.stringify({s:S.sk.strokes,t:S.sk.ty,l:S.sk.tl}));if(S.avH.length>60)S.avH.shift();}
+function avEndHit(p){let best=null;S.sk.strokes.forEach((s,si)=>[[0,s[0]],[1,s[s.length-1]]].forEach(([end,q])=>{const d=scrD(p,q);if(d<30&&(!best||d<best.d))best={si,end,d};}));return best;}
+// punto más cercano de la polilínea s a p (pantalla): índice del tramo, punto proyectado y distancia
+function avProj(s,p){const W=cv.clientWidth,H=cv.clientHeight;let best={k:0,q:s[0],d:Infinity};
+  for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i],dx=(b.x-a.x)*W,dy=(b.y-a.y)*H,L=dx*dx+dy*dy;
+    let t=L?(((p.x-a.x)*W)*dx+((p.y-a.y)*H)*dy)/L:0;t=Math.max(0,Math.min(1,t));const q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},d=scrD(p,q);
+    if(d<best.d)best={k:i-1,q,d,t};}return best;}
+// arrastrar un extremo: sobre el propio trazo lo acorta; fuera de él lo alarga en recto
+function avDrag(p){const v=S.avd;let s=v.orig.slice();if(v.end===0)s.reverse();
+  const pr=avProj(s,p);let n;
+  if(pr.d<22&&!(pr.k===s.length-2&&pr.t>.98))n=[...s.slice(0,pr.k+1),pr.q];
+  else n=[...s,p];
+  if(n.length<2||polyLenPt(n)*S.scale<4)n=[s[0],{x:s[0].x+(p.x-s[0].x)*.01,y:s[0].y+(p.y-s[0].y)*.01}];
+  if(v.end===0)n.reverse();S.sk.strokes[v.si]=n;}
+// goma: quita la parte de los trazos que toca el círculo; si corta por el medio, el trazo queda en dos
+function avErase(p){const R=16,W=cv.clientWidth,H=cv.clientHeight,S2=[],T2=[],L2=[];let hit=false;
+  S.sk.strokes.forEach((s,i)=>{
+    if(!s.some((q,j)=>scrD(p,q)<R+40)&&avProj(s,p).d>R){S2.push(s);T2.push(S.sk.ty[i]);L2.push(S.sk.tl[i]);return;}
+    const d=[s[0]];for(let j=1;j<s.length;j++){const a=s[j-1],b=s[j],n=Math.ceil(scrD(a,b)/(R/3));for(let k=1;k<=n;k++)d.push({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n});}
+    let run=[];const out=[];for(const q of d){if(scrD(p,q)<=R){hit=true;if(run.length)out.push(run);run=[];}else run.push(q);}if(run.length)out.push(run);
+    if(out.length===1&&out[0].length===d.length){S2.push(s);T2.push(S.sk.ty[i]);L2.push(S.sk.tl[i]);return;}
+    out.filter(r=>r.length>1&&polyLenPt(r)*S.scale>=4).forEach(r=>{S2.push(r);T2.push(S.sk.ty[i]);L2.push(S.sk.tl[i]);});});
+  if(hit){S.sk.strokes=S2;S.sk.ty=T2;S.sk.tl=L2;}return hit;}
+function avTapFlip(p){let bi=-1,bd=18;S.sk.strokes.forEach((s,i)=>{const d=avProj(s,p).d;if(d<bd){bd=d;bi=i;}});if(bi<0)return false;
+  avSnap();S.sk.ty[bi]=S.sk.ty[bi]==='ok'?'wip':'ok';toast(S.sk.ty[bi]==='ok'?'Trazo cambiado a 🟩 Ejecutado':'Trazo cambiado a 🟧 En curso');return true;}
+function editAvance(m){
+  if(!m.strokes?.length)return;closeDlg();
+  const k=m.est==='res'?'ok':'wip';S.sk.t=k;setMode('rot');if(S.mode!=='rot')return;
+  S.sk.strokes=m.strokes.map(s=>s.map(p=>({x:p.x,y:p.y})));S.sk.ty=m.strokes.map(()=>k);S.sk.tl=m.strokes.map(()=>12/S.scale);S.editId=m.id;S.avEd='adj';S.avH=[];
+  setMode('rot');toast(`Editando avance ${lbl(m)}: arrastra el inicio o el final · 🧽 Goma para borrar un trozo · «Guardar trazado» al acabar`);}
 async function finishMeas(){
   const tool=S.tool,cal=curCal();let geo=null;
   if(tool==='metro'||tool==='inc'){clearSess();setMode('ver');return;}
@@ -1781,8 +1813,26 @@ async function finishMeas(){
     const v=Math.round(measValue(t,pts,cal.mpp)*100)/100;
     geo={x:pts[0].x,y:pts[0].y,pts:pts.map(p=>({x:p.x,y:p.y})),geom:t,medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}
   else if(tool==='rot'){flushPend();const {t,strokes}=S.sk;
-    if(!strokes.length){toast('Aún no hay ningún trazo');return;}
+    const avEdit=avT()&&S.editId?S.marks.find(x=>x.id===S.editId):null;
+    if(!strokes.length){
+      if(avEdit){if(!confirm(`Has borrado todo el trazado. ¿Eliminar el avance ${lbl(avEdit)}?`))return;
+        await dbDel('marks',avEdit.id);clearSess();setMode('ver');S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast('Avance eliminado');return;}
+      toast('Aún no hay ningún trazo');return;}
     const cp=s=>s.map(p=>({x:p.x,y:p.y}));
+    if(avEdit){const m=avEdit,old=m.medido;
+      const grp=['ok','wip'].map(k=>[k,strokes.filter((_,i)=>S.sk.ty[i]===k)]).filter(g=>g[1].length);
+      const mk=([k,L])=>({k,strokes:L.map(cp),x:L[0][0].x,y:L[0][0].y,est:k==='ok'?'res':'cur',medido:cal?Math.round(rotValue('lin',L,cal.mpp)*100)/100:null});
+      const G=grp.map(mk),mine=G.find(g=>g.est===m.est)||G[0],rest=G.filter(g=>g!==mine);
+      const upd=await applyAvance(strokes.map((s,i)=>({pts:s,st:S.sk.ty[i]==='ok'?2:1,tol:S.sk.tl[i]||12/S.scale})));
+      const auto=!m.name||m.name==='Ejecutado'||m.name==='En curso';
+      Object.assign(m,{strokes:mine.strokes,x:mine.x,y:mine.y,est:mine.est,medido:mine.medido,cierre:mine.est==='res'?(m.cierre||today()):'',updated:Date.now()});
+      if(auto)m.name=mine.est==='res'?'Ejecutado':'En curso';
+      await dbPut('marks',m);clearSess();setMode('ver');
+      if(rest.length)await saveCounts(rest.map(g=>({x:g.x,y:g.y,strokes:g.strokes,geom:'stroke',hl:true,cat:'ava',est:g.est,name:g.est==='res'?'Ejecutado':'En curso',medido:g.medido,zona:m.zona})),'seg');
+      S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
+      toast(`Avance ${lbl(m)} corregido${old!=null&&m.medido!=null?': '+fnum(old)+' → '+fnum(m.medido)+' ml':''}${rest.length?' · el tramo del otro color se guarda aparte':''}`);
+      if(upd.length)setTimeout(()=>toast('Medición actualizada · '+upd.join(' · ')),2500);
+      return;}
     if(avT()){ // un avance verde (ejecutado) y/o uno naranja (en curso), también desde Medición
       const grp=['ok','wip'].map(k=>[k,strokes.filter((_,i)=>S.sk.ty[i]===k)]).filter(g=>g[1].length);
       const mk=([k,L])=>{const ml=cal?Math.round(rotValue('lin',L,cal.mpp)*100)/100:null;
@@ -2251,6 +2301,10 @@ function drawMarks(){
   if(S.tool==='rot'){const area=S.sk.t==='area',HC={ok:'#16a34a',wip:'#f97316'};
     const L=[...S.sk.strokes.map((s,i)=>[s,S.sk.ty[i]]),...(S.sk.cur?[[S.sk.cur.pts,S.sk.t]]:[])];
     L.forEach(([s,ty])=>ov.appendChild(el(area?'polygon':'polyline',{points:ptsAttr(s),fill:area?VI:'none','fill-opacity':.2,stroke:HC[ty]||VI,'stroke-opacity':.55,'stroke-width':area?3:HC[ty]?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
+    if(avT()&&S.avEd==='adj')S.sk.strokes.forEach((s,i)=>[s[0],s[s.length-1]].forEach((p,j)=>{const c=HC[S.sk.ty[i]]||VI;
+      ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:12,fill:'#fff',stroke:c,'stroke-width':4}));
+      ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:j?5:3,fill:c}));}));
+    if(avT()&&S.avEd==='goma'&&S.gomP)ov.appendChild(el('circle',{cx:S.gomP.x*W,cy:S.gomP.y*H,r:16,fill:'#fff','fill-opacity':.35,stroke:'#0f172a','stroke-width':1.5,'stroke-dasharray':'4 3'}));
     if(!avT()){const adj=inpOf()==='adj';S.sk.strokes.forEach(s=>handleIdx(s).forEach(i=>{const p=s[i];if(!adj&&i&&i!==s.length-1)return;
       ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:adj?9:4,fill:'#fff',stroke:VI,'stroke-width':adj?3:2}));}));
       if(S.sk.cur?.straight)S.sk.cur.pts.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:5,fill:'#fff',stroke:'#1d4ed8','stroke-width':2})));}
@@ -2329,6 +2383,9 @@ ov.addEventListener('pointerdown',e=>{
   if(S.mode==='laser'){capt(e);lzDown(e);return;}
   S.lpId=e.pointerId;loupeQueue(e);
   if(S.mode==='zona'||S.mode==='inc'||(S.mode==='rot'&&inpOf()==='rect')||(S.mode==='cnt'&&(S.csub==='find'||S.csub==='tag'||S.csub==='blk'))){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
+  if(S.mode==='rot'&&avT()&&S.avEd){capt(e);
+    if(S.avEd==='adj'){const h=avEndHit(p);if(h){avSnap();S.avd={...h,id:e.pointerId,orig:S.sk.strokes[h.si].slice()};}else if(avTapFlip(p)){updMeas();redraw();}return;}
+    avSnap();S.gom={id:e.pointerId,any:avErase(p)};S.gomP=p;updMeas();redraw();return;}
   if(S.mode==='rot'&&inpOf()==='adj'){const h=hitHandle(p);if(h){S.vd={...h,id:e.pointerId};capt(e);}return;}
   if((S.mode==='rot'&&inpOf()==='mano')||(S.mode==='cnt'&&S.csub==='tap')){
     const q=S.mode==='rot'&&!avT()?snapEnd(p):p;
@@ -2341,6 +2398,12 @@ ov.addEventListener('pointermove',e=>{
   if(S.ink.id===e.pointerId){inkMove(e);return;}
   if(S.lpId===e.pointerId)loupeQueue(e);
   if(S.tap&&S.tap.id===e.pointerId){if(S.loupe)S.tap.p=relPt(e);else if(Math.hypot(e.clientX-S.tap.x,e.clientY-S.tap.y)>(e.pointerType==='pen'?8:12))S.tap=null;}
+  if(S.avd&&S.avd.id===e.pointerId){avDrag(relPt(e));updMeas();redraw();return;}
+  if(S.mode==='rot'&&S.avEd==='goma'){const p=relPt(e);S.gomP=p;
+    if(S.gom&&S.gom.id===e.pointerId){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];let h=false;
+      for(const ev of (evs.length?evs:[e]))if(avErase(relPt(ev)))S.gom.any=true;
+      updMeas();}
+    redraw();return;}
   const v=S.vd;
   if(v&&v.id===e.pointerId){const s=S.sk.strokes[v.si];let p=relPt(e);
     const nb=v.vi===0?s[1]:v.vi===s.length-1?s[s.length-2]:null;
@@ -2362,6 +2425,8 @@ ov.addEventListener('pointerup',e=>{
   if(LSR.id===e.pointerId){lzUp();return;}
   if(S.ink.id===e.pointerId){if(e.pointerType==='touch')eraC.style.display='none';inkUp();return;}
   if(S.lpId===e.pointerId)loupeHide();
+  if(S.avd&&S.avd.id===e.pointerId){S.avd=null;updMeas();redraw();return;}
+  if(S.gom&&S.gom.id===e.pointerId){if(!S.gom.any)S.avH.pop();S.gom=null;updMeas();setMode('rot');return;}
   if(S.vd&&S.vd.id===e.pointerId){S.vd=null;updMeas();redraw();return;}
   const c=S.sk.cur;
   if(c&&c.id===e.pointerId){
@@ -2452,6 +2517,9 @@ $('#mType').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.i){flushPend();S.inp[S.sk.t]=b.dataset.i;localStorage.setItem('inp',JSON.stringify(S.inp));setMode('rot');return;}
   const t=b.dataset.t;
   if(t==='boli'){setMode('boli');return;}
+  if(S.tool==='rot'&&avT()&&(t==='avadj'||t==='avgoma')){S.avEd=t==='avadj'?'adj':'goma';updMeas();drawMarks();setMode('rot');
+    toast(S.avEd==='adj'?'Arrastra el punto de inicio o de final: hacia atrás acorta, hacia fuera alarga · toca un trazo para cambiarlo de 🟩 a 🟧':'Pasa la goma por el trozo que sobra: si cortas por el medio, el trazo queda en dos');return;}
+  if(S.tool==='rot'&&avT()&&['ok','wip'].includes(t)&&S.avEd){S.avEd=null;S.sk.t=t;updMeas();drawMarks();setMode('rot');return;}
   if(S.tool==='rot'){
     if(t===S.sk.t)return;
     if(!avT()&&!['ok','wip'].includes(t)){
@@ -2467,7 +2535,8 @@ $('#mUndo').onclick=()=>{
   if(S.tool==='rep'){repUndo();return;}
   if(S.tool==='inc'){qiUndo();return;}
   if(S.tool==='metro')S.mt.pts.pop();
-  else if(S.tool==='rot'){if(S.sk.pend.length)S.sk.pend.pop();else{S.sk.strokes.pop();S.sk.ty.pop();S.sk.tl.pop();}}
+  else if(S.tool==='rot'){if(avT()&&S.avH?.length){const o=JSON.parse(S.avH.pop());S.sk.strokes=o.s;S.sk.ty=o.t;S.sk.tl=o.l;}
+    else if(S.sk.pend.length)S.sk.pend.pop();else{S.sk.strokes.pop();S.sk.ty.pop();S.sk.tl.pop();}}
   else if(S.tool==='cnt'){if(S.cf){S.cf=null;setCHint();}else{const h=S.cHist.pop();if(h==='m')S.cnt.pop();else if(h)S.found=S.found.filter(f=>'f'+f.batch!==h);}}
   else S.meas.pts.pop();updMeas();drawMarks();};
 $('#cType').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.csub=b.dataset.c;S.cf=null;
@@ -2904,6 +2973,7 @@ function fillDlg(){
     +(m.medido!=null?` · medido sobre plano: ${fnum(m.medido)} ${medUd(m)}`:'')+(m.seccion?` · sección ${m.seccion} mm`:'');
   pzFill(m);
   $('#mkShare').style.display=m._new?'none':'';
+  $('#mkEditAv').style.display=!m._new&&m.hl&&m.strokes?.length?'':'none';
   $('#mkEditTr').style.display=!m._new&&m.mod==='med'&&(m.geom==='stroke'||(m.geom==='lin'&&m.pts))?'':'none';
   $('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
   $('#mkCierre').value=m.cierre||'';$('#mkPlazo').value=m.plazo||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
@@ -3681,6 +3751,7 @@ $('#mReport').onclick=buildReport;
 $('#mCert').onclick=openCert;
 const showRegTxt=()=>$('#mShowReg').textContent=S.showReg?'🗺 Zonas del plano: VISIBLES (pulsar para ocultar)':'🗺 Zonas del plano: ocultas (pulsar para ver)';
 $('#mShowReg').onclick=()=>{S.showReg=!S.showReg;localStorage.setItem('showReg',S.showReg?'1':'0');showRegTxt();drawMarks();};
+$('#mkEditAv').onclick=()=>{const m=S.edit;if(m&&!m._new)editAvance(S.marks.find(x=>x.id===m.id)||m);};
 $('#mkEditTr').onclick=()=>{const m=S.edit,st=m.geom==='lin'&&m.pts?[m.pts]:m.geom==='stroke'?m.strokes:null;if(!st||m._new)return;
   if(!curCal()){alert('La página no está calibrada: no se puede recalcular la longitud.');return;}
   closeDlg();S.sk.t='lin';setMode('rot');if(S.mode!=='rot')return;
