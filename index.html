@@ -133,6 +133,7 @@ textarea{min-height:70px;resize:vertical}
 #toast.show{opacity:.92}
 #report{display:none;position:fixed;inset:0;overflow:auto;background:#fff;z-index:50;padding:20px;color:#000}
 body.rep #report{display:block}
+body.ios .noios{display:none}
 #bkBar{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:40;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004;max-width:96vw;flex-wrap:wrap;font-size:14px}
 .rep-bar input{font-size:15px}
 #fdList{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:58vh;overflow:auto}
@@ -618,11 +619,28 @@ function out(){
     <button id="mShowMed" class="only-seg"></button>
     <button id="mShowInk" class="only-seg"></button>
     <button id="mShowReg"></button>
-    <button id="mShowAv" class="only-med"></button><div id="capDxf"></div></div>
+    <button id="mShowAv" class="only-med"></button>
+    <div class="only-seg" style="margin-top:8px"><div class="meta"><b>Tipos de marca en el plano</b> · toca para ocultar o mostrar · <a href="#" id="capAll">todos</a> · <a href="#" id="capNone">ninguno</a></div><div class="chips" id="capCats"></div>
+      <div class="meta" style="margin-top:6px"><b>Estado</b></div><div class="chips" id="capEst"></div></div>
+    <div id="capDxf"></div></div>
+</dialog>
+<dialog id="dlgExport">
+  <div class="dh"><span>📤 Exportar plano marcado (PDF)</span><button onclick="dlgExport.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db" style="display:flex;flex-direction:column;gap:8px">
+    <div class="meta">El plano original, con su calidad, y encima lo que elijas. Sirve para imprimir en A3/A1 o enviarlo.</div>
+    <label><input type="checkbox" id="exMed"> 📐 Medición (tubería, conducto, equipos, notas)</label>
+    <label><input type="checkbox" id="exAv"> 🟩 Avance pintado (ejecutado / en curso)</label>
+    <label><input type="checkbox" id="exSeg"> ⚠ Seguimiento (incidencias, obstrucciones, pendientes…)</label>
+    <label><input type="checkbox" id="exInk"> ✍️ Notas a mano</label>
+    <label id="exFiltL"><input type="checkbox" id="exFilt"> 🔎 Solo lo que pasa el filtro actual</label>
+    <label><input type="checkbox" id="exLeg" checked> 📋 Añadir página de leyenda y totales</label>
+    <label>Páginas <select id="exPages"></select></label></div>
+  <div class="df"><span style="flex:1"></span><button id="exGo" class="pri">📤 Exportar</button></div>
 </dialog>
 <dialog id="dlgInf">
   <div class="dh"><span>📄 Informes</span><button onclick="dlgInf.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db menu"><div class="meta" id="mFilt"></div>
+    <button id="mExport">📤 Exportar el plano marcado (PDF para imprimir o enviar)</button>
     <button id="mDaily">🗓 Parte: día · semana · mes · total (medido, avance e incidencias)</button>
     <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
     <button id="mActa" class="only-seg">📝 Acta de visita: pendientes por responsable (PDF)</button>
@@ -650,7 +668,7 @@ function out(){
     <button id="mZonas" class="only-med">🗺 Zonas del plano: dibujar Norte, pasillos, aseos tipo…</button>
     <button id="mBackup">💾 Copia de seguridad (exportar todo)</button>
     <button id="mRestore">♻️ Restaurar copia de seguridad</button>
-    <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+    <input type="file" id="fileRestore" accept=".zip,.json,application/zip,application/json" hidden><input type="file" id="fileMissing" accept="application/pdf,.pdf" multiple hidden>
     <button id="mRename">✏️ Editar plano actual (nombre, revisión, carpeta)</button>
     <button id="mDelPlan" class="dan">🗑 Eliminar plano actual y sus marcas</button>
     <div class="meta" id="mStorage"></div>
@@ -769,7 +787,7 @@ function out(){
 <dialog id="dlgBk">
   <div class="dh"><span>💾 Copia de seguridad</span><button onclick="dlgBk.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db"><div id="bkInfo"></div>
-    <p class="meta">En el iPad, «Guardar en Archivos» y elige iCloud Drive o «En mi iPad». Para recuperar: ⋯ › Restaurar copia.</p></div>
+    <p class="meta">En el iPad, «Guardar en Archivos» y elige iCloud Drive o «En mi iPad». Para recuperar: ⋯ › Restaurar copia. La copia ligera no lleva los PDF de los planos: al restaurarla en otro iPad te pedirá cargarlos.</p></div>
   <div class="df"><button id="bkDown">⬇ Descargar</button><span style="flex:1"></span><button id="bkShare" class="pri">💾 Guardar en Archivos / iCloud</button></div>
 </dialog>
 <div id="toast"></div>
@@ -1236,7 +1254,7 @@ $('#tabHome').onclick=()=>showHome(true);
 $('#tabList').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;if(e.target.closest('.x'))closeTab(t.dataset.id);else openTab(t.dataset.id);};
 // Miniatura de la primera página (se guarda con el plano, fuera del deshacer)
 async function makeThumb(id){
-  const p=await dbGet('plans',id);if(!p||p.thumb)return p?.thumb;
+  const p=await dbGet('plans',id);if(!p||p.thumb||!p.blob)return p?.thumb;
   let doc=S.docs.get(id),own=false;if(!doc){if(p.kind!=='dxf'&&!window.pdfjsLib)return null;doc=await loadPdf(p);own=true;}
   try{const pg=await doc.getPage(1),v1=pg.getViewport({scale:1}),k=360/Math.max(v1.width,v1.height),vp=pg.getViewport({scale:k});
     const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
@@ -1298,6 +1316,7 @@ $('#hGrid').onclick=e=>{
 async function openPlan(id){
   const p=await dbGet('plans',id);if(!p)return;
   if(S.plan&&S.plan.id!==id){tabSnap();bmpKeep();}
+  if(!p.blob){if(confirm(`Este plano («${planLabel(p)}») viene de una copia ligera y le falta el PDF. ¿Cargarlo ahora?`)){S.missing=[p];$('#fileMissing').click();}return;}
   if(p.kind!=='dxf'&&!window.pdfjsLib){alert('No se ha podido cargar el visor de PDF (necesita conexión la primera vez).');return;}
   S.plan=p;localStorage.setItem('lastPlan',id);updCur();
   if(!S.tabs.some(t=>t.id===id)){S.tabs.push({id});saveTabs();}
@@ -3039,10 +3058,10 @@ async function compress(file){
   let img;
   try{img=await createImageBitmap(file,{imageOrientation:'from-image'});}
   catch{img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file);});}
-  const k=Math.min(1,1600/Math.max(img.width,img.height));
+  const k=Math.min(1,1280/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  return new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.78));
 }
 async function addPhotos(files){
   for(const f of files){
@@ -3138,6 +3157,9 @@ function chips(id,cat,set){
   $(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.classList.toggle('on');filtChanged();};
 }
 chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);
+function capChips(){const sync=()=>{chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);};
+  chips('#capCats',SEGCATS,S.f.cats);chips('#capEst',ESTS,S.f.est);
+  const wrap=id=>{const h=$(id).onclick;$(id).onclick=e=>{h(e);sync();drawMarks();};};wrap('#capCats');wrap('#capEst');}
 let thumbUrls=[];
 async function filterSource(sc){
   sc=sc||S.f.scope;
@@ -3282,7 +3304,7 @@ async function buildReport(){
   if(!marks.length){toast('No hay marcas con este filtro');return;}
   $('#dlgMenu').close();$('#panel').classList.remove('open');toast('Generando informe…');
   const multi=new Set(marks.map(m=>m.planId)).size>1;
-  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button><button onclick="closeReport()">Cerrar</button></div>`;
+  let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">📄 Guardar PDF</button><button class="noios" onclick="print()">🖨 Imprimir</button><button onclick="closeReport()">Cerrar</button></div>`;
   const head=t=>`<h1>${t}</h1>
     <div><b>Planos:</b> ${[...new Set(marks.map(m=>pn(m.planId)))].map(esc).join(', ')}</div>
     <div><b>Filtro:</b> ${esc(filtText())}</div>
@@ -3334,7 +3356,7 @@ async function buildActa(){
     <td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.zona||'—')}</td><td><span class="est" style="background:${e.c}">${e.n}</span></td><td>${fday(new Date(m.created).toISOString().slice(0,10))}</td>
     <td class="${isVenc(m)?'venc':''}">${m.plazo?fday(m.plazo)+(isVenc(m)?' ⚠ vencida':''):'<i>sin fecha</i>'}</td><td class="n">${daysOpen(m)}</td></tr>`;};
   const head=['Nº','Tipo','Descripción','Plano · zona','Estado','Alta','Límite','Días'];
-  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button><button onclick="closeReport()">Cerrar</button></div>
+  let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">📄 Guardar PDF</button><button class="noios" onclick="print()">🖨 Imprimir</button><button onclick="closeReport()">Cerrar</button></div>
     <h1>Acta de visita de obra</h1>
     <div><b>Fecha:</b> ${fdate(Date.now())} &nbsp; <b>Planos:</b> ${[...new Set(all.map(m=>pn(m.planId)))].map(esc).join(', ')}</div>
     ${asis.trim()?`<div><b>Asistentes:</b> ${esc(asis.trim())}</div>`:''}
@@ -3356,6 +3378,8 @@ async function buildActa(){
   localStorage.setItem('actaLast',Date.now());
 }
 $('#mActa').onclick=()=>buildActa();
+$('#mExport').onclick=()=>{$('#dlgInf').close();openExport();};
+$('#exGo').onclick=()=>exportPlan();
 /* ---------- 🗓 Parte del día ---------- */
 const isoD=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10);};
 // Rango de fechas del parte: d = día, s = semana (lunes a domingo), m = mes, t = total
@@ -3381,7 +3405,7 @@ async function buildDaily(day,per,sc){
   $('#dlgMenu').close();$('#dlgInf').close();$('#panel').classList.remove('open');toast('Generando parte…');
   const scL=[...(S.plan?[['p','Plano actual: '+planLabel(S.plan)]]:[]),...S.folders.map(f=>['f:'+f.id,'Carpeta: '+folderPath(f.id)]).sort((x,y)=>cmpN(x[1],y[1])),['all','Todos los planos']];
   const scOpts=scL.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
-  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button>
+  let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">📄 Guardar PDF</button><button class="noios" onclick="print()">🖨 Imprimir</button>
     <span class="grp" id="pdPer">${[['d','Día'],['s','Semana'],['m','Mes'],['t','Total']].map(([k,n])=>`<button data-p="${k}" class="${k===per?'on':''}">${n}</button>`).join('')}</span>
     <input type="date" id="pdDate" value="${day}" ${per==='t'?'style="display:none"':''}><select id="pdSc">${scOpts}</select><button onclick="closeReport()">Cerrar</button></div>`;
   const scName=(scL.find(x=>x[0]===sc)||[0,'Todos los planos'])[1];
@@ -3626,8 +3650,106 @@ async function storeInfo(){try{
   $('#mStore').innerHTML=`📦 Datos en <b>${st?'la app instalada':'el navegador'}</b> · ${esc(location.host)} · ${n} plano(s)${e?` · ${fnum(e.usage/1048576,0)} MB`:''}<br>
    ${per?'🔒 Almacenamiento <b>protegido</b>: el navegador no lo borra por falta de espacio.':'⚠️ Almacenamiento <b>no protegido</b>: el sistema podría borrarlo. Haz copias de seguridad.'}`;}catch{}}
 $('#btnMenu').addEventListener('click',storeInfo);
+/* ---------- Librerías que se descargan la primera vez (y quedan guardadas) ---------- */
+const LIBS={pdflib:['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js','PDFLib'],h2c:['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','html2canvas']};
+async function needLib(k){const [u,g]=LIBS[k];if(window[g])return window[g];
+  await new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('Sin conexión: la primera vez hace falta internet para preparar los PDF'));document.head.appendChild(s);});
+  return window[g];}
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function shareFile(blob,name,type){const f=new File([blob],name,{type});
+  if(isIOS()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true;}catch(e){if(e.name==='AbortError')return false;}}
+  download(blob,name);return true;}
+// texto que admite la fuente estándar del PDF (sin emojis ni símbolos raros)
+const pdfTxt=t=>String(t??'').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/→/g,'->').replace(/[^\x20-\x7E\xA0-\xFF€]/g,'').trim();
+
+/* ---------- 📄 Informe → PDF (en el iPad instalado «Imprimir» no funciona: se genera el archivo) ---------- */
+async function repPdf(){
+  const R=$('#report'),bar=R.querySelector('.rep-bar');
+  const t=(R.querySelector('h1')?.textContent||'informe').replace(/[^\w\sáéíóúñÁÉÍÓÚÑ.-]/g,'').replace(/\s+/g,'-').slice(0,60);
+  toast('Preparando PDF…');
+  try{const [h2c,PL]=[await needLib('h2c'),await needLib('pdflib')];
+    const st=R.getAttribute('style')||'';bar.style.display='none';
+    R.style.cssText='position:absolute;left:0;top:0;width:760px;height:auto;overflow:visible;padding:18px;display:block;background:#fff';
+    window.scrollTo(0,0);await new Promise(r=>setTimeout(r,60));
+    const K=2,cnv=await h2c(R,{scale:K,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:800,width:R.offsetWidth,height:R.scrollHeight});
+    // cortes de página en los límites de bloques, filas o tarjetas
+    const top=R.getBoundingClientRect().top,cuts=[...R.querySelectorAll('h1,h2,h3,tr,.card,img.pl,p,figure,div.sums')].map(e=>(e.getBoundingClientRect().top-top)*K).filter(y=>y>0).sort((a,b)=>a-b);
+    R.setAttribute('style',st);bar.style.display='';
+    const doc=await PL.PDFDocument.create(),PW=595.28,PH=841.89,M=28,sc=(PW-2*M)/cnv.width,pageH=(PH-2*M)/sc;
+    let y=0;
+    while(y<cnv.height-2){let e=Math.min(cnv.height,y+pageH);
+      if(e<cnv.height){const c=cuts.filter(v=>v>y+pageH*.35&&v<=e);if(c.length)e=c[c.length-1];}
+      const h=Math.ceil(e-y),pc=document.createElement('canvas');pc.width=cnv.width;pc.height=h;const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,h);x.drawImage(cnv,0,-y);
+      const jpg=await doc.embedJpg(await (await new Promise(r=>pc.toBlob(r,'image/jpeg',.86))).arrayBuffer());pc.width=pc.height=0;
+      const pg=doc.addPage([PW,PH]);pg.drawImage(jpg,{x:M,y:PH-M-h*sc,width:cnv.width*sc,height:h*sc});y=e;}
+    cnv.width=cnv.height=0;
+    const n=doc.getPageCount();doc.getPages().forEach((p,i)=>p.drawText(`${i+1} / ${n}`,{x:PW-M-30,y:12,size:8}));
+    const bytes=await doc.save();await shareFile(new Blob([bytes],{type:'application/pdf'}),`${t}_${stamp()}.pdf`,'application/pdf');
+    toast(`PDF listo: ${n} página(s) · ${fnum(bytes.length/1048576,1)} MB`);
+  }catch(e){console.error(e);bar.style.display='';alert('No se pudo generar el PDF: '+e.message);}
+}
+
+/* ---------- 📤 Exportar plano marcado (PDF original + marcas encima) ---------- */
+function openExport(){if(!S.plan){toast('Abre primero un plano');return;}
+  $('#exPages').innerHTML=`<option value="cur">Página actual (${S.page})</option>`+(S.pdf.numPages>1?`<option value="all">Todas las páginas (${S.pdf.numPages})</option>`:'');
+  $('#exMed').checked=S.mod==='med';$('#exSeg').checked=S.mod==='seg';$('#exAv').checked=true;$('#exInk').checked=!!(S.plan.ink||[]).length;$('#exFilt').checked=filtActive();
+  $('#exFiltL').style.display=filtActive()?'':'none';$('#dlgExport').showModal();}
+async function exportPlan(){
+  const p=await dbGet('plans',S.plan.id);if(!p?.blob||p.kind==='dxf'){alert(p?.kind==='dxf'?'Exportar plano solo funciona con planos PDF.':'A este plano le falta el PDF.');return;}
+  const o={med:$('#exMed').checked,seg:$('#exSeg').checked,av:$('#exAv').checked,ink:$('#exInk').checked,filt:$('#exFilt').checked,leg:$('#exLeg').checked,all:$('#exPages').value==='all'};
+  $('#dlgExport').close();toast('Generando plano…');
+  try{const PL=await needLib('pdflib');
+    const doc=await PL.PDFDocument.load(await p.blob.arrayBuffer(),{ignoreEncryption:true});
+    const all=await dbByPlan(p.id);
+    const sel=m=>(m.hl?o.av:m.mod==='med'?o.med:o.seg)&&(!o.filt||m.hl||m.mod!==S.mod||pass(m));
+    const pages=o.all?doc.getPages().map((_,i)=>i+1):[S.page];const used=[];
+    for(const pg of pages){const ms=all.filter(m=>m.page===pg&&sel(m));if(!ms.length&&!(o.ink&&(p.ink||[]).some(k=>k.page===pg)))continue;
+      const page=doc.getPage(pg-1),pp=await S.pdf.getPage(pg),v1=pp.getViewport({scale:1});
+      const k=Math.min(6000/Math.max(v1.width,v1.height),4),c=document.createElement('canvas');c.width=Math.round(v1.width*k);c.height=Math.round(v1.height*k);
+      const x=c.getContext('2d');if(o.ink)paintInk(x,c.width,c.height,p,pg);paintMarks(x,c.width,c.height,ms,Math.max(c.width,c.height)/1600);
+      const png=await doc.embedPng(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer());c.width=c.height=0;
+      const cb=page.getCropBox(),X0=cb.x,Y0=cb.y,W=cb.width,H=cb.height,rot=((page.getRotation().angle%360)+360)%360,D=PL.degrees;
+      const pl=rot===90?{x:X0+W,y:Y0,width:H,height:W,rotate:D(90)}:rot===180?{x:X0+W,y:Y0+H,width:W,height:H,rotate:D(180)}:rot===270?{x:X0,y:Y0+H,width:H,height:W,rotate:D(270)}:{x:X0,y:Y0,width:W,height:H};
+      page.drawImage(png,pl);used.push(...ms);}
+    if(!used.length&&!o.ink){alert('No hay marcas que exportar con lo elegido.');return;}
+    if(o.leg)await exportLegend(doc,PL,p,used,o);
+    const bytes=await doc.save();
+    await shareFile(new Blob([bytes],{type:'application/pdf'}),`${pdfTxt(planLabel(p)).replace(/[\\/:*?"<>|]+/g,'-')}_marcado_${stamp()}.pdf`,'application/pdf');
+    toast(`Plano exportado · ${fnum(bytes.length/1048576,1)} MB`);
+  }catch(e){console.error(e);alert('No se pudo exportar el plano: '+e.message);}
+}
+// Página final A4 con leyenda y totales
+async function exportLegend(doc,PL,p,ms,o){
+  const pg=doc.addPage([595.28,841.89]),F=await doc.embedFont(PL.StandardFonts.Helvetica),B=await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  const hex=h=>{const n=parseInt(String(h).replace('#','').slice(0,6),16);return PL.rgb((n>>16&255)/255,(n>>8&255)/255,(n&255)/255);};
+  let y=800;const T=(t,x,sz=10,b=false,col)=>pg.drawText(pdfTxt(t),{x,y,size:sz,font:b?B:F,color:col||PL.rgb(0,0,0)});
+  const nl=(d=15)=>{y-=d;if(y<50){y=800;}};
+  T('Plano marcado - leyenda y totales',40,16,true);nl(22);
+  T(`Plano: ${planLabel(p)}  ·  ${folderPath(p.folderId)||'Sin clasificar'}`,40);nl();T(`Fecha: ${fdate(Date.now())}`,40);nl();
+  T(`Incluye: ${[o.med&&'medición',o.av&&'avance',o.seg&&'seguimiento',o.ink&&'notas a mano'].filter(Boolean).join(', ')}${o.filt?' (con el filtro actual)':''}`,40);nl(24);
+  const med=ms.filter(m=>m.mod==='med'&&!m.hl);
+  if(med.length){T('Medición por partida',40,12,true);nl(18);const g={};
+    med.forEach(m=>{const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.ud||'');(g[k]??={n:0,q:0,sin:0,c:mcolor(m)});g[k].n++;if(m.cant!=null)g[k].q+=m.cant;else g[k].sin++;});
+    for(const k of Object.keys(g).sort((a,b)=>a.localeCompare(b,'es'))){const [pt,ud]=k.split('\u0000'),v=g[k];
+      pg.drawRectangle({x:40,y:y-2,width:10,height:10,color:hex(v.c)});T(pt,58);T(`${v.n} marca(s)`,330);T(v.q?`${fnum(v.q)} ${ud}`:'-',420);if(v.sin)T(`${v.sin} sin cantidad`,490,8);nl();}
+    nl(10);}
+  const av=ms.filter(m=>m.hl);
+  if(av.length){T('Avance pintado',40,12,true);nl(18);
+    for(const [e,n,c] of [['res','Ejecutado','#16a34a'],['cur','En curso','#f97316']]){const L=av.filter(m=>(m.est==='res')===(e==='res'));if(!L.length)continue;
+      const ml=L.reduce((a,m)=>a+(m.medido||0),0);pg.drawRectangle({x:40,y:y-2,width:10,height:10,color:hex(c),opacity:.6});T(n,58);T(`${L.length} trazo(s)`,330);T(ml?fnum(ml)+' ml':'sin calibrar',420);nl();}
+    nl(10);}
+  const sg=ms.filter(m=>m.mod==='seg'&&!m.hl);
+  if(sg.length){T('Seguimiento',40,12,true);nl(18);
+    for(const [k,c] of Object.entries(SEGCATS)){const L=sg.filter(m=>m.cat===k);if(!L.length)continue;
+      pg.drawCircle({x:45,y:y+3,size:5,color:hex(c.c)});T(c.n,58);T(`${L.length} ud`,330);T(`${L.filter(m=>!isClosed(m)).length} abiertas · ${L.filter(isVenc).length} vencidas`,420,9);nl();}
+    nl(6);T('Las marcas resueltas o verificadas se ven más claras.',40,8);nl();}
+  T('Generado con Marcas en plano.',40,8);
+}
+
 /* ---------- Capas · Informes · Cerrar jornada ---------- */
-$('#btnCapas').onclick=()=>{if($('#capQ'))$('#capQ').value='';$('#capDxf').innerHTML='';renderDxfLayers();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();showInkTxt();$('#dlgCapas').showModal();};
+$('#capAll').onclick=e=>{e.preventDefault();Object.keys(SEGCATS).forEach(k=>S.f.cats.add(k));capChips();chips('#chipsCat',SEGCATS,S.f.cats);filtChanged();};
+$('#capNone').onclick=e=>{e.preventDefault();S.f.cats.clear();capChips();chips('#chipsCat',SEGCATS,S.f.cats);filtChanged();};
+$('#btnCapas').onclick=()=>{capChips();if($('#capQ'))$('#capQ').value='';$('#capDxf').innerHTML='';renderDxfLayers();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();showInkTxt();$('#dlgCapas').showModal();};
 $('#btnInf').onclick=()=>{$('#mFilt').textContent='Informe y Excel usan el filtro de ☰ Marcas: '+filtText();$('#dlgInf').showModal();};
 $('#dlgInf').addEventListener('click',e=>{if(e.target.closest('.db button'))$('#dlgInf').close();});
 $('#btnJor').onclick=async()=>{if(!S.plans.length){toast('No hay planos');return;}
@@ -3660,19 +3782,47 @@ async function exportCsv(){
 }
 const b2u=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});
 const u2b=u=>fetch(u).then(r=>r.blob());
-async function backup(){
-  toast('Preparando copia…');
-  // todo el plano (nombre, revisión, carpeta, vigente, calibración) menos el PDF, que va aparte en base64
-  const plans=await Promise.all((await dbAll('plans')).map(async ({blob,thumb,...p})=>({...p,pdf:await b2u(blob)})));
-  const folders=await dbAll('folders');
-  const marks=await Promise.all((await allMarks()).map(async m=>({...m,photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,data:await b2u(p.blob),...(p.orig?{orig:await b2u(p.orig)}:{})})))})));
-  const blob=new Blob([JSON.stringify({app:'marcasPlano',v:3,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))})],{type:'application/json'});
-  S.bk={blob,name:`copia-marcas-plano_${stamp()}.json`};
-  $('#bkInfo').innerHTML=`<b>Copia lista:</b> ${plans.length} plano(s), ${marks.length} marca(s), ${marks.reduce((a,m)=>a+(m.photos||[]).length,0)} foto(s) · ${fnum(blob.size/1048576,1)} MB`;
-  $('#dlgMenu').close();$('#dlgBk').showModal();
+/* ZIP sin compresión (los PDF y fotos ya van comprimidos): sin base64, un 25 % menos */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+async function zipMake(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const [name,data] of files){const u=data instanceof Uint8Array?data:data instanceof Blob?new Uint8Array(await data.arrayBuffer()):enc.encode(data);
+    const n=enc.encode(name),c=crc32(u),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(8,0,true);h.setUint32(14,c,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,n.length,true);
+    parts.push(h.buffer,n,u);
+    const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint32(16,c,true);d.setUint32(20,u.length,true);d.setUint32(24,u.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);
+    cen.push(d.buffer,n);off+=30+n.length+u.length;}
+  const cs=cen.reduce((a,x)=>a+(x.byteLength??x.length),0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});}
+async function zipRead(blob){const b=new Uint8Array(await blob.arrayBuffer()),v=new DataView(b.buffer),out={};
+  let e=b.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('ZIP no válido');
+  let p=v.getUint32(e+16,true);const N=v.getUint16(e+10,true),dec=new TextDecoder();
+  for(let i=0;i<N;i++){const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+    const name=dec.decode(b.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let u=b.subarray(ds,ds+cs);
+    if(meth===8)u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if(meth!==0)throw new Error('ZIP con compresión no admitida');
+    out[name]=u;}
+  return out;}
+async function backup(full){
+  toast('Preparando copia…');full=!!full;
+  const P=await dbAll('plans'),files=[];
+  const plans=P.map(({blob,thumb,...p})=>{const r={...p,pdfSize:blob?.size||0};if(full&&blob){r.pdfFile=`planos/${p.id}.${p.kind==='dxf'?'dxf.bin':'pdf'}`;files.push([r.pdfFile,blob]);}return r;});
+  const folders=await dbAll('folders');let nf=0;
+  const marks=(await allMarks()).map(m=>({...m,photos:(m.photos||[]).map(p=>{const r={id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{})};
+    r.file=`fotos/${p.id}.jpg`;files.push([r.file,p.blob]);nf++;if(p.orig){r.origFile=`fotos/${p.id}-orig.jpg`;files.push([r.origFile,p.orig]);}return r;})}));
+  const meta={app:'marcasPlano',v:4,full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
+  const blob=await zipMake([['copia.json',JSON.stringify(meta)],...files]);
+  S.bk={blob,name:`copia-marcas-plano_${stamp()}${full?'_completa':''}.zip`,full};
+  const pdfMB=P.reduce((a,p)=>a+(p.blob?.size||0),0)/1048576;
+  $('#bkInfo').innerHTML=`<b>Copia ${full?'completa':'ligera'} lista:</b> ${plans.length} plano(s)${full?'':' (sin el PDF)'}, ${marks.length} marca(s), ${nf} foto(s) · <b>${fnum(blob.size/1048576,1)} MB</b>
+    <label style="display:block;margin-top:8px"><input type="checkbox" id="bkFull" ${full?'checked':''}> Incluir los PDF de los planos (copia completa, +${fnum(pdfMB,1)} MB). Úsala para cambiar de iPad o archivar la obra.</label>`;
+  $('#bkFull').onchange=e=>backup(e.target.checked);
+  $('#dlgMenu').close();if(!$('#dlgBk').open)$('#dlgBk').showModal();
 }
 const bkDone=()=>{localStorage.setItem('lastBackup',Date.now());$('#bkBar').style.display='none';};
-$('#bkShare').onclick=async()=>{const f=new File([S.bk.blob],S.bk.name,{type:'application/json'});
+$('#bkShare').onclick=async()=>{const f=new File([S.bk.blob],S.bk.name,{type:'application/zip'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:S.bk.name});bkDone();$('#dlgBk').close();toast('Copia guardada');}catch(e){if(e.name!=='AbortError')toast('No se ha podido compartir: usa Descargar');}}
   else{download(S.bk.blob,S.bk.name);bkDone();$('#dlgBk').close();toast('Copia descargada');}};
 $('#bkDown').onclick=()=>{download(S.bk.blob,S.bk.name);bkDone();$('#dlgBk').close();toast('Copia descargada');};
@@ -3690,16 +3840,35 @@ setTimeout(bkCheck,4000);
 // que el navegador no borre los datos de la app por falta de espacio
 navigator.storage?.persist?.().catch(()=>{});
 async function restore(file){
-  try{
-    const d=JSON.parse(await file.text());if(d.app!=='marcasPlano')throw new Error('Archivo no válido');
-    if(!confirm(`Se añadirán/actualizarán ${(d.folders||[]).length} carpeta(s), ${d.plans.length} plano(s) y ${d.marks.length} marca(s). ¿Continuar?`))return;
+  try{let d,Z=null;
+    if(/\.zip$/i.test(file.name)||file.type==='application/zip'){Z=await zipRead(file);if(!Z['copia.json'])throw new Error('No es una copia de Marcas en plano');d=JSON.parse(new TextDecoder().decode(Z['copia.json']));}
+    else d=JSON.parse(await file.text());
+    if(d.app!=='marcasPlano')throw new Error('Archivo no válido');
+    if(!confirm(`Se añadirán/actualizarán ${(d.folders||[]).length} carpeta(s), ${d.plans.length} plano(s) y ${d.marks.length} marca(s)${Z&&!d.full?' (copia ligera: sin los PDF de los planos)':''}. ¿Continuar?`))return;
+    const fz=n=>n&&Z?.[n]?new Blob([Z[n]],{type:/\.pdf$/.test(n)?'application/pdf':'image/jpeg'}):null;
     for(const [k,v] of Object.entries(d.ls||{}))if(['catPart','catHide'].includes(k))localStorage.setItem(k,v);
     for(const f of d.folders||[])await dbPut('folders',f);
-    for(const {pdf,...p} of d.plans)await dbPut('plans',{...p,blob:await u2b(pdf)});
-    for(const m of d.marks)await dbPut('marks',{...norm(m),photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,blob:await u2b(p.data),...(p.orig?{orig:await u2b(p.orig)}:{})})))});
+    const missing=[];
+    for(const {pdf,pdfFile,...p} of d.plans){const old=await dbGet('plans',p.id);
+      const blob=pdf?await u2b(pdf):fz(pdfFile)||old?.blob||null;
+      if(!blob)missing.push(p);await dbPut('plans',{...p,blob,...(old?.thumb&&blob===old?.blob?{thumb:old.thumb}:{})});}
+    for(const m of d.marks)await dbPut('marks',{...norm(m),photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{}),
+      blob:p.data?await u2b(p.data):fz(p.file),...(p.orig?{orig:await u2b(p.orig)}:p.origFile?{orig:fz(p.origFile)}:{})})))});
     $('#dlgMenu').close();toast('Copia restaurada');await refreshPlans();renderList();
+    if(missing.length)askMissing(missing);
   }catch(e){alert('No se pudo restaurar: '+e.message);}
 }
+// Planos de una copia ligera que no están en este dispositivo: se emparejan por tamaño o por nombre
+function askMissing(list){
+  if(!confirm(`Faltan los PDF de ${list.length} plano(s):\n${list.map(p=>'· '+planLabel(p)).join('\n')}\n\n¿Cargarlos ahora? (puedes elegir varios a la vez; también se pedirán al abrir cada plano)`))return;
+  S.missing=list;$('#fileMissing').click();}
+$('#fileMissing').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const list=S.missing||[];S.missing=null;let ok=0;
+  const key=t=>fold(String(t).replace(/\.pdf$/i,'')).replace(/[\s_\-.]+/g,'');
+  for(const f of fs){const p=list.find(p=>!p._done&&p.pdfSize&&p.pdfSize===f.size)||list.find(p=>!p._done&&(key(f.name).includes(key(p.name))||key(p.name).includes(key(f.name))))||(list.length===1&&fs.length===1?list[0]:null);
+    if(!p)continue;p._done=true;const rec=await dbGet('plans',p.id);if(!rec)continue;rec.blob=f;delete rec.thumb;await dbPut('plans',rec);ok++;}
+  const left=list.filter(p=>!p._done);
+  toast(`${ok} plano(s) recuperado(s)${left.length?' · faltan '+left.length+': '+left.map(planLabel).join(', '):''}`);
+  S.docs?.clear?.();await refreshPlans(S.plan?.id);};
 
 /* ---------- Eventos ---------- */
 $('#btnAddPlan').onclick=()=>$('#filePlan').click();
@@ -3760,7 +3929,7 @@ $('#mkEditTr').onclick=()=>{const m=S.edit,st=m.geom==='lin'&&m.pts?[m.pts]:m.ge
 const showAvTxt=()=>$('#mShowAv').textContent=S.showAvMed?'🟩 Avance ejecutado en el plano: VISIBLE (pulsar para ocultar)':'🟩 Avance ejecutado en el plano: oculto (pulsar para ver)';
 $('#mShowAv').onclick=()=>{S.showAvMed=!S.showAvMed;localStorage.setItem('showAvMed',S.showAvMed?'1':'0');showAvTxt();drawMarks();};
 const showMedTxt=()=>$('#mShowMed').textContent=S.showMed?'👁 Capa de medición en el plano: VISIBLE (pulsar para ocultar)':'👁 Capa de medición en el plano: oculta (pulsar para ver)';
-$('#mShowMed').onclick=()=>{S.showMed=!S.showMed;localStorage.setItem('showMed',S.showMed?'1':'0');showMedTxt();drawMarks();};$('#mCsv').onclick=exportCsv;$('#mBackup').onclick=backup;
+$('#mShowMed').onclick=()=>{S.showMed=!S.showMed;localStorage.setItem('showMed',S.showMed?'1':'0');showMedTxt();drawMarks();};$('#mCsv').onclick=exportCsv;$('#mBackup').onclick=()=>backup(false);
 $('#mRestore').onclick=()=>$('#fileRestore').click();
 $('#emptyRestore').onclick=()=>$('#fileRestore').click();
 $('#fileRestore').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value='';};
@@ -3790,7 +3959,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 }
 
 (async()=>{
-  document.body.classList.add('mod-'+S.mod);
+  document.body.classList.add('mod-'+S.mod);if(isIOS())document.body.classList.add('ios');
   db=await openDB();
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await refreshPlans();
