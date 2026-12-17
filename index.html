@@ -1956,7 +1956,7 @@ async function tagOCR(r,nt){
   const k=3,pageW=S.pw*k,pageH=S.ph*k,T=1800,ov=160,tiles=[];
   const ZX0=r.x*pageW,ZY0=r.y*pageH,ZW=r.w*pageW,ZH=r.h*pageH;
   for(let y=ZY0;y<ZY0+ZH;y+=T-ov)for(let x=ZX0;x<ZX0+ZW;x+=T-ov)tiles.push({x,y,w:Math.min(T,ZX0+ZW-x),h:Math.min(T,ZY0+ZH-y)});
-  if(tiles.length>12&&!confirm(`La zona es grande: leerla con OCR llevará unos ${Math.round(tiles.length*6/60)+1} min en el iPad.\n¿Seguir? (Mejor: una zona más pequeña)`))return null;
+  if(tiles.length>12&&!confirm(`La zona es grande: leerla con OCR llevará unos ${Math.round(tiles.length*12/60)+1} min en el iPad.\n¿Seguir? (Mejor: una zona más pequeña)`))return null;
   const out=[];
   for(let i=0;i<tiles.length;i++){
     const tl=tiles[i];if(tl.w<20||tl.h<20)continue;
@@ -1966,16 +1966,20 @@ async function tagOCR(r,nt){
     const id=R.ctx.getImageData(0,0,R.w,R.h),d=id.data;
     for(let j=0;j<d.length;j+=4){const v=(d[j]+d[j+1]+d[j+2])/3<120?0:255;d[j]=d[j+1]=d[j+2]=v;}
     R.ctx.putImageData(id,0,0);
-    const {data}=await w.recognize(R.c);
-    for(const wd of data.words||[]){
+    // se lee derecho y girado 90º (rótulos verticales de CAD); las posiciones se devuelven al plano
+    const rc=document.createElement('canvas');rc.width=R.h;rc.height=R.w;const rx=rc.getContext('2d');rx.translate(R.h,0);rx.rotate(Math.PI/2);rx.drawImage(R.c,0,0);
+    const words=[...((await w.recognize(R.c)).data.words||[]).map(wd=>({wd,b:wd.bbox})),
+      ...((await w.recognize(rc)).data.words||[]).map(wd=>{const b=wd.bbox;return {wd,b:{x0:b.y0,x1:b.y1,y0:R.h-b.x1,y1:R.h-b.x0}};})];
+    rc.width=rc.height=0;
+    for(const {wd,b} of words){
       const t=normTag(wd.text);if(t.length<2)continue;
       // exacta · contenida entre otros caracteres leídos (p. ej. «1C3M1» por el círculo) · con 1 carácter distinto
-      const exact=t===nt;let inside=false;
+      const exact=t===nt||canonTag(t)===canonTag(nt);let inside=false;
       if(!exact){const i=t.indexOf(nt);if(i>=0&&t.length<=nt.length+3){const pv=t[i-1]||'',nx=t[i+nt.length]||'';
         inside=!(/\d/.test(nx)&&/\d/.test(nt.slice(-1)))&&!(/[A-Z]/.test(pv)&&/[A-Z]/.test(nt[0]));}}
       const near=!exact&&!inside&&nt.length>=4&&lev1(t,nt);
       if(!exact&&!inside&&!near)continue;
-      const b=wd.bbox;
+      if(out.some(o=>Math.abs(o.x-(R.X0+(b.x0+b.x1)/2)/pageW)<.003&&Math.abs(o.y-(R.Y0+(b.y0+b.y1)/2)/pageH)<.003))continue;
       out.push({x:(R.X0+(b.x0+b.x1)/2)/pageW,y:(R.Y0+(b.y0+b.y1)/2)/pageH,score:exact?.95:inside?.8:.65,r:Math.max(b.x1-b.x0,b.y1-b.y0)/2/pageW});
     }
     R.c.width=R.c.height=0;

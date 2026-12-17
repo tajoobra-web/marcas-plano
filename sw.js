@@ -1,6 +1,6 @@
 // Service worker de "Marcas en plano": permite abrir y usar la app sin cobertura.
 // Al publicar una versión nueva de la app, sube el número de CACHE para que los móviles la descarguen.
-const CACHE = 'marcas-plano-v34';
+const CACHE = 'marcas-plano-v35';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const LOCAL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
