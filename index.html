@@ -864,7 +864,7 @@ const norm=m=>{const r={est:'abi',cierre:'',plazo:'',gremio:'',partida:'',cant:n
 const segCode=m=>m.mod==='seg'&&!m.hl&&m.cn&&CATS[m.cat]?.p?CATS[m.cat].p+'-'+String(m.cn).padStart(3,'0'):'';
 const lbl=m=>m.mod==='cx'?(m.name||'EQ'+m.n):segCode(m)||(m.mod==='med'?'M':'')+m.n;
 // en el plano: la forma y el color dicen el tipo; dentro, solo el número
-const mapLbl=m=>m.mod==='cx'?String(cxDone(m)):segCode(m)?String(m.cn):lbl(m);
+const mapLbl=m=>m.mod==='cx'?String(m.n):segCode(m)?String(m.cn):lbl(m);
 // formas: círculo, cuadrado, triángulo, hexágono, rombo, pentágono
 function shapePts(f,cx,cy,r){const poly=(n,rot,k=1)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return [cx+r*k*Math.cos(a),cy+r*k*Math.sin(a)];});
   return f==='sq'?[[cx-r*.9,cy-r*.9],[cx+r*.9,cy-r*.9],[cx+r*.9,cy+r*.9],[cx-r*.9,cy+r*.9]]:f==='tri'?poly(3,-Math.PI/2,1.3):f==='hex'?poly(6,0,1.08):f==='dia'?poly(4,-Math.PI/2,1.25):f==='pent'?poly(5,-Math.PI/2,1.12):null;}
@@ -3264,7 +3264,7 @@ async function renderList(){
         <div class="s">${esc(m.zona||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
         <div class="s">${where}</div></div>${img}`;
     }else if(m.mod==='cx'){const st=cxSt(m),t=CXT[m.cat]||CXT.otr;
-      d.innerHTML=`<div class="dot" style="background:${CXST[st].c}">${cxDone(m)}</div><div class="tx"><div class="t"><b>${esc(m.name||'(sin nombre)')}</b> · ${t.n}</div>
+      d.innerHTML=`<div class="dot" style="background:${CXST[st].c}">${m.n}</div><div class="tx"><div class="t"><b>${esc(m.name||'(sin nombre)')}</b> · ${t.n}</div>
         <div class="s"><span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> ${cxDone(m)}/${cxTot(m)} fases${m.sis?' · '+esc(m.sis):''}${cxDev(m)!=null?` · caudal ${cxDev(m)>0?'+':''}${fnum(cxDev(m)*100,1)} %`:''}</div>
         <div class="s">${where}</div></div>${img}`;
     }else{
@@ -3736,10 +3736,11 @@ function cxPhSt(m,ph){const t=(CXT[m.cat]||CXT.otr)[ph]||[],d=m.cx?.[ph]||{},v=d
 const cxApl=m=>CXPH.filter(([k])=>((CXT[m.cat]||CXT.otr)[k]||[]).length),cxTot=m=>cxApl(m).length,cxDone=m=>cxApl(m).filter(([k])=>cxPhSt(m,k)==='ok').length;
 function cxSt(m){const st=CXPH.map(([k])=>cxPhSt(m,k));if(st.includes('no'))return 'no';if(st.every(x=>x==='ok'))return 'ok';
   return CXPH.some(([k])=>((CXT[m.cat]||CXT.otr)[k]||[]).length&&cxPhSt(m,k)!=='none')?'wip':'none';}
-function cxNew(p){const n=S.marks.filter(m=>m.mod==='cx').reduce((a,m)=>Math.max(a,m.n),0)+1;
+async function cxNextN(pid){const r=rootOf(pid),pids=new Set(S.plans.filter(p=>rootOf(p.id)===r).map(p=>p.id));return (await allMarks()).filter(m=>m.mod==='cx'&&pids.has(m.planId)).reduce((a,m)=>Math.max(a,m.n||0),0)+1;}
+async function cxNew(p){const n=await cxNextN(S.plan.id);
   openCx(norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'cx',cat:'rej',name:'',x:p.x,y:p.y,zona:regionAt(S.page,p.x,p.y)||'',sis:localStorage.getItem('cxSis')||'',cx:{},photos:[],com:'',_new:true}));}
 function openCx(m){S.cxe=JSON.parse(JSON.stringify({...m,photos:[]}));S.cxe._ph=m.photos||[];const e=S.cxe;e.cx??={};
-  $('#cxTitle').textContent=(m._new?'Nuevo equipo':'Equipo '+(m.name||''))+' · comisionado';
+  $('#cxTitle').textContent=`Equipo nº ${m.n}${m.name?' · '+m.name:''}${m._new?' (nuevo)':''}`;
   $('#cxName').value=e.name||'';$('#cxTipo').innerHTML=Object.entries(CXT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('#cxTipo').value=e.cat;
   $('#cxSis').value=e.sis||'';$('#cxZona').value=e.zona||'';$('#cxWho').value=localStorage.getItem('cxWho')||'';$('#cxTol').value=String(cxTol());$('#cxCom').value=e.com||'';
   $('#dlCxSis').innerHTML=[...new Set(S.marks.filter(x=>x.mod==='cx').map(x=>x.sis).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
@@ -3793,7 +3794,7 @@ $('#cxImp').onclick=async()=>{if(!S.plan){toast('Carga primero un plano');return
   if(!add.length){toast('Todo lo contado ya está como equipo');return;}
   const tags=[...new Set(add.map(a=>a.name||'(sin rótulo)'))];
   if(!confirm(`Se crearán ${add.length} equipo(s) para comisionar:\n${tags.slice(0,12).map(t=>'· '+t+' ('+add.filter(a=>(a.name||'(sin rótulo)')===t).length+')').join('\n')}${tags.length>12?'\n…':''}\n\n¿Continuar?`))return;
-  let n=S.marks.filter(m=>m.mod==='cx').reduce((a,m)=>Math.max(a,m.n),0);const sis=localStorage.getItem('cxSis')||'';
+  let n=await cxNextN(S.plan.id)-1;const sis=localStorage.getItem('cxSis')||'';
   for(const a of add)await dbPut('marks',norm({id:uid(),planId:S.plan.id,page:S.page,n:++n,created:Date.now(),mod:'cx',cat:cxGuess(a.name),name:a.name,x:a.x,y:a.y,zona:regionAt(S.page,a.x,a.y)||'',sis,cx:{},photos:[],com:''}));
   S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast(`${add.length} equipo(s) creados: tócalos para comisionarlos`);};
 // Informe
@@ -3817,7 +3818,7 @@ async function buildCx(){
   h+=await planImages(ms);
   h+=`<h2 class="pg">Protocolos por equipo</h2>`;
   for(const m of ms){const t=T(m),st=cxSt(m);
-    h+=`<div class="card"><b style="color:${CXST[st].c}">● ${esc(m.name||'(sin rótulo)')}</b> — ${t.n} &nbsp; <span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> · ${cxDone(m)}/${cxTot(m)} fases<br>
+    h+=`<div class="card"><b style="color:${CXST[st].c}">● nº ${m.n} · ${esc(m.name||'(sin rótulo)')}</b> — ${t.n} &nbsp; <span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> · ${cxDone(m)}/${cxTot(m)} fases<br>
       ${multi?esc(pn(m.planId))+' · ':''}Sistema: ${esc(m.sis||'—')} · Zona: ${esc(m.zona||'—')}
       ${sumTable(CXPH.flatMap(([k,n])=>{const it=t[k]||[],d=m.cx?.[k]||{},v=d.i||{};
         const rows=it.map((x,i)=>`<tr><td>${n}</td><td>${esc(x)}</td><td>${k==='equ'&&i===0&&v[i]!=='na'?(cxDev(m)==null?'—':Math.abs(cxDev(m))<=cxTol()+1e-9?'✓':'<b style="color:#dc2626">✗</b>'):v[i]==='ok'?'✓':v[i]==='no'?'<b style="color:#dc2626">✗</b>':v[i]==='na'?'N/A':'—'}</td><td>${d.d?fday(d.d):''}${d.who?' · '+esc(d.who):''}</td></tr>`);
@@ -3827,8 +3828,8 @@ async function buildCx(){
 $('#mCxRep').onclick=()=>buildCx();
 $('#mCxCsv').onclick=async()=>{const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m));if(!ms.length){toast('No hay equipos');return;}
   const c=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},nn=v=>v==null||v===''?'':String(v).replace('.',',');
-  const rows=[['Plano','Equipo','Tipo','Sistema','Zona','Estado','Fases completas','Caudal diseño (m³/h)','Caudal medido (m³/h)','Desviación (%)','Resultado caudal','Fecha equilibrado']];
-  for(const m of ms){const d=m.cx?.equ||{},dv=cxDev(m);rows.push([pn(m.planId),m.name,(CXT[m.cat]||CXT.otr).n,m.sis,m.zona,CXST[cxSt(m)].n,cxDone(m)+'/'+cxTot(m),nn(d.qd),nn(d.qm),dv==null?'':nn(Math.round(dv*1000)/10),dv==null?'':Math.abs(dv)<=cxTol()+1e-9?'Conforme':'Fuera de tolerancia',d.d?fday(d.d):'']);}
+  const rows=[['Plano','Nº','Equipo','Tipo','Sistema','Zona','Estado','Fases completas','Caudal diseño (m³/h)','Caudal medido (m³/h)','Desviación (%)','Resultado caudal','Fecha equilibrado']];
+  for(const m of ms){const d=m.cx?.equ||{},dv=cxDev(m);rows.push([pn(m.planId),m.n,m.name,(CXT[m.cat]||CXT.otr).n,m.sis,m.zona,CXST[cxSt(m)].n,cxDone(m)+'/'+cxTot(m),nn(d.qd),nn(d.qm),dv==null?'':nn(Math.round(dv*1000)/10),dv==null?'':Math.abs(dv)<=cxTol()+1e-9?'Conforme':'Fuera de tolerancia',d.d?fday(d.d):'']);}
   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   $('#dlgInf').close();await shareFile(blob,`comisionado-caudales_${stamp()}.csv`,'text/csv');};
 
