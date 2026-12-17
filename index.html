@@ -210,6 +210,14 @@ body.offline #offBadge{display:inline}
 .tn .ct{font-size:11px;color:#fff;background:#64748b;border-radius:8px;padding:0 6px}
 .tn .pth{display:block;font-size:11px;color:#64748b;font-weight:400}
 body.mod-med .only-seg,body.mod-seg .only-med{display:none!important}
+body.mod-cx .only-med,body.mod-cx .only-seg,body.mod-cx .not-cx{display:none!important}body:not(.mod-cx) .only-cx{display:none!important}
+#dlgCx{width:min(720px,96vw)}#dlgCx .cxh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dlgCx details{border:1px solid #cbd5e1;border-radius:10px;margin-top:8px;padding:4px 8px}#dlgCx summary{font-weight:700;padding:6px 0;cursor:pointer;display:flex;gap:8px;align-items:center}
+#dlgCx .ph-st{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:8px;color:#fff}
+.cxi{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #f1f5f9}.cxi span{flex:1;font-size:14px}
+.cxi button{min-width:46px;min-height:36px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700}
+.cxi button.on[data-v=ok]{background:#16a34a;color:#fff;border-color:#16a34a}.cxi button.on[data-v=no]{background:#dc2626;color:#fff;border-color:#dc2626}.cxi button.on[data-v=na]{background:#64748b;color:#fff;border-color:#64748b}
+.cxq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;margin:6px 0}.cxq b{font-size:18px}
 body.mod-med #bar{box-shadow:inset 0 3px #15803d,0 1px 3px #0001}body.mod-seg #bar{box-shadow:inset 0 3px #1e3a8a,0 1px 3px #0001}body.mod-med #bar #modSw button.on{background:#15803d;border-color:#15803d}
 body.mod-med .dh{background:#14532d}
 #calInfo{font-size:11px;padding:3px 7px;border-radius:4px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;cursor:pointer;margin-left:4px;align-self:center}
@@ -255,10 +263,10 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol><symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5" stroke="#2563eb"/><path d="M3 16l9 5 9-5"/></symbol><symbol id="i-informes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#2563eb"/></symbol><symbol id="i-jornada" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-cx" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.2 2.2 4.8-4.8"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/><circle cx="9.5" cy="12.5" r="2.6"/><path d="M15 10.5h3M15 13h3M15 15.5h3M8 18v2M16 18v2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol><symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5" stroke="#2563eb"/><path d="M3 16l9 5 9-5"/></symbol><symbol id="i-informes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#2563eb"/></symbol><symbol id="i-jornada" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
 <nav id="tabs"><button id="tabHome" title="Inicio: carpetas y planos"><svg class="ic"><use href="#i-home"/></svg></button><div id="tabList"></div></nav>
 <header id="bar">
-  <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button></span></div><small>Módulo</small></div>
+  <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button><button data-m="cx"><svg class="ic"><use href="#i-cx"/></svg><span class="lb">Comisionado</span></button></span></div><small>Módulo</small></div>
   <div class="rg"><div class="rb">
     <button id="btnTree" title="Planos" style="display:none"><svg class="ic"><use href="#i-folder"/></svg><span class="lb" id="curPlan">Planos</span></button>
     <button id="btnAddPlan" title="Cargar un plano PDF"><svg class="ic"><use href="#i-addplan"/></svg><span class="lb">Cargar</span></button>
@@ -266,8 +274,9 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <span class="grp pg"><button id="pPrev" title="Página anterior"><svg class="ic"><use href="#i-prev"/></svg></button><span id="pInfo">–</span><button id="pNext" title="Página siguiente"><svg class="ic"><use href="#i-next"/></svg></button></span>
   </div><small>Plano</small></div>
   <div class="rg"><div class="rb"><span class="grp"><button id="zOut" title="Alejar"><svg class="ic"><use href="#i-zout"/></svg><span class="lb">Alejar</span></button><button id="zFit" title="Ajustar a la pantalla"><svg class="ic"><use href="#i-fit"/></svg><span class="lb">Ajustar</span></button><button id="zIn" title="Acercar"><svg class="ic"><use href="#i-zin"/></svg><span class="lb">Acercar</span></button><button id="btnCapas" title="Capas: qué se ve en el plano"><svg class="ic"><use href="#i-capas"/></svg><span class="lb">Capas</span></button></span></div><small>Vista</small></div>
-  <div class="rg"><div class="rb"><span class="grp" id="modes"><button data-mode="ver" class="on" title="Ver y seleccionar"><svg class="ic"><use href="#i-ver"/></svg><span class="lb">Ver</span></button><button data-mode="rot" data-t="lin" data-k="tub" class="only-med" title="Medir tubería: trazados lineales (ml)"><svg class="ic"><use href="#i-tub"/></svg><span class="lb">Tubería</span></button><button data-mode="rot" data-t="lin" data-k="cond" class="only-med" title="Medir conducto: trazados lineales con sección (ml y m²)"><svg class="ic"><use href="#i-cond"/></svg><span class="lb">Conducto</span></button><button data-mode="cnt" data-k="equ" class="only-med" title="Equipamiento: contar unidades (a mano, parecidos o por código)"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Equipamiento</span></button><button data-mode="punto" class="only-med" title="Marca: nota con o sin cantidad"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="inc" class="only-seg" title="Marca: toca para un punto (incidencia, obstrucción…) o arrastra para un área"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="rotu" title="Rotulador: avance ejecutado / en curso y notas a mano"><svg class="ic"><use href="#i-rotu"/></svg><span class="lb">Rotulador</span></button><button data-mode="laser" title="Puntero láser: señalar sin guardar"><svg class="ic"><use href="#i-laser"/></svg><span class="lb">Láser</span></button><button data-mode="metro" title="Medir distancias sin guardar"><svg class="ic"><use href="#i-metro"/></svg><span class="lb">Metro</span></button></span>
+  <div class="rg"><div class="rb"><span class="grp" id="modes"><button data-mode="ver" class="on" title="Ver y seleccionar"><svg class="ic"><use href="#i-ver"/></svg><span class="lb">Ver</span></button><button data-mode="rot" data-t="lin" data-k="tub" class="only-med" title="Medir tubería: trazados lineales (ml)"><svg class="ic"><use href="#i-tub"/></svg><span class="lb">Tubería</span></button><button data-mode="rot" data-t="lin" data-k="cond" class="only-med" title="Medir conducto: trazados lineales con sección (ml y m²)"><svg class="ic"><use href="#i-cond"/></svg><span class="lb">Conducto</span></button><button data-mode="cnt" data-k="equ" class="only-med" title="Equipamiento: contar unidades (a mano, parecidos o por código)"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Equipamiento</span></button><button data-mode="punto" class="only-med" title="Marca: nota con o sin cantidad"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="inc" class="only-seg" title="Marca: toca para un punto (incidencia, obstrucción…) o arrastra para un área"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="equipo" class="only-cx" title="Equipo: toca en el plano donde está el equipo"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Equipo</span></button><button data-mode="rotu" class="not-cx" title="Rotulador: avance ejecutado / en curso y notas a mano"><svg class="ic"><use href="#i-rotu"/></svg><span class="lb">Rotulador</span></button><button data-mode="laser" title="Puntero láser: señalar sin guardar"><svg class="ic"><use href="#i-laser"/></svg><span class="lb">Láser</span></button><button data-mode="metro" title="Medir distancias sin guardar"><svg class="ic"><use href="#i-metro"/></svg><span class="lb">Metro</span></button></span>
 
+    <button id="cxImp" class="only-cx" title="Crear los equipos a partir de lo contado en Medición (Equipamiento)"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Importar</span></button>
     <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span></div><small>Herramientas</small></div>
   <div class="rg"><div class="rb"><span class="grp" id="undoGrp"><button id="btnUndo" title="Deshacer (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg><span class="lb">Deshacer</span></button><button id="btnRedo" title="Rehacer (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg><span class="lb">Rehacer</span></button></span>
     <button id="btnFind" title="Buscar en el plano"><svg class="ic"><use href="#i-buscar"/></svg><span class="lb">Buscar</span></button>
@@ -639,15 +648,28 @@ function out(){
     <label>Páginas <select id="exPages"></select></label></div>
   <div class="df"><span style="flex:1"></span><button id="exGo" class="pri">📤 Exportar</button></div>
 </dialog>
+<dialog id="dlgCx">
+  <div class="dh"><span id="cxTitle">Equipo</span><button onclick="dlgCx.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db">
+    <div class="cxh"><label>Equipo (rótulo)<input id="cxName" placeholder="Ej.: UTA-24E, CCF-E180, R-02"></label><label>Tipo<select id="cxTipo"></select></label>
+      <label>Sistema<input id="cxSis" list="dlCxSis" placeholder="Ej.: UTA-24E"><datalist id="dlCxSis"></datalist></label><label>Zona<input id="cxZona" list="dlZonas"></label>
+      <label>Comprobado por<input id="cxWho" placeholder="Nombre"></label><label>Tolerancia de caudal<select id="cxTol"><option value="0.05">±5 %</option><option value="0.1">±10 %</option><option value="0.15">±15 %</option></select></label></div>
+    <div id="cxPh"></div>
+    <label style="display:block;margin-top:8px">Observaciones<textarea id="cxCom" rows="2" style="width:100%"></textarea></label>
+    <div class="meta">Un ✗ crea una marca PEN enlazada en Seguimiento; al pasarlo a ✓ o N/A, se da por resuelta.</div></div>
+  <div class="df"><button id="cxDel" class="dan">Eliminar</button><span style="flex:1"></span><button id="cxSave" class="pri">Guardar</button></div>
+</dialog>
 <dialog id="dlgInf">
   <div class="dh"><span>📄 Informes</span><button onclick="dlgInf.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db menu"><div class="meta" id="mFilt"></div>
+    <button id="mCxRep" class="only-cx">🧪 Informe de comisionado (resumen, equilibrado, no conformidades y protocolos)</button>
+    <button id="mCxCsv" class="only-cx">📊 Excel de caudales: diseño frente a medido (CSV)</button>
     <button id="mExport">📤 Exportar el plano marcado (PDF para imprimir o enviar)</button>
-    <button id="mDaily">🗓 Parte: día · semana · mes · total (medido, avance e incidencias)</button>
+    <button id="mDaily" class="not-cx">🗓 Parte: día · semana · mes · total (medido, avance e incidencias)</button>
     <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
     <button id="mActa" class="only-seg">📝 Acta de visita: pendientes por responsable (PDF)</button>
-    <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
-    <button id="mCsv">📊 Exportar a Excel (CSV) con el filtro actual</button></div>
+    <button id="mReport" class="not-cx">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
+    <button id="mCsv" class="not-cx">📊 Exportar a Excel (CSV) con el filtro actual</button></div>
 </dialog>
 <dialog id="dlgMenu">
   <div class="dh"><span>Opciones</span><button onclick="dlgMenu.close()" style="background:none;color:#fff;border:none">✕</button></div>
@@ -812,7 +834,7 @@ const CATS={
 try{const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');for(const [k,v] of Object.entries(cfg))if(CATS[k]){if(v.c)CATS[k].c=v.c;if(v.p)CATS[k].p=v.p;}}catch(e){}
 const OLDCAT={inc:'itf',ref:'ins'};
 const SEGCATS=Object.fromEntries(Object.entries(CATS).filter(([k])=>k!=='med'));
-const MODS={med:'Medición / certificación',seg:'Seguimiento de obra'};
+const MODS={med:'Medición / certificación',seg:'Seguimiento de obra',cx:'Comisionado'};
 const PCOLORS=['#16a34a','#7c3aed','#0891b2','#c2410c','#be185d','#4d7c0f','#1d4ed8','#a16207','#0f766e','#9333ea'];
 const ESTS={abi:{n:'Abierta',c:'#dc2626'},cur:{n:'En curso',c:'#d97706'},res:{n:'Resuelta',c:'#16a34a'},ver:{n:'Verificada',c:'#1d4ed8'}};
 const isClosed=m=>m.est==='res'||m.est==='ver';
@@ -831,7 +853,7 @@ const fnum=(v,n=2)=>{const [e,d]=Math.abs(Number(v)).toFixed(n).split('.');retur
 const fmes=s=>{if(!s)return'';const[y,m]=s.split('-');const t=new Date(+y,+m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const thisMonth=()=>today().slice(0,7);
-const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN;};
+const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN;};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200);}
 // Completa campos que no existían en marcas antiguas (v1)
 // y asigna el modo a las marcas anteriores a la v4: medición si tenía cantidad, recorrido o era "Avance / medición"
@@ -840,9 +862,9 @@ const norm=m=>{const r={est:'abi',cierre:'',plazo:'',gremio:'',partida:'',cant:n
   if(r.mod==='med')r.cat='med';else if(r.cat==='med')r.cat='ava';
   return r;};
 const segCode=m=>m.mod==='seg'&&!m.hl&&m.cn&&CATS[m.cat]?.p?CATS[m.cat].p+'-'+String(m.cn).padStart(3,'0'):'';
-const lbl=m=>segCode(m)||(m.mod==='med'?'M':'')+m.n;
+const lbl=m=>m.mod==='cx'?(m.name||'EQ'+m.n):segCode(m)||(m.mod==='med'?'M':'')+m.n;
 // en el plano: la forma y el color dicen el tipo; dentro, solo el número
-const mapLbl=m=>segCode(m)?String(m.cn):lbl(m);
+const mapLbl=m=>m.mod==='cx'?String(cxDone(m)):segCode(m)?String(m.cn):lbl(m);
 // formas: círculo, cuadrado, triángulo, hexágono, rombo, pentágono
 function shapePts(f,cx,cy,r){const poly=(n,rot,k=1)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return [cx+r*k*Math.cos(a),cy+r*k*Math.sin(a)];});
   return f==='sq'?[[cx-r*.9,cy-r*.9],[cx+r*.9,cy-r*.9],[cx+r*.9,cy+r*.9],[cx-r*.9,cy+r*.9]]:f==='tri'?poly(3,-Math.PI/2,1.3):f==='hex'?poly(6,0,1.08):f==='dia'?poly(4,-Math.PI/2,1.25):f==='pent'?poly(5,-Math.PI/2,1.12):null;}
@@ -924,6 +946,7 @@ function filtText(){const f=S.f,p=[];
 function filtChanged(){document.body.classList.toggle('filt',!!filtActive());drawMarks();renderList();updInfo();}
 // Color: en Seguimiento por tipo; en Medición por partida
 function mcolor(m){
+  if(m.mod==='cx')return CXST[cxSt(m)].c;
   // rotulador de seguimiento: verde si está ejecutado (resuelta), naranja si no
   if(m.mod!=='med')return m.hl?(m.est==='res'?'#16a34a':'#84cc16'):(CATS[m.cat]||CATS.otr).c;
   // mismo color para la misma partida en todos los planos e informes
@@ -932,7 +955,7 @@ function mcolor(m){
 }
 function setMod(mod){
   S.mod=mod;localStorage.setItem('mod',mod);
-  document.body.classList.toggle('mod-med',mod==='med');document.body.classList.toggle('mod-seg',mod==='seg');
+  document.body.classList.toggle('mod-med',mod==='med');document.body.classList.toggle('mod-seg',mod==='seg');document.body.classList.toggle('mod-cx',mod==='cx');
   document.querySelectorAll('#modSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===mod));
   clearSess();setMode('ver');document.body.classList.remove('measuring');
 
@@ -2320,6 +2343,7 @@ function drawMarks(){
     const L=mapLbl(m),r=L.length>2?16:13,sh=m.mod==='seg'&&!m.hl?shapePts(CATS[m.cat]?.f,cx,cy,r):null;
     g.appendChild(sh?el('polygon',{points:sh.map(p=>p.join(',')).join(' '),fill:c,stroke:'#fff','stroke-width':2,'stroke-linejoin':'round'}):el('circle',{cx,cy,r,fill:c,stroke:'#fff','stroke-width':2}));
     const t=el('text',{x:cx,y:cy+4.5+(CATS[m.cat]?.f==='tri'&&sh?3:0),'text-anchor':'middle','font-size':L.length>2?11:13,'font-weight':700,fill:'#fff'});t.textContent=L;g.appendChild(t);
+    if(m.mod==='cx'){const tg=el('text',{x:cx+r+3,y:cy+4,'font-size':11,'font-weight':700,fill:c,stroke:'#fff','stroke-width':3,'paint-order':'stroke'});tg.textContent=m.name||'?';g.appendChild(tg);}
     if(segCode(m)){const tt=el('title',{});tt.textContent=lbl(m)+(m.name?' · '+m.name:'');g.appendChild(tt);}
     if(res){const k=el('text',{x:cx+12,y:cy-8,'font-size':14,'font-weight':900,fill:'#16a34a'});k.textContent='✓';g.appendChild(k);}
     else if(m.photos&&m.photos.length)g.appendChild(el('circle',{cx:cx+11,cy:cy-11,r:5,fill:'#facc15',stroke:'#000','stroke-width':1}));
@@ -2481,6 +2505,7 @@ ov.addEventListener('pointerup',e=>{
   const t=S.tap;S.tap=null;
   if(t&&t.id===e.pointerId&&!S.multi){const p=t.p;
     if(S.mode==='punto'){newMark({x:p.x,y:p.y});return;}
+    if(S.mode==='equipo'){cxNew(p);return;}
     if(S.mode==='medir'){S.meas.pts.push(p);updMeas();redraw();return;}
     if(S.mode==='rot'&&inpOf()==='pts'){addPend(p);return;}
     if(S.mode==='metro'){mtTap(p);return;}
@@ -2530,7 +2555,7 @@ function setMode(m){
   if(m==='boli')localStorage.setItem('rotuP','boli');else if(m==='rot'&&avT())localStorage.setItem('rotuP',S.sk.t);
   if(m==='rot'||m==='cnt'){fillLists();refreshAct();}
   const nav=S.pencil?'dedos: mover y zoom':'2 dedos: mover y zoom';
-  $('#hint').textContent=({punto:'Toca el plano donde quieras dejar la marca',zona:'Arrastra para marcar la zona',
+  $('#hint').textContent=({equipo:'Toca en el plano donde está el equipo para abrir su ficha de comisionado',punto:'Toca el plano donde quieras dejar la marca',zona:'Arrastra para marcar la zona',
     medir:'Toca los puntos del recorrido',rot:avT()?{ok:'Pinta en VERDE lo ejecutado',wip:'Pinta en NARANJA lo que está en curso'}[S.sk.t]
       :{lin:{mano:'Repasa el trazado · mantén el lápiz quieto y se hace RECTA (sigue moviendo para ajustarla; vuelve a mantener para hacer esquina)',pts:'Toca los puntos del recorrido · toca el último otra vez para empezar otro tramo',adj:'Arrastra los puntos blancos para corregir el trazado'},
         area:{mano:'Rodea la zona del plano',pts:'Toca los vértices · toca el primero para cerrar',rect:'Arrastra un rectángulo con la zona del plano (Norte, pasillo, aseos tipo…)',adj:'Arrastra los puntos para ajustar el contorno'}}[S.sk.t][inpOf()],
@@ -3008,7 +3033,7 @@ $('#shGo').onclick=async()=>{const d={files:S.share.files,text:$('#shTxt').value
   else{toast('Este navegador no permite compartir archivos: descarga la imagen y copia el texto');}};
 $('#shDown').onclick=()=>{const a=document.createElement('a');a.href=S.shareUrl;a.download=S.share.nm+'.jpg';a.click();};
 $('#shCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#shTxt').value);toast('Texto copiado');}catch{toast('No se ha podido copiar');}};
-function openMark(m){S.edit={...norm(m)};fillDlg();}
+function openMark(m){if(m.mod==='cx'){openCx(m);return;}S.edit={...norm(m)};fillDlg();}
 function fillDlg(){
   const m=S.edit;
   $('#mkTitle').textContent=(m._new?'Nueva marca':'Marca')+(m.mod==='med'?' de medición ':' de seguimiento ')+'nº '+lbl(m);
@@ -3238,6 +3263,10 @@ async function renderList(){
         <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${esc(m.partida||NOP)}</div>
         <div class="s">${esc(m.zona||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
         <div class="s">${where}</div></div>${img}`;
+    }else if(m.mod==='cx'){const st=cxSt(m),t=CXT[m.cat]||CXT.otr;
+      d.innerHTML=`<div class="dot" style="background:${CXST[st].c}">${cxDone(m)}</div><div class="tx"><div class="t"><b>${esc(m.name||'(sin nombre)')}</b> · ${t.n}</div>
+        <div class="s"><span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> ${cxDone(m)}/${cxTot(m)} fases${m.sis?' · '+esc(m.sis):''}${cxDev(m)!=null?` · caudal ${cxDev(m)>0?'+':''}${fnum(cxDev(m)*100,1)} %`:''}</div>
+        <div class="s">${where}</div></div>${img}`;
     }else{
       const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;d.className='it'+(isClosed(m)?' res':'');
       d.innerHTML=`<div class="dot" style="background:${c.c};${c.f==='sq'?'border-radius:4px':c.f==='dia'?'border-radius:3px;transform:rotate(45deg) scale(.85)':''}">${c.f==='dia'?`<span style="transform:rotate(-45deg)">${mapLbl(m)}</span>`:mapLbl(m)}</div><div class="tx"><div class="t">${segCode(m)?`<b style="color:${c.c}">${segCode(m)}</b> · `:''}${esc(m.name||'(sin título)')}</div>
@@ -3280,7 +3309,9 @@ function paintMarks(ctx,W,H,marks,k){
     const L=mapLbl(m),r=(L.length>2?20:16)*k,sh=m.mod==='seg'&&!m.hl?shapePts(CATS[m.cat]?.f,m.x*W,m.y*H,r):null;
     ctx.beginPath();if(sh){sh.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}else ctx.arc(m.x*W,m.y*H,r,0,7);
     ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.5*k;ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font=`bold ${(L.length>2?13:16)*k}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L,m.x*W,m.y*H+1);ctx.restore();}
+    ctx.fillStyle='#fff';ctx.font=`bold ${(L.length>2?13:16)*k}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L,m.x*W,m.y*H+1);
+    if(m.mod==='cx'){ctx.textAlign='left';ctx.font=`bold ${12*k}px sans-serif`;ctx.lineWidth=3*k;ctx.strokeStyle='#fff';ctx.strokeText(m.name||'?',m.x*W+r+3*k,m.y*H+1);ctx.fillStyle=c;ctx.fillText(m.name||'?',m.x*W+r+3*k,m.y*H+1);}
+    ctx.restore();}
 }
 function sumTable(rows,head){return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table>`;}
 // mes del informe: el del filtro «Mes certificado» o, si no hay, el actual
@@ -3683,6 +3714,124 @@ async function storeInfo(){try{
   $('#mStore').innerHTML=`📦 Datos en <b>${st?'la app instalada':'el navegador'}</b> · ${esc(location.host)} · ${n} plano(s)${e?` · ${fnum(e.usage/1048576,0)} MB`:''}<br>
    ${per?'🔒 Almacenamiento <b>protegido</b>: el navegador no lo borra por falta de espacio.':'⚠️ Almacenamiento <b>no protegido</b>: el sistema podría borrarlo. Haz copias de seguridad.'}`;}catch{}}
 $('#btnMenu').addEventListener('click',storeInfo);
+/* ---------- 🧪 Comisionado: equipos en el plano, protocolo por fases y equilibrado ---------- */
+const CXPH=[['ins','① Instalado'],['pru','② Pruebas'],['pem','③ Puesta en marcha'],['equ','④ Equilibrado'],['rec','⑤ Recepción']];
+const CXT={
+  uta:{n:'UTA / climatizador',ins:['Bancada y antivibratorios','Conexión de conductos con lonas','Conexión hidráulica y válvulas','Desagüe con sifón','Filtros colocados','Accesos para mantenimiento'],pru:['Estanqueidad del circuito hidráulico','Alimentación eléctrica y protecciones','Sentido de giro de ventiladores'],pem:['Arranque sin ruidos ni vibraciones','Consumo dentro de placa','Comunica con el control / BMS','Alarmas (filtro sucio, antihielo)'],equ:['Caudal de impulsión medido'],rec:['Documentación (manual, certificados)','Etiquetado del equipo']},
+  ccf:{n:'Caja de caudal (CCF / VAV)',ins:['Sentido del flujo correcto','Tramo recto aguas arriba','Soportación','Acceso al regulador'],pru:['Estanqueidad de conexiones'],pem:['Regulador ajustado al caudal de diseño'],equ:['Caudal medido'],rec:['Etiquetado']},
+  rej:{n:'Rejilla / difusor',ins:['Colocada y nivelada','Plenum o flexible conectado','Compuerta de regulación accesible'],pru:[],pem:['Compuerta regulada'],equ:['Caudal medido'],rec:['Limpieza y acabado']},
+  ext:{n:'Extractor',ins:['Soportes antivibratorios','Conexión a conducto','Acceso para mantenimiento'],pru:['Alimentación eléctrica','Sentido de giro'],pem:['Funcionamiento y ruido','Consumo dentro de placa'],equ:['Caudal medido'],rec:['Etiquetado']},
+  otr:{n:'Otro equipo',ins:['Montaje correcto'],pru:['Pruebas realizadas'],pem:['Funciona correctamente'],equ:[],rec:['Documentación y etiquetado']}};
+const CXST={none:{n:'Sin empezar',c:'#94a3b8'},wip:{n:'En curso',c:'#ca8a04'},ok:{n:'Conforme',c:'#16a34a'},no:{n:'No conforme',c:'#dc2626'}};
+const cxGuess=t=>{t=String(t||'').toUpperCase();return /^UTA|^CLIM|^AHU/.test(t)?'uta':/^(CCF|RCC|CCV|VAV|CAJA)/.test(t)?'ccf':/^EX/.test(t)?'ext':/^(R|I|D|REJ|DIF|DF)[-\s\d]/.test(t)||/^(REJ|DIF)/.test(t)?'rej':'otr';};
+const cxTol=()=>+(localStorage.getItem('cxTol')||.1);
+function cxDev(m){const q=m.cx?.equ;if(!q||!(q.qd>0)||q.qm==null||q.qm==='')return null;return (q.qm-q.qd)/q.qd;}
+function cxPhSt(m,ph){const t=(CXT[m.cat]||CXT.otr)[ph]||[],d=m.cx?.[ph]||{},v=d.i||{};
+  const vals=t.map((_,i)=>v[i]),any=vals.some(Boolean)||(ph==='equ'&&(d.qm!=null&&d.qm!==''||d.qd));
+  if(vals.includes('no'))return 'no';
+  if(ph==='equ'&&t.length&&v[0]!=='na'){const dv=cxDev(m);if(dv!=null&&Math.abs(dv)>cxTol()+1e-9)return 'no';
+    if(dv==null&&!(d.qm>0))return any?'wip':(t.length?'none':'ok');return vals.slice(1).every(Boolean)?'ok':'wip';}
+  if(!t.length)return 'ok';
+  return vals.every(Boolean)?'ok':any?'wip':'none';}
+const cxApl=m=>CXPH.filter(([k])=>((CXT[m.cat]||CXT.otr)[k]||[]).length),cxTot=m=>cxApl(m).length,cxDone=m=>cxApl(m).filter(([k])=>cxPhSt(m,k)==='ok').length;
+function cxSt(m){const st=CXPH.map(([k])=>cxPhSt(m,k));if(st.includes('no'))return 'no';if(st.every(x=>x==='ok'))return 'ok';
+  return CXPH.some(([k])=>((CXT[m.cat]||CXT.otr)[k]||[]).length&&cxPhSt(m,k)!=='none')?'wip':'none';}
+function cxNew(p){const n=S.marks.filter(m=>m.mod==='cx').reduce((a,m)=>Math.max(a,m.n),0)+1;
+  openCx(norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'cx',cat:'rej',name:'',x:p.x,y:p.y,zona:regionAt(S.page,p.x,p.y)||'',sis:localStorage.getItem('cxSis')||'',cx:{},photos:[],com:'',_new:true}));}
+function openCx(m){S.cxe=JSON.parse(JSON.stringify({...m,photos:[]}));S.cxe._ph=m.photos||[];const e=S.cxe;e.cx??={};
+  $('#cxTitle').textContent=(m._new?'Nuevo equipo':'Equipo '+(m.name||''))+' · comisionado';
+  $('#cxName').value=e.name||'';$('#cxTipo').innerHTML=Object.entries(CXT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('#cxTipo').value=e.cat;
+  $('#cxSis').value=e.sis||'';$('#cxZona').value=e.zona||'';$('#cxWho').value=localStorage.getItem('cxWho')||'';$('#cxTol').value=String(cxTol());$('#cxCom').value=e.com||'';
+  $('#dlCxSis').innerHTML=[...new Set(S.marks.filter(x=>x.mod==='cx').map(x=>x.sis).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  $('#cxDel').style.display=m._new?'none':'';cxDraw();$('#dlgCx').showModal();}
+function cxDraw(){const e=S.cxe,t=CXT[e.cat]||CXT.otr,was=[...document.querySelectorAll('#cxPh details[open]')].map(d=>d.dataset.ph),keep=$('#dlgCx').open&&document.querySelector('#cxPh details');let first=true;
+  $('#cxPh').innerHTML=CXPH.map(([k,n])=>{const it=t[k]||[];if(!it.length&&k!=='equ')return '';if(k==='equ'&&!it.length)return '';
+    const d=e.cx[k]||{},v=d.i||{},st=cxPhSt(e,k),open=keep?was.includes(k):st!=='ok'&&first;if(open)first=false;
+    let h=`<details ${open?'open':''} data-ph="${k}"><summary>${n}<span class="ph-st" style="background:${CXST[st].c}">${CXST[st].n}${d.d&&st==='ok'?' '+fday(d.d):''}</span></summary>`;
+    if(k==='equ'){const dv=cxDev(e);h+=`<div class="cxq"><label>Caudal de diseño (m³/h)<input data-q="qd" inputmode="decimal" value="${d.qd??''}"></label><label>Caudal medido (m³/h)<input data-q="qm" inputmode="decimal" value="${d.qm??''}"></label>
+      <div>Desviación<br><b style="color:${dv==null?'#64748b':Math.abs(dv)>cxTol()?'#dc2626':'#16a34a'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</b> ${dv==null?'':Math.abs(dv)>cxTol()?'✗ fuera de tolerancia':'✓ dentro'}</div></div>`;}
+    h+=it.map((x,i)=>k==='equ'&&i===0?`<div class="cxi"><span>${esc(x)}: si no aplica</span><button data-i="${i}" data-v="na" class="${v[i]==='na'?'on':''}">N/A</button></div>`:
+      `<div class="cxi"><span>${esc(x)}</span>${['ok','no','na'].map(o=>`<button data-i="${i}" data-v="${o}" class="${v[i]===o?'on':''}">${o==='ok'?'✓':o==='no'?'✗':'N/A'}</button>`).join('')}</div>`).join('');
+    return h+'</details>';}).join('');}
+$('#cxPh').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const ph=b.closest('details').dataset.ph,x=S.cxe.cx[ph]??={},v=x.i??={};
+  v[b.dataset.i]=v[b.dataset.i]===b.dataset.v?undefined:b.dataset.v;if(v[b.dataset.i]===undefined)delete v[b.dataset.i];
+  if(cxPhSt(S.cxe,ph)==='ok'&&!x.d)x.d=today();if(cxPhSt(S.cxe,ph)!=='ok')delete x.d;x.who=$('#cxWho').value.trim();cxDraw();};
+$('#cxPh').onchange=e=>{const q=e.target.dataset.q;if(!q)return;const x=S.cxe.cx.equ??={};const v=parseNum(e.target.value);x[q]=Number.isNaN(v)?null:v;
+  if(cxPhSt(S.cxe,'equ')==='ok'&&!x.d)x.d=today();if(cxPhSt(S.cxe,'equ')!=='ok')delete x.d;cxDraw();};
+$('#cxTipo').onchange=e=>{S.cxe.cat=e.target.value;cxDraw();};
+$('#cxName').onchange=e=>{if(S.cxe._new&&!S.cxe._tipoTocado){const g=cxGuess(e.target.value);S.cxe.cat=g;$('#cxTipo').value=g;cxDraw();}};
+$('#cxTipo').addEventListener('input',()=>S.cxe._tipoTocado=true);
+$('#cxTol').onchange=e=>{localStorage.setItem('cxTol',e.target.value);cxDraw();};
+$('#cxDel').onclick=async()=>{const e=S.cxe;if(!confirm(`¿Eliminar el equipo ${e.name||''}? Sus no conformidades en Seguimiento se mantienen.`))return;
+  await dbDel('marks',e.id);$('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();};
+$('#cxSave').onclick=async()=>{const e=S.cxe;e.name=$('#cxName').value.trim();e.cat=$('#cxTipo').value;e.sis=$('#cxSis').value.trim();e.zona=$('#cxZona').value.trim();e.com=$('#cxCom').value.trim();
+  localStorage.setItem('cxWho',$('#cxWho').value.trim());if(e.sis)localStorage.setItem('cxSis',e.sis);
+  if(!e.name&&!confirm('El equipo no tiene rótulo. ¿Guardar igualmente?'))return;
+  // no conformidades enlazadas en Seguimiento (PEN)
+  const t=CXT[e.cat]||CXT.otr,want={};e.nc??={};
+  for(const [k,n] of CXPH){const v=e.cx[k]?.i||{};(t[k]||[]).forEach((x,i)=>{if(v[i]==='no')want[k+':'+i]=`${n.slice(2)}: ${x}`;});}
+  const dv=cxDev(e);if(dv!=null&&Math.abs(dv)>cxTol()+1e-9&&e.cx.equ?.i?.[0]!=='na')want['equ:q']=`Caudal fuera de tolerancia: ${fnum(e.cx.equ.qm,0)} de ${fnum(e.cx.equ.qd,0)} m³/h (${dv>0?'+':''}${fnum(dv*100,1)} %)`;
+  const who=$('#cxWho').value.trim();for(const [k] of CXPH){const x=e.cx[k];if(x?.d&&!x.who)x.who=who;}
+  let nNew=0,nRes=0;const ph=e._ph;delete e._ph;delete e._tipoTocado;const isNew=e._new;delete e._new;
+  for(const [key,txt] of Object.entries(want)){const sid=e.nc[key];const sm=sid&&await dbGet('marks',sid);
+    const nmTxt=`${e.name||'Equipo'} · ${txt}`.slice(0,120);
+    if(sm&&!isClosed(sm)){if(sm.name!==nmTxt){sm.name=nmTxt;sm.updated=Date.now();await dbPut('marks',sm);}continue;}
+    if(sm&&isClosed(sm)){sm.est='abi';sm.cierre='';sm.updated=Date.now();await dbPut('marks',sm);nNew++;continue;}
+    const n=(await allMarks()).filter(m=>m.mod==='seg'&&m.planId===e.planId).reduce((a,m)=>Math.max(a,m.n),0)+1;
+    const nm=norm({id:uid(),planId:e.planId,page:e.page,n,created:Date.now(),mod:'seg',cat:'pen',est:'abi',name:`${e.name||'Equipo'} · ${txt}`.slice(0,120),x:e.x,y:e.y,zona:e.zona,gremio:'',com:'No conformidad de comisionado',photos:[],mes:thisMonth(),cxRef:e.id,cn:await nextCn('pen',e.planId)});
+    await dbPut('marks',nm);e.nc[key]=nm.id;nNew++;}
+  for(const [key,sid] of Object.entries(e.nc))if(!want[key]){const sm=await dbGet('marks',sid);if(sm&&!isClosed(sm)){sm.est='res';sm.cierre=today();sm.updated=Date.now();await dbPut('marks',sm);nRes++;}}
+  if(!isNew)e.updated=Date.now();await dbPut('marks',{...e,photos:ph});
+  $('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
+  toast(`${e.name||'Equipo'}: ${CXST[cxSt(e)].n} · ${cxDone(e)}/${cxTot(e)} fases${nNew?` · ${nNew} no conformidad(es) en Seguimiento`:''}${nRes?` · ${nRes} resuelta(s)`:''}`);};
+// Importar: un equipo por cada elemento contado en Medición (Equipamiento) de esta página
+$('#cxImp').onclick=async()=>{if(!S.plan){toast('Carga primero un plano');return;}
+  const cnt=S.marks.filter(m=>m.mod==='med'&&m.page===S.page&&m.cpts?.length);
+  if(!cnt.length){alert('En esta página no hay nada contado en Medición.\n\nCuenta primero los equipos con Medición › Equipamiento (Buscar iguales o Etiqueta) y vuelve aquí.');return;}
+  const ex=S.marks.filter(m=>m.mod==='cx'&&m.page===S.page),near=(p,t)=>ex.some(q=>q.name===t&&Math.hypot((q.x-p.x)*S.pw,(q.y-p.y)*S.ph)<8);
+  const add=[];for(const m of cnt)for(const p of m.cpts){const t=m.name||m.partida||'';if(near(p,t)||add.some(q=>q.name===t&&Math.hypot((q.x-p.x)*S.pw,(q.y-p.y)*S.ph)<8))continue;add.push({x:p.x,y:p.y,name:t});}
+  if(!add.length){toast('Todo lo contado ya está como equipo');return;}
+  const tags=[...new Set(add.map(a=>a.name||'(sin rótulo)'))];
+  if(!confirm(`Se crearán ${add.length} equipo(s) para comisionar:\n${tags.slice(0,12).map(t=>'· '+t+' ('+add.filter(a=>(a.name||'(sin rótulo)')===t).length+')').join('\n')}${tags.length>12?'\n…':''}\n\n¿Continuar?`))return;
+  let n=S.marks.filter(m=>m.mod==='cx').reduce((a,m)=>Math.max(a,m.n),0);const sis=localStorage.getItem('cxSis')||'';
+  for(const a of add)await dbPut('marks',norm({id:uid(),planId:S.plan.id,page:S.page,n:++n,created:Date.now(),mod:'cx',cat:cxGuess(a.name),name:a.name,x:a.x,y:a.y,zona:regionAt(S.page,a.x,a.y)||'',sis,cx:{},photos:[],com:''}));
+  S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast(`${add.length} equipo(s) creados: tócalos para comisionarlos`);};
+// Informe
+async function buildCx(){
+  const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m)).sort((a,b)=>cmpN((a.sis||'~')+a.name,(b.sis||'~')+b.name));
+  if(!ms.length){toast('No hay equipos de comisionado en este ámbito');return;}
+  $('#dlgInf').close();$('#panel').classList.remove('open');toast('Generando informe…');
+  const multi=new Set(ms.map(m=>m.planId)).size>1,T=m=>CXT[m.cat]||CXT.otr,pct=(a,b)=>b?fnum(a/b*100,0)+' %':'—';
+  let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">📄 Guardar PDF</button><button class="noios" onclick="print()">🖨 Imprimir</button><button onclick="closeReport()">Cerrar</button></div>
+    <h1>Informe de comisionado</h1><div><b>Planos:</b> ${[...new Set(ms.map(m=>pn(m.planId)))].map(esc).join(', ')} &nbsp; <b>Fecha:</b> ${fdate(Date.now())} &nbsp; <b>Tolerancia de caudal:</b> ±${fnum(cxTol()*100,0)} %</div>`;
+  const by={};ms.forEach(m=>(by[m.sis||'Sin asignar (sin sistema)']??=[]).push(m));
+  h+=`<h2>Resumen por sistema</h2>`+sumTable(Object.keys(by).sort(cmpN).map(k=>{const L=by[k];
+    return `<tr><td>${esc(k)}</td><td class="n">${L.length}</td>${CXPH.map(([p])=>{const A=L.filter(m=>(T(m)[p]||[]).length);return `<td class="n">${pct(A.filter(m=>cxPhSt(m,p)==='ok').length,A.length)}</td>`;}).join('')}<td class="n">${L.filter(m=>cxSt(m)==='ok').length}</td><td class="n" style="color:#dc2626">${L.filter(m=>cxSt(m)==='no').length||''}</td></tr>`;}).join(''),
+    ['Sistema','Equipos','Instalado','Pruebas','Puesta en marcha','Equilibrado','Recepción','Conformes','No conformes']);
+  const q=ms.filter(m=>(m.cx?.equ?.qd||m.cx?.equ?.qm));
+  if(q.length)h+=`<h2>Equilibrado de caudales</h2>`+sumTable(q.map(m=>{const d=m.cx.equ,dv=cxDev(m),ok=dv!=null&&Math.abs(dv)<=cxTol()+1e-9;
+    return `<tr><td><b>${esc(m.name)}</b></td><td>${T(m).n}</td><td>${esc(m.sis||'—')}</td><td class="n">${d.qd!=null?fnum(d.qd,0):'—'}</td><td class="n">${d.qm!=null&&d.qm!==''?fnum(d.qm,0):'<i>pendiente</i>'}</td><td class="n" style="color:${dv==null?'#000':ok?'#16a34a':'#dc2626'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</td><td>${dv==null?'—':ok?'✓ Conforme':'✗ Fuera'}</td><td>${d.d?fday(d.d):''}</td></tr>`;}).join(''),
+    ['Equipo','Tipo','Sistema','Diseño (m³/h)','Medido (m³/h)','Desviación','Resultado','Fecha']);
+  const nc=[];ms.forEach(m=>{CXPH.forEach(([k,n])=>{const v=m.cx?.[k]?.i||{};(T(m)[k]||[]).forEach((x,i)=>{if(v[i]==='no')nc.push([m,n,x]);});});const dv=cxDev(m);if(dv!=null&&Math.abs(dv)>cxTol()+1e-9)nc.push([m,'④ Equilibrado',`Caudal ${dv>0?'+':''}${fnum(dv*100,1)} % sobre diseño`]);});
+  h+=`<h2>No conformidades abiertas</h2>`+(nc.length?sumTable(nc.map(([m,p,x])=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.sis||'—')}</td><td>${p}</td><td>${esc(x)}</td></tr>`).join(''),['Equipo','Sistema','Fase','Comprobación']):'<p>Ninguna.</p>');
+  h+=await planImages(ms);
+  h+=`<h2 class="pg">Protocolos por equipo</h2>`;
+  for(const m of ms){const t=T(m),st=cxSt(m);
+    h+=`<div class="card"><b style="color:${CXST[st].c}">● ${esc(m.name||'(sin rótulo)')}</b> — ${t.n} &nbsp; <span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> · ${cxDone(m)}/${cxTot(m)} fases<br>
+      ${multi?esc(pn(m.planId))+' · ':''}Sistema: ${esc(m.sis||'—')} · Zona: ${esc(m.zona||'—')}
+      ${sumTable(CXPH.flatMap(([k,n])=>{const it=t[k]||[],d=m.cx?.[k]||{},v=d.i||{};
+        const rows=it.map((x,i)=>`<tr><td>${n}</td><td>${esc(x)}</td><td>${k==='equ'&&i===0&&v[i]!=='na'?(cxDev(m)==null?'—':Math.abs(cxDev(m))<=cxTol()+1e-9?'✓':'<b style="color:#dc2626">✗</b>'):v[i]==='ok'?'✓':v[i]==='no'?'<b style="color:#dc2626">✗</b>':v[i]==='na'?'N/A':'—'}</td><td>${d.d?fday(d.d):''}${d.who?' · '+esc(d.who):''}</td></tr>`);
+        if(k==='equ'&&(d.qd||d.qm))rows.push(`<tr><td>${n}</td><td>Caudal diseño / medido</td><td>${d.qd!=null?fnum(d.qd,0):'—'} / ${d.qm!=null&&d.qm!==''?fnum(d.qm,0):'—'} m³/h</td><td>${cxDev(m)!=null?(cxDev(m)>0?'+':'')+fnum(cxDev(m)*100,1)+' %':''}</td></tr>`);return rows;}).join(''),['Fase','Comprobación','Resultado','Fecha · por'])}
+      ${m.com?`<div style="margin-top:4px">${esc(m.com)}</div>`:''}<div style="margin-top:10px">Firma: ______________________ &nbsp; Fecha: ____/____/______</div></div>`;}
+  const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;}
+$('#mCxRep').onclick=()=>buildCx();
+$('#mCxCsv').onclick=async()=>{const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m));if(!ms.length){toast('No hay equipos');return;}
+  const c=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},nn=v=>v==null||v===''?'':String(v).replace('.',',');
+  const rows=[['Plano','Equipo','Tipo','Sistema','Zona','Estado','Fases completas','Caudal diseño (m³/h)','Caudal medido (m³/h)','Desviación (%)','Resultado caudal','Fecha equilibrado']];
+  for(const m of ms){const d=m.cx?.equ||{},dv=cxDev(m);rows.push([pn(m.planId),m.name,(CXT[m.cat]||CXT.otr).n,m.sis,m.zona,CXST[cxSt(m)].n,cxDone(m)+'/'+cxTot(m),nn(d.qd),nn(d.qm),dv==null?'':nn(Math.round(dv*1000)/10),dv==null?'':Math.abs(dv)<=cxTol()+1e-9?'Conforme':'Fuera de tolerancia',d.d?fday(d.d):'']);}
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  $('#dlgInf').close();await shareFile(blob,`comisionado-caudales_${stamp()}.csv`,'text/csv');};
+
 /* ---------- Librerías que se descargan la primera vez (y quedan guardadas) ---------- */
 const LIBS={pdflib:['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js','PDFLib'],h2c:['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','html2canvas']};
 async function needLib(k){const [u,g]=LIBS[k];if(window[g])return window[g];
@@ -3992,7 +4141,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 }
 
 (async()=>{
-  document.body.classList.add('mod-'+S.mod);if(isIOS())document.body.classList.add('ios');
+  if(!['med','seg','cx'].includes(S.mod))S.mod='med';document.body.classList.add('mod-'+S.mod);if(isIOS())document.body.classList.add('ios');
   db=await openDB();
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await refreshPlans();
