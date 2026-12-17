@@ -175,11 +175,17 @@ body.inking.era #ov{cursor:cell}
 #report td.n{text-align:right;white-space:nowrap}
 #report tr.sub td{font-weight:700;background:#f1f5f9}
 #report .pl{width:100%;border:1px solid #999}
+#report .phf{display:inline-block;margin:4px 6px 0 0;vertical-align:top}#report .phf img{max-height:200px;max-width:300px;display:block}#report .phf figcaption{font-size:11px;font-weight:700;color:#334155}#report .meta{font-size:11px;color:#475569}
+.card .ph .phf img{width:auto;max-width:300px;max-height:200px;object-fit:contain}
 .sums{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
 .card{border:1px solid #999;border-radius:6px;padding:8px;margin:8px 0;page-break-inside:avoid;font-size:12px}
 .card .ph{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .card .ph img{width:calc(33% - 4px);max-height:220px;object-fit:cover}
 body.drawing #ov .mk{pointer-events:none}
+#mType button.qbig{min-height:46px;font-size:15px;font-weight:600;padding:4px 14px}
+.th .fase{position:absolute;left:3px;bottom:3px;background:#1e293b;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;border:none}
+.th .fase.des{background:#16a34a}
+.venc{color:#dc2626;font-weight:700}
 #viewer{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #offBadge{display:none;font-size:12px;background:#b45309;color:#fff;border-radius:8px;padding:3px 8px}
 body.offline #offBadge{display:inline}
@@ -332,7 +338,8 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
       <label>Zona / UTA / estancia<input id="mkZona" list="dlZonas" placeholder="Ej.: S01 · UTA-24E"><datalist id="dlZonas"></datalist></label>
       <label class="only-seg">Responsable / gremio<input id="mkGremio" list="dlGremios" placeholder="Ej.: Electricidad"><datalist id="dlGremios"></datalist></label>
     </div>
-    <div class="only-seg"><label id="lbCierre">Fecha de cierre<input type="date" id="mkCierre"></label></div>
+    <div class="two only-seg"><label>Fecha límite<input type="date" id="mkPlazo"></label><label id="lbCierre">Fecha de cierre<input type="date" id="mkCierre"></label></div>
+    <div class="meta only-seg" id="mkDesHint" style="display:none;color:#15803d;font-weight:600">📷 Añade la foto del «después» para dejar constancia de que está resuelta.</div>
     <fieldset class="only-med">
       <legend>Medición</legend>
       <div class="three">
@@ -617,6 +624,7 @@ function out(){
   <div class="db menu"><div class="meta" id="mFilt"></div>
     <button id="mDaily">🗓 Parte del día (medido, avance e incidencias)</button>
     <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
+    <button id="mActa" class="only-seg">📝 Acta de visita: pendientes por responsable (PDF)</button>
     <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
     <button id="mCsv">📊 Exportar a Excel (CSV) con el filtro actual</button></div>
 </dialog>
@@ -771,7 +779,8 @@ function out(){
 const CATS={
   ref:{n:'Referencia de ejecución',c:'#2563eb'},
   ava:{n:'Avance',c:'#0d9488'},
-  inc:{n:'Incidencia / interferencia',c:'#dc2626'},
+  inc:{n:'Incidencia',c:'#dc2626'},
+  itf:{n:'Interferencia',c:'#9333ea'},
   obs:{n:'Obstrucción',c:'#7f1d1d'},
   pen:{n:'Pendiente / remate',c:'#d97706'},
   otr:{n:'Otro',c:'#6b7280'},
@@ -780,7 +789,10 @@ const CATS={
 const SEGCATS=Object.fromEntries(Object.entries(CATS).filter(([k])=>k!=='med'));
 const MODS={med:'Medición / certificación',seg:'Seguimiento de obra'};
 const PCOLORS=['#16a34a','#7c3aed','#0891b2','#c2410c','#be185d','#4d7c0f','#1d4ed8','#a16207','#0f766e','#9333ea'];
-const ESTS={abi:{n:'Abierta',c:'#dc2626'},cur:{n:'En curso',c:'#d97706'},res:{n:'Resuelta',c:'#16a34a'}};
+const ESTS={abi:{n:'Abierta',c:'#dc2626'},cur:{n:'En curso',c:'#d97706'},res:{n:'Resuelta',c:'#16a34a'},ver:{n:'Verificada',c:'#1d4ed8'}};
+const isClosed=m=>m.est==='res'||m.est==='ver';
+const isVenc=m=>m.mod==='seg'&&!m.hl&&!isClosed(m)&&!!m.plazo&&m.plazo<today();
+const daysOpen=m=>Math.max(0,Math.floor((Date.now()-m.created)/86400000));
 const GREMIOS=['Climatización (propio)','Fontanería (propio)','Electricidad','PCI','Constructora / albañilería','Falsos techos','Carpintería / cerrajería','Ingeniería / DF','Otro'];
 const UDS=['ml','m²','ud','kg','h','PA'];
 
@@ -798,7 +810,7 @@ const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200);}
 // Completa campos que no existían en marcas antiguas (v1)
 // y asigna el modo a las marcas anteriores a la v4: medición si tenía cantidad, recorrido o era "Avance / medición"
-const norm=m=>{const r={est:'abi',cierre:'',gremio:'',partida:'',cant:null,ud:'',mes:'',pts:null,geom:'',medido:null,seccion:'',...m};
+const norm=m=>{const r={est:'abi',cierre:'',plazo:'',gremio:'',partida:'',cant:null,ud:'',mes:'',pts:null,geom:'',medido:null,seccion:'',...m};
   if(!r.mod)r.mod=(r.cat==='med'||r.cant!=null||r.pts)?'med':'seg';
   if(r.mod==='med')r.cat='med';else if(r.cat==='med')r.cat='ava';
   return r;};
@@ -1727,7 +1739,7 @@ function updMeas(){
     const opts=S.sk.t==='area'?[['rect','▭ Rectángulo'],['pts','📍 Vértices'],['mano','✍ A mano'],['adj','✥ Ajustar']]:[['mano','✍ A mano'],['pts','📍 Por puntos'],['adj','✥ Ajustar puntos']];
     $('#mType').innerHTML=opts.map(([k,n])=>`<button data-i="${k}" class="${k===io?'on':''}">${n}</button>`).join('');}
   else if(tool==='inc'){
-    $('#mType').innerHTML=QI.map(k=>`<button data-t="${k}" class="${k===S.qi.t?'on':''}">${QIE[k]} ${QIN[k]}</button>`).join('')
+    $('#mType').innerHTML=QI.map(k=>`<button data-t="${k}" class="${k===S.qi.t?'on':''}${k!=='ref'?' qbig':''}" style="${k!=='ref'?`border-left:5px solid ${CATS[k].c}`:''}">${QIE[k]} ${QIN[k]}</button>`).join('')
       +`<button data-t="photo" class="${S.qi.ph?'on':''}">📷 ${S.qi.ph?'Con foto':'Sin foto'}</button>`;}
   else{const opts=tool==='metro'?[['d','📏 Distancia'],['a','⬠ Área']]:tool!=='rot'?[['lin','Longitud'],['area','Área']]:[['ok','🟩 Ejecutado'],['wip','🟧 En curso'],...(isSeg()?[['boli','✍️ Notas']]:[])];
     const t=tool==='rot'?S.sk.t:tool==='metro'?S.mt.t:S.meas.t;
@@ -2216,7 +2228,7 @@ function drawMarks(){
     if(!isSeg()&&S.showAvMed&&m.mod==='seg'&&m.hl&&m.est==='res'&&m.page===S.page&&m.strokes){const g=el('g',{'pointer-events':'none'});
       m.strokes.forEach(s=>g.appendChild(el('polyline',{points:ptsAttr(s),fill:'none',stroke:'#16a34a','stroke-opacity':.45,'stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'})));ov.appendChild(g);continue;}
     if(m.page!==S.page||!pass(m))continue;
-    const c=mcolor(m),res=m.mod==='seg'&&m.est==='res'&&!m.hl,g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
+    const c=mcolor(m),res=m.mod==='seg'&&isClosed(m)&&!m.hl,g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
     if(m.strokes)m.strokes.forEach(s=>g.appendChild(el(m.geom==='lasso'?'polygon':'polyline',{points:ptsAttr(s),fill:m.geom==='lasso'?c:'none','fill-opacity':.25,stroke:c,'stroke-opacity':.55,'stroke-width':m.geom==='lasso'?3:m.hl?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
     if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:c,'fill-opacity':.35,stroke:c,'stroke-width':2.5})));
     else if(m.pts)g.appendChild(el(m.geom==='area'?'polygon':'polyline',{points:ptsAttr(m.pts),fill:m.geom==='area'?c:'none','fill-opacity':.15,stroke:c,'stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round'}));
@@ -2471,7 +2483,8 @@ function updPencil(){const b=$('#mPencil');if(b)b.textContent=S.pencil?'✏️ M
 $('#mkCat').innerHTML=Object.entries(SEGCATS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('#mkEst').innerHTML=Object.entries(ESTS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('#mkUd').innerHTML='<option value="">—</option>'+UDS.map(u=>`<option>${u}</option>`).join('');
-function syncCierre(){const r=$('#mkEst').value==='res';$('#lbCierre').style.display=r?'':'none';if(r&&!$('#mkCierre').value)$('#mkCierre').value=today();}
+function syncCierre(){const r=['res','ver'].includes($('#mkEst').value);$('#lbCierre').style.display=r?'':'none';if(r&&!$('#mkCierre').value)$('#mkCierre').value=today();
+  $('#mkDesHint').style.display=r&&S.edit?.mod==='seg'&&!S.photos.some(p=>p.fase==='des')?'':'none';}
 $('#mkEst').onchange=syncCierre;
 function newMark(geo){
   if(!S.plan)return;
@@ -2802,7 +2815,7 @@ $('#ctUndo').onclick=async()=>{
   if(S.plan)S.marks=await dbByPlan(S.plan.id);toast('Certificación anulada');renderCert();renderList();drawMarks();
 };
 /* ---------- ⚠ Incidencia rápida: tipo + toque (+ foto) ---------- */
-const QI=['inc','obs','pen','ref'],QIE={inc:'⚠',obs:'⛔',pen:'⏳',ref:'📌',ava:'🟩',otr:'•',med:'📐'},QIN={inc:'Interferencia',obs:'Obstrucción',pen:'Pendiente',ref:'Referencia'};
+const QI=['inc','obs','pen','itf','ref'],QIE={inc:'⚠',obs:'⛔',pen:'⏳',itf:'⚡',ref:'📌',ava:'🟩',otr:'•',med:'📐'},QIN={inc:'Incidencia',obs:'Obstrucción',pen:'Pendiente',itf:'Interferencia',ref:'Referencia'};
 function qiTap(p){
   // la cámara se abre en el mismo toque (el iPad solo la deja abrir con un gesto del usuario)
   if(S.qi.ph)$('#fileQuick').click();
@@ -2815,7 +2828,7 @@ function qiTap(p){
 }
 $('#fileQuick').onchange=async e=>{const files=[...e.target.files];e.target.value='';const id=S.qi.last;if(!files.length||!id)return;
   const m=await dbGet('marks',id);if(!m)return;
-  for(const f of files){try{const blob=await compress(f);m.photos.push({id:uid(),blob,date:f.lastModified||Date.now()});}catch(err){console.error(err);toast('No se pudo leer la foto');}}
+  for(const f of files){try{const blob=await compress(f);m.photos.push({id:uid(),blob,date:f.lastModified||Date.now(),fase:'ant'});}catch(err){console.error(err);toast('No se pudo leer la foto');}}
   await dbPut('marks',m);S.marks=await dbByPlan(S.plan.id);drawMarks();toast(`📷 Foto añadida a la nº ${lbl(m)}`);};
 async function qiUndo(){const id=S.qi.ids.pop();if(!id){toast('Nada que deshacer');return;}
   S.qi.last=S.qi.ids.at(-1)||null;await dbDel('marks',id);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();toast('Última incidencia quitada');}
@@ -2892,7 +2905,7 @@ function fillDlg(){
   $('#mkShare').style.display=m._new?'none':'';
   $('#mkEditTr').style.display=!m._new&&m.mod==='med'&&(m.geom==='stroke'||(m.geom==='lin'&&m.pts))?'':'none';
   $('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
-  $('#mkCierre').value=m.cierre||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
+  $('#mkCierre').value=m.cierre||'';$('#mkPlazo').value=m.plazo||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
   $('#mkUd').value=m.ud||'';$('#mkCom').value=m.com;
   if(m.mod==='med')ejFill(m);
   $('#mkDel').style.display=m._new?'none':'';
@@ -2911,7 +2924,8 @@ async function fillLists(){
 function drawThumbs(){
   $('#thumbs').innerHTML='';
   S.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='th';
-    d.innerHTML=`<img src="${p.url}"><button class="ed" title="Dibujar en la foto">✏️</button><button class="rm" title="Quitar foto">✕</button>`;
+    d.innerHTML=`<img src="${p.url}"><button class="ed" title="Dibujar en la foto">✏️</button><button class="rm" title="Quitar foto">✕</button>`+(S.edit?.mod==='seg'?`<button class="fase${p.fase==='des'?' des':''}" title="Tocar para cambiar">${p.fase==='des'?'DESPUÉS':'ANTES'}</button>`:'');
+    d.querySelector('.fase')?.addEventListener('click',()=>{p.fase=p.fase==='des'?'ant':'des';drawThumbs();syncCierre();});
     d.querySelector('img').onclick=()=>showImg(p.url);
     d.querySelector('.ed').onclick=()=>openEditor(i);
     d.querySelector('.rm').onclick=()=>{if(confirm('¿Quitar esta foto?')){S.photos.splice(i,1);drawThumbs();}};
@@ -2935,7 +2949,7 @@ async function saveMark(){
   }
   const est=$('#mkEst').value;
   Object.assign(m,{cat:m.mod==='med'?'med':$('#mkCat').value,est,name:$('#mkName').value.trim(),zona:$('#mkZona').value.trim(),gremio:$('#mkGremio').value.trim(),
-    cierre:est==='res'?($('#mkCierre').value||today()):'',partida:$('#mkPartida').value.trim(),cant,ud:cant==null?'':ud,
+    cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:$('#mkPartida').value.trim(),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
   if(!m._new)m.updated=Date.now();
   const isNew=m._new;delete m._new;
@@ -2961,7 +2975,7 @@ async function compress(file){
 }
 async function addPhotos(files){
   for(const f of files){
-    try{const blob=await compress(f);S.photos.push({id:uid(),blob,date:f.lastModified||Date.now(),url:URL.createObjectURL(blob)});}
+    try{const blob=await compress(f);S.photos.push({id:uid(),blob,date:f.lastModified||Date.now(),url:URL.createObjectURL(blob),fase:['res','ver'].includes($('#mkEst').value)?'des':'ant'});}
     catch(e){console.error(e);toast('No se pudo leer una foto');}
   }
   drawThumbs();
@@ -3101,10 +3115,10 @@ async function renderList(){
         <div class="s">${esc(m.zona||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
         <div class="s">${where}</div></div>${img}`;
     }else{
-      const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;d.className='it'+(m.est==='res'?' res':'');
+      const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;d.className='it'+(isClosed(m)?' res':'');
       d.innerHTML=`<div class="dot" style="background:${c.c}">${lbl(m)}</div><div class="tx"><div class="t">${esc(m.name||'(sin título)')}</div>
         <div class="s"><span class="est" style="background:${e.c}">${e.n}</span> ${c.n}${m.gremio?' · '+esc(m.gremio):''}</div>
-        <div class="s">${m.zona?esc(m.zona):''}</div>
+        <div class="s">${m.zona?esc(m.zona):''}${m.plazo&&!isClosed(m)?` <span class="${isVenc(m)?'venc':''}">⏰ ${isVenc(m)?'vencida ':'límite '}${fday(m.plazo)}</span>`:''}</div>
         <div class="s">${where}</div></div>${img}`;
     }
     d.onclick=()=>goMark(m);L.appendChild(d);
@@ -3127,7 +3141,7 @@ function resetFilters(){
 
 /* ---------- Informes ---------- */
 function paintMarks(ctx,W,H,marks,k){
-  for(const m of marks){const c=mcolor(m);ctx.save();ctx.globalAlpha=m.mod==='seg'&&m.est==='res'&&!m.hl?.5:1;
+  for(const m of marks){const c=mcolor(m);ctx.save();ctx.globalAlpha=m.mod==='seg'&&isClosed(m)&&!m.hl?.5:1;
     if(m.strokes){ctx.save();ctx.strokeStyle=c;ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=(m.geom==='lasso'?3:m.hl?14:10)*k;
       for(const st of m.strokes){ctx.beginPath();st.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));
         if(m.geom==='lasso'){ctx.closePath();ctx.fillStyle=c+'40';ctx.fill();}ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;}ctx.restore();}
@@ -3187,7 +3201,8 @@ async function planImages(marks){
   }
   return h;
 }
-const photosHtml=m=>{const ph=(m.photos||[]).map(p=>{const u=URL.createObjectURL(p.blob);thumbUrls.push(u);return `<img src="${u}">`;}).join('');
+const photosHtml=m=>{const seg=m.mod==='seg',ps=[...(m.photos||[])].sort((a,b)=>(a.fase==='des')-(b.fase==='des'));
+  const ph=ps.map(p=>{const u=URL.createObjectURL(p.blob);thumbUrls.push(u);return seg?`<figure class="phf"><img src="${u}"><figcaption>${p.fase==='des'?'Después':'Antes'} · ${fday(new Date(p.date||m.created).toISOString().slice(0,10))}</figcaption></figure>`:`<img src="${u}">`;}).join('');
   return ph?`<div class="ph">${ph}</div>`:'<div class="meta">Sin fotos</div>';};
 const comHtml=m=>m.com?`<div style="margin-top:4px;white-space:pre-wrap">${esc(m.com)}</div>`:'';
 const dates=m=>`Creada ${fdate(m.created)}${m.updated?' · Editada '+fdate(m.updated):''}`;
@@ -3214,29 +3229,68 @@ async function buildReport(){
         ${comHtml(m)}${photosHtml(m)}</div>`;}
   }else{
     const cnt=(cat,key)=>Object.entries(cat).map(([k,v])=>[v.n,marks.filter(m=>m[key]===k).length]).filter(x=>x[1]);
-    const byG={};marks.forEach(m=>{const g=m.gremio||'Sin asignar';(byG[g]??={abi:0,cur:0,res:0})[m.est]++;});
+    const byG={};marks.forEach(m=>{const g=m.gremio||'Sin asignar';(byG[g]??={abi:0,cur:0,res:0,ver:0})[m.est]++;});
     h+=head('Informe de seguimiento de obra');
     h+=`<h2>Resumen</h2><div class="sums">
       ${sumTable(cnt(SEGCATS,'cat').map(([n,c])=>`<tr><td>${n}</td><td class="n">${c} ud</td></tr>`).join(''),['Tipo','Nº'])}
       ${sumTable(cnt(ESTS,'est').map(([n,c])=>`<tr><td>${n}</td><td class="n">${c} ud</td></tr>`).join(''),['Estado','Nº'])}
-      ${sumTable(Object.keys(byG).sort((a,b)=>a.localeCompare(b,'es')).map(g=>`<tr><td>${esc(g)}</td><td class="n">${byG[g].abi}</td><td class="n">${byG[g].cur}</td><td class="n">${byG[g].res}</td></tr>`).join(''),['Gremio','Abiertas','En curso','Resueltas'])}
+      ${sumTable(Object.keys(byG).sort((a,b)=>a.localeCompare(b,'es')).map(g=>`<tr><td>${esc(g)}</td><td class="n">${byG[g].abi}</td><td class="n">${byG[g].cur}</td><td class="n">${byG[g].res}</td><td class="n">${byG[g].ver}</td></tr>`).join(''),['Gremio','Abiertas','En curso','Resueltas','Verificadas'])}
       </div>`;
     h+=await planImages(marks);
     h+=`<h2 class="pg">Detalle de marcas</h2>`;
     for(const m of marks){const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;
       h+=`<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b>
-        &nbsp; <span class="est" style="background:${e.c}">${e.n}${m.est==='res'&&m.cierre?' '+fday(m.cierre):''}</span><br>
-        ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)} · Zona/UTA: ${esc(m.zona||'—')} · Gremio: ${esc(m.gremio||'—')} · ${dates(m)}
+        &nbsp; <span class="est" style="background:${e.c}">${e.n}${isClosed(m)&&m.cierre?' '+fday(m.cierre):''}</span><br>
+        ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)} · Zona/UTA: ${esc(m.zona||'—')} · Gremio: ${esc(m.gremio||'—')}${m.plazo?` · Límite: <span class="${isVenc(m)?'venc':''}">${fday(m.plazo)}${isVenc(m)?' (vencida)':''}</span>`:''} · ${dates(m)}
         ${comHtml(m)}${photosHtml(m)}</div>`;}
   }
   const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
 }
+/* ---------- 📝 Acta de visita / reunión de obra ---------- */
+async function buildActa(){
+  const all=(await filterSource()).filter(m=>m.mod==='seg'&&!m.hl&&m.cat!=='ava');
+  if(!all.length){toast('No hay marcas de seguimiento en este ámbito');return;}
+  const asis=prompt('Asistentes a la visita / reunión (opcional):',localStorage.getItem('actaAsis')||'');if(asis===null)return;localStorage.setItem('actaAsis',asis);
+  const since=+(localStorage.getItem('actaLast')||0)||Date.now()-7*86400000,sinceD=new Date(since).toISOString().slice(0,10);
+  const open=all.filter(m=>!isClosed(m)).sort((a,b)=>(isVenc(b)-isVenc(a))||((a.plazo||'9')<(b.plazo||'9')?-1:1)||a.created-b.created);
+  const res=all.filter(m=>m.est==='res').sort(byPlanN);
+  const ver=all.filter(m=>m.est==='ver'&&m.cierre>=sinceD).sort(byPlanN);
+  $('#dlgInf').close();$('#panel').classList.remove('open');toast('Generando acta…');
+  const multi=new Set(all.map(m=>m.planId)).size>1,G=m=>m.gremio||'Sin asignar';
+  const grp={};open.forEach(m=>(grp[G(m)]??=[]).push(m));
+  const gs=Object.keys(grp).sort((a,b)=>a==='Sin asignar'?1:b==='Sin asignar'?-1:a.localeCompare(b,'es'));
+  const row=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<tr><td><b style="color:${c.c}">${lbl(m)}</b></td><td>${c.n}</td><td>${esc(m.name||'(sin título)')}${m.com?`<div class="meta">${esc(m.com)}</div>`:''}</td>
+    <td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.zona||'—')}</td><td><span class="est" style="background:${e.c}">${e.n}</span></td><td>${fday(new Date(m.created).toISOString().slice(0,10))}</td>
+    <td class="${isVenc(m)?'venc':''}">${m.plazo?fday(m.plazo)+(isVenc(m)?' ⚠ vencida':''):'<i>sin fecha</i>'}</td><td class="n">${daysOpen(m)}</td></tr>`;};
+  const head=['Nº','Tipo','Descripción','Plano · zona','Estado','Alta','Límite','Días'];
+  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button><button onclick="closeReport()">Cerrar</button></div>
+    <h1>Acta de visita de obra</h1>
+    <div><b>Fecha:</b> ${fdate(Date.now())} &nbsp; <b>Planos:</b> ${[...new Set(all.map(m=>pn(m.planId)))].map(esc).join(', ')}</div>
+    ${asis.trim()?`<div><b>Asistentes:</b> ${esc(asis.trim())}</div>`:''}
+    <div><b>Desde la visita anterior:</b> ${fday(sinceD)}</div>
+    <h2>Resumen por responsable</h2>${sumTable([...new Set([...gs,...res.map(G),...ver.map(G)])].map(g=>{const o=grp[g]||[];
+      return `<tr><td>${esc(g)}</td><td class="n">${o.filter(m=>m.est==='abi').length}</td><td class="n">${o.filter(m=>m.est==='cur').length}</td><td class="n venc">${o.filter(isVenc).length||''}</td><td class="n">${res.filter(m=>G(m)===g).length}</td><td class="n">${ver.filter(m=>G(m)===g).length}</td></tr>`;}).join('')
+      +`<tr><td><b>Total</b></td><td class="n"><b>${open.filter(m=>m.est==='abi').length}</b></td><td class="n"><b>${open.filter(m=>m.est==='cur').length}</b></td><td class="n venc"><b>${open.filter(isVenc).length}</b></td><td class="n"><b>${res.length}</b></td><td class="n"><b>${ver.length}</b></td></tr>`,
+      ['Responsable','Abiertas','En curso','Vencidas','Resueltas (por verificar)','Verificadas desde la anterior'])}`;
+  if(open.length){h+=`<h2 class="pg">Pendientes por responsable</h2>`;
+    for(const g of gs)h+=`<h3>${esc(g)} — ${grp[g].length} pendiente(s)${grp[g].some(isVenc)?` · <span class="venc">${grp[g].filter(isVenc).length} vencida(s)</span>`:''}</h3>${sumTable(grp[g].map(row).join(''),head)}`;
+    h+=await planImages(open);
+    h+=`<h2 class="pg">Fotos de los pendientes</h2>`;
+    for(const m of open.filter(m=>m.photos?.length))h+=`<div class="card"><b style="color:${(CATS[m.cat]||CATS.otr).c}">● Nº ${lbl(m)} — ${esc(m.name||'')}</b> · ${esc(G(m))} · ${esc(m.zona||'')}${photosHtml(m)}</div>`;}
+  else h+=`<p><b>No hay pendientes abiertos.</b></p>`;
+  if(res.length){h+=`<h2 class="pg">Resueltas, pendientes de verificar</h2>${sumTable(res.map(row).join(''),head)}`;
+    for(const m of res.filter(m=>m.photos?.length))h+=`<div class="card"><b>● Nº ${lbl(m)} — ${esc(m.name||'')}</b> · ${esc(G(m))}${m.cierre?' · resuelta '+fday(m.cierre):''}${photosHtml(m)}</div>`;}
+  if(ver.length)h+=`<h2>Verificadas desde la visita anterior</h2>${sumTable(ver.map(row).join(''),head)}`;
+  const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
+  localStorage.setItem('actaLast',Date.now());
+}
+$('#mActa').onclick=()=>buildActa();
 /* ---------- 🗓 Parte del día ---------- */
 async function buildDaily(day){
   day=day||today();const t0=new Date(day+'T00:00').getTime(),t1=t0+86400000,inD=t=>t>=t0&&t<t1;
   const all=await allMarks(),med=all.filter(m=>m.mod==='med'),seg=all.filter(m=>m.mod==='seg');
   const medD=med.filter(m=>inD(m.created)),avD=seg.filter(m=>m.hl&&inD(m.created)),incD=seg.filter(m=>!m.hl&&inD(m.created));
-  const resD=seg.filter(m=>!m.hl&&m.est==='res'&&m.cierre===day),open=seg.filter(m=>!m.hl&&m.est!=='res');
+  const resD=seg.filter(m=>!m.hl&&isClosed(m)&&m.cierre===day),open=seg.filter(m=>!m.hl&&!isClosed(m));
   const fotos=all.reduce((a,m)=>a+(m.photos||[]).filter(p=>inD(p.date)).length,0);
   const multi=new Set(all.map(m=>m.planId)).size>1,pl=m=>multi?esc(pn(m.planId))+' · ':'';
   $('#dlgMenu').close();$('#panel').classList.remove('open');toast('Generando parte…');
