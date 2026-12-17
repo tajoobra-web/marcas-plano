@@ -217,7 +217,9 @@ body.mod-cx .only-med,body.mod-cx .only-seg,body.mod-cx .not-cx{display:none!imp
 .cxi{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #f1f5f9}.cxi span{flex:1;font-size:14px}
 .cxi button{min-width:46px;min-height:36px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700}
 .cxi button.on[data-v=ok]{background:#16a34a;color:#fff;border-color:#16a34a}.cxi button.on[data-v=no]{background:#dc2626;color:#fff;border-color:#dc2626}.cxi button.on[data-v=na]{background:#64748b;color:#fff;border-color:#64748b}
-.cxq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;margin:6px 0}.cxq b{font-size:18px}
+.cxm{width:100%;border-collapse:collapse;margin:4px 0 8px}.cxm td,.cxm th{padding:4px;border-top:1px solid #f1f5f9;font-size:13px;text-align:left}.cxm input{width:86px}.cxm .n{text-align:right;white-space:nowrap}
+.cxm button{min-width:40px;min-height:32px;border-radius:8px;border:1px solid #cbd5e1;background:#fff}.cxm button.on{background:#64748b;color:#fff}
+#dlgCx textarea.phc{width:100%;margin:6px 0}.cxadd{margin:2px 0 6px;border:1px dashed #94a3b8;background:#fff;border-radius:8px;padding:6px 10px}
 body.mod-med #bar{box-shadow:inset 0 3px #15803d,0 1px 3px #0001}body.mod-seg #bar{box-shadow:inset 0 3px #1e3a8a,0 1px 3px #0001}body.mod-med #bar #modSw button.on{background:#15803d;border-color:#15803d}
 body.mod-med .dh{background:#14532d}
 #calInfo{font-size:11px;padding:3px 7px;border-radius:4px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;cursor:pointer;margin-left:4px;align-self:center}
@@ -276,7 +278,6 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   <div class="rg"><div class="rb"><span class="grp"><button id="zOut" title="Alejar"><svg class="ic"><use href="#i-zout"/></svg><span class="lb">Alejar</span></button><button id="zFit" title="Ajustar a la pantalla"><svg class="ic"><use href="#i-fit"/></svg><span class="lb">Ajustar</span></button><button id="zIn" title="Acercar"><svg class="ic"><use href="#i-zin"/></svg><span class="lb">Acercar</span></button><button id="btnCapas" title="Capas: qué se ve en el plano"><svg class="ic"><use href="#i-capas"/></svg><span class="lb">Capas</span></button></span></div><small>Vista</small></div>
   <div class="rg"><div class="rb"><span class="grp" id="modes"><button data-mode="ver" class="on" title="Ver y seleccionar"><svg class="ic"><use href="#i-ver"/></svg><span class="lb">Ver</span></button><button data-mode="rot" data-t="lin" data-k="tub" class="only-med" title="Medir tubería: trazados lineales (ml)"><svg class="ic"><use href="#i-tub"/></svg><span class="lb">Tubería</span></button><button data-mode="rot" data-t="lin" data-k="cond" class="only-med" title="Medir conducto: trazados lineales con sección (ml y m²)"><svg class="ic"><use href="#i-cond"/></svg><span class="lb">Conducto</span></button><button data-mode="cnt" data-k="equ" class="only-med" title="Equipamiento: contar unidades (a mano, parecidos o por código)"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Equipamiento</span></button><button data-mode="punto" class="only-med" title="Marca: nota con o sin cantidad"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="inc" class="only-seg" title="Marca: toca para un punto (incidencia, obstrucción…) o arrastra para un área"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="equipo" class="only-cx" title="Equipo: toca en el plano donde está el equipo"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Equipo</span></button><button data-mode="rotu" class="not-cx" title="Rotulador: avance ejecutado / en curso y notas a mano"><svg class="ic"><use href="#i-rotu"/></svg><span class="lb">Rotulador</span></button><button data-mode="laser" title="Puntero láser: señalar sin guardar"><svg class="ic"><use href="#i-laser"/></svg><span class="lb">Láser</span></button><button data-mode="metro" title="Medir distancias sin guardar"><svg class="ic"><use href="#i-metro"/></svg><span class="lb">Metro</span></button></span>
 
-    <button id="cxImp" class="only-cx" title="Crear los equipos a partir de lo contado en Medición (Equipamiento)"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Importar</span></button>
     <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span></div><small>Herramientas</small></div>
   <div class="rg"><div class="rb"><span class="grp" id="undoGrp"><button id="btnUndo" title="Deshacer (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg><span class="lb">Deshacer</span></button><button id="btnRedo" title="Rehacer (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg><span class="lb">Rehacer</span></button></span>
     <button id="btnFind" title="Buscar en el plano"><svg class="ic"><use href="#i-buscar"/></svg><span class="lb">Buscar</span></button>
@@ -653,17 +654,17 @@ function out(){
   <div class="db">
     <div class="cxh"><label>Equipo (rótulo)<input id="cxName" placeholder="Ej.: UTA-24E, CCF-E180, R-02"></label><label>Tipo<select id="cxTipo"></select></label>
       <label>Sistema<input id="cxSis" list="dlCxSis" placeholder="Ej.: UTA-24E"><datalist id="dlCxSis"></datalist></label><label>Zona<input id="cxZona" list="dlZonas"></label>
-      <label>Comprobado por<input id="cxWho" placeholder="Nombre"></label><label>Tolerancia de caudal<select id="cxTol"><option value="0.05">±5 %</option><option value="0.1">±10 %</option><option value="0.15">±15 %</option></select></label></div>
+      <label>Comprobado por<input id="cxWho" placeholder="Nombre"></label><label>Tolerancia (diseño frente a medido)<span style="display:flex;gap:6px"><select id="cxTol" style="flex:1"><option value="0.05">±5 %</option><option value="0.1">±10 %</option><option value="0.15">±15 %</option><option value="0.2">±20 %</option><option value="x">Otra…</option></select><input id="cxTolO" inputmode="decimal" placeholder="%" style="width:64px;display:none"></span></label></div>
     <div id="cxPh"></div>
-    <label style="display:block;margin-top:8px">Observaciones<textarea id="cxCom" rows="2" style="width:100%"></textarea></label>
-    <div class="meta">Un ✗ crea una marca PEN enlazada en Seguimiento; al pasarlo a ✓ o N/A, se da por resuelta.</div></div>
+    <label style="display:block;margin-top:8px">Observaciones generales<textarea id="cxCom" rows="2" style="width:100%"></textarea></label>
+    <div class="meta">Las no conformidades (✗ o medida fuera de tolerancia) quedan en el propio equipo y en el informe de comisionado.</div></div>
   <div class="df"><button id="cxDel" class="dan">Eliminar</button><span style="flex:1"></span><button id="cxSave" class="pri">Guardar</button></div>
 </dialog>
 <dialog id="dlgInf">
   <div class="dh"><span>📄 Informes</span><button onclick="dlgInf.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db menu"><div class="meta" id="mFilt"></div>
-    <button id="mCxRep" class="only-cx">🧪 Informe de comisionado (resumen, equilibrado, no conformidades y protocolos)</button>
-    <button id="mCxCsv" class="only-cx">📊 Excel de caudales: diseño frente a medido (CSV)</button>
+    <button id="mCxRep" class="only-cx">🧪 Informe de comisionado (resumen, pruebas, no conformidades y protocolos)</button>
+    <button id="mCxCsv" class="only-cx">📊 Excel de pruebas: diseño frente a medido (CSV)</button>
     <button id="mExport">📤 Exportar el plano marcado (PDF para imprimir o enviar)</button>
     <button id="mDaily" class="not-cx">🗓 Parte: día · semana · mes · total (medido, avance e incidencias)</button>
     <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
@@ -920,6 +921,7 @@ const NOG='(sin gremio)',NOM='(sin certificar)',NOP='(sin partida)';
 const isSeg=()=>S.mod==='seg';
 function pass(m){const f=S.f;
   if(m.mod!==S.mod)return false;
+  if(m.mod==='cx')return !f.q||[m.name,m.sis,m.zona,m.com].join(' ').toLowerCase().includes(f.q);
   if(isSeg()){
     if(!f.cats.has(m.cat)||!f.est.has(m.est))return false;
     if(f.gremio&&(f.gremio===NOG?m.gremio:m.gremio!==f.gremio))return false;
@@ -2505,7 +2507,7 @@ ov.addEventListener('pointerup',e=>{
   const t=S.tap;S.tap=null;
   if(t&&t.id===e.pointerId&&!S.multi){const p=t.p;
     if(S.mode==='punto'){newMark({x:p.x,y:p.y});return;}
-    if(S.mode==='equipo'){cxNew(p);return;}
+    if(S.mode==='equipo'){const h=cxHit(p);if(h)openCx(h);else cxNew(p);return;}
     if(S.mode==='medir'){S.meas.pts.push(p);updMeas();redraw();return;}
     if(S.mode==='rot'&&inpOf()==='pts'){addPend(p);return;}
     if(S.mode==='metro'){mtTap(p);return;}
@@ -3714,124 +3716,147 @@ async function storeInfo(){try{
   $('#mStore').innerHTML=`📦 Datos en <b>${st?'la app instalada':'el navegador'}</b> · ${esc(location.host)} · ${n} plano(s)${e?` · ${fnum(e.usage/1048576,0)} MB`:''}<br>
    ${per?'🔒 Almacenamiento <b>protegido</b>: el navegador no lo borra por falta de espacio.':'⚠️ Almacenamiento <b>no protegido</b>: el sistema podría borrarlo. Haz copias de seguridad.'}`;}catch{}}
 $('#btnMenu').addEventListener('click',storeInfo);
-/* ---------- 🧪 Comisionado: equipos en el plano, protocolo por fases y equilibrado ---------- */
-const CXPH=[['ins','① Instalado'],['pru','② Pruebas'],['pem','③ Puesta en marcha'],['equ','④ Equilibrado'],['rec','⑤ Recepción']];
+/* ---------- 🧪 Comisionado: ① precomisionado · ② pruebas (diseño frente a medido) · ③ puesta en marcha ---------- */
+const CXPH=[['pre','① Precomisionado'],['pru','② Pruebas'],['pem','③ Puesta en marcha']];
+const CXH={pre:'Montaje correcto y medios para arrancar (tensión, agua, control) antes de las primeras pruebas',pru:'Condiciones de diseño frente a las reales, con la tolerancia elegida',pem:'Funcionamiento en servicio, control e integración'};
+const AIR='m³/h',WAT='l/h';
 const CXT={
-  uta:{n:'UTA / climatizador',ins:['Bancada y antivibratorios','Conexión de conductos con lonas','Conexión hidráulica y válvulas','Desagüe con sifón','Filtros colocados','Accesos para mantenimiento'],pru:['Estanqueidad del circuito hidráulico','Alimentación eléctrica y protecciones','Sentido de giro de ventiladores'],pem:['Arranque sin ruidos ni vibraciones','Consumo dentro de placa','Comunica con el control / BMS','Alarmas (filtro sucio, antihielo)'],equ:['Caudal de impulsión medido'],rec:['Documentación (manual, certificados)','Etiquetado del equipo']},
-  ccf:{n:'Caja de caudal (CCF / VAV)',ins:['Sentido del flujo correcto','Tramo recto aguas arriba','Soportación','Acceso al regulador'],pru:['Estanqueidad de conexiones'],pem:['Regulador ajustado al caudal de diseño'],equ:['Caudal medido'],rec:['Etiquetado']},
-  rej:{n:'Rejilla / difusor',ins:['Colocada y nivelada','Plenum o flexible conectado','Compuerta de regulación accesible'],pru:[],pem:['Compuerta regulada'],equ:['Caudal medido'],rec:['Limpieza y acabado']},
-  ext:{n:'Extractor',ins:['Soportes antivibratorios','Conexión a conducto','Acceso para mantenimiento'],pru:['Alimentación eléctrica','Sentido de giro'],pem:['Funcionamiento y ruido','Consumo dentro de placa'],equ:['Caudal medido'],rec:['Etiquetado']},
-  otr:{n:'Otro equipo',ins:['Montaje correcto'],pru:['Pruebas realizadas'],pem:['Funciona correctamente'],equ:[],rec:['Documentación y etiquetado']}};
+ fcu:{n:'Fancoil',pre:['Soportación correcta y equipo nivelado','Tacos / amortiguadores antivibratorios','Filtro colocado y limpio','Batería de frío y calor conectada según esquema (2 / 4 tubos)','Kit de válvulas instalado (corte, equilibrado y control)','Bandeja de condensados con pendiente y desagüe con sifón','Conexión a conducto o plenum con lona','Aislamiento de tuberías y válvulas','Circuito lleno y purgado','Registro de acceso para mantenimiento','Alimentación eléctrica y protección','Termostato / sonda y control conectados'],
+  q:[['Caudal de aire',AIR],['Caudal de agua batería de frío',WAT],['Caudal de agua batería de calor',WAT]],
+  pru:['Válvula de equilibrado prerregulada y verificada','Prueba de desagüe de condensados (vertido de agua)','Sentido de giro y velocidades del ventilador','Consumo eléctrico dentro de placa'],
+  pem:['Arranca y responde al termostato','Actúa la válvula de control (frío / calor)','Temperatura de impulsión coherente','Sin ruidos ni vibraciones anómalas','Integrado en el control / BMS']},
+ uta:{n:'Climatizador / UTA',pre:['Bancada y antivibratorios','Lonas en las conexiones de conducto','Filtros colocados (clase según proyecto) y manómetros diferenciales','Baterías conectadas, llenas y purgadas','Kit de válvulas (corte, equilibrado y control)','Bandeja y desagüe con sifón de altura suficiente','Compuertas libres y actuadores conectados','Transmisión alineada y correas tensadas (si aplica)','Recuperador instalado (si aplica)','Alimentación eléctrica, protecciones y variador','Sondas y elementos de control instalados','Interior limpio y accesos de mantenimiento'],
+  q:[['Caudal de impulsión',AIR],['Caudal de retorno',AIR],['Caudal de aire exterior',AIR],['Caudal de agua batería de frío',WAT],['Caudal de agua batería de calor',WAT]],
+  pru:['Válvulas de equilibrado prerreguladas y verificadas','Sentido de giro de ventiladores','Consumo de motores dentro de placa','Presión estática disponible según proyecto','Estanqueidad del circuito hidráulico'],
+  pem:['Secuencia de arranque y paro','Control de temperatura de impulsión','Alarmas (filtro sucio, antihielo, fallo de ventilador)','Compuertas / free-cooling según secuencia','Sin ruidos ni vibraciones','Integrado en el control / BMS']},
+ enf:{n:'Enfriadora / bomba de calor',pre:['Bancada, nivelación y antivibratorios','Espacio libre de servicio y ventilación','Conexiones hidráulicas con manguitos antivibratorios','Filtro en la entrada de agua','Interruptor de flujo (flujostato) instalado','Válvulas de corte, termómetros y manómetros','Circuito lleno, purgado y presurizado','Tratamiento de agua / glicol según proyecto','Alimentación eléctrica, sección y protecciones','Resistencias de cárter conectadas antes del arranque','Control / BMS cableado'],
+  q:[['Caudal de agua evaporador','m³/h'],['Caudal de agua condensador / recuperación','m³/h']],
+  pru:['Pérdida de carga en evaporador según fabricante','Prueba del flujostato','Tensión y equilibrio de fases','Sentido de giro de ventiladores y bombas'],
+  pem:['Arranque por el servicio técnico del fabricante (acta)','Temperatura de salida de agua en consigna','Presiones de alta y baja correctas','Consumo de compresores dentro de placa','Alarmas y seguridades','Integrada en el control / BMS']},
+ tor:{n:'Torre de refrigeración',pre:['Bancada y antivibratorios','Balsa limpia y llena, válvula de flotador','Relleno y separadores de gotas colocados','Conexiones hidráulicas, desagüe y rebose','Tratamiento y dosificación de agua (legionela)','Ventilador: alineación, correas y protección','Alimentación eléctrica y variador'],
+  q:[['Caudal de agua','m³/h']],pru:['Sentido de giro del ventilador','Consumo del motor dentro de placa','Reparto uniforme del agua','Vibraciones dentro de lo normal'],
+  pem:['Control de temperatura de agua','Purga automática por conductividad','Alta / notificación sanitaria tramitada','Integrada en el control / BMS']},
+ ext:{n:'Extractor / ventilador',pre:['Soportes antivibratorios','Conexión a conducto con lona','Compuerta antirretorno (si aplica)','Rejilla o protección','Acceso para mantenimiento','Alimentación eléctrica e interruptor de seguridad','Clase de temperatura si es de humos (si aplica)'],
+  q:[['Caudal de aire',AIR]],pru:['Sentido de giro','Consumo dentro de placa','Presión estática según proyecto'],pem:['Funcionamiento y ruido correctos','Mando, horario o sonda (CO / CO₂)','Integrado en el control / BMS']},
+ ind:{n:'Inductor / viga fría',pre:['Suspensión y nivelación','Conexión de aire primario','Conexiones hidráulicas con latiguillos','Kit de válvulas instalado','Aislamiento','Circuito purgado','Sonda de condensación (si aplica)'],
+  q:[['Caudal de aire primario',AIR],['Caudal de agua',WAT]],pru:['Presión estática en toberas','Válvula de equilibrado prerregulada y verificada'],pem:['Responde al control','Sin condensaciones','Sin ruidos']},
+ cal:{n:'Caldera',pre:['Bancada y distancias a paramentos','Conducto de humos estanco','Ventilación de la sala','Combustible / gas con prueba de estanqueidad (instalador autorizado)','Válvula de seguridad conducida a desagüe','Vaso de expansión y llenado conectados','Neutralizador de condensados (si es de condensación)','Circuito lleno y purgado','Alimentación eléctrica y seguridades'],
+  q:[['Caudal de agua','m³/h']],pru:['Presión de trabajo correcta','Análisis de combustión (CO, CO₂, rendimiento)','Termostatos de seguridad'],pem:['Puesta en marcha por el servicio técnico (acta)','Temperatura de impulsión en consigna','Secuencia / cascada','Integrada en el control / BMS']},
+ bom:{n:'Grupo de bombeo',pre:['Bancada y antivibratorios','Alineación bomba-motor','Manguitos antivibratorios','Válvulas de corte, retención y filtro','Manómetros en aspiración e impulsión','Bomba purgada','Alimentación eléctrica y variador','Cableado de control'],
+  q:[['Caudal','m³/h'],['Altura manométrica','m.c.a.']],pru:['Sentido de giro','Consumo dentro de placa','Sin ruidos, vibraciones ni cavitación'],pem:['Alternancia de bombas','Regulación por presión diferencial','Alarma de fallo','Integrado en el control / BMS']},
+ exp:{n:'Sistema de expansión',pre:['Vaso según proyecto','Precarga comprobada antes de llenar','Válvula de seguridad tarada','Conexión sin válvula cerrable (o con bloqueo)','Manómetro','Soporte'],
+  q:[['Presión de precarga','bar'],['Presión del circuito en frío','bar']],pru:['Presión estable tras el ciclo de temperatura'],pem:['Funcionamiento correcto en régimen']},
+ lle:{n:'Sistema de llenado',pre:['Desconector / antirretorno','Válvula reductora de presión','Contador de agua de llenado','Filtro','Tratamiento de agua (si aplica)','Electroválvula / presostato'],
+  q:[['Presión de llenado','bar']],pru:['Llena solo al bajar la presión','Sin fugas'],pem:['Alarma de llenado excesivo (fuga)','Integrado en el control / BMS']},
+ ccf:{n:'Caja de caudal (CCF / VAV)',pre:['Sentido del flujo correcto','Tramo recto aguas arriba','Soportación','Acceso al regulador','Actuador y control conectados'],
+  q:[['Caudal máximo',AIR],['Caudal mínimo',AIR]],pru:['Estanqueidad de conexiones'],pem:['Responde a la demanda','Integrada en el control / BMS']},
+ rej:{n:'Rejilla / difusor',pre:['Colocada y nivelada','Plenum o flexible conectado','Compuerta de regulación accesible'],q:[['Caudal de aire',AIR]],pru:['Compuerta regulada'],pem:['Sin ruidos ni corrientes molestas']},
+ otr:{n:'Otro equipo',pre:['Montaje correcto','Alimentación eléctrica'],q:[],pru:['Pruebas realizadas'],pem:['Funciona correctamente']}};
 const CXST={none:{n:'Sin empezar',c:'#94a3b8'},wip:{n:'En curso',c:'#ca8a04'},ok:{n:'Conforme',c:'#16a34a'},no:{n:'No conforme',c:'#dc2626'}};
-const cxGuess=t=>{t=String(t||'').toUpperCase();return /^UTA|^CLIM|^AHU/.test(t)?'uta':/^(CCF|RCC|CCV|VAV|CAJA)/.test(t)?'ccf':/^EX/.test(t)?'ext':/^(R|I|D|REJ|DIF|DF)[-\s\d]/.test(t)||/^(REJ|DIF)/.test(t)?'rej':'otr';};
-const cxTol=()=>+(localStorage.getItem('cxTol')||.1);
-function cxDev(m){const q=m.cx?.equ;if(!q||!(q.qd>0)||q.qm==null||q.qm==='')return null;return (q.qm-q.qd)/q.qd;}
-function cxPhSt(m,ph){const t=(CXT[m.cat]||CXT.otr)[ph]||[],d=m.cx?.[ph]||{},v=d.i||{};
-  const vals=t.map((_,i)=>v[i]),any=vals.some(Boolean)||(ph==='equ'&&(d.qm!=null&&d.qm!==''||d.qd));
-  if(vals.includes('no'))return 'no';
-  if(ph==='equ'&&t.length&&v[0]!=='na'){const dv=cxDev(m);if(dv!=null&&Math.abs(dv)>cxTol()+1e-9)return 'no';
-    if(dv==null&&!(d.qm>0))return any?'wip':(t.length?'none':'ok');return vals.slice(1).every(Boolean)?'ok':'wip';}
-  if(!t.length)return 'ok';
-  return vals.every(Boolean)?'ok':any?'wip':'none';}
-const cxApl=m=>CXPH.filter(([k])=>((CXT[m.cat]||CXT.otr)[k]||[]).length),cxTot=m=>cxApl(m).length,cxDone=m=>cxApl(m).filter(([k])=>cxPhSt(m,k)==='ok').length;
-function cxSt(m){const st=CXPH.map(([k])=>cxPhSt(m,k));if(st.includes('no'))return 'no';if(st.every(x=>x==='ok'))return 'ok';
-  return CXPH.some(([k])=>((CXT[m.cat]||CXT.otr)[k]||[]).length&&cxPhSt(m,k)!=='none')?'wip':'none';}
+const cxGuess=t=>{t=String(t||'').toUpperCase().trim();
+  return /^(FCU|FC[-\s\d]|FAN)/.test(t)?'fcu':/^(UTA|CL[-\s\d]|CLIM|AHU)/.test(t)?'uta':/^(ENF|BC[-\s\d]|CH[-\s\d]|PLANTA)/.test(t)?'enf':/^(TR[-\s\d]|TORRE)/.test(t)?'tor':
+    /^(IND|VF[-\s\d]|VIGA)/.test(t)?'ind':/^(CAL|CA[-\s\d])/.test(t)?'cal':/^(VEX|VAS|EXP|DEP)/.test(t)?'exp':/^(LLEN|SLL)/.test(t)?'lle':/^(GB|B[-\s\d]|BOM)/.test(t)?'bom':
+    /^(EX|VE[-\s\d]|VENT)/.test(t)?'ext':/^(CCF|RCC|CCV|VAV|CAJA)/.test(t)?'ccf':/^(REJ|DIF|R[-\s\d]|I[-\s\d]|D[-\s\d])/.test(t)?'rej':'otr';};
+const T=m=>CXT[m.cat]||CXT.otr;
+const cxTolOf=m=>m.tol??+(localStorage.getItem('cxTol')||.1);
+const cxQ=m=>m.cx?.pru?.q||T(m).q.map(([n,u])=>({n,u}));
+const qDev=q=>q.na||!(q.d>0)||q.m==null||q.m===''?null:(q.m-q.d)/q.d;
+function qSt(q,tol){if(q.na)return 'ok';const d=qDev(q);if(d!=null)return Math.abs(d)<=tol+1e-9?'ok':'no';return (q.d>0||(q.m!=null&&q.m!==''))?'wip':'none';}
+function cxDev(m){let w=null;for(const q of cxQ(m)){const d=qDev(q);if(d!=null&&(w==null||Math.abs(d)>Math.abs(w)))w=d;}return w;}
+function cxPhSt(m,ph){const t=T(m)[ph]||[],v=m.cx?.[ph]?.i||{},tol=cxTolOf(m);
+  const all=[...t.map((_,i)=>v[i]==='no'?'no':v[i]?'ok':'none'),...(ph==='pru'?cxQ(m).map(q=>qSt(q,tol)):[])];
+  if(!all.length)return 'ok';if(all.includes('no'))return 'no';if(all.every(x=>x==='ok'))return 'ok';return all.some(x=>x!=='none')?'wip':'none';}
+const cxApl=m=>CXPH.filter(([k])=>(T(m)[k]||[]).length||(k==='pru'&&cxQ(m).length)),cxTot=m=>cxApl(m).length,cxDone=m=>cxApl(m).filter(([k])=>cxPhSt(m,k)==='ok').length;
+function cxSt(m){const st=cxApl(m).map(([k])=>cxPhSt(m,k));if(st.includes('no'))return 'no';if(st.length&&st.every(x=>x==='ok'))return 'ok';return st.some(x=>x!=='none')?'wip':'none';}
+function cxNC(m){const r=[],tol=cxTolOf(m);for(const [k,n] of CXPH){const v=m.cx?.[k]?.i||{};(T(m)[k]||[]).forEach((x,i)=>{if(v[i]==='no')r.push([n,x]);});
+  if(k==='pru')cxQ(m).forEach(q=>{const d=qDev(q);if(d!=null&&Math.abs(d)>tol+1e-9)r.push([n,`${q.n}: ${fnum(q.m,0)} de ${fnum(q.d,0)} ${q.u} (${d>0?'+':''}${fnum(d*100,1)} %)`]);});}return r;}
+function cxHit(p){const R=ov.getBoundingClientRect();return S.marks.filter(m=>m.mod==='cx'&&m.page===S.page).find(m=>Math.hypot((m.x-p.x)*R.width,(m.y-p.y)*R.height)<24);}
 async function cxNextN(pid){const r=rootOf(pid),pids=new Set(S.plans.filter(p=>rootOf(p.id)===r).map(p=>p.id));return (await allMarks()).filter(m=>m.mod==='cx'&&pids.has(m.planId)).reduce((a,m)=>Math.max(a,m.n||0),0)+1;}
+// equipos de la versión anterior (Instalado / Equilibrado / Recepción)
+async function migrateCx(){let ch=0;for(const m of (await allMarks()).filter(m=>m.mod==='cx'&&m.cx&&(m.cx.ins||m.cx.equ||m.cx.rec||m.nc))){
+    const o=m.cx,q=T(m).q.map(([n,u])=>({n,u}));if(o.equ&&q[0]){q[0].d=o.equ.qd??undefined;q[0].m=o.equ.qm??undefined;}
+    m.cx={pre:{},pru:{q},pem:{}};m.tol??=.1;delete m.nc;US.busy=true;try{await rq(os('marks','readwrite').put(m));}finally{US.busy=false;}ch++;}
+  if(ch&&S.plan){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}return ch;}
 async function cxNew(p){const n=await cxNextN(S.plan.id);
-  openCx(norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'cx',cat:'rej',name:'',x:p.x,y:p.y,zona:regionAt(S.page,p.x,p.y)||'',sis:localStorage.getItem('cxSis')||'',cx:{},photos:[],com:'',_new:true}));}
-function openCx(m){S.cxe=JSON.parse(JSON.stringify({...m,photos:[]}));S.cxe._ph=m.photos||[];const e=S.cxe;e.cx??={};
+  openCx(norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'cx',cat:'otr',name:'',x:p.x,y:p.y,zona:regionAt(S.page,p.x,p.y)||'',sis:localStorage.getItem('cxSis')||'',cx:{},photos:[],com:'',_new:true}));}
+function openCx(m){S.cxe=JSON.parse(JSON.stringify({...m,photos:[]}));S.cxe._ph=m.photos||[];const e=S.cxe;e.cx??={};for(const [k] of CXPH)e.cx[k]??={};e.cx.pru.q??=cxQ(e);
   $('#cxTitle').textContent=`Equipo nº ${m.n}${m.name?' · '+m.name:''}${m._new?' (nuevo)':''}`;
   $('#cxName').value=e.name||'';$('#cxTipo').innerHTML=Object.entries(CXT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('#cxTipo').value=e.cat;
-  $('#cxSis').value=e.sis||'';$('#cxZona').value=e.zona||'';$('#cxWho').value=localStorage.getItem('cxWho')||'';$('#cxTol').value=String(cxTol());$('#cxCom').value=e.com||'';
+  $('#cxSis').value=e.sis||'';$('#cxZona').value=e.zona||'';$('#cxWho').value=localStorage.getItem('cxWho')||'';$('#cxCom').value=e.com||'';
+  const tol=cxTolOf(e),std=['0.05','0.1','0.15','0.2'].includes(String(tol));$('#cxTol').value=std?String(tol):'x';$('#cxTolO').style.display=std?'none':'';$('#cxTolO').value=std?'':fnum(tol*100,1);
   $('#dlCxSis').innerHTML=[...new Set(S.marks.filter(x=>x.mod==='cx').map(x=>x.sis).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
-  $('#cxDel').style.display=m._new?'none':'';cxDraw();$('#dlgCx').showModal();}
-function cxDraw(){const e=S.cxe,t=CXT[e.cat]||CXT.otr,was=[...document.querySelectorAll('#cxPh details[open]')].map(d=>d.dataset.ph),keep=$('#dlgCx').open&&document.querySelector('#cxPh details');let first=true;
-  $('#cxPh').innerHTML=CXPH.map(([k,n])=>{const it=t[k]||[];if(!it.length&&k!=='equ')return '';if(k==='equ'&&!it.length)return '';
-    const d=e.cx[k]||{},v=d.i||{},st=cxPhSt(e,k),open=keep?was.includes(k):st!=='ok'&&first;if(open)first=false;
-    let h=`<details ${open?'open':''} data-ph="${k}"><summary>${n}<span class="ph-st" style="background:${CXST[st].c}">${CXST[st].n}${d.d&&st==='ok'?' '+fday(d.d):''}</span></summary>`;
-    if(k==='equ'){const dv=cxDev(e);h+=`<div class="cxq"><label>Caudal de diseño (m³/h)<input data-q="qd" inputmode="decimal" value="${d.qd??''}"></label><label>Caudal medido (m³/h)<input data-q="qm" inputmode="decimal" value="${d.qm??''}"></label>
-      <div>Desviación<br><b style="color:${dv==null?'#64748b':Math.abs(dv)>cxTol()?'#dc2626':'#16a34a'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</b> ${dv==null?'':Math.abs(dv)>cxTol()?'✗ fuera de tolerancia':'✓ dentro'}</div></div>`;}
-    h+=it.map((x,i)=>k==='equ'&&i===0?`<div class="cxi"><span>${esc(x)}: si no aplica</span><button data-i="${i}" data-v="na" class="${v[i]==='na'?'on':''}">N/A</button></div>`:
-      `<div class="cxi"><span>${esc(x)}</span>${['ok','no','na'].map(o=>`<button data-i="${i}" data-v="${o}" class="${v[i]===o?'on':''}">${o==='ok'?'✓':o==='no'?'✗':'N/A'}</button>`).join('')}</div>`).join('');
+  $('#cxDel').style.display=m._new?'none':'';S.cxe._tipoTocado=!m._new;cxDraw(true);$('#dlgCx').showModal();}
+function cxDraw(fresh){const e=S.cxe,t=T(e),tol=cxTolOf(e),was=fresh?null:[...document.querySelectorAll('#cxPh details[open]')].map(d=>d.dataset.ph);let first=true;
+  $('#cxPh').innerHTML=CXPH.map(([k,n])=>{const it=t[k]||[],d=e.cx[k]||{},v=d.i||{},st=cxPhSt(e,k),open=was?was.includes(k):st!=='ok'&&first;if(open)first=false;
+    let h=`<details ${open?'open':''} data-ph="${k}"><summary>${n}<span class="ph-st" style="background:${CXST[st].c}">${CXST[st].n}${d.d&&st==='ok'?' '+fday(d.d):''}</span></summary><div class="meta">${CXH[k]}</div>`;
+    h+=it.map((x,i)=>`<div class="cxi"><span>${esc(x)}</span>${['ok','no','na'].map(o=>`<button data-i="${i}" data-v="${o}" class="${v[i]===o?'on':''}">${o==='ok'?'✓':o==='no'?'✗':'N/A'}</button>`).join('')}</div>`).join('');
+    if(k==='pru'){h+=`<div class="meta" style="margin-top:6px"><b>Diseño frente a medido</b> · tolerancia ±${fnum(tol*100,1)} %</div><table class="cxm"><tr><th>Medida</th><th>Diseño</th><th>Medido</th><th class="n">Desv.</th><th></th></tr>`+
+      e.cx.pru.q.map((q,j)=>{const dv=qDev(q),bad=dv!=null&&Math.abs(dv)>tol+1e-9;return `<tr style="${q.na?'opacity:.5':''}"><td>${esc(q.n)} <span class="meta">${esc(q.u)}</span></td>
+        <td><input data-q="${j}:d" inputmode="decimal" value="${q.d!=null?fnum(q.d,q.d%1?2:0):''}" ${q.na?'disabled':''}></td><td><input data-q="${j}:m" inputmode="decimal" value="${q.m!=null&&q.m!==''?fnum(q.m,q.m%1?2:0):''}" ${q.na?'disabled':''}></td>
+        <td class="n"><b style="color:${dv==null?'#64748b':bad?'#dc2626':'#16a34a'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</b> ${dv==null?'':bad?'✗':'✓'}</td>
+        <td><button data-qna="${j}" class="${q.na?'on':''}">N/A</button>${q.x?` <button data-qdel="${j}">✕</button>`:''}</td></tr>`;}).join('')+`</table><button class="cxadd" data-qadd="1">+ Añadir medida (presión, temperatura, consumo…)</button>`;}
+    h+=`<textarea class="phc" data-c="${k}" rows="2" placeholder="Comentarios de ${n.slice(2).toLowerCase()}">${esc(d.c||'')}</textarea>`;
     return h+'</details>';}).join('');}
-$('#cxPh').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const ph=b.closest('details').dataset.ph,x=S.cxe.cx[ph]??={},v=x.i??={};
-  v[b.dataset.i]=v[b.dataset.i]===b.dataset.v?undefined:b.dataset.v;if(v[b.dataset.i]===undefined)delete v[b.dataset.i];
-  if(cxPhSt(S.cxe,ph)==='ok'&&!x.d)x.d=today();if(cxPhSt(S.cxe,ph)!=='ok')delete x.d;x.who=$('#cxWho').value.trim();cxDraw();};
-$('#cxPh').onchange=e=>{const q=e.target.dataset.q;if(!q)return;const x=S.cxe.cx.equ??={};const v=parseNum(e.target.value);x[q]=Number.isNaN(v)?null:v;
-  if(cxPhSt(S.cxe,'equ')==='ok'&&!x.d)x.d=today();if(cxPhSt(S.cxe,'equ')!=='ok')delete x.d;cxDraw();};
-$('#cxTipo').onchange=e=>{S.cxe.cat=e.target.value;cxDraw();};
-$('#cxName').onchange=e=>{if(S.cxe._new&&!S.cxe._tipoTocado){const g=cxGuess(e.target.value);S.cxe.cat=g;$('#cxTipo').value=g;cxDraw();}};
-$('#cxTipo').addEventListener('input',()=>S.cxe._tipoTocado=true);
-$('#cxTol').onchange=e=>{localStorage.setItem('cxTol',e.target.value);cxDraw();};
-$('#cxDel').onclick=async()=>{const e=S.cxe;if(!confirm(`¿Eliminar el equipo ${e.name||''}? Sus no conformidades en Seguimiento se mantienen.`))return;
+const cxStamp=ph=>{const x=S.cxe.cx[ph];if(cxPhSt(S.cxe,ph)==='ok'){x.d??=today();x.who=$('#cxWho').value.trim();}else{delete x.d;}};
+$('#cxPh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ph=b.closest('details')?.dataset.ph,E=S.cxe;
+  if(b.dataset.v){const v=E.cx[ph].i??={};v[b.dataset.i]=v[b.dataset.i]===b.dataset.v?undefined:b.dataset.v;if(v[b.dataset.i]===undefined)delete v[b.dataset.i];}
+  else if(b.dataset.qna){const q=E.cx.pru.q[+b.dataset.qna];q.na=!q.na;}
+  else if(b.dataset.qdel){if(!confirm('¿Quitar esta medida?'))return;E.cx.pru.q.splice(+b.dataset.qdel,1);}
+  else if(b.dataset.qadd){const n=prompt('Nombre de la medida (ej.: Presión diferencial, Temperatura de impulsión, Consumo)');if(!n)return;const u=prompt('Unidad (ej.: Pa, ºC, A, bar, m³/h, l/h)','')||'';E.cx.pru.q.push({n:n.trim(),u:u.trim(),x:1});}
+  else return;cxStamp(ph);cxDraw();};
+$('#cxPh').onchange=e=>{const E=S.cxe;
+  if(e.target.dataset.c){E.cx[e.target.dataset.c].c=e.target.value.trim();return;}
+  const q=e.target.dataset.q;if(!q)return;const [j,k]=q.split(':'),v=parseNum(e.target.value);E.cx.pru.q[+j][k]=v==null||Number.isNaN(v)?undefined:v;cxStamp('pru');cxDraw();};
+$('#cxTipo').onchange=e=>{const E=S.cxe;E.cat=e.target.value;E._tipoTocado=true;if(!E.cx.pru.q.some(q=>q.d!=null||q.m!=null||q.x))E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));E.cx.pre.i={};E.cx.pem.i={};E.cx.pru.i={};cxDraw(true);};
+$('#cxName').onchange=e=>{const E=S.cxe;if(E._tipoTocado)return;const g=cxGuess(e.target.value);if(g!==E.cat){E.cat=g;$('#cxTipo').value=g;E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));cxDraw(true);}};
+$('#cxTol').onchange=e=>{const v=e.target.value;$('#cxTolO').style.display=v==='x'?'':'none';if(v==='x'){$('#cxTolO').focus();return;}S.cxe.tol=+v;localStorage.setItem('cxTol',v);cxDraw();};
+$('#cxTolO').onchange=e=>{const v=parseNum(e.target.value);if(!(v>0)){toast('Escribe el % de tolerancia');return;}S.cxe.tol=v/100;localStorage.setItem('cxTol',String(v/100));cxDraw();};
+$('#cxDel').onclick=async()=>{const e=S.cxe;if(!confirm(`¿Eliminar el equipo nº ${e.n} ${e.name||''}?`))return;
   await dbDel('marks',e.id);$('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();};
 $('#cxSave').onclick=async()=>{const e=S.cxe;e.name=$('#cxName').value.trim();e.cat=$('#cxTipo').value;e.sis=$('#cxSis').value.trim();e.zona=$('#cxZona').value.trim();e.com=$('#cxCom').value.trim();
-  localStorage.setItem('cxWho',$('#cxWho').value.trim());if(e.sis)localStorage.setItem('cxSis',e.sis);
+  document.querySelectorAll('#cxPh textarea[data-c]').forEach(t=>e.cx[t.dataset.c].c=t.value.trim());
+  localStorage.setItem('cxWho',$('#cxWho').value.trim());if(e.sis)localStorage.setItem('cxSis',e.sis);e.tol=cxTolOf(e);
   if(!e.name&&!confirm('El equipo no tiene rótulo. ¿Guardar igualmente?'))return;
-  // no conformidades enlazadas en Seguimiento (PEN)
-  const t=CXT[e.cat]||CXT.otr,want={};e.nc??={};
-  for(const [k,n] of CXPH){const v=e.cx[k]?.i||{};(t[k]||[]).forEach((x,i)=>{if(v[i]==='no')want[k+':'+i]=`${n.slice(2)}: ${x}`;});}
-  const dv=cxDev(e);if(dv!=null&&Math.abs(dv)>cxTol()+1e-9&&e.cx.equ?.i?.[0]!=='na')want['equ:q']=`Caudal fuera de tolerancia: ${fnum(e.cx.equ.qm,0)} de ${fnum(e.cx.equ.qd,0)} m³/h (${dv>0?'+':''}${fnum(dv*100,1)} %)`;
-  const who=$('#cxWho').value.trim();for(const [k] of CXPH){const x=e.cx[k];if(x?.d&&!x.who)x.who=who;}
-  let nNew=0,nRes=0;const ph=e._ph;delete e._ph;delete e._tipoTocado;const isNew=e._new;delete e._new;
-  for(const [key,txt] of Object.entries(want)){const sid=e.nc[key];const sm=sid&&await dbGet('marks',sid);
-    const nmTxt=`${e.name||'Equipo'} · ${txt}`.slice(0,120);
-    if(sm&&!isClosed(sm)){if(sm.name!==nmTxt){sm.name=nmTxt;sm.updated=Date.now();await dbPut('marks',sm);}continue;}
-    if(sm&&isClosed(sm)){sm.est='abi';sm.cierre='';sm.updated=Date.now();await dbPut('marks',sm);nNew++;continue;}
-    const n=(await allMarks()).filter(m=>m.mod==='seg'&&m.planId===e.planId).reduce((a,m)=>Math.max(a,m.n),0)+1;
-    const nm=norm({id:uid(),planId:e.planId,page:e.page,n,created:Date.now(),mod:'seg',cat:'pen',est:'abi',name:`${e.name||'Equipo'} · ${txt}`.slice(0,120),x:e.x,y:e.y,zona:e.zona,gremio:'',com:'No conformidad de comisionado',photos:[],mes:thisMonth(),cxRef:e.id,cn:await nextCn('pen',e.planId)});
-    await dbPut('marks',nm);e.nc[key]=nm.id;nNew++;}
-  for(const [key,sid] of Object.entries(e.nc))if(!want[key]){const sm=await dbGet('marks',sid);if(sm&&!isClosed(sm)){sm.est='res';sm.cierre=today();sm.updated=Date.now();await dbPut('marks',sm);nRes++;}}
-  if(!isNew)e.updated=Date.now();await dbPut('marks',{...e,photos:ph});
-  $('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
-  toast(`${e.name||'Equipo'}: ${CXST[cxSt(e)].n} · ${cxDone(e)}/${cxTot(e)} fases${nNew?` · ${nNew} no conformidad(es) en Seguimiento`:''}${nRes?` · ${nRes} resuelta(s)`:''}`);};
-// Importar: un equipo por cada elemento contado en Medición (Equipamiento) de esta página
-$('#cxImp').onclick=async()=>{if(!S.plan){toast('Carga primero un plano');return;}
-  const cnt=S.marks.filter(m=>m.mod==='med'&&m.page===S.page&&m.cpts?.length);
-  if(!cnt.length){alert('En esta página no hay nada contado en Medición.\n\nCuenta primero los equipos con Medición › Equipamiento (Buscar iguales o Etiqueta) y vuelve aquí.');return;}
-  const ex=S.marks.filter(m=>m.mod==='cx'&&m.page===S.page),near=(p,t)=>ex.some(q=>q.name===t&&Math.hypot((q.x-p.x)*S.pw,(q.y-p.y)*S.ph)<8);
-  const add=[];for(const m of cnt)for(const p of m.cpts){const t=m.name||m.partida||'';if(near(p,t)||add.some(q=>q.name===t&&Math.hypot((q.x-p.x)*S.pw,(q.y-p.y)*S.ph)<8))continue;add.push({x:p.x,y:p.y,name:t});}
-  if(!add.length){toast('Todo lo contado ya está como equipo');return;}
-  const tags=[...new Set(add.map(a=>a.name||'(sin rótulo)'))];
-  if(!confirm(`Se crearán ${add.length} equipo(s) para comisionar:\n${tags.slice(0,12).map(t=>'· '+t+' ('+add.filter(a=>(a.name||'(sin rótulo)')===t).length+')').join('\n')}${tags.length>12?'\n…':''}\n\n¿Continuar?`))return;
-  let n=await cxNextN(S.plan.id)-1;const sis=localStorage.getItem('cxSis')||'';
-  for(const a of add)await dbPut('marks',norm({id:uid(),planId:S.plan.id,page:S.page,n:++n,created:Date.now(),mod:'cx',cat:cxGuess(a.name),name:a.name,x:a.x,y:a.y,zona:regionAt(S.page,a.x,a.y)||'',sis,cx:{},photos:[],com:''}));
-  S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast(`${add.length} equipo(s) creados: tócalos para comisionarlos`);};
+  const ph=e._ph;delete e._ph;delete e._tipoTocado;const isNew=e._new;delete e._new;if(!isNew)e.updated=Date.now();
+  await dbPut('marks',{...e,photos:ph});$('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
+  const nc=cxNC(e).length;toast(`Equipo nº ${e.n} ${e.name||''}: ${CXST[cxSt(e)].n} · ${cxDone(e)}/${cxTot(e)} fases${nc?` · ${nc} no conformidad(es)`:''}`);};
 // Informe
 async function buildCx(){
-  const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m)).sort((a,b)=>cmpN((a.sis||'~')+a.name,(b.sis||'~')+b.name));
+  const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m)).sort((a,b)=>cmpN((a.sis||'~')+'|'+String(a.n).padStart(5,'0'),(b.sis||'~')+'|'+String(b.n).padStart(5,'0')));
   if(!ms.length){toast('No hay equipos de comisionado en este ámbito');return;}
   $('#dlgInf').close();$('#panel').classList.remove('open');toast('Generando informe…');
-  const multi=new Set(ms.map(m=>m.planId)).size>1,T=m=>CXT[m.cat]||CXT.otr,pct=(a,b)=>b?fnum(a/b*100,0)+' %':'—';
+  const multi=new Set(ms.map(m=>m.planId)).size>1,pct=(a,b)=>b?fnum(a/b*100,0)+' %':'—',nm=m=>`nº ${m.n} · ${esc(m.name||'(sin rótulo)')}`;
   let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">📄 Guardar PDF</button><button class="noios" onclick="print()">🖨 Imprimir</button><button onclick="closeReport()">Cerrar</button></div>
-    <h1>Informe de comisionado</h1><div><b>Planos:</b> ${[...new Set(ms.map(m=>pn(m.planId)))].map(esc).join(', ')} &nbsp; <b>Fecha:</b> ${fdate(Date.now())} &nbsp; <b>Tolerancia de caudal:</b> ±${fnum(cxTol()*100,0)} %</div>`;
+    <h1>Informe de comisionado</h1><div><b>Planos:</b> ${[...new Set(ms.map(m=>pn(m.planId)))].map(esc).join(', ')} &nbsp; <b>Fecha:</b> ${fdate(Date.now())} &nbsp; <b>Equipos:</b> ${ms.length}</div>`;
   const by={};ms.forEach(m=>(by[m.sis||'Sin asignar (sin sistema)']??=[]).push(m));
   h+=`<h2>Resumen por sistema</h2>`+sumTable(Object.keys(by).sort(cmpN).map(k=>{const L=by[k];
-    return `<tr><td>${esc(k)}</td><td class="n">${L.length}</td>${CXPH.map(([p])=>{const A=L.filter(m=>(T(m)[p]||[]).length);return `<td class="n">${pct(A.filter(m=>cxPhSt(m,p)==='ok').length,A.length)}</td>`;}).join('')}<td class="n">${L.filter(m=>cxSt(m)==='ok').length}</td><td class="n" style="color:#dc2626">${L.filter(m=>cxSt(m)==='no').length||''}</td></tr>`;}).join(''),
-    ['Sistema','Equipos','Instalado','Pruebas','Puesta en marcha','Equilibrado','Recepción','Conformes','No conformes']);
-  const q=ms.filter(m=>(m.cx?.equ?.qd||m.cx?.equ?.qm));
-  if(q.length)h+=`<h2>Equilibrado de caudales</h2>`+sumTable(q.map(m=>{const d=m.cx.equ,dv=cxDev(m),ok=dv!=null&&Math.abs(dv)<=cxTol()+1e-9;
-    return `<tr><td><b>${esc(m.name)}</b></td><td>${T(m).n}</td><td>${esc(m.sis||'—')}</td><td class="n">${d.qd!=null?fnum(d.qd,0):'—'}</td><td class="n">${d.qm!=null&&d.qm!==''?fnum(d.qm,0):'<i>pendiente</i>'}</td><td class="n" style="color:${dv==null?'#000':ok?'#16a34a':'#dc2626'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</td><td>${dv==null?'—':ok?'✓ Conforme':'✗ Fuera'}</td><td>${d.d?fday(d.d):''}</td></tr>`;}).join(''),
-    ['Equipo','Tipo','Sistema','Diseño (m³/h)','Medido (m³/h)','Desviación','Resultado','Fecha']);
-  const nc=[];ms.forEach(m=>{CXPH.forEach(([k,n])=>{const v=m.cx?.[k]?.i||{};(T(m)[k]||[]).forEach((x,i)=>{if(v[i]==='no')nc.push([m,n,x]);});});const dv=cxDev(m);if(dv!=null&&Math.abs(dv)>cxTol()+1e-9)nc.push([m,'④ Equilibrado',`Caudal ${dv>0?'+':''}${fnum(dv*100,1)} % sobre diseño`]);});
-  h+=`<h2>No conformidades abiertas</h2>`+(nc.length?sumTable(nc.map(([m,p,x])=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.sis||'—')}</td><td>${p}</td><td>${esc(x)}</td></tr>`).join(''),['Equipo','Sistema','Fase','Comprobación']):'<p>Ninguna.</p>');
+    return `<tr><td>${esc(k)}</td><td class="n">${L.length}</td>${CXPH.map(([p])=>{const A=L.filter(m=>cxApl(m).some(([x])=>x===p));return `<td class="n">${pct(A.filter(m=>cxPhSt(m,p)==='ok').length,A.length)}</td>`;}).join('')}<td class="n">${L.filter(m=>cxSt(m)==='ok').length}</td><td class="n" style="color:#dc2626">${L.filter(m=>cxSt(m)==='no').length||''}</td></tr>`;}).join(''),
+    ['Sistema','Equipos','Precomisionado','Pruebas','Puesta en marcha','Conformes','No conformes']);
+  const qr=[];ms.forEach(m=>cxQ(m).forEach(q=>{if(q.na||!(q.d>0||q.m!=null))return;const dv=qDev(q),ok=dv!=null&&Math.abs(dv)<=cxTolOf(m)+1e-9;
+    qr.push(`<tr><td><b>${nm(m)}</b></td><td>${esc(m.sis||'—')}</td><td>${esc(q.n)}</td><td class="n">${q.d!=null?fnum(q.d,q.d%1?2:0):'—'}</td><td class="n">${q.m!=null?fnum(q.m,q.m%1?2:0):'<i>pendiente</i>'}</td><td>${esc(q.u)}</td><td class="n" style="color:${dv==null?'#000':ok?'#16a34a':'#dc2626'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</td><td>±${fnum(cxTolOf(m)*100,cxTolOf(m)*1000%10?1:0)} %</td><td>${dv==null?'—':ok?'✓ Conforme':'✗ Fuera'}</td></tr>`);}));
+  if(qr.length)h+=`<h2>Pruebas: diseño frente a medido</h2>`+sumTable(qr.join(''),['Equipo','Sistema','Medida','Diseño','Medido','Ud','Desviación','Tolerancia','Resultado']);
+  const nc=ms.flatMap(m=>cxNC(m).map(([p,x])=>`<tr><td><b>${nm(m)}</b></td><td>${esc(m.sis||'—')}</td><td>${p}</td><td>${esc(x)}</td></tr>`));
+  h+=`<h2>No conformidades abiertas</h2>`+(nc.length?sumTable(nc.join(''),['Equipo','Sistema','Fase','Comprobación']):'<p>Ninguna.</p>');
   h+=await planImages(ms);
   h+=`<h2 class="pg">Protocolos por equipo</h2>`;
   for(const m of ms){const t=T(m),st=cxSt(m);
-    h+=`<div class="card"><b style="color:${CXST[st].c}">● nº ${m.n} · ${esc(m.name||'(sin rótulo)')}</b> — ${t.n} &nbsp; <span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> · ${cxDone(m)}/${cxTot(m)} fases<br>
-      ${multi?esc(pn(m.planId))+' · ':''}Sistema: ${esc(m.sis||'—')} · Zona: ${esc(m.zona||'—')}
-      ${sumTable(CXPH.flatMap(([k,n])=>{const it=t[k]||[],d=m.cx?.[k]||{},v=d.i||{};
-        const rows=it.map((x,i)=>`<tr><td>${n}</td><td>${esc(x)}</td><td>${k==='equ'&&i===0&&v[i]!=='na'?(cxDev(m)==null?'—':Math.abs(cxDev(m))<=cxTol()+1e-9?'✓':'<b style="color:#dc2626">✗</b>'):v[i]==='ok'?'✓':v[i]==='no'?'<b style="color:#dc2626">✗</b>':v[i]==='na'?'N/A':'—'}</td><td>${d.d?fday(d.d):''}${d.who?' · '+esc(d.who):''}</td></tr>`);
-        if(k==='equ'&&(d.qd||d.qm))rows.push(`<tr><td>${n}</td><td>Caudal diseño / medido</td><td>${d.qd!=null?fnum(d.qd,0):'—'} / ${d.qm!=null&&d.qm!==''?fnum(d.qm,0):'—'} m³/h</td><td>${cxDev(m)!=null?(cxDev(m)>0?'+':'')+fnum(cxDev(m)*100,1)+' %':''}</td></tr>`);return rows;}).join(''),['Fase','Comprobación','Resultado','Fecha · por'])}
+    h+=`<div class="card"><b style="color:${CXST[st].c}">● ${nm(m)}</b> — ${t.n} &nbsp; <span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> · ${cxDone(m)}/${cxTot(m)} fases<br>
+      ${multi?esc(pn(m.planId))+' · ':''}Sistema: ${esc(m.sis||'—')} · Zona: ${esc(m.zona||'—')} · Tolerancia: ±${fnum(cxTolOf(m)*100,1)} %
+      ${sumTable(CXPH.flatMap(([k,n])=>{const d=m.cx?.[k]||{},v=d.i||{},who=`${d.d?fday(d.d):''}${d.who?' · '+esc(d.who):''}`;
+        const rows=(t[k]||[]).map((x,i)=>`<tr><td>${n}</td><td>${esc(x)}</td><td>${v[i]==='ok'?'✓':v[i]==='no'?'<b style="color:#dc2626">✗</b>':v[i]==='na'?'N/A':'—'}</td><td>${who}</td></tr>`);
+        if(k==='pru')cxQ(m).forEach(q=>{const dv=qDev(q);rows.push(`<tr><td>${n}</td><td>${esc(q.n)} (${esc(q.u)})</td><td>${q.na?'N/A':`${q.d!=null?fnum(q.d,q.d%1?2:0):'—'} / ${q.m!=null?fnum(q.m,q.m%1?2:0):'—'}${dv!=null?` → <b style="color:${Math.abs(dv)<=cxTolOf(m)+1e-9?'#16a34a':'#dc2626'}">${dv>0?'+':''}${fnum(dv*100,1)} %</b>`:''}`}</td><td>${who}</td></tr>`);});
+        if(d.c)rows.push(`<tr><td>${n}</td><td colspan="3"><i>${esc(d.c)}</i></td></tr>`);return rows;}).join(''),['Fase','Comprobación','Resultado (diseño / medido)','Fecha · por'])}
       ${m.com?`<div style="margin-top:4px">${esc(m.com)}</div>`:''}<div style="margin-top:10px">Firma: ______________________ &nbsp; Fecha: ____/____/______</div></div>`;}
   const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;}
 $('#mCxRep').onclick=()=>buildCx();
 $('#mCxCsv').onclick=async()=>{const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m));if(!ms.length){toast('No hay equipos');return;}
   const c=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},nn=v=>v==null||v===''?'':String(v).replace('.',',');
-  const rows=[['Plano','Nº','Equipo','Tipo','Sistema','Zona','Estado','Fases completas','Caudal diseño (m³/h)','Caudal medido (m³/h)','Desviación (%)','Resultado caudal','Fecha equilibrado']];
-  for(const m of ms){const d=m.cx?.equ||{},dv=cxDev(m);rows.push([pn(m.planId),m.n,m.name,(CXT[m.cat]||CXT.otr).n,m.sis,m.zona,CXST[cxSt(m)].n,cxDone(m)+'/'+cxTot(m),nn(d.qd),nn(d.qm),dv==null?'':nn(Math.round(dv*1000)/10),dv==null?'':Math.abs(dv)<=cxTol()+1e-9?'Conforme':'Fuera de tolerancia',d.d?fday(d.d):'']);}
-  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-  $('#dlgInf').close();await shareFile(blob,`comisionado-caudales_${stamp()}.csv`,'text/csv');};
+  const rows=[['Plano','Nº','Equipo','Tipo','Sistema','Zona','Estado','Fases completas','Medida','Unidad','Diseño','Medido','Desviación (%)','Tolerancia (%)','Resultado']];
+  for(const m of ms){const base=[pn(m.planId),m.n,m.name,T(m).n,m.sis,m.zona,CXST[cxSt(m)].n,cxDone(m)+'/'+cxTot(m)],Q=cxQ(m).filter(q=>!q.na);
+    if(!Q.length)rows.push([...base,'','','','','','','']);
+    for(const q of Q){const dv=qDev(q);rows.push([...base,q.n,q.u,nn(q.d),nn(q.m),dv==null?'':nn(Math.round(dv*1000)/10),nn(Math.round(cxTolOf(m)*1000)/10),dv==null?'Pendiente':Math.abs(dv)<=cxTolOf(m)+1e-9?'Conforme':'Fuera de tolerancia']);}}
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  $('#dlgInf').close();await shareFile(blob,`comisionado-pruebas_${stamp()}.csv`,'text/csv');};
 
 /* ---------- Librerías que se descargan la primera vez (y quedan guardadas) ---------- */
 const LIBS={pdflib:['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js','PDFLib'],h2c:['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','html2canvas']};
@@ -4037,7 +4062,7 @@ async function restore(file){
       if(!blob)missing.push(p);await dbPut('plans',{...p,blob,...(old?.thumb&&blob===old?.blob?{thumb:old.thumb}:{})});}
     for(const m of d.marks)await dbPut('marks',{...norm(m),photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{}),
       blob:p.data?await u2b(p.data):fz(p.file),...(p.orig?{orig:await u2b(p.orig)}:p.origFile?{orig:fz(p.origFile)}:{})})))});
-    $('#dlgMenu').close();toast('Copia restaurada');await refreshPlans();await migrateSeg();renderList();
+    $('#dlgMenu').close();toast('Copia restaurada');await refreshPlans();await migrateSeg();await migrateCx();renderList();
     if(missing.length)askMissing(missing);
   }catch(e){alert('No se pudo restaurar: '+e.message);}
 }
@@ -4146,7 +4171,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
   db=await openDB();
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await refreshPlans();
-  await migrateSeg();
+  await migrateSeg();await migrateCx();
   setMod(S.mod);
 })();
 </script>
