@@ -41,7 +41,7 @@ button.dan{color:#b91c1c;border-color:#fca5a5}
 #bar #modSw button.on .ic{stroke:#fff}
 .ic{width:22px;height:22px;fill:none;stroke:#374151;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #bar button.on .ic{stroke:#0b3a6b}
-@media (max-width:1150px){#bar .rg>small{display:none}#bar button{min-width:42px;min-height:40px}#bar button .lb{font-size:10px}}
+@media (max-width:1400px){#bar .rg>small{display:none}#bar .rg{padding:0 2px}#bar button{min-width:36px;min-height:44px;padding:2px 1px}#bar button .lb{font-size:10px;letter-spacing:-.01em}#bar #curPlan{max-width:78px}#bar .pg button{min-width:24px}#calInfo{font-size:10px;padding:2px 3px;max-width:52px;white-space:normal;line-height:1.1;text-align:center}}
 @media (max-width:820px){#bar button .lb{display:none}#bar #curPlan{display:inline;max-width:90px}#bar button{min-height:36px;min-width:36px}}
 #bar select{max-width:200px;padding:6px;border-radius:8px}
 .grp{display:inline-flex;gap:2px;align-items:center}
@@ -218,7 +218,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5" stroke="#2563eb"/><path d="M3 16l9 5 9-5"/></symbol><symbol id="i-informes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#2563eb"/></symbol><symbol id="i-jornada" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
 <header id="bar">
   <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button></span></div><small>Módulo</small></div>
   <div class="rg"><div class="rb">
@@ -227,14 +227,14 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <input type="file" id="filePlan" accept="application/pdf" hidden>
     <span class="grp pg"><button id="pPrev" title="Página anterior"><svg class="ic"><use href="#i-prev"/></svg></button><span id="pInfo">–</span><button id="pNext" title="Página siguiente"><svg class="ic"><use href="#i-next"/></svg></button></span>
   </div><small>Plano</small></div>
-  <div class="rg"><div class="rb"><span class="grp"><button id="zOut" title="Alejar"><svg class="ic"><use href="#i-zout"/></svg><span class="lb">Alejar</span></button><button id="zFit" title="Ajustar a la pantalla"><svg class="ic"><use href="#i-fit"/></svg><span class="lb">Ajustar</span></button><button id="zIn" title="Acercar"><svg class="ic"><use href="#i-zin"/></svg><span class="lb">Acercar</span></button></span></div><small>Vista</small></div>
+  <div class="rg"><div class="rb"><span class="grp"><button id="zOut" title="Alejar"><svg class="ic"><use href="#i-zout"/></svg><span class="lb">Alejar</span></button><button id="zFit" title="Ajustar a la pantalla"><svg class="ic"><use href="#i-fit"/></svg><span class="lb">Ajustar</span></button><button id="zIn" title="Acercar"><svg class="ic"><use href="#i-zin"/></svg><span class="lb">Acercar</span></button><button id="btnCapas" title="Capas: qué se ve en el plano"><svg class="ic"><use href="#i-capas"/></svg><span class="lb">Capas</span></button></span></div><small>Vista</small></div>
   <div class="rg"><div class="rb"><span class="grp" id="modes"><button data-mode="ver" class="on" title="Ver y seleccionar"><svg class="ic"><use href="#i-ver"/></svg><span class="lb">Ver</span></button><button data-mode="rot" data-t="lin" data-k="tub" class="only-med" title="Medir tubería: trazados lineales (ml)"><svg class="ic"><use href="#i-tub"/></svg><span class="lb">Tubería</span></button><button data-mode="rot" data-t="lin" data-k="cond" class="only-med" title="Medir conducto: trazados lineales con sección (ml y m²)"><svg class="ic"><use href="#i-cond"/></svg><span class="lb">Conducto</span></button><button data-mode="cnt" data-k="equ" class="only-med" title="Equipamiento: contar unidades (a mano, parecidos o por código)"><svg class="ic"><use href="#i-equipo"/></svg><span class="lb">Equipamiento</span></button><button data-mode="punto" class="only-med" title="Marca: nota con o sin cantidad"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="inc" class="only-seg" title="Marca: toca para un punto (incidencia, obstrucción…) o arrastra para un área"><svg class="ic"><use href="#i-marca"/></svg><span class="lb">Marca</span></button><button data-mode="rotu" title="Rotulador: avance ejecutado / en curso y notas a mano"><svg class="ic"><use href="#i-rotu"/></svg><span class="lb">Rotulador</span></button><button data-mode="laser" title="Puntero láser: señalar sin guardar"><svg class="ic"><use href="#i-laser"/></svg><span class="lb">Láser</span></button><button data-mode="metro" title="Medir distancias sin guardar"><svg class="ic"><use href="#i-metro"/></svg><span class="lb">Metro</span></button></span>
 
     <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span></div><small>Herramientas</small></div>
   <div class="rg"><div class="rb"><span class="grp" id="undoGrp"><button id="btnUndo" title="Deshacer (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg><span class="lb">Deshacer</span></button><button id="btnRedo" title="Rehacer (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg><span class="lb">Rehacer</span></button></span>
     <button id="btnFind" title="Buscar en el plano"><svg class="ic"><use href="#i-buscar"/></svg><span class="lb">Buscar</span></button>
     <button id="btnList" title="Lista de marcas y filtros"><svg class="ic"><use href="#i-lista"/></svg><span class="lb">Marcas <span id="nMarks">0</span><span id="fBadge">Filtro</span></span></button>
-    <button id="btnMenu" title="Más opciones"><svg class="ic"><use href="#i-mas"/></svg><span class="lb">Más</span></button></div><small>Editar</small></div>
+    <button id="btnInf" title="Informes: parte del día, certificación, informe, Excel"><svg class="ic"><use href="#i-informes"/></svg><span class="lb">Informes</span></button><button id="btnJor" title="Cerrar jornada: parte de hoy y copia de seguridad"><svg class="ic"><use href="#i-jornada"/></svg><span class="lb">Jornada</span></button><button id="btnMenu" title="Más opciones"><svg class="ic"><use href="#i-mas"/></svg><span class="lb">Más</span></button></div><small>Editar</small></div>
   <span id="offBadge" title="Sin conexión: la app sigue funcionando con lo guardado en el dispositivo">📴 Sin conexión</span>
 </header>
 <div id="hint"></div>
@@ -277,7 +277,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <div class="row"><select id="fGremio" class="only-seg"></select><select id="fPartida" class="only-med"></select><select id="fMes" class="only-med"></select></div>
     <div class="row">
       <select id="fScope" style="flex:1;min-width:0;padding:6px;border:1px solid #cbd5e1;border-radius:8px"></select>
-      <input id="txtSearch" placeholder="Buscar (título, zona, partida…)" style="padding:6px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:0">
+      <input id="txtSearch" type="hidden"><button id="fQ" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis">🔎 Buscar…</button>
     </div>
     <div class="row"><span class="meta" id="fCount"></span>
       <span><button id="fReset">Quitar filtros</button> <button id="fReport" class="pri">📄 Informe</button></span></div>
@@ -339,22 +339,39 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   </div>
 </dialog>
 
+<dialog id="dlgCapas">
+  <div class="dh"><span>Capas: qué se ve en el plano</span><button onclick="dlgCapas.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db menu"><button id="mPencil"></button>
+    <button id="mLoupe"></button>
+    <button id="mShowMed" class="only-seg"></button>
+    <button id="mShowInk" class="only-seg"></button>
+    <button id="mShowReg"></button>
+    <button id="mShowAv" class="only-med"></button></div>
+</dialog>
+<dialog id="dlgInf">
+  <div class="dh"><span>📄 Informes</span><button onclick="dlgInf.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db menu"><div class="meta" id="mFilt"></div>
+    <button id="mDaily">🗓 Parte del día (medido, avance e incidencias)</button>
+    <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
+    <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
+    <button id="mCsv">📊 Exportar a Excel (CSV) con el filtro actual</button></div>
+</dialog>
 <dialog id="dlgMenu">
   <div class="dh"><span>Opciones</span><button onclick="dlgMenu.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db menu">
     <button id="mInstall" class="pri" style="display:none">📲 Instalar la app en este dispositivo</button>
     <div class="meta" id="mInstallHint"></div>
-    <button id="mPencil"></button>
-    <button id="mLoupe"></button>
-    <div class="meta" id="mFilt"></div>
-    <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
-    <button id="mShowMed" class="only-seg"></button>
-    <button id="mShowInk" class="only-seg"></button>
-    <button id="mShowReg"></button>
-    <button id="mShowAv" class="only-med"></button>
-    <button id="mDaily">🗓 Parte del día (medido, avance e incidencias)</button>
-    <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
-    <button id="mCsv">📊 Exportar a Excel (CSV) con el filtro actual</button>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <button id="mUpd" class="pri">🔄 Buscar actualización y recargar <small id="mVer"></small></button>
     <div id="mStore" class="meta" style="padding:6px 2px;font-size:12px"></div>
     <button id="mZonas" class="only-med">🗺 Zonas del plano: dibujar Norte, pasillos, aseos tipo…</button>
@@ -611,7 +628,7 @@ function setMod(mod){
   document.body.classList.toggle('mod-med',mod==='med');document.body.classList.toggle('mod-seg',mod==='seg');
   document.querySelectorAll('#modSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===mod));
   clearSess();setMode('ver');document.body.classList.remove('measuring');
-  $('#txtSearch').placeholder=mod==='med'?'Buscar (título, zona, partida…)':'Buscar (título, zona, gremio…)';
+
   filtChanged();renderTree();
 }
 $('#modSw').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==S.mod){setMod(b.dataset.m);toast('Modo '+MODS[b.dataset.m]);}};
@@ -983,7 +1000,7 @@ async function goPage(n){
   if(n===S.page)return;if(hasSess()&&!confirm('Hay una medición sin terminar en esta página. ¿Descartarla?'))return;clearSess();if(S.mode!=='ver')setMode('ver');document.body.classList.remove('measuring');S.page=n;localStorage.setItem('page_'+S.plan.id,n);await render();
 }
 function updInfo(){
-  $('#pInfo').textContent=S.pdf?`${S.page}/${S.pdf.numPages}`:'–';
+  $('#pInfo').textContent=S.pdf?`${S.page}/${S.pdf.numPages}`:'–';document.querySelector('#bar .pg').style.display=S.pdf&&S.pdf.numPages>1?'':'none';
   const cal=curCal(),ci=$('#calInfo');
   ci.classList.toggle('ok',!!cal);
   ci.textContent=!S.pdf?'Sin calibrar':cal?`Escala ≈1:${Math.round(cal.mpp/PT_M)}`:'Sin calibrar';
@@ -2570,7 +2587,7 @@ async function goMark(m){
 }
 function resetFilters(){
   S.f.cats.clear();Object.keys(SEGCATS).forEach(k=>S.f.cats.add(k));S.f.est.clear();Object.keys(ESTS).forEach(k=>S.f.est.add(k));
-  S.f.gremio='';S.f.partida='';S.f.mes='';S.f.q='';$('#txtSearch').value='';
+  S.f.gremio='';S.f.partida='';S.f.mes='';S.f.q='';$('#txtSearch').value='';updFQ();
   chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);filtChanged();
 }
 
@@ -2754,7 +2771,9 @@ async function runFind(){
   if(tx.length)h+=`<h4>En el plano (${tx.length}${tx.length===60?'+':''})</h4>`+tx.map((t,i)=>`<button data-k="tx" data-i="${i}">📄 ${esc(t.str.slice(0,60))}<small>${pg(t.pg)}</small></button>`).join('');
   if(mk.length)h+=`<h4>Marcas (${mk.length})</h4>`+mk.map((m,i)=>`<button data-k="mk" data-i="${i}">${m.mod==='med'?'📐':QIE[m.cat]||'📍'} ${lbl(m)} ${esc(m.name||m.partida||'')}${m.zona?' · '+esc(m.zona):''}<small>${multi?esc(pn(m.planId)):''}${pg(m.page)}</small></button>`).join('');
   if(rg.length)h+=`<h4>Zonas del plano (${rg.length})</h4>`+rg.map(({p,r},i)=>`<button data-k="rg" data-i="${i}">🗺 ${esc(r.name)}<small>${multi?esc(planLabel(p)):''}</small></button>`).join('');
+  if(mk.length)h=`<button id="fdFilt" class="pri" style="width:100%">☰ Ver estas marcas en la lista (filtrar por «${esc(q)}»)</button>`+h;
   $('#fdList').innerHTML=h;
+  $('#fdFilt')?.addEventListener('click',e=>{e.stopPropagation();S.f.q=q.toLowerCase();$('#txtSearch').value=q;updFQ();filtChanged();$('#dlgFind').close();$('#panel').classList.add('open');renderList();});
   $('#fdInfo').textContent=h?'':`No aparece «${q}» en el texto del plano, en las marcas ni en las zonas.`+(idx.length<5?' Este PDF casi no tiene texto (rótulos dibujados): prueba con Contar › Etiqueta, que lee la imagen.':'');
 }
 $('#fdList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;$('#dlgFind').close();
@@ -2917,6 +2936,14 @@ async function storeInfo(){try{
   $('#mStore').innerHTML=`📦 Datos en <b>${st?'la app instalada':'el navegador'}</b> · ${esc(location.host)} · ${n} plano(s)${e?` · ${fnum(e.usage/1048576,0)} MB`:''}<br>
    ${per?'🔒 Almacenamiento <b>protegido</b>: el navegador no lo borra por falta de espacio.':'⚠️ Almacenamiento <b>no protegido</b>: el sistema podría borrarlo. Haz copias de seguridad.'}`;}catch{}}
 $('#btnMenu').addEventListener('click',storeInfo);
+/* ---------- Capas · Informes · Cerrar jornada ---------- */
+$('#btnCapas').onclick=()=>{updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();showInkTxt();$('#dlgCapas').showModal();};
+$('#btnInf').onclick=()=>{$('#mFilt').textContent='Informe y Excel usan el filtro de ☰ Marcas: '+filtText();$('#dlgInf').showModal();};
+$('#dlgInf').addEventListener('click',e=>{if(e.target.closest('.db button'))$('#dlgInf').close();});
+$('#btnJor').onclick=async()=>{if(!S.plans.length){toast('No hay planos');return;}
+  if(hasSess()&&!confirm('Hay una medición sin terminar. ¿Cerrar la jornada igualmente? (no se guarda)'))return;
+  if(S.tool){clearSess();setMode('ver');}
+  await buildDaily(today());await backup();toast('Revisa el parte y guarda la copia de seguridad');};
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
 /* ---------- Exportar / copia de seguridad ---------- */
@@ -3010,7 +3037,8 @@ $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!S.pl
   setMode(b.dataset.mode);};
 $('#btnList').onclick=()=>{$('#panel').classList.toggle('open');renderList();};
 $('#btnClosePanel').onclick=()=>$('#panel').classList.remove('open');
-$('#txtSearch').oninput=e=>{S.f.q=e.target.value.trim().toLowerCase();filtChanged();};
+function updFQ(){$('#fQ').textContent=S.f.q?`🔎 «${S.f.q}» ✕`:'🔎 Buscar…';}
+$('#fQ').onclick=()=>{if(S.f.q){S.f.q='';$('#txtSearch').value='';updFQ();filtChanged();}else openFind();};
 $('#fGremio').onchange=e=>{S.f.gremio=e.target.value;filtChanged();};
 $('#fMes').onchange=e=>{S.f.mes=e.target.value;filtChanged();};
 $('#fPartida').onchange=e=>{S.f.partida=e.target.value;filtChanged();};
