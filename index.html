@@ -133,6 +133,22 @@ body.inking #inkBar{display:flex}
 @media (max-width:900px){#inkBar button span{display:none}#inkBar .wv{width:96px}#iwR{width:90px}#inkBar .sw{margin:0}}
 body.inking.era #ov{cursor:cell}
 #ov .ink{pointer-events:none}
+#planv{display:none;position:fixed;inset:0;background:#f8fafc;z-index:45;overflow:auto;color:#111827}
+body.planv #planv{display:block}
+.pv-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:linear-gradient(#fbfcfd,#eef1f4);border-bottom:1px solid #c3cad3}
+.pv-tabs{display:flex;gap:2px;background:#e2e8f0;border-radius:8px;padding:2px}.pv-tabs button{border:none;background:none}.pv-tabs button.on{background:#fff;box-shadow:0 1px 3px #0002;color:#0b3a6b;font-weight:600}
+#pvBody{padding:12px;max-width:1500px}
+#pvBody h3{margin:14px 0 6px;font-size:15px}
+#pvBody table{border-collapse:collapse;background:#fff;font-size:13px}#pvBody td,#pvBody th{border:1px solid #d8dee6;padding:4px 6px;text-align:left;vertical-align:top}#pvBody th{background:#eef2f6;font-weight:600}
+#pvBody td.n{text-align:right;white-space:nowrap}
+.pv-sum{display:flex;gap:10px;flex-wrap:wrap}.pv-sum div{background:#fff;border:1px solid #d8dee6;border-radius:8px;padding:6px 10px}.pv-sum b{display:block;font-size:17px}
+.pv-av{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 10px;margin:10px 0;font-size:13px}.pv-av li{margin:2px 0}
+.tren{overflow:auto;max-width:100%}.tren table td{min-width:46px;height:30px;padding:2px}.tren th.wk{font-size:11px;font-weight:500;white-space:nowrap}.tren .hoy{background:#dbeafe!important}
+.ch{display:inline-block;color:#fff;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:600;margin:1px}.ch.ok{outline:2px solid #16a34a;outline-offset:1px}.ch.ok::after{content:' ✓'}
+.pv-leg{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin:6px 0}
+.pv-cv{max-width:100%;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+.pv-cfg input[type=number],.pv-cfg input.pr{width:90px}.pv-cfg select{max-width:260px}
+.zs{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
 #report h1{font-size:20px;margin:4px 0}
 #report h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #000}
@@ -207,6 +223,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 #pe{max-width:100%;max-height:68vh;touch-action:none;cursor:crosshair;display:block}
 @media print{
   body.rep>*:not(#report){display:none!important}
+  body.planv>*:not(#planv){display:none!important}#planv{position:static;overflow:visible}.pv-bar{display:none!important}
   #report{position:static;padding:0;overflow:visible}
   .rep-bar{display:none}
   .pg{page-break-before:always}
@@ -214,9 +231,9 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M6.5 13h5M9 16.5h7" stroke="#2563eb" stroke-width="2.2"/></symbol></svg>
 <header id="bar">
-  <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button></span></div><small>Módulo</small></div>
+  <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button></span><button id="btnPlanif" title="Planificación de la obra"><svg class="ic"><use href="#i-plan"/></svg><span class="lb">Planificación</span></button></div><small>Módulo</small></div>
   <div class="rg"><div class="rb">
     <button id="btnTree" title="Planos"><svg class="ic"><use href="#i-folder"/></svg><span class="lb" id="curPlan">Planos</span></button>
     <button id="btnAddPlan" title="Cargar un plano PDF"><svg class="ic"><use href="#i-addplan"/></svg><span class="lb">Cargar</span></button>
@@ -449,6 +466,10 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 
 <div id="viewImg"><img alt=""></div>
 <div id="report"></div>
+<div id="planv"><div class="pv-bar"><b>📅 Planificación</b><span id="pvObra" class="meta"></span>
+  <span class="pv-tabs"><button data-pt="tren">Tren de zonas</button><button data-pt="plano">Plano</button><button data-pt="cfg">Configurar</button></span>
+  <span style="flex:1"></span><button onclick="print()">🖨 Imprimir</button><button id="pvClose" class="pri">Cerrar</button></div>
+  <div id="pvBody"></div></div>
 <div id="inkBar">
   <div class="ig seg"><button data-ik="pen" class="on" title="Boli"><svg class="ic"><use href="#i-boli"/></svg><span>Boli</span></button><button data-ik="era" title="Borrador"><svg class="ic"><use href="#i-borrador"/></svg><span>Borrador</span></button></div>
   <div class="ig cols">
@@ -2822,6 +2843,174 @@ showInkTxt();
 function paintInk(ctx,W,H,plan,pg){for(const k of (plan.ink||[]))if(k.page===pg){ctx.strokeStyle=k.c;ctx.lineWidth=Math.max(1,k.w*W);ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();
   k.pts.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));if(k.pts.length===1)ctx.lineTo(k.pts[0].x*W+.5,k.pts[0].y*H);ctx.stroke();}}
 new ResizeObserver(()=>document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px')).observe($('#bar'));
+/* ---------- 📅 Planificación (F1): tren de zonas por fases ---------- */
+const LS_BK=['catPart','catHide','plFase','plRend','plUnc'];
+const FASES=[['c1','Conducto','Replanteo y soportes'],['c2','Conducto','Conducto'],['c3','Conducto','Aislamiento / lona'],['c4','Conducto','Rejillas, difusores y compuertas'],['c5','Conducto','Equilibrado'],
+ ['t1','Tubería de clima','Replanteo y soportes'],['t2','Tubería de clima','Tubería'],['t3','Tubería de clima','Prueba de presión'],['t4','Tubería de clima','Aislamiento'],['t5','Tubería de clima','Valvulería y conexionado de equipos'],
+ ['f1','Fontanería','Replanteo y soportes'],['f2','Fontanería','Tubería'],['f3','Fontanería','Prueba'],['f4','Fontanería','Aislamiento'],['f5','Fontanería','Aparatos']].map(([id,e,n],i)=>({id,e,n,i}));
+const FBY=Object.fromEntries(FASES.map(x=>[x.id,x]));
+const fCol=id=>`hsl(${{c:215,t:4,f:188}[id[0]]} 70% ${24+(+id[1])*9}%)`;
+const fShort=id=>({c:'Cd',t:'Tb',f:'Fo'}[id[0]])+id[1];
+const fName=id=>FBY[id]?`${FBY[id].e} · ${FBY[id].n}`:'Sin fase';
+const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}};
+const plFase=()=>lsJ('plFase',{}),plRend=()=>lsJ('plRend',[]);
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nk=x=>fold(x).replace(/[\s_.]/g,'');
+// propuesta de fase por el nombre de la partida (se confirma en Configurar)
+function guessFase(p){const t=fold(p);
+  if(/rejill|difus|compuert|toma de aire|bocas?\b/.test(t))return 'c4';
+  if(/lona|aislamiento.*conduct|conduct.*aisl/.test(t))return 'c3';
+  if(/conduct|chapa|climaver/.test(t))return 'c2';
+  if(/valvul|filtro|manguito|kit|fancoil|climatiz|enfriad|bomba|regulad|equilibr|caudal/.test(t))return 't5';
+  if(/aisl|coquilla|armaflex/.test(t))return 't4';
+  if(/sanitar|inodoro|lavabo|grifo|aparato/.test(t))return 'f5';
+  if(/fontan|agua fria|agua caliente|\bafs\b|\bacs\b|pex|ppr|pp-r|multicapa/.test(t))return 'f2';
+  if(/tuber|\bdn ?\d|acero|cobre|ø|diam/.test(t))return 't2';
+  return null;}
+// rendimiento: el de la partida exacta o, si no, la regla más larga contenida en el nombre (p. ej. «DN50»)
+function rendOf(p){const L=plRend(),k=nk(p);
+  const ex=L.find(x=>nk(x.k)===k);if(ex)return {r:ex.r,src:'propio'};
+  const c=L.filter(x=>x.k&&nk(x.k)&&k.includes(nk(x.k))).sort((a,b)=>nk(b.k).length-nk(a.k).length)[0];
+  return c?{r:c.r,src:`regla «${c.k}»`}:null;}
+function obraRoot(){const p=S.plan;if(!p||!p.folderId||!fById(p.folderId))return null;return ancestors(p.folderId).at(-1);}
+function obraPlans(root){if(!root)return S.plans.filter(p=>!p.folderId||!fById(p.folderId));const ids=new Set([root.id,...descIds(root.id)]);return S.plans.filter(p=>ids.has(p.folderId));}
+const plGet=root=>({inicio:today(),fest:[],cq:{},orden:[],...((root?root.pl:lsJ('plUnc',null))||{})});
+async function plSave(root,pl){if(root){root.pl=pl;await dbPut('folders',root);}else localStorage.setItem('plUnc',JSON.stringify(pl));}
+// calendario laborable: índice de día laborable → fecha
+function wdCal(pl){const fest=new Set(pl.fest),out=[],d=new Date((pl.inicio||today())+'T12:00');
+  return i=>{while(out.length<=i){if(d.getDay()%6&&!fest.has(isoD(d)))out.push(isoD(d));d.setDate(d.getDate()+1);}return out[Math.max(0,i)];};}
+async function plCompute(){
+  const root=obraRoot(),plans=obraPlans(root),pids=new Set(plans.map(p=>p.id)),pl=plGet(root),FM=plFase();
+  const ms=(await allMarks()).filter(m=>pids.has(m.planId)&&m.mod==='med');
+  const parts={},T={},sinZona={},sinCant=[],sinPart=ms.filter(m=>!m.partida);
+  for(const m of ms){if(!m.partida)continue;
+    if(m.cant==null){sinCant.push(m);continue;}
+    const P=parts[m.partida]??={n:m.partida,ud:m.ud,q:0,f:m.partida in FM?FM[m.partida]:guessFase(m.partida),guess:!(m.partida in FM),r:rendOf(m.partida)};P.q+=m.cant;
+    if(!m.zona){const o=sinZona[m.partida]??={q:0,ud:m.ud,n:0};o.q+=m.cant;o.n++;continue;}
+    if(!P.f)continue;
+    const t=T[m.zona+'\u0001'+P.f]??={z:m.zona,f:P.f,it:{}},it=t.it[m.partida]??={q:0,ej:0,ud:m.ud,r:P.r};
+    it.q+=m.cant;it.ej+=Math.min(m.cant,ejecOf(m)||0);}
+  const tasks=Object.values(T);
+  for(const t of tasks){let w=0,ew=0,qs=0,eqs=0;t.miss=[];
+    for(const [p,it] of Object.entries(t.it)){qs+=it.q;eqs+=it.ej;if(it.r&&it.r.r>0){w+=it.q/it.r.r;ew+=it.ej/it.r.r;}else t.miss.push(p);}
+    t.work=w;t.n=Math.max(1,+pl.cq[t.f]||1);t.d=w/t.n;t.pct=w?ew/w:(qs?eqs/qs:0);}
+  const zs=[...new Set(tasks.map(t=>t.z))];
+  const orden=[...pl.orden.filter(z=>zs.includes(z)),...zs.filter(z=>!pl.orden.includes(z)).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}))];
+  // cada fase la hace su cuadrilla, zona a zona; dentro de una zona, las fases de una especialidad van en orden
+  const by={};tasks.forEach(t=>by[t.z+'\u0001'+t.f]=t);const free={};
+  for(const z of orden){const prev={};for(const F of FASES){const t=by[z+'\u0001'+F.id];if(!t)continue;
+    t.s=Math.max(prev[F.e]||0,free[F.id]||0);t.e=t.s+t.d;free[F.id]=t.e;prev[F.e]=t.e;}}
+  const cal=wdCal(pl);
+  for(const t of tasks){t.ds=t.d>0?cal(Math.floor(t.s)):null;t.de=t.d>0?cal(Math.max(Math.floor(t.s),Math.ceil(t.e-1e-9)-1)):null;}
+  const end=Math.max(0,...tasks.map(t=>t.e));
+  return {root,plans,pl,parts:Object.values(parts).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true})),tasks,orden,sinZona,sinCant,sinPart,cal,end,endD:end>0?cal(Math.ceil(end)-1):null};
+}
+const zTasks=(C,z)=>C.tasks.filter(t=>t.z===z).sort((a,b)=>FBY[a.f].i-FBY[b.f].i);
+function zPct(ts){const w=ts.reduce((a,t)=>a+t.work,0);return w?ts.reduce((a,t)=>a+t.pct*t.work,0)/w:ts.length?ts.reduce((a,t)=>a+t.pct,0)/ts.length:0;}
+const weekEnd=()=>{const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);return isoD(d);};
+function zState(C,z){const ts=zTasks(C,z);if(!ts.length)return 'none';if(ts.every(t=>t.pct>=.99))return 'ok';if(ts.some(t=>t.pct>0))return 'cur';if(ts.some(t=>t.ds&&t.ds<=weekEnd()))return 'week';return 'pend';}
+const ZST={ok:['#16a34a','Hecha'],cur:['#f59e0b','En curso'],week:['#2563eb','Empieza esta semana'],pend:['#94a3b8','Pendiente'],none:['#e5e7eb','Sin tareas']};
+const fd=d=>d?fday(d).slice(0,5)+'/'+d.slice(2,4):'—';
+function plAvisos(C){const L=[];
+  const sz=Object.entries(C.sinZona);if(sz.length)L.push(`<b>Sin asignar: medición sin zona</b> (no se planifica): ${sz.map(([p,o])=>`${esc(p)} ${fnum(o.q)} ${esc(o.ud)}`).join(' · ')}`);
+  const nf=C.parts.filter(p=>!p.f);if(nf.length)L.push(`<b>Partidas sin fase</b> (no se planifican): ${nf.map(p=>esc(p.n)).join(' · ')} → Configurar`);
+  const nr=C.parts.filter(p=>p.f&&!p.r);if(nr.length)L.push(`<b>Partidas sin rendimiento</b> (sin duración, no se asume 0): ${nr.map(p=>`${esc(p.n)} ${fnum(p.q)} ${esc(p.ud)}`).join(' · ')} → Configurar`);
+  const gs=C.parts.filter(p=>p.f&&p.guess);if(gs.length)L.push(`<b>Fase propuesta por el nombre, sin confirmar:</b> ${gs.length} partida(s) → revisa en Configurar`);
+  if(C.sinCant.length)L.push(`<b>Marcas sin cantidad:</b> ${C.sinCant.map(lbl).join(', ')}`);
+  if(C.sinPart.length)L.push(`<b>Marcas sin partida:</b> ${C.sinPart.map(lbl).join(', ')}`);
+  return L.length?`<ul class="pv-av">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';}
+async function plOpen(){if(!S.plan){toast('Carga primero un plano');return;}
+  if(hasSess()&&!confirm('Hay una medición sin terminar. ¿Descartarla?'))return;
+  if(S.mode!=='ver'){clearSess();setMode('ver');document.body.classList.remove('measuring');}
+  S.pt=S.pt||'tren';document.body.classList.add('planv');await plRender();}
+$('#btnPlanif').onclick=plOpen;
+$('#pvClose').onclick=()=>{document.body.classList.remove('planv');$('#pvBody').innerHTML='';};
+document.querySelector('.pv-tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pt=b.dataset.pt;plRender();};
+async function plRender(){
+  const C=S.plC=await plCompute(),y=$('#planv').scrollTop;
+  $('#pvObra').textContent=C.root?'Obra: '+C.root.name:'Planos sin carpeta (mete los planos en una carpeta de obra para que el plan entre en la copia)';
+  document.querySelectorAll('.pv-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.pt===S.pt));
+  const H=S.pt==='cfg'?plCfg(C):S.pt==='plano'?'<div id="pvPl"></div>':plTren(C);
+  $('#pvBody').innerHTML=H;$('#planv').scrollTop=y;
+  if(S.pt==='plano')await plPlano(C);}
+function plTren(C){
+  let h=`<div class="pv-sum"><div>Inicio<b>${fday(C.pl.inicio)}</b></div><div>Fin previsto<b>${C.endD?fday(C.endD):'—'}</b></div><div>Duración<b>${C.end?fnum(Math.ceil(C.end),0)+' días lab.':'—'}</b></div><div>Zonas<b>${C.orden.length}</b></div><div>Tareas<b>${C.tasks.length}</b></div><div>Avance (por horas)<b>${C.tasks.length?fnum(zPct(C.tasks)*100,0)+' %':'—'}</b></div></div>`;
+  h+=plAvisos(C);
+  const sched=C.tasks.filter(t=>t.ds);
+  if(!sched.length)return h+`<p><b>Todavía no hay tareas con fechas.</b> Hace falta medición con <b>zona</b>, <b>partida</b> con <b>fase</b> y <b>rendimiento</b> (pestaña Configurar).</p>`;
+  // semanas (lunes) del inicio al fin
+  const mon=x=>{const d=new Date(x+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d;};
+  const W=[];for(const d=mon(C.pl.inicio),e=mon(C.endD);d<=e;d.setDate(d.getDate()+7)){const a=isoD(d),b=new Date(d);b.setDate(b.getDate()+6);W.push([a,isoD(b)]);}
+  const t0=today(),used=[...new Set(C.tasks.map(t=>t.f))].sort((a,b)=>FBY[a].i-FBY[b].i);
+  h+=`<h3>Tren de zonas</h3><div class="pv-leg">${used.map(f=>`<span><span class="ch" style="background:${fCol(f)}">${fShort(f)}</span> ${esc(fName(f))}</span>`).join('')}<span><span class="ch ok" style="background:#64748b">✓</span> terminada</span></div>`;
+  h+=`<div class="tren"><table><tr><th>Zona</th>${W.map(([a,b])=>`<th class="wk${a<=t0&&t0<=b?' hoy':''}">${fd(a)}</th>`).join('')}</tr>`;
+  for(const z of C.orden){const ts=zTasks(C,z);const st=zState(C,z);
+    h+=`<tr><td><span class="zs" style="background:${ZST[st][0]}"></span>${esc(z)} <small class="meta">${fnum(zPct(ts)*100,0)} %</small></td>`+W.map(([a,b])=>`<td class="${a<=t0&&t0<=b?'hoy':''}">${ts.filter(t=>t.ds&&t.ds<=b&&t.de>=a).map(t=>`<span class="ch${t.pct>=.99?' ok':''}" style="background:${fCol(t.f)}" title="${esc(fName(t.f))} · ${fd(t.ds)} → ${fd(t.de)} · ${fnum(t.pct*100,0)} %">${fShort(t.f)}</span>`).join('')}</td>`).join('')+'</tr>';}
+  h+='</table></div>';
+  h+=`<h3>Detalle por zona y fase</h3><table><tr><th>Zona</th><th>Fase</th><th>Cantidad</th><th>Cuadr.</th><th>Días lab.</th><th>Inicio</th><th>Fin</th><th>% real</th></tr>`;
+  for(const z of C.orden)for(const t of zTasks(C,z))h+=`<tr><td>${esc(z)}</td><td><span class="ch" style="background:${fCol(t.f)}">${fShort(t.f)}</span> ${esc(FBY[t.f].n)}</td>
+    <td>${Object.entries(t.it).map(([p,it])=>`${esc(p)}: ${fnum(it.q)} ${esc(it.ud)}${it.r?` <small class="meta">(${fnum(it.r.r)}/día)</small>`:' <b style="color:#b91c1c">sin rendimiento</b>'}`).join('<br>')}</td>
+    <td class="n">${t.n}</td><td class="n">${t.d>0?fnum(t.d,1):'—'}${t.miss.length&&t.d>0?' <b style="color:#b91c1c">+ ?</b>':''}</td><td class="n">${fd(t.ds)}</td><td class="n">${fd(t.de)}</td><td class="n">${fnum(t.pct*100,0)} %</td></tr>`;
+  return h+'</table><p class="meta">Días lab. = cantidad ÷ (rendimiento × cuadrillas). «+ ?» = falta el rendimiento de alguna partida de esa tarea: la duración real será mayor.</p>';}
+function plCfg(C){const pl=C.pl;
+  let h=`<div class="pv-cfg"><h3>Calendario</h3><label>Fecha de inicio <input type="date" id="pcIni" value="${pl.inicio}"></label>
+    <label style="display:block;margin-top:6px">Festivos (dd/mm/aaaa, uno por línea; sábados y domingos ya no cuentan)<br><textarea id="pcFest" rows="3" style="width:260px">${pl.fest.map(fday).join('\n')}</textarea></label>`;
+  h+=`<h3>Orden de ataque de las zonas</h3>`+(C.orden.length?`<table>${C.orden.map((z,i)=>`<tr><td class="n">${i+1}</td><td>${esc(z)}</td><td><button data-zu="${i}" ${i?'':'disabled'}>↑</button> <button data-zd="${i}" ${i<C.orden.length-1?'':'disabled'}>↓</button></td></tr>`).join('')}</table>`:'<p class="meta">Aún no hay zonas con medición asignada a una fase.</p>');
+  const opts=sel=>`<option value="">— Sin fase —</option>`+[...new Set(FASES.map(x=>x.e))].map(e=>`<optgroup label="${e}">${FASES.filter(x=>x.e===e).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${fShort(x.id)} · ${x.n}</option>`).join('')}</optgroup>`).join('');
+  h+=`<h3>Partidas: fase y rendimiento</h3><p class="meta">Rendimiento = unidades que hace <b>una cuadrilla en un día</b>. Vacío = sin rendimiento.</p>
+    <table><tr><th>Partida</th><th>Cantidad obra</th><th>Fase</th><th>Rendimiento (ud/cuadrilla·día)</th></tr>`+
+    C.parts.map((p,i)=>`<tr><td>${esc(p.n)}</td><td class="n">${fnum(p.q)} ${esc(p.ud)}</td><td><select data-pf="${i}">${opts(p.f)}</select>${p.f&&p.guess?' <small class="meta">propuesta</small>':''}</td>
+      <td><input class="pr" data-pr="${i}" inputmode="decimal" value="${p.r&&p.r.src==='propio'?fnum(p.r.r):''}" placeholder="${p.r?fnum(p.r.r):''}"> ${esc(p.ud)}/día ${p.r&&p.r.src!=='propio'?`<small class="meta">${esc(p.r.src)}</small>`:''}</td></tr>`).join('')+'</table>';
+  const used=[...new Set(C.tasks.map(t=>t.f))].sort((a,b)=>FBY[a].i-FBY[b].i);
+  h+=`<h3>Cuadrillas por fase</h3>`+(used.length?`<table>${used.map(fid=>`<tr><td><span class="ch" style="background:${fCol(fid)}">${fShort(fid)}</span> ${esc(fName(fid))}</td><td><input type="number" min="1" step="1" data-pq="${fid}" value="${Math.max(1,+pl.cq[fid]||1)}"> cuadrilla(s)</td></tr>`).join('')}</table>`:'<p class="meta">Aparecerán cuando haya partidas con fase.</p>');
+  const rules=plRend();
+  h+=`<h3>Rendimientos propios (pegar desde Excel)</h3><p class="meta">Dos columnas: <b>partida o diámetro</b> y <b>rendimiento</b> (ud por cuadrilla y día). Una fila «DN50 | 25» vale para todas las partidas que contengan DN50; si la partida exacta tiene su rendimiento, manda el de la partida.</p>
+    <textarea id="pcPaste" rows="4" style="width:min(520px,100%)" placeholder="Tubería acero DN50&#9;25&#10;DN80&#9;18&#10;Conducto chapa&#9;14"></textarea><br><button id="pcPasteGo" class="pri">Añadir / actualizar</button>
+    ${rules.length?`<table style="margin-top:8px"><tr><th>Partida o regla</th><th>Rendimiento</th><th></th></tr>${rules.map((r,i)=>`<tr><td>${esc(r.k)}</td><td class="n">${fnum(r.r)}/día</td><td><button data-rx="${i}">✕</button></td></tr>`).join('')}</table>`:''}</div>`;
+  return h;}
+// cambios en Configurar
+$('#pvBody').addEventListener('change',async e=>{const C=S.plC,t=e.target;if(!C)return;
+  if(t.id==='pcIni'&&t.value){C.pl.inicio=t.value;await plSave(C.root,C.pl);}
+  else if(t.id==='pcFest'){C.pl.fest=[...t.value.matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)].map(m=>`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);await plSave(C.root,C.pl);}
+  else if(t.dataset.pf!=null){const FM=plFase();FM[C.parts[+t.dataset.pf].n]=t.value||null;localStorage.setItem('plFase',JSON.stringify(FM));}
+  else if(t.dataset.pr!=null){const p=C.parts[+t.dataset.pr].n,v=parseNum(t.value),L=plRend().filter(x=>nk(x.k)!==nk(p));
+    if(v!=null&&(isNaN(v)||v<=0)){toast('Rendimiento no válido');t.value='';return;}if(v)L.push({k:p,r:v});localStorage.setItem('plRend',JSON.stringify(L));}
+  else if(t.dataset.pq!=null){C.pl.cq[t.dataset.pq]=Math.max(1,Math.round(+t.value||1));await plSave(C.root,C.pl);}
+  else return;
+  await plRender();});
+$('#pvBody').addEventListener('click',async e=>{const b=e.target.closest('button');const C=S.plC;if(!b||!C)return;
+  if(b.dataset.zu!=null||b.dataset.zd!=null){const o=[...C.orden],i=+(b.dataset.zu??b.dataset.zd),j=b.dataset.zu!=null?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];C.pl.orden=o;await plSave(C.root,C.pl);await plRender();}
+  else if(b.id==='pcPasteGo'){const L=plRend();let n=0,bad=0;
+    for(const ln of $('#pcPaste').value.split(/\r?\n/)){if(!ln.trim())continue;const c=ln.split(/\t|;/).map(x=>x.trim()).filter(Boolean);const v=parseNum(c[c.length-1]);
+      if(c.length<2||v==null||isNaN(v)||v<=0){bad++;continue;}const k=c.slice(0,-1).join(' ');const i=L.findIndex(x=>nk(x.k)===nk(k));if(i>=0)L[i].r=v;else L.push({k,r:v});n++;}
+    localStorage.setItem('plRend',JSON.stringify(L));toast(`${n} rendimiento(s) guardados${bad?` · ${bad} fila(s) sin número, ignoradas`:''}`);await plRender();}
+  else if(b.dataset.rx!=null){const L=plRend();L.splice(+b.dataset.rx,1);localStorage.setItem('plRend',JSON.stringify(L));await plRender();}});
+// plano coloreado por estado de zona
+async function plPlano(C){const box=$('#pvPl');let h=`<div class="pv-leg">${Object.entries(ZST).map(([k,[c,n]])=>`<span><span class="zs" style="background:${c}"></span>${n}</span>`).join('')}</div><div id="pvZd" class="meta">Toca una zona para ver sus fases.</div>`;
+  box.innerHTML=h;const drawn=new Set();
+  for(const p of C.plans){const R=p.regions||[];if(!R.length){box.insertAdjacentHTML('beforeend',`<p class="meta">«${esc(planLabel(p))}» no tiene zonas dibujadas (🗺 Zonas, en Medición).</p>`);continue;}
+    const pdf=S.plan&&S.plan.id===p.id?S.pdf:await loadPdf(await dbGet('plans',p.id));
+    for(const pg of [...new Set(R.map(r=>r.page))].sort((a,b)=>a-b)){
+      const page=await pdf.getPage(pg),v1=page.getViewport({scale:1}),vp=page.getViewport({scale:1600/Math.max(v1.width,v1.height)});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.className='pv-cv';const x=c.getContext('2d');
+      x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await page.render({canvasContext:x,viewport:vp}).promise;
+      x.fillStyle='#ffffffaa';x.fillRect(0,0,c.width,c.height);
+      const rs=R.filter(r=>r.page===pg);
+      for(const r of rs){const st=zState(C,r.name),[col]=ZST[st];drawn.add(r.name);
+        for(const P of r.polys){x.beginPath();P.forEach((q,i)=>i?x.lineTo(q.x*c.width,q.y*c.height):x.moveTo(q.x*c.width,q.y*c.height));x.closePath();
+          x.globalAlpha=st==='none'?.15:.38;x.fillStyle=col;x.fill();x.globalAlpha=1;x.lineWidth=3;x.strokeStyle=st==='none'?'#94a3b8':col;x.stroke();}
+        const P=r.polys[0],cx=P.reduce((a,q)=>a+q.x,0)/P.length*c.width,cy=P.reduce((a,q)=>a+q.y,0)/P.length*c.height,ts=zTasks(C,r.name);
+        x.font='bold 22px system-ui';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#fff';x.fillStyle='#111827';
+        const tx=r.name+(ts.length?` · ${fnum(zPct(ts)*100,0)} %`:'');x.strokeText(tx,cx,cy);x.fillText(tx,cx,cy);}
+      c.onclick=ev=>{const b=c.getBoundingClientRect(),q={x:(ev.clientX-b.left)/b.width,y:(ev.clientY-b.top)/b.height};
+        const hit=rs.filter(r=>r.polys.some(P=>inPoly(P,q.x,q.y))).sort((a,b)=>polyArea(a.polys[0])-polyArea(b.polys[0]))[0];if(hit)plZoneDetail(C,hit.name);};
+      box.insertAdjacentHTML('beforeend',`<h3>${esc(planLabel(p))}${pdf.numPages>1?' — pág. '+pg:''}</h3>`);box.appendChild(c);}}
+  const nd=C.orden.filter(z=>!drawn.has(z));if(nd.length)box.insertAdjacentHTML('beforeend',`<p class="pv-av"><b>Zonas con tareas pero sin dibujar en ningún plano:</b> ${nd.map(esc).join(' · ')}</p>`);}
+function plZoneDetail(C,z){const ts=zTasks(C,z),st=zState(C,z);
+  $('#pvZd').innerHTML=`<div class="pv-av" style="background:#fff;border-color:#cbd5e1"><b><span class="zs" style="background:${ZST[st][0]}"></span>${esc(z)}</b> — ${ZST[st][1]}${ts.length?` · ${fnum(zPct(ts)*100,0)} %`:''}
+    ${ts.length?'<ul>'+ts.map(t=>`<li><span class="ch" style="background:${fCol(t.f)}">${fShort(t.f)}</span> ${esc(FBY[t.f].n)}: ${fd(t.ds)} → ${fd(t.de)} · ${fnum(t.pct*100,0)} %${t.miss.length?' · <b style="color:#b91c1c">falta rendimiento</b>':''}</li>`).join('')+'</ul>':'<br>Sin medición asignada a fases en esta zona.'}</div>`;
+  $('#pvZd').scrollIntoView({block:'nearest'});}
+function polyArea(P){let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++)s+=(P[j].x+P[i].x)*(P[j].y-P[i].y);return Math.abs(s/2);}
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
 /* ---------- Exportar / copia de seguridad ---------- */
@@ -2854,7 +3043,7 @@ async function backup(){
   const plans=await Promise.all((await dbAll('plans')).map(async ({blob,...p})=>({...p,pdf:await b2u(blob)})));
   const folders=await dbAll('folders');
   const marks=await Promise.all((await allMarks()).map(async m=>({...m,photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,data:await b2u(p.blob),...(p.orig?{orig:await b2u(p.orig)}:{})})))})));
-  const blob=new Blob([JSON.stringify({app:'marcasPlano',v:3,date:Date.now(),folders,plans,marks})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'marcasPlano',v:3,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(LS_BK.map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))})],{type:'application/json'});
   S.bk={blob,name:`copia-marcas-plano_${stamp()}.json`};
   $('#bkInfo').innerHTML=`<b>Copia lista:</b> ${plans.length} plano(s), ${marks.length} marca(s), ${marks.reduce((a,m)=>a+(m.photos||[]).length,0)} foto(s) · ${fnum(blob.size/1048576,1)} MB`;
   $('#dlgMenu').close();$('#dlgBk').showModal();
@@ -2881,6 +3070,7 @@ async function restore(file){
   try{
     const d=JSON.parse(await file.text());if(d.app!=='marcasPlano')throw new Error('Archivo no válido');
     if(!confirm(`Se añadirán/actualizarán ${(d.folders||[]).length} carpeta(s), ${d.plans.length} plano(s) y ${d.marks.length} marca(s). ¿Continuar?`))return;
+    for(const [k,v] of Object.entries(d.ls||{}))if(LS_BK.includes(k))localStorage.setItem(k,v);
     for(const f of d.folders||[])await dbPut('folders',f);
     for(const {pdf,...p} of d.plans)await dbPut('plans',{...p,blob:await u2b(pdf)});
     for(const m of d.marks)await dbPut('marks',{...norm(m),photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,blob:await u2b(p.data),...(p.orig?{orig:await u2b(p.orig)}:{})})))});
