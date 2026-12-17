@@ -129,10 +129,14 @@ body.inking #inkBar{display:flex}
 #iwR{width:110px;accent-color:#60a5fa;margin:0}
 #iwTxt{font-size:11px;color:#cbd5e1;line-height:1}
 #inkBar .ok{background:#2563eb!important;font-size:15px!important;font-weight:700;padding:2px 14px!important}
-#inkBar.era .cols,#inkBar.era .wid{opacity:.35}
+#inkBar .eraopt{display:none}#inkBar.era .eraopt{display:flex}#inkBar.era .cols,#inkBar.era .wid{display:none}
+#inkBar .eraopt button{font-size:13px;font-weight:600}#inkBar .eraopt button.on{background:#fff;color:#111827}
+#inkBar .gd{display:block;border-radius:50%;border:2px solid currentColor}
+#eraCur{position:fixed;left:0;top:0;border:2px solid #111827;background:#ffffff99;border-radius:50%;pointer-events:none;z-index:25;display:none;box-shadow:0 0 0 1px #fff}
 @media (max-width:900px){#inkBar button span{display:none}#inkBar .wv{width:96px}#iwR{width:90px}#inkBar .sw{margin:0}}
 body.inking.era #ov{cursor:cell}
 #ov .ink{pointer-events:none}
+#laser{position:fixed;left:0;top:0;pointer-events:none;z-index:20}
 .rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
 #report h1{font-size:20px;margin:4px 0}
 #report h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #000}
@@ -214,7 +218,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
 <header id="bar">
   <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button></span></div><small>Módulo</small></div>
   <div class="rg"><div class="rb">
@@ -224,7 +228,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <span class="grp pg"><button id="pPrev" title="Página anterior"><svg class="ic"><use href="#i-prev"/></svg></button><span id="pInfo">–</span><button id="pNext" title="Página siguiente"><svg class="ic"><use href="#i-next"/></svg></button></span>
   </div><small>Plano</small></div>
   <div class="rg"><div class="rb"><span class="grp"><button id="zOut" title="Alejar"><svg class="ic"><use href="#i-zout"/></svg><span class="lb">Alejar</span></button><button id="zFit" title="Ajustar a la pantalla"><svg class="ic"><use href="#i-fit"/></svg><span class="lb">Ajustar</span></button><button id="zIn" title="Acercar"><svg class="ic"><use href="#i-zin"/></svg><span class="lb">Acercar</span></button></span></div><small>Vista</small></div>
-  <div class="rg"><div class="rb"><span class="grp" id="modes"><button data-mode="ver" class="on" title="Ver y seleccionar"><svg class="ic"><use href="#i-ver"/></svg><span class="lb">Ver</span></button><button data-mode="rot" data-t="lin" class="only-med" title="Trazar recorridos (ml)"><svg class="ic"><use href="#i-trazar"/></svg><span class="lb">Trazar</span></button><button data-mode="cnt" class="only-med" title="Contar unidades"><svg class="ic"><use href="#i-contar"/></svg><span class="lb">Contar</span></button><button data-mode="punto" class="only-med" title="Nota con cantidad"><svg class="ic"><use href="#i-nota"/></svg><span class="lb">Nota</span></button><button data-mode="rot" data-t="area" class="only-med" title="Zonas del plano"><svg class="ic"><use href="#i-zonas"/></svg><span class="lb">Zonas</span></button><button data-mode="inc" class="only-seg" title="Incidencia rápida"><svg class="ic"><use href="#i-inc"/></svg><span class="lb">Incidencia</span></button><button data-mode="punto" class="only-seg" title="Punto"><svg class="ic"><use href="#i-punto"/></svg><span class="lb">Punto</span></button><button data-mode="zona" class="only-seg" title="Zona"><svg class="ic"><use href="#i-zona"/></svg><span class="lb">Zona</span></button><button data-mode="rot" class="only-seg" title="Pintar avance"><svg class="ic"><use href="#i-avance"/></svg><span class="lb">Avance</span></button><button data-mode="boli" class="only-seg" title="Escribir a mano"><svg class="ic"><use href="#i-boli"/></svg><span class="lb">Boli</span></button><button data-mode="metro" title="Medir distancias sin guardar"><svg class="ic"><use href="#i-metro"/></svg><span class="lb">Metro</span></button></span>
+  <div class="rg"><div class="rb"><span class="grp" id="modes"><button data-mode="ver" class="on" title="Ver y seleccionar"><svg class="ic"><use href="#i-ver"/></svg><span class="lb">Ver</span></button><button data-mode="rot" data-t="lin" class="only-med" title="Trazar recorridos (ml)"><svg class="ic"><use href="#i-trazar"/></svg><span class="lb">Trazar</span></button><button data-mode="cnt" class="only-med" title="Contar unidades"><svg class="ic"><use href="#i-contar"/></svg><span class="lb">Contar</span></button><button data-mode="punto" class="only-med" title="Nota con cantidad"><svg class="ic"><use href="#i-nota"/></svg><span class="lb">Nota</span></button><button data-mode="rot" data-t="area" class="only-med" title="Zonas del plano"><svg class="ic"><use href="#i-zonas"/></svg><span class="lb">Zonas</span></button><button data-mode="inc" class="only-seg" title="Incidencia rápida"><svg class="ic"><use href="#i-inc"/></svg><span class="lb">Incidencia</span></button><button data-mode="punto" class="only-seg" title="Punto"><svg class="ic"><use href="#i-punto"/></svg><span class="lb">Punto</span></button><button data-mode="zona" class="only-seg" title="Zona"><svg class="ic"><use href="#i-zona"/></svg><span class="lb">Zona</span></button><button data-mode="rot" class="only-seg" title="Pintar avance"><svg class="ic"><use href="#i-avance"/></svg><span class="lb">Avance</span></button><button data-mode="boli" class="only-seg" title="Escribir a mano"><svg class="ic"><use href="#i-boli"/></svg><span class="lb">Boli</span></button><button data-mode="laser" title="Puntero láser: señalar sin guardar"><svg class="ic"><use href="#i-laser"/></svg><span class="lb">Láser</span></button><button data-mode="metro" title="Medir distancias sin guardar"><svg class="ic"><use href="#i-metro"/></svg><span class="lb">Metro</span></button></span>
     <span id="calInfo" class="only-med" title="Calibrar la escala de esta página">Sin calibrar</span></div><small>Herramientas</small></div>
   <div class="rg"><div class="rb"><span class="grp" id="undoGrp"><button id="btnUndo" title="Deshacer (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg><span class="lb">Deshacer</span></button><button id="btnRedo" title="Rehacer (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg><span class="lb">Rehacer</span></button></span>
     <button id="btnFind" title="Buscar en el plano"><svg class="ic"><use href="#i-buscar"/></svg><span class="lb">Buscar</span></button>
@@ -351,6 +355,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
     <button id="mCsv">📊 Exportar a Excel (CSV) con el filtro actual</button>
     <button id="mUpd" class="pri">🔄 Buscar actualización y recargar <small id="mVer"></small></button>
+    <div id="mStore" class="meta" style="padding:6px 2px;font-size:12px"></div>
     <button id="mBackup">💾 Copia de seguridad (exportar todo)</button>
     <button id="mRestore">♻️ Restaurar copia de seguridad</button>
     <input type="file" id="fileRestore" accept=".json,application/json" hidden>
@@ -464,6 +469,8 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
     <div class="wv"><span id="iwDot"></span><input type="range" id="iwR" min="0" max="12" step="1"><small id="iwTxt"></small></div>
     <button id="iwUp" title="Más grueso">+</button>
   </div>
+  <div class="ig eraopt"><button data-ep="1" title="Borra solo por donde pasas">Parcial</button><button data-ep="0" title="Borra el trazo entero que tocas">Trazo entero</button>
+    <span class="sep"></span><button data-er="8" title="Goma pequeña"><i class="gd" style="width:8px;height:8px"></i></button><button data-er="16" title="Goma mediana"><i class="gd" style="width:14px;height:14px"></i></button><button data-er="30" title="Goma grande"><i class="gd" style="width:22px;height:22px"></i></button></div>
   <div class="ig end"><button id="inkUndo" title="Deshacer el último trazo"><svg class="ic"><use href="#i-undo"/></svg></button><button id="inkDone" class="ok"><svg class="ic"><use href="#i-listo"/></svg><span>Listo</span></button></div>
 </div>
 <div id="bkBar" style="display:none"><span id="bkTxt"></span><button id="bkGo" class="pri">💾 Hacer copia</button><button id="bkLater">Mañana</button></div>
@@ -1653,6 +1660,9 @@ function drawMarks(){
       if(m.pts)g.appendChild(el('polyline',{points:ptsAttr(m.pts),fill:'none',stroke:'#64748b','stroke-opacity':.35,'stroke-width':4}));
       if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:'none',stroke:'#64748b','stroke-width':2,'stroke-dasharray':'3 2'})));
       drawAvance(g,m,W,H,ptsAttr);ov.appendChild(g);continue;}
+    // en Medición, con el avance visible: lo pintado en VERDE en Seguimiento (solo lectura)
+    if(!isSeg()&&S.showAvMed&&m.mod==='seg'&&m.hl&&m.est==='res'&&m.page===S.page&&m.strokes){const g=el('g',{'pointer-events':'none'});
+      m.strokes.forEach(s=>g.appendChild(el('polyline',{points:ptsAttr(s),fill:'none',stroke:'#16a34a','stroke-opacity':.45,'stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'})));ov.appendChild(g);continue;}
     if(m.page!==S.page||!pass(m))continue;
     const c=mcolor(m),res=m.mod==='seg'&&m.est==='res'&&!m.hl,g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
     if(m.strokes)m.strokes.forEach(s=>g.appendChild(el(m.geom==='lasso'?'polygon':'polyline',{points:ptsAttr(s),fill:m.geom==='lasso'?c:'none','fill-opacity':.25,stroke:c,'stroke-opacity':.55,'stroke-width':m.geom==='lasso'?3:m.hl?14:10,'stroke-linejoin':'round','stroke-linecap':'round'})));
@@ -1748,7 +1758,8 @@ ov.addEventListener('pointerdown',e=>{
   if(!penAccept(e)||S.multi)return;
   e.preventDefault();const p=relPt(e);
   if(S.busy)return;
-  if(S.mode==='boli'){capt(e);inkDown(e,p);return;}
+  if(S.mode==='boli'){capt(e);eraCur(e);inkDown(e,p);return;}
+  if(S.mode==='laser'){capt(e);lzDown(e);return;}
   S.lpId=e.pointerId;loupeQueue(e);
   if(S.mode==='zona'||(S.mode==='rot'&&inpOf()==='rect')||(S.mode==='cnt'&&(S.csub==='find'||S.csub==='tag'))){S.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,id:e.pointerId};capt(e);redraw();return;}
   if(S.mode==='rot'&&inpOf()==='adj'){const h=hitHandle(p);if(h){S.vd={...h,id:e.pointerId};capt(e);}return;}
@@ -1758,6 +1769,8 @@ ov.addEventListener('pointerdown',e=>{
   S.tap={id:e.pointerId,x:e.clientX,y:e.clientY,p};
 });
 ov.addEventListener('pointermove',e=>{
+  if(S.mode==='boli')eraCur(e);
+  if(LSR.id===e.pointerId){lzMove(e);return;}
   if(S.ink.id===e.pointerId){inkMove(e);return;}
   if(S.lpId===e.pointerId)loupeQueue(e);
   if(S.tap&&S.tap.id===e.pointerId){if(S.loupe)S.tap.p=relPt(e);else if(Math.hypot(e.clientX-S.tap.x,e.clientY-S.tap.y)>(e.pointerType==='pen'?8:12))S.tap=null;}
@@ -1776,10 +1789,11 @@ ov.addEventListener('pointermove',e=>{
     redraw();return;
   }
   if(!S.drag||S.drag.id!==e.pointerId)return;const p=relPt(e);S.drag.x1=p.x;S.drag.y1=p.y;redraw();});
-ov.addEventListener('pointercancel',e=>{if(S.ink.id===e.pointerId){S.ink.id=null;S.ink.cur=null;if(S.ink.dirty)inkUp();}loupeHide();if(e.pointerType==='pen')S.penDown=false;if(S.sk.cur)clearTimeout(S.sk.cur.ht);S.tap=null;S.drag=null;S.sk.cur=null;S.vd=null;redraw();});
+ov.addEventListener('pointercancel',e=>{if(LSR.id===e.pointerId)lzUp();if(S.ink.id===e.pointerId){S.ink.id=null;S.ink.cur=null;if(S.ink.dirty)inkUp();}loupeHide();if(e.pointerType==='pen')S.penDown=false;if(S.sk.cur)clearTimeout(S.sk.cur.ht);S.tap=null;S.drag=null;S.sk.cur=null;S.vd=null;redraw();});
 ov.addEventListener('pointerup',e=>{
   if(e.pointerType==='pen')S.penDown=false;
-  if(S.ink.id===e.pointerId){inkUp();return;}
+  if(LSR.id===e.pointerId){lzUp();return;}
+  if(S.ink.id===e.pointerId){if(e.pointerType==='touch')eraC.style.display='none';inkUp();return;}
   if(S.lpId===e.pointerId)loupeHide();
   if(S.vd&&S.vd.id===e.pointerId){S.vd=null;updMeas();redraw();return;}
   const c=S.sk.cur;
@@ -1843,6 +1857,7 @@ function setMode(m){
   if(TOOLS.includes(m))S.tool=m;
   if(m!=='cal')S.calPts=[];
   // pasar a ✋ Ver no borra la medición en curso
+  if(m!=='boli'){const ec=document.getElementById('eraCur');if(ec)ec.style.display='none';}
   S.mode=m;document.body.classList.toggle('edit',m!=='ver');document.body.classList.toggle('inking',m==='boli');document.body.classList.toggle('era',m==='boli'&&S.ink.k==='era');
   document.body.classList.toggle('drawing',[...TOOLS,'cal'].includes(m));
   document.body.classList.toggle('measuring',!!S.tool);
@@ -1855,6 +1870,7 @@ function setMode(m){
         area:{mano:'Rodea la zona del plano',pts:'Toca los vértices · toca el primero para cerrar',rect:'Arrastra un rectángulo con la zona del plano (Norte, pasillo, aseos tipo…)',adj:'Arrastra los puntos para ajustar el contorno'}}[S.sk.t][inpOf()],
     rep:'Repetir grupo',
     inc:'Toca el plano donde está: se guarda al momento',
+    laser:'Puntero láser: señala sobre el plano; se borra solo y no se guarda',
     boli:S.ink.k==='era'?'Borrador: pasa por encima de lo escrito para borrarlo':'Escribe o dibuja a mano sobre el plano (se guarda solo)',
     metro:'Metro: toca los puntos a medir · toca el último otra vez para empezar otra medida · no se guarda nada',
     cnt:'Toca o tacha cada elemento',cal:'Calibrar: toca los 2 extremos de una cota conocida'}[m]||'')+(m!=='ver'?' · '+nav:'');
@@ -2780,21 +2796,58 @@ $('#btnUndo').onclick=()=>{if(hasSess()){toast('Hay una medición sin terminar: 
 $('#btnRedo').onclick=doRedo;
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.target.closest?.('input,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();$('#btnUndo').click();}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();doRedo();}});
+/* ---------- 🔴 Puntero láser: estela roja que se apaga sola (no se guarda) ---------- */
+const LSR={pts:[],id:null,up:0,raf:0};
+const lzc=document.createElement('canvas');lzc.id='laser';document.body.appendChild(lzc);
+function lzDown(e){LSR.id=e.pointerId;LSR.up=0;LSR.pts.push({x:e.clientX,y:e.clientY,t:performance.now(),brk:true});lzLoop();}
+function lzMove(e){const ce=e.getCoalescedEvents?.(),evs=ce&&ce.length?ce:[e],t=performance.now();for(const v of evs)LSR.pts.push({x:v.clientX,y:v.clientY,t});lzLoop();}
+function lzUp(){LSR.id=null;LSR.up=performance.now();}
+function lzLoop(){if(LSR.raf)return;
+  const f=()=>{const now=performance.now(),d=devicePixelRatio||1,W=innerWidth,H=innerHeight;
+    if(lzc.width!==Math.round(W*d)||lzc.height!==Math.round(H*d)){lzc.width=Math.round(W*d);lzc.height=Math.round(H*d);lzc.style.width=W+'px';lzc.style.height=H+'px';}
+    const x=lzc.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+    // la cola se apaga a partir de 0,7 s; al levantar, todo se apaga en 0,5 s
+    const al=p=>Math.max(0,Math.min(1,1-(now-p.t-700)/800))*(LSR.up?Math.max(0,1-(now-LSR.up)/500):1);
+    LSR.pts=LSR.pts.filter(p=>al(p)>0.01);
+    x.lineCap=x.lineJoin='round';
+    for(let i=1;i<LSR.pts.length;i++){const a=LSR.pts[i-1],b=LSR.pts[i];if(b.brk)continue;const k=al(b);
+      x.shadowColor='rgba(239,68,68,'+k+')';x.shadowBlur=14;x.strokeStyle='rgba(239,68,68,'+(.9*k)+')';x.lineWidth=6;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+      x.shadowBlur=0;x.strokeStyle='rgba(255,255,255,'+(.85*k)+')';x.lineWidth=1.6;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
+    const L=LSR.pts.at(-1);if(L&&LSR.id!=null){x.shadowColor='#ef4444';x.shadowBlur=18;x.fillStyle='#ef4444';x.beginPath();x.arc(L.x,L.y,6,0,7);x.fill();x.shadowBlur=0;x.fillStyle='#fff';x.beginPath();x.arc(L.x,L.y,2.2,0,7);x.fill();}
+    if(LSR.pts.length||LSR.id!=null)LSR.raf=requestAnimationFrame(f);else{LSR.raf=0;x.clearRect(0,0,W,H);}};
+  LSR.raf=requestAnimationFrame(f);}
 /* ---------- ✍️ Boli de notas a mano y 🧽 borrador (Seguimiento) ---------- */
 const IW=[.5,.75,1,1.5,2,2.5,3,4,5,6,8,11,15];
 S.ink={k:'pen',c:localStorage.getItem('inkC')||'#111827',w:+localStorage.getItem('inkW')||3,id:null,cur:null,dirty:false};
 S.showInk=localStorage.getItem('showInk')!=='0';
+S.ink.part=localStorage.getItem('eraP')!=='0';S.ink.er=+localStorage.getItem('eraR')||16;
+const eraC=document.createElement('div');eraC.id='eraCur';document.body.appendChild(eraC);
+// la goma se ve como un círculo bajo el lápiz (también al pasar por encima sin tocar)
+function eraCur(e){if(!(S.mode==='boli'&&S.ink.k==='era')){eraC.style.display='none';return;}const r=S.ink.er;
+  eraC.style.width=eraC.style.height=2*r+'px';eraC.style.transform=`translate(${e.clientX-r}px,${e.clientY-r}px)`;eraC.style.display='block';}
+ov.addEventListener('pointerleave',()=>{eraC.style.display='none';});
 function inkDown(e,p){S.ink.id=e.pointerId;
   if(S.ink.k==='pen'){S.ink.cur={page:S.page,c:S.ink.c,w:S.ink.w/cv.clientWidth,pts:[p],sx:e.clientX,sy:e.clientY};drawMarks();}
-  else{S.ink.dirty=false;inkErase(p);}}
+  else{S.ink.dirty=false;S.ink.le=p;inkErase(p);}}
 function inkMove(e){const c=S.ink.cur,ce=e.getCoalescedEvents?.(),evs=ce&&ce.length?ce:[e];
-  if(S.ink.k==='era'){for(const ev of evs)inkErase(relPt(ev));return;}
+  if(S.ink.k==='era'){const R=ov.getBoundingClientRect();
+    // la goma cubre también el recorrido entre dos lecturas del lápiz
+    for(const ev of evs){const q=relPt(ev),a=S.ink.le||q,n=Math.max(1,Math.ceil(Math.hypot((q.x-a.x)*R.width,(q.y-a.y)*R.height)/Math.max(2,S.ink.er/2)));
+      for(let j=1;j<=n;j++)inkErase({x:a.x+(q.x-a.x)*j/n,y:a.y+(q.y-a.y)*j/n});S.ink.le=q;}return;}
   if(!c)return;for(const ev of evs)if(Math.hypot(ev.clientX-c.sx,ev.clientY-c.sy)>=1.2){c.pts.push(relPt(ev));c.sx=ev.clientX;c.sy=ev.clientY;}
   drawMarks();}
 // el borrador quita el trazo entero que toca (como en GoodNotes)
-function inkErase(p){const R=ov.getBoundingClientRect(),L=S.plan.ink||[],rad=14;
-  const near=k=>k.page===S.page&&k.pts.some((q,i)=>{const a=k.pts[i-1]||q;return segDist(p,a,q,R)<rad+k.w*R.width/2;});
-  const keep=L.filter(k=>!near(k));if(keep.length!==L.length){S.plan.ink=keep;S.ink.dirty=true;drawMarks();}}
+function inkErase(p){const R=ov.getBoundingClientRect(),L=S.plan.ink||[],rad=S.ink.er,out=[];let ch=false;
+  const dist=q=>Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height);
+  for(const k of L){const lim=rad+k.w*R.width/2;
+    if(k.page!==S.page||!k.pts.some((q,i)=>segDist(p,k.pts[i-1]||q,q,R)<lim)){out.push(k);continue;}
+    ch=true;if(!S.ink.part)continue;
+    // parcial: se densifica el trazo y se corta por donde pasa la goma
+    const D=[];k.pts.forEach((q,i)=>{if(i){const a=k.pts[i-1],n=Math.ceil(Math.hypot((q.x-a.x)*R.width,(q.y-a.y)*R.height)/Math.max(2,rad/3));
+      for(let j=1;j<n;j++)D.push({x:a.x+(q.x-a.x)*j/n,y:a.y+(q.y-a.y)*j/n});}D.push(q);});
+    let run=[];const runs=[];for(const q of D){if(dist(q)<lim){if(run.length)runs.push(run);run=[];}else run.push(q);}if(run.length)runs.push(run);
+    for(const r of runs)if(r.length>=2)out.push({...k,id:uid(),pts:(r.length>2?simplify(r,.6/S.scale):r).map(q=>({x:+q.x.toFixed(5),y:+q.y.toFixed(5)}))});}
+  if(ch){S.plan.ink=out;S.ink.dirty=true;drawMarks();}}
 function segDist(p,a,b,R){const ax=a.x*R.width,ay=a.y*R.height,bx=b.x*R.width,by=b.y*R.height,px=p.x*R.width,py=p.y*R.height;
   const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy);}
 async function inkUp(){S.ink.id=null;
@@ -2805,6 +2858,8 @@ async function inkUp(){S.ink.id=null;
   S.ink.dirty=false;await dbPut('plans',S.plan);drawMarks();}
 $('#inkBar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ik){S.ink.k=b.dataset.ik;setMode('boli');}
+  if(b.dataset.ep){S.ink.part=b.dataset.ep==='1';localStorage.setItem('eraP',b.dataset.ep);}
+  if(b.dataset.er){S.ink.er=+b.dataset.er;localStorage.setItem('eraR',S.ink.er);}
   if(b.dataset.ic){S.ink.c=b.dataset.ic;S.ink.k='pen';localStorage.setItem('inkC',S.ink.c);setMode('boli');}
   inkBarUpd();};
 const iwIdx=()=>{let k=0;IW.forEach((v,i)=>{if(Math.abs(v-S.ink.w)<Math.abs(IW[k]-S.ink.w))k=i;});return k;};
@@ -2816,7 +2871,10 @@ function inkBarUpd(){document.querySelectorAll('#inkBar [data-ik]').forEach(b=>b
   document.querySelectorAll('#inkBar [data-ic]').forEach(b=>b.classList.toggle('on',b.dataset.ic===S.ink.c));
   const i=iwIdx(),d=Math.max(2,S.ink.w*1.6);$('#iwR').value=i;$('#iwTxt').textContent=`grosor ${i+1}/${IW.length}`;
   $('#iwDot').innerHTML=`<i style="width:${d}px;height:${d}px;background:${S.ink.c}"></i>`;
-  $('#iwDn').disabled=i===0;$('#iwUp').disabled=i===IW.length-1;$('#inkBar').classList.toggle('era',S.ink.k==='era');}
+  $('#iwDn').disabled=i===0;$('#iwUp').disabled=i===IW.length-1;$('#inkBar').classList.toggle('era',S.ink.k==='era');
+  document.querySelectorAll('#inkBar [data-ep]').forEach(b=>b.classList.toggle('on',(b.dataset.ep==='1')===S.ink.part));
+  document.querySelectorAll('#inkBar [data-er]').forEach(b=>b.classList.toggle('on',+b.dataset.er===S.ink.er));
+  if(S.ink.k!=='era')eraC.style.display='none';}
 inkBarUpd();
 $('#inkUndo').onclick=()=>doUndo();
 $('#inkDone').onclick=()=>setMode('ver');
@@ -2841,6 +2899,13 @@ async function appReload(){
   location.reload();}
 $('#mUpd').onclick=()=>{$('#dlgMenu').close();appReload();};
 appVer().then(v=>{$('#mVer').textContent=v?'· versión '+v:'';});
+// dónde viven los datos y si el navegador se ha comprometido a no borrarlos
+async function storeInfo(){try{
+  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone,per=await navigator.storage?.persisted?.(),e=await navigator.storage?.estimate?.();
+  const n=(await dbAll('plans')).length;
+  $('#mStore').innerHTML=`📦 Datos en <b>${st?'la app instalada':'el navegador'}</b> · ${esc(location.host)} · ${n} plano(s)${e?` · ${fnum(e.usage/1048576,0)} MB`:''}<br>
+   ${per?'🔒 Almacenamiento <b>protegido</b>: el navegador no lo borra por falta de espacio.':'⚠️ Almacenamiento <b>no protegido</b>: el sistema podría borrarlo. Haz copias de seguridad.'}`;}catch{}}
+$('#btnMenu').addEventListener('click',storeInfo);
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
 /* ---------- Exportar / copia de seguridad ---------- */
