@@ -166,8 +166,9 @@ body.inking #inkBar{display:flex}
 body.inking.era #ov{cursor:cell}
 #ov .ink{pointer-events:none}
 #laser{position:fixed;left:0;top:0;pointer-events:none;z-index:20}
-.rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
+.rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
 #report h1{font-size:20px;margin:4px 0}
+.rep-bar .grp button.on{background:#1d4ed8;color:#fff}.rep-bar select,.rep-bar input{padding:6px;border-radius:8px;border:1px solid #cbd5e1;max-width:230px}
 #report h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #000}
 #report h3{font-size:14px;margin:12px 0 4px}
 #report table{border-collapse:collapse;font-size:12px;margin:4px 0}
@@ -622,7 +623,7 @@ function out(){
 <dialog id="dlgInf">
   <div class="dh"><span>📄 Informes</span><button onclick="dlgInf.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db menu"><div class="meta" id="mFilt"></div>
-    <button id="mDaily">🗓 Parte del día (medido, avance e incidencias)</button>
+    <button id="mDaily">🗓 Parte: día · semana · mes · total (medido, avance e incidencias)</button>
     <button id="mCert" class="only-med">📑 Certificar el mes (lo ejecutado pendiente)</button>
     <button id="mActa" class="only-seg">📝 Acta de visita: pendientes por responsable (PDF)</button>
     <button id="mReport">📄 Informe con el filtro actual (imprimir / guardar PDF)</button>
@@ -3068,8 +3069,8 @@ function chips(id,cat,set){
 }
 chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);
 let thumbUrls=[];
-async function filterSource(){
-  const sc=S.f.scope;
+async function filterSource(sc){
+  sc=sc||S.f.scope;
   if(sc==='p')return S.marks;
   const all=await allMarks();if(sc==='all')return all;
   const fid=sc.slice(2),fids=new Set([fid,...descIds(fid)]);
@@ -3286,40 +3287,71 @@ async function buildActa(){
 }
 $('#mActa').onclick=()=>buildActa();
 /* ---------- 🗓 Parte del día ---------- */
-async function buildDaily(day){
-  day=day||today();const t0=new Date(day+'T00:00').getTime(),t1=t0+86400000,inD=t=>t>=t0&&t<t1;
-  const all=await allMarks(),med=all.filter(m=>m.mod==='med'),seg=all.filter(m=>m.mod==='seg');
+const isoD=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10);};
+// Rango de fechas del parte: d = día, s = semana (lunes a domingo), m = mes, t = total
+function parteRange(per,day,all){
+  const d=new Date(day+'T00:00');let a=new Date(d),b=new Date(d);
+  if(per==='s'){a.setDate(d.getDate()-((d.getDay()+6)%7));b=new Date(a);b.setDate(a.getDate()+6);}
+  else if(per==='m'){a=new Date(d.getFullYear(),d.getMonth(),1);b=new Date(d.getFullYear(),d.getMonth()+1,0);}
+  else if(per==='t'){const t=all.map(m=>m.created).filter(Boolean);a=new Date(t.length?Math.min(...t):Date.now());a.setHours(0,0,0,0);b=new Date();}
+  return [isoD(a),isoD(b)];}
+async function buildDaily(day,per,sc){
+  day=day||today();per=per||localStorage.getItem('partePer')||'d';sc=sc||localStorage.getItem('parteSc')||'all';
+  localStorage.setItem('partePer',per);
+  const scOk=sc==='all'||sc==='p'&&S.plan||sc.startsWith('f:')&&fById(sc.slice(2));if(!scOk)sc='all';localStorage.setItem('parteSc',sc);
+  const all=sc==='p'?await dbByPlan(S.plan.id):await filterSource(sc);
+  const [d0,d1]=parteRange(per,day,all);
+  const t0=new Date(d0+'T00:00').getTime(),t1=new Date(d1+'T00:00').getTime()+86400000,inD=t=>t>=t0&&t<t1,inS=s=>!!s&&s>=d0&&s<=d1;
+  const med=all.filter(m=>m.mod==='med'),seg=all.filter(m=>m.mod==='seg');
   const medD=med.filter(m=>inD(m.created)),avD=seg.filter(m=>m.hl&&inD(m.created)),incD=seg.filter(m=>!m.hl&&inD(m.created));
-  const resD=seg.filter(m=>!m.hl&&isClosed(m)&&m.cierre===day),open=seg.filter(m=>!m.hl&&!isClosed(m));
+  const resD=seg.filter(m=>!m.hl&&isClosed(m)&&inS(m.cierre)),open=seg.filter(m=>!m.hl&&!isClosed(m));
   const fotos=all.reduce((a,m)=>a+(m.photos||[]).filter(p=>inD(p.date)).length,0);
   const multi=new Set(all.map(m=>m.planId)).size>1,pl=m=>multi?esc(pn(m.planId))+' · ':'';
-  $('#dlgMenu').close();$('#panel').classList.remove('open');toast('Generando parte…');
-  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button><input type="date" id="pdDate" value="${day}"><button onclick="closeReport()">Cerrar</button></div>`;
-  h+=`<h1>Parte del día — ${fday(day)}</h1><div><b>Generado:</b> ${fdate(Date.now())}</div>`;
-  const ml=L=>L.reduce((a,m)=>a+(m.medido||0),0);
+  const one=d0===d1,PN={d:'del día',s:'semanal',m:'mensual',t:'total'};
+  $('#dlgMenu').close();$('#dlgInf').close();$('#panel').classList.remove('open');toast('Generando parte…');
+  const scL=[...(S.plan?[['p','Plano actual: '+planLabel(S.plan)]]:[]),...S.folders.map(f=>['f:'+f.id,'Carpeta: '+folderPath(f.id)]).sort((x,y)=>cmpN(x[1],y[1])),['all','Todos los planos']];
+  const scOpts=scL.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
+  let h=`<div class="rep-bar"><button class="pri" onclick="print()">🖨 Imprimir / Guardar PDF</button>
+    <span class="grp" id="pdPer">${[['d','Día'],['s','Semana'],['m','Mes'],['t','Total']].map(([k,n])=>`<button data-p="${k}" class="${k===per?'on':''}">${n}</button>`).join('')}</span>
+    <input type="date" id="pdDate" value="${day}" ${per==='t'?'style="display:none"':''}><select id="pdSc">${scOpts}</select><button onclick="closeReport()">Cerrar</button></div>`;
+  const scName=(scL.find(x=>x[0]===sc)||[0,'Todos los planos'])[1];
+  h+=`<h1>Parte ${PN[per]} — ${one?fday(d0):fday(d0)+' a '+fday(d1)}${per==='m'?' ('+fmes(d0.slice(0,7))+')':''}</h1><div><b>Ámbito:</b> ${esc(scName)} &nbsp; <b>Generado:</b> ${fdate(Date.now())}</div>`;
+  const ml=L=>L.reduce((a,m)=>a+(m.medido||0),0),ok=L=>L.filter(m=>m.est==='res'),wip=L=>L.filter(m=>m.est!=='res');
+  const avTxt=L=>L.length?`${L.length} trazo(s)`+(ml(L)?` · ${fnum(ml(L))} ml`:''):'—';
   h+=`<h2>Resumen</h2>`+sumTable([
+    ...(one?[]:[['Días con actividad',`${new Set([...medD,...avD,...incD].map(m=>isoD(new Date(m.created))).concat(resD.map(m=>m.cierre))).size} día(s)`]]),
     ['Mediciones nuevas',`${medD.length} marca(s)`],
-    ['Avance pintado: ejecutado',avD.some(m=>m.est==='res')?`${avD.filter(m=>m.est==='res').length} trazo(s)`+(ml(avD.filter(m=>m.est==='res'))?` · ${fnum(ml(avD.filter(m=>m.est==='res')))} ml`:''):'—'],
-    ['Avance pintado: en curso',avD.some(m=>m.est!=='res')?`${avD.filter(m=>m.est!=='res').length} trazo(s)`+(ml(avD.filter(m=>m.est!=='res'))?` · ${fnum(ml(avD.filter(m=>m.est!=='res')))} ml`:''):'—'],
-    ['Incidencias nuevas',`${incD.length} ud`],['Incidencias resueltas',`${resD.length} ud`],['Incidencias abiertas ahora (todas las fechas)',`${open.length} ud`],['Fotos del día',`${fotos} ud`]
+    ['Avance pintado: ejecutado',avTxt(ok(avD))],['Avance pintado: en curso',avTxt(wip(avD))],
+    ['Incidencias nuevas',`${incD.length} ud`],['Incidencias resueltas / verificadas',`${resD.length} ud`],['Incidencias abiertas ahora (todas las fechas)',`${open.length} ud`],[one?'Fotos del día':'Fotos del periodo',`${fotos} ud`]
   ].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join(''),['Concepto','Valor']);
-  // medido hoy por partida y zona
+  // histórico: una fila por día con actividad
+  if(!one){const days={};const D=k=>days[k]??={med:0,okml:0,ok:0,wip:0,inc:0,res:0,fot:0};
+    medD.forEach(m=>D(isoD(new Date(m.created))).med++);
+    avD.forEach(m=>{const o=D(isoD(new Date(m.created)));if(m.est==='res'){o.ok++;o.okml+=m.medido||0;}else o.wip++;});
+    incD.forEach(m=>D(isoD(new Date(m.created))).inc++);resD.forEach(m=>D(m.cierre).res++);
+    all.forEach(m=>(m.photos||[]).forEach(p=>{if(inD(p.date))D(isoD(new Date(p.date))).fot++;}));
+    const ks=Object.keys(days).sort();
+    if(ks.length)h+=`<h2>Actividad día a día</h2>`+sumTable(ks.map(k=>{const o=days[k],wd=new Date(k+'T00:00').toLocaleDateString('es-ES',{weekday:'short'});
+      return `<tr><td>${wd} ${fday(k)}</td><td class="n">${o.med||''}</td><td class="n">${o.ok?o.ok+(o.okml?' · '+fnum(o.okml)+' ml':''):''}</td><td class="n">${o.wip||''}</td><td class="n">${o.inc||''}</td><td class="n">${o.res||''}</td><td class="n">${o.fot||''}</td></tr>`;}).join(''),
+      ['Día','Mediciones','Avance ejecutado','Avance en curso','Incid. nuevas','Incid. resueltas','Fotos']);}
   if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
-    h+=`<h2>Medido hoy</h2>`+sumTable(Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const[p,z,u]=k.split('\u0000');return `<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k])} ${esc(u)}</td></tr>`;}).join(''),['Partida','Zona / UTA','Cantidad']);
-    const sc=medD.filter(m=>m.cant==null);if(sc.length)h+=`<p><b>Sin cantidad:</b> ${sc.map(lbl).join(', ')} — no se suman (no se asume 0).</p>`;}
-  // avance pintado
+    h+=`<h2>Medido ${one?'hoy':'en el periodo'}</h2>`+sumTable(Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const[p,z,u]=k.split('\u0000');return `<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k])} ${esc(u)}</td></tr>`;}).join(''),['Partida','Zona / UTA','Cantidad']);
+    const sc2=medD.filter(m=>m.cant==null);if(sc2.length)h+=`<p><b>Sin cantidad:</b> ${sc2.map(lbl).join(', ')} — no se suman (no se asume 0).</p>`;}
   if(avD.length){const g={};for(const m of avD){const k=(m.est==='res'?'🟩 Ejecutado':'🟧 En curso')+'\u0000'+(m.zona||'Sin asignar (sin zona)');(g[k]??={n:0,ml:0,sin:0});g[k].n++;if(m.medido!=null)g[k].ml+=m.medido;else g[k].sin++;}
     h+=`<h2>Avance pintado</h2>`+sumTable(Object.keys(g).sort().map(k=>{const[e,z]=k.split('\u0000'),o=g[k];return `<tr><td>${e}</td><td>${esc(z)}</td><td class="n">${o.n}</td><td class="n">${o.ml?fnum(o.ml)+' ml':'—'}${o.sin?` (${o.sin} sin calibrar)`:''}</td></tr>`;}).join(''),['Estado','Zona','Trazos','Longitud']);}
-  const card=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b> &nbsp; <span class="est" style="background:${e.c}">${e.n}</span><br>
-    ${pl(m)}Zona: ${esc(m.zona||'—')} · Responsable: ${esc(m.gremio||'—')} · ${fdate(m.created)}${comHtml(m)}${photosHtml(m)}</div>`;};
-  if(incD.length)h+=`<h2>Incidencias nuevas</h2>`+incD.sort(byPlanN).map(card).join('');
-  if(resD.length)h+=`<h2>Incidencias resueltas</h2>`+resD.sort(byPlanN).map(card).join('');
-  if(open.length){const by={};open.forEach(m=>{const k=(CATS[m.cat]||CATS.otr).n+'\u0000'+(m.gremio||'Sin asignar');by[k]=(by[k]||0)+1;});
-    h+=`<h2>Incidencias abiertas ahora</h2>`+sumTable(Object.keys(by).sort().map(k=>{const[t,g]=k.split('\u0000');return `<tr><td>${t}</td><td>${esc(g)}</td><td class="n">${by[k]} ud</td></tr>`;}).join(''),['Tipo','Responsable','Abiertas']);}
-  if(!medD.length&&!avD.length&&!incD.length&&!resD.length)h+=`<p><b>No hay nada registrado el ${fday(day)}.</b></p>`;
+  const card=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b> &nbsp; <span class="est" style="background:${e.c}">${e.n}${isClosed(m)&&m.cierre?' '+fday(m.cierre):''}</span><br>
+    ${pl(m)}Zona: ${esc(m.zona||'—')} · Responsable: ${esc(m.gremio||'—')} · Alta ${fdate(m.created)}${m.plazo?` · Límite <span class="${isVenc(m)?'venc':''}">${fday(m.plazo)}</span>`:''}${comHtml(m)}${photosHtml(m)}</div>`;};
+  if(incD.length)h+=`<h2 class="pg">Incidencias nuevas</h2>`+incD.sort((a,b)=>a.created-b.created).map(card).join('');
+  if(resD.length)h+=`<h2>Incidencias resueltas / verificadas</h2>`+resD.sort((a,b)=>a.cierre<b.cierre?-1:1).map(card).join('');
+  if(open.length){const by={};open.forEach(m=>{const k=(CATS[m.cat]||CATS.otr).n+'\u0000'+(m.gremio||'Sin asignar');(by[k]??={n:0,v:0}).n++;if(isVenc(m))by[k].v++;});
+    h+=`<h2>Incidencias abiertas ahora</h2>`+sumTable(Object.keys(by).sort().map(k=>{const[t,g]=k.split('\u0000');return `<tr><td>${t}</td><td>${esc(g)}</td><td class="n">${by[k].n} ud</td><td class="n venc">${by[k].v||''}</td></tr>`;}).join(''),['Tipo','Responsable','Abiertas','Vencidas']);}
+  if(!medD.length&&!avD.length&&!incD.length&&!resD.length)h+=`<p><b>No hay nada registrado ${one?'el '+fday(d0):'entre el '+fday(d0)+' y el '+fday(d1)}.</b></p>`;
   const dm=[...medD,...avD,...incD,...resD];if(dm.length)h+=await planImages([...new Map(dm.map(m=>[m.id,m])).values()]);
   const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
-  $('#pdDate').onchange=e=>{if(e.target.value)buildDaily(e.target.value);};
+  $('#pdSc').value=sc;
+  $('#pdDate').onchange=e=>{if(e.target.value)buildDaily(e.target.value,per,sc);};
+  $('#pdSc').onchange=e=>buildDaily(day,per,e.target.value);
+  $('#pdPer').onclick=e=>{const b=e.target.closest('[data-p]');if(b)buildDaily(day,b.dataset.p,sc);};
 }
 $('#mDaily').onclick=()=>buildDaily();
 /* ---------- 🔎 Buscar en el plano: texto del PDF, marcas y zonas ---------- */
@@ -3531,7 +3563,7 @@ $('#dlgInf').addEventListener('click',e=>{if(e.target.closest('.db button'))$('#
 $('#btnJor').onclick=async()=>{if(!S.plans.length){toast('No hay planos');return;}
   if(hasSess()&&!confirm('Hay una medición sin terminar. ¿Cerrar la jornada igualmente? (no se guarda)'))return;
   if(S.tool){clearSess();setMode('ver');}
-  await buildDaily(today());await backup();toast('Revisa el parte y guarda la copia de seguridad');};
+  await buildDaily(today(),'d');await backup();toast('Revisa el parte y guarda la copia de seguridad');};
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
 /* ---------- Exportar / copia de seguridad ---------- */
