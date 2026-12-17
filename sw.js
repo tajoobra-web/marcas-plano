@@ -1,12 +1,12 @@
-﻿// Service worker de "Marcas en plano": permite abrir y usar la app sin cobertura.
-// Al publicar una versiÃ³n nueva de la app, sube el nÃºmero de CACHE para que los mÃ³viles la descarguen.
-const CACHE = 'marcas-plano-v25';
+// Service worker de "Marcas en plano": permite abrir y usar la app sin cobertura.
+// Al publicar una versión nueva de la app, sube el número de CACHE para que los móviles la descarguen.
+const CACHE = 'marcas-plano-v26';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const LOCAL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const CDN = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js'];
 // Rutas propias que sirven el visor de PDF guardado (el "worker" tiene que ser del mismo origen que la app)
-// Lector de etiquetas (OCR): se descarga y se guarda la primera vez que se usa con conexiÃ³n
+// Lector de etiquetas (OCR): se descarga y se guarda la primera vez que se usa con conexión
 const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
 const VENDOR = { 'vendor/pdf.min.js': CDN[0], 'vendor/pdf.worker.min.js': CDN[1], 'vendor/tesseract.worker.min.js': TESS + 'worker.min.js' };
 
@@ -14,7 +14,7 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(LOCAL);
-    // el visor de PDF se guarda si hay conexiÃ³n; si falla, se guardarÃ¡ la prÃ³xima vez que se use
+    // el visor de PDF se guarda si hay conexión; si falla, se guardará la próxima vez que se use
     await Promise.all(CDN.map(u => c.add(u).catch(() => {})));
     self.skipWaiting();
   })());
@@ -36,7 +36,7 @@ async function fromCacheOrNet(req) {
   return res;
 }
 
-// Red primero (para recibir versiones nuevas), con lÃ­mite de espera; si no hay red, lo guardado
+// Red primero (para recibir versiones nuevas), con límite de espera; si no hay red, lo guardado
 async function netFirst(req, key) {
   const c = await caches.open(CACHE);
   try {
@@ -64,7 +64,7 @@ self.addEventListener('fetch', e => {
       })());
       return;
     }
-    // solo la pÃ¡gina principal se guarda como "la app"; las copias antiguas (index-v1â€¦) no la sustituyen
+    // solo la página principal se guarda como "la app"; las copias antiguas (index-v1…) no la sustituyen
     if (req.mode === 'navigate') { e.respondWith(netFirst(req, rel === '' || rel === 'index.html' ? './index.html' : undefined)); return; }
     e.respondWith(netFirst(req));
     return;
