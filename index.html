@@ -1435,8 +1435,7 @@ function addPend(p){if(!S.sk.pend.length)p=snapEnd(p);const P=S.sk.pend,R=ov.get
 // toque o garabato en Contar: suma 1 ud (o quita la ya contada que se toca)
 function cntTap(p,scribble){
   const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height)<14;
-  if(!scribble){const i=S.cnt.findIndex(hit);if(i>=0){S.cnt.splice(i,1);updMeas();redraw();return;}
-    const fd=S.found.find(q=>!q.rm&&q.score>=S.thr&&hit(q));if(fd){fd.rm=true;updMeas();redraw();return;}}
+  if(!scribble&&cntHit(p))return;
   S.cnt.push({...p,tag:S.lastTag||''});S.cHist.push('m');updMeas();redraw();}
 /* ---------- Partidas: lista rápida (usadas + añadidas + pegadas de Excel) ---------- */
 const hideGet=()=>JSON.parse(localStorage.getItem('catHide')||'[]'),hideSet=a=>localStorage.setItem('catHide',JSON.stringify(a));
@@ -1548,7 +1547,15 @@ $('#csGo').onclick=async()=>{
   $('#dlgCnt').close();await quickSave(list);
 };
 // lastTag: nombre de lo último buscado, para los que se añadan a mano
-const cntPts=()=>[...S.cnt,...S.found.filter(f=>!f.rm&&f.score>=S.thr)];
+const DUD=.12;
+// tocar en Equipamiento: un contado se quita; un dudoso («?») se cuenta
+function cntHit(p){const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height)<16;
+  const i=S.cnt.findIndex(hit);if(i>=0){S.cnt.splice(i,1);updMeas();redraw();return true;}
+  const fd=S.found.find(q=>!q.rm&&(q.ok||q.score>=S.thr)&&hit(q));if(fd){fd.rm=true;updMeas();redraw();return true;}
+  const du=dudPts().find(hit);if(du){du.ok=true;updMeas();redraw();return true;}
+  return false;}
+const cntPts=()=>[...S.cnt,...S.found.filter(f=>!f.rm&&(f.ok||f.score>=S.thr))];
+const dudPts=()=>S.found.filter(f=>!f.rm&&!f.ok&&f.score<S.thr&&f.score>=S.thr-DUD);
 const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.sk.pend.length+S.cnt.length+S.found.length>0;
 function clearSess(){S.qi.ids=[];S.rep=null;S.sk.pend=[];S.mt.pts=[];S.editId=null;S.vd=null;S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.sk.cur=null;S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=null;$('#cThrBox').style.display='none';}
 const polyLenPt=s=>{let L=0;for(let i=1;i<s.length;i++)L+=segPt(s[i-1],s[i]);return L;};
@@ -1645,7 +1652,7 @@ async function finishMeas(){
       geo={x:c[0].x,y:c[0].y,strokes:strokes.map(cp),cpts:c,geom:'cnt',medido:c.length,cant:c.length,ud:'ud'};}
     else{
     const v=Math.round(rotValue(t,strokes,cal.mpp)*100)/100;
-    geo={x:strokes[0][0].x,y:strokes[0][0].y,strokes:strokes.map(s=>s.map(p=>({x:p.x,y:p.y}))),geom:t==='lin'?'stroke':'lasso',medido:v,cant:v,ud:t==='lin'?'ml':'m²'};}}
+    geo={x:strokes[0][0].x,y:strokes[0][0].y,strokes:strokes.map(s=>s.map(p=>({x:p.x,y:p.y}))),geom:t==='lin'?'stroke':'lasso',medido:v,cant:v,ud:t==='lin'?'ml':'m²',...(t==='lin'?{kind:S.kind}:{})};}}
   else if(tool==='cnt'){const P=cntPts();if(!P.length){toast('Aún no has contado nada');return;}
     // una marca por elemento (etiqueta) contado
     // agrupado por elemento y por zona del plano en la que cae
@@ -1657,7 +1664,7 @@ async function finishMeas(){
   if(actP()){geo.partida=actP();if(geo.name==null)geo.name='';
     // partida en otra unidad (p. ej. conducto en m² medido como trazado): se abre la ficha para la pieza
     const cu=await catUd(actP());
-    if(cu&&geo.ud&&cu!==geo.ud){geo.cat='med';clearSess();setMode('ver');newMark(geo);toast(`«${actP()}» va en ${cu}: completa la cantidad en la ficha (pieza de conducto)`);return;}
+    if(cu&&geo.ud&&cu!==geo.ud){geo.cat='med';clearSess();setMode('ver');newMark(geo);toast(geo.kind==='tub'?`«${actP()}» va en ${cu}: completa la cantidad en la ficha`:`«${actP()}» va en ${cu}: completa la cantidad en la ficha (pieza de conducto)`);return;}
     await quickSave([geo]);return;}
   geo.cat='med';clearSess();setMode('ver');newMark(geo);
 }
@@ -1780,13 +1787,20 @@ async function cfSample(r){
   if(S.cf)S.cf.tag=(nm||'').trim();
   S.lastTag=(nm||'').trim();
   setCHint();
+  if(S.cf){const vr=visRect();if(vr)await cfZone(vr);}
 }
+// lo que se ve ahora en pantalla, en coordenadas 0–1 del plano
+function visRect(){const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
+  const x0=Math.max(0,(viewer.scrollLeft-stage.offsetLeft)/W),y0=Math.max(0,(viewer.scrollTop-stage.offsetTop)/H);
+  const x1=Math.min(1,(viewer.scrollLeft-stage.offsetLeft+viewer.clientWidth)/W),y1=Math.min(1,(viewer.scrollTop-stage.offsetTop+viewer.clientHeight)/H);
+  return x1>x0&&y1>y0?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null;}
 // Paso 2: la zona (o la página entera)
 async function cfZone(r){
   const cf=S.cf;if(!cf||!cf.tpls.length)return;
   const k=cf.k,pageW=S.pw*k,pageH=S.ph*k;
-  const ZX0=r.x*pageW,ZY0=r.y*pageH,ZW=r.w*pageW,ZH=r.h*pageH;
-  const tmax=Math.max(cf.tpls[0].hi.w,cf.tpls[0].hi.h);
+  const tmax=Math.max(...cf.tpls.map(t=>Math.max(t.hi.w,t.hi.h)));
+  // margen de una muestra alrededor de la zona: cuenta los que el recuadro corta por la mitad
+  const ZX0=Math.max(0,r.x*pageW-tmax),ZY0=Math.max(0,r.y*pageH-tmax),ZW=Math.min(pageW,(r.x+r.w)*pageW+tmax)-ZX0,ZH=Math.min(pageH,(r.y+r.h)*pageH+tmax)-ZY0;
   const T=1600,ov=tmax+8,tiles=[];
   for(let y=ZY0;y<ZY0+ZH;y+=T-ov)for(let x=ZX0;x<ZX0+ZW;x+=T-ov)
     tiles.push({x,y,w:Math.min(T,ZX0+ZW-x),h:Math.min(T,ZY0+ZH-y)});
@@ -1798,8 +1812,9 @@ async function cfZone(r){
       await new Promise(res=>setTimeout(res,0));
       const R=await renderRegion({x:tl.x/pageW,y:tl.y/pageH,w:tl.w/pageW,h:tl.h/pageH},k);
       const F=inkMap(R.ctx.getImageData(0,0,R.w,R.h),R.w,R.h,cf.c0);
-      for(const m of matchImg(F,R.w,R.h,cf.tpls,.5))
-        found.push({x:(R.X0+m.x)/pageW,y:(R.Y0+m.y)/pageH,score:m.score,r:Math.min(m.tw,m.th)/2/pageW});
+      for(const m of matchImg(F,R.w,R.h,cf.tpls,.5)){
+        const cx=(R.X0+m.x)/pageW,cy=(R.Y0+m.y)/pageH,hw=m.tw/2/pageW,hh=m.th/2/pageH;if(cx+hw<r.x||cx-hw>r.x+r.w||cy+hh<r.y||cy-hh>r.y+r.h)continue; // basta con que toque la zona
+        found.push({x:(R.X0+m.x)/pageW,y:(R.Y0+m.y)/pageH,score:m.score,r:Math.min(m.tw,m.th)/2/pageW});}
       R.c.width=R.c.height=0;
     }
   }finally{S.busy=false;}
@@ -1812,10 +1827,10 @@ async function cfZone(r){
     add.push({x:f.x,y:f.y,score:f.score,tag:cf.tag,batch});
   }
   S.found.push(...add);S.cHist.push('f'+batch);
-  const n=add.filter(f=>f.score>=S.thr).length;
+  const n=add.filter(f=>f.score>=S.thr).length,dud=add.filter(f=>f.score<S.thr&&f.score>=S.thr-DUD).length;
   $('#cThrBox').style.display='';
-  toast(n?`Encontrados ${n}${cf.tag?' «'+cf.tag+'»':''}. Revisa: toca uno para quitarlo. La barra «Parecido» ajusta cuántos salen.`:'No se ha encontrado ninguno igual con este parecido. Baja la barra «Parecido».');
-  S.cf=null;setCHint();updMeas();drawMarks();
+  toast((n?`${n} encontrados${cf.tag?' «'+cf.tag+'»':''}`:'Ninguno seguro')+(dud?` · ${dud} dudosos en naranja con «?»: tócalos para contarlos`:'')+' · toca uno contado para quitarlo · arrastra otra zona para buscar más');
+  setCHint();updMeas();drawMarks();
 }
 // Texto dentro de un recuadro: primero el texto real del PDF; si no lo hay, OCR
 async function readTag(r){
@@ -1943,7 +1958,7 @@ async function tagZone(r){
   S.found.push(...add);S.cHist.push('f'+batch);S.lastTag=S.ctag;
   const ok=add.filter(f=>f.score>=S.thr).length,dud=add.length-ok;
   $('#cThrBox').style.display=dud||ok?'':'none';
-  toast(ok||dud?`«${S.ctag}»: ${ok} encontradas (${via})`+(dud?` · ${dud} dudosas: baja «Parecido» para verlas`:'')+'. Toca una para quitarla.'
+  toast(ok||dud?`«${S.ctag}»: ${ok} encontradas (${via})`+(dud?` · ${dud} dudosas en naranja con «?»: tócalas para contarlas`:'')+'. Toca una para quitarla.'
     :`No aparece «${S.ctag}» en esa zona (${via}).`);
   updMeas();drawMarks();
 }
@@ -1954,7 +1969,7 @@ function setCHint(){
   $('#hint').textContent=S.csub==='blk'?'Bloques: arrastra un recuadro con la zona (o «Toda la página») y elige qué equipos contar':S.csub==='tag'?(S.ctag?`Contar «${S.ctag}»: arrastra la zona donde buscar, o pulsa «Toda la página»`:'Escribe la etiqueta a contar')
     :S.csub==='tap'?'Toca o tacha cada elemento: cada uno es 1 ud · toca uno contado para quitarlo'
     :!cf?'Buscar iguales: rodea UN elemento de muestra (símbolo o etiqueta) arrastrando un recuadro'
-    :`Muestra${cf.tag?' «'+cf.tag+'»':''} lista: arrastra la zona donde buscar, o pulsa «Toda la página»`;
+    :`Buscando «${cf.tag||'muestra'}»: arrastra otra zona para buscar más, o «Toda la página» · 🔍 Buscar iguales = muestra nueva`;
 }
 
 async function doCal(){
@@ -2037,6 +2052,8 @@ function drawMarks(){
       ov.appendChild(el('circle',{cx:x,cy:y,r:10,fill:'#fff',stroke:VI,'stroke-width':2}));const t=el('text',{x,y:y+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:VI});t.textContent=i+1;ov.appendChild(t);});}
   if(S.tool==='cnt'&&S.cf?.box){const b=S.cf.box;ov.appendChild(el('rect',{x:b.x*W-3,y:b.y*H-3,width:b.w*W+6,height:b.h*H+6,fill:'none',stroke:'#f59e0b','stroke-width':3,'stroke-dasharray':'5 3'}));}
   if(S.tool==='cnt'&&S.sk.cur)ov.appendChild(el('polyline',{points:ptsAttr(S.sk.cur.pts),fill:'none',stroke:VI,'stroke-opacity':.5,'stroke-width':6,'stroke-linecap':'round'}));
+  if(S.tool==='cnt')dudPts().forEach(p=>{ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:11,fill:'#fff','fill-opacity':.6,stroke:'#ea580c','stroke-width':2,'stroke-dasharray':'4 3'}));
+    const t=el('text',{x:p.x*W,y:p.y*H+5,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#ea580c'});t.textContent='?';ov.appendChild(t);});
   if(S.tool==='cnt')cntPts().forEach((p,i)=>{ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:11,fill:p.score!=null?'#f59e0b':VI,'fill-opacity':.35,stroke:p.score!=null?'#d97706':VI,'stroke-width':2.5}));
     const t=el('text',{x:p.x*W,y:p.y*H+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#3b0764'});t.textContent=i+1;ov.appendChild(t);});
   if(S.tool==='rep'&&S.rep){const R=S.rep;
@@ -2167,8 +2184,7 @@ ov.addEventListener('pointerup',e=>{
     if(S.mode==='cnt'){
       // tocar un elemento ya contado lo quita
       const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x)*R.width,(q.y-p.y)*R.height)<14;
-      const i=S.cnt.findIndex(hit);if(i>=0){S.cnt.splice(i,1);updMeas();redraw();return;}
-      const fd=S.found.find(q=>!q.rm&&q.score>=S.thr&&hit(q));if(fd){fd.rm=true;updMeas();redraw();return;}
+      if(cntHit(p))return;
       if(S.csub!=='tap')return;
       S.cnt.push({...p,tag:S.lastTag||''});S.cHist.push('m');updMeas();redraw();return;}
     if(S.mode==='cal'){if(S.calPts.length>=2)return;S.calPts.push(p);redraw();if(S.calPts.length===2)setTimeout(doCal,80);return;}
@@ -2177,6 +2193,7 @@ ov.addEventListener('pointerup',e=>{
   if(S.multi){redraw();return;}
   const x=Math.min(d.x0,d.x1),y=Math.min(d.y0,d.y1),w=Math.abs(d.x1-d.x0),h=Math.abs(d.y1-d.y0);
   if(S.mode==='cnt'){redraw();
+    if(w<.002&&h<.002&&cntHit({x:d.x1,y:d.y1}))return;
     if(w<.002&&h<.002){toast(S.csub==='tag'?'Arrastra un recuadro con la zona donde contar':S.cf?'Arrastra un recuadro con la zona donde buscar':'Arrastra un recuadro alrededor de la muestra');return;}
     if(S.csub==='blk')blkZone({x,y,w,h});else if(S.csub==='tag')tagZone({x,y,w,h});else if(S.cf)cfZone({x,y,w,h});else cfSample({x,y,w,h});return;}
   if(S.mode==='inc'){redraw();const R=ov.getBoundingClientRect();if(w*R.width<30&&h*R.height<30){qiTap({x:d.x1,y:d.y1});return;}newMark({x,y,w,h,cat:S.qi.t});return;}
@@ -2420,7 +2437,8 @@ function pzFill(m){
     const fam=(pzRow($('#pzTipo').value)||[])[1];
     if((m.geom==='lin'||m.geom==='stroke')&&m.medido&&[1,15,6,16,14,17,20,25].includes(fam))$('#pz_L1').value=String(Math.round(m.medido*1000));
   }
-  $('#pzBox').open=!!p||m.geom==='lin'||m.geom==='stroke';
+  $('#pzBox').style.display=m.kind==='tub'&&!p?'none':'';
+  $('#pzBox').open=!!p||m.kind==='cond'||(!m.kind&&(m.geom==='lin'||m.geom==='stroke'));
   pzForm();
 }
 $('#pzTipo').innerHTML=PZ_T.map(r=>`<option>${esc(r[0])}</option>`).join('');
