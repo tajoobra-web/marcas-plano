@@ -92,11 +92,24 @@ body.rep #report{display:block}
 @keyframes fhl{0%{stroke-width:3;r:16}50%{stroke-width:8;r:30}100%{stroke-width:3;r:16}}
 .fhl{fill:none;stroke:#e11d48;animation:fhl .8s ease-in-out 4}
 #undoGrp button{min-width:40px;font-size:18px}#undoGrp button:disabled{opacity:.35}
-#inkBar{display:none;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:30;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:6px;gap:4px;align-items:center;box-shadow:0 6px 20px #0003;max-width:98vw;flex-wrap:wrap;justify-content:center}
+#inkBar{display:none;position:fixed;bottom:14px;width:max-content;left:50%;transform:translateX(-50%);z-index:30;background:#1f2937ee;backdrop-filter:blur(6px);border-radius:18px;padding:6px 8px;gap:6px;align-items:center;box-shadow:0 8px 28px #0006;max-width:96vw;box-sizing:border-box;flex-wrap:wrap;justify-content:center;color:#fff;user-select:none;-webkit-user-select:none}
 body.inking #inkBar{display:flex}
-#inkBar button{min-width:40px;min-height:40px;padding:4px 8px}#inkBar button.on{outline:3px solid #2563eb;outline-offset:-3px}
-#inkBar .sw{background:var(--c);border-radius:50%;min-width:34px;min-height:34px;width:34px;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px #94a3b8}
-#inkBar .sep{width:1px;height:28px;background:#e2e8f0;margin:0 2px}
+#inkBar .ig{display:flex;align-items:center;gap:4px;padding:3px;border-radius:13px;background:#ffffff14}
+#inkBar button{background:transparent;color:#fff;border:none;min-width:44px;min-height:44px;border-radius:10px;font-size:20px;padding:2px 8px;display:flex;align-items:center;gap:4px}
+#inkBar button span{font-size:13px;font-weight:600}
+#inkBar .seg button.on{background:#fff;color:#111827}
+#inkBar .sw{min-width:32px;min-height:32px;width:32px;height:32px;padding:0;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #ffffff55;margin:0 2px}
+#inkBar .sw.on{box-shadow:0 0 0 3px #1f2937,0 0 0 5px #fff;transform:scale(1.08)}
+#inkBar button:disabled{opacity:.3}
+#inkBar .wid button{font-size:24px;font-weight:700;min-width:40px}
+#inkBar .wv{display:flex;flex-direction:column;align-items:center;gap:2px;width:120px}
+#iwDot{height:24px;width:70px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center}
+#iwDot i{display:block;border-radius:50%;background:#fff}
+#iwR{width:110px;accent-color:#60a5fa;margin:0}
+#iwTxt{font-size:11px;color:#cbd5e1;line-height:1}
+#inkBar .ok{background:#2563eb!important;font-size:15px!important;font-weight:700;padding:2px 14px!important}
+#inkBar.era .cols,#inkBar.era .wid{opacity:.35}
+@media (max-width:900px){#inkBar button span{display:none}#inkBar .wv{width:96px}#iwR{width:90px}#inkBar .sw{margin:0}}
 body.inking.era #ov{cursor:cell}
 #ov .ink{pointer-events:none}
 .rep-bar{position:sticky;top:0;background:#fff;padding:6px 0;display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:10px}
@@ -416,13 +429,16 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 <div id="viewImg"><img alt=""></div>
 <div id="report"></div>
 <div id="inkBar">
-  <button data-ik="pen" class="on">✍️ Boli</button><button data-ik="era">🧽 Borrador</button>
-  <span class="sep"></span>
-  <button data-ic="#111827" class="sw on" style="--c:#111827" title="Negro"></button><button data-ic="#1d4ed8" class="sw" style="--c:#1d4ed8" title="Azul"></button><button data-ic="#dc2626" class="sw" style="--c:#dc2626" title="Rojo"></button><button data-ic="#16a34a" class="sw" style="--c:#16a34a" title="Verde"></button>
-  <span class="sep"></span>
-  <button data-iw="1.5" title="Fino">·</button><button data-iw="3" class="on" title="Medio">●</button><button data-iw="6" title="Grueso">⬤</button>
-  <span class="sep"></span>
-  <button id="inkUndo" title="Deshacer el último trazo">↶</button><button id="inkDone" class="pri">Listo</button>
+  <div class="ig seg"><button data-ik="pen" class="on" title="Boli">✍️<span>Boli</span></button><button data-ik="era" title="Borrador">🧽<span>Borrador</span></button></div>
+  <div class="ig cols">
+    <button data-ic="#111827" class="sw" style="--c:#111827" title="Negro"></button><button data-ic="#1d4ed8" class="sw" style="--c:#1d4ed8" title="Azul"></button><button data-ic="#dc2626" class="sw" style="--c:#dc2626" title="Rojo"></button><button data-ic="#ea580c" class="sw" style="--c:#ea580c" title="Naranja"></button><button data-ic="#16a34a" class="sw" style="--c:#16a34a" title="Verde"></button>
+  </div>
+  <div class="ig wid">
+    <button id="iwDn" title="Más fino">−</button>
+    <div class="wv"><span id="iwDot"></span><input type="range" id="iwR" min="0" max="12" step="1"><small id="iwTxt"></small></div>
+    <button id="iwUp" title="Más grueso">+</button>
+  </div>
+  <div class="ig end"><button id="inkUndo" title="Deshacer el último trazo">↶</button><button id="inkDone" class="ok">✓ Listo</button></div>
 </div>
 <div id="bkBar" style="display:none"><span id="bkTxt"></span><button id="bkGo" class="pri">💾 Hacer copia</button><button id="bkLater">Mañana</button></div>
 <dialog id="dlgBk">
@@ -2739,6 +2755,7 @@ $('#btnRedo').onclick=doRedo;
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.target.closest?.('input,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();$('#btnUndo').click();}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();doRedo();}});
 /* ---------- ✍️ Boli de notas a mano y 🧽 borrador (Seguimiento) ---------- */
+const IW=[.5,.75,1,1.5,2,2.5,3,4,5,6,8,11,15];
 S.ink={k:'pen',c:localStorage.getItem('inkC')||'#111827',w:+localStorage.getItem('inkW')||3,id:null,cur:null,dirty:false};
 S.showInk=localStorage.getItem('showInk')!=='0';
 function inkDown(e,p){S.ink.id=e.pointerId;
@@ -2763,11 +2780,17 @@ async function inkUp(){S.ink.id=null;
 $('#inkBar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ik){S.ink.k=b.dataset.ik;setMode('boli');}
   if(b.dataset.ic){S.ink.c=b.dataset.ic;S.ink.k='pen';localStorage.setItem('inkC',S.ink.c);setMode('boli');}
-  if(b.dataset.iw){S.ink.w=+b.dataset.iw;S.ink.k='pen';localStorage.setItem('inkW',S.ink.w);setMode('boli');}
   inkBarUpd();};
+const iwIdx=()=>{let k=0;IW.forEach((v,i)=>{if(Math.abs(v-S.ink.w)<Math.abs(IW[k]-S.ink.w))k=i;});return k;};
+function setIW(i){i=Math.max(0,Math.min(IW.length-1,i));S.ink.w=IW[i];localStorage.setItem('inkW',S.ink.w);if(S.ink.k!=='pen'){S.ink.k='pen';setMode('boli');}inkBarUpd();}
+$('#iwDn').onclick=e=>{e.stopPropagation();setIW(iwIdx()-1);};
+$('#iwUp').onclick=e=>{e.stopPropagation();setIW(iwIdx()+1);};
+$('#iwR').oninput=e=>setIW(+e.target.value);
 function inkBarUpd(){document.querySelectorAll('#inkBar [data-ik]').forEach(b=>b.classList.toggle('on',b.dataset.ik===S.ink.k));
   document.querySelectorAll('#inkBar [data-ic]').forEach(b=>b.classList.toggle('on',b.dataset.ic===S.ink.c));
-  document.querySelectorAll('#inkBar [data-iw]').forEach(b=>b.classList.toggle('on',+b.dataset.iw===S.ink.w));}
+  const i=iwIdx(),d=Math.max(2,S.ink.w*1.6);$('#iwR').value=i;$('#iwTxt').textContent=`grosor ${i+1}/${IW.length}`;
+  $('#iwDot').innerHTML=`<i style="width:${d}px;height:${d}px;background:${S.ink.c}"></i>`;
+  $('#iwDn').disabled=i===0;$('#iwUp').disabled=i===IW.length-1;$('#inkBar').classList.toggle('era',S.ink.k==='era');}
 inkBarUpd();
 $('#inkUndo').onclick=()=>doUndo();
 $('#inkDone').onclick=()=>setMode('ver');
