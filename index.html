@@ -51,6 +51,34 @@ button.dan{color:#b91c1c;border-color:#fca5a5}
 #fBadge{display:none;background:#facc15;color:#000;border-radius:10px;padding:0 6px;font-size:11px;margin-left:4px}
 body.filt #fBadge{display:inline}
 #viewer{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+#tabs{display:flex;align-items:flex-end;gap:2px;background:#1e3a5f;height:40px;padding:0 6px;overflow-x:auto;scrollbar-width:none;flex:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabHome{flex:none;width:44px;height:34px;margin-bottom:3px;border:none;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center}
+#tabHome .ic{stroke:#dbeafe}#tabHome.on{background:#2f5b8f}
+#tabList{display:flex;gap:2px;align-items:flex-end;height:100%}
+.tab{flex:none;display:flex;align-items:center;gap:4px;width:200px;height:34px;padding:0 2px 0 12px;border-radius:9px 9px 0 0;color:#cbd5e1;font-size:14px;cursor:pointer;border-right:1px solid #ffffff1f}
+.tab.on{background:#2f5b8f;color:#fff;font-weight:600}
+.tab .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .x{background:none;border:none;color:inherit;font-size:15px;padding:6px 8px;opacity:.8}
+#home{display:none;flex:1;overflow:auto;background:#f1f5f9;flex-direction:column}
+body.home #home{display:flex}body.home #bar,body.home #viewer,body.home #mbar,body.home #hint,body.home #inkBar{display:none!important}
+#home .hh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 18px 8px;position:sticky;top:0;background:#f1f5f9;z-index:1}
+#hCrumbs{flex:1;min-width:200px;font-size:20px;font-weight:700;color:#0f172a;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#hCrumbs a{color:#1d4ed8;cursor:pointer;text-decoration:none}#hCrumbs span.sep{color:#94a3b8;font-weight:400}
+#home .hh input{padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;width:220px}
+#home .hh button{padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:15px}
+#home .hh button.pri{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+#hGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;padding:8px 18px 30px}
+.hc{background:#fff;border-radius:12px;box-shadow:0 1px 3px #0002;overflow:hidden;cursor:pointer;position:relative;display:flex;flex-direction:column}
+.hc .th{height:140px;background:#e2e8f0 center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:54px;border-bottom:1px solid #e2e8f0}
+.hc.fo .th{background:#dbeafe;font-size:64px}
+.hc .tx{padding:8px 10px 10px;font-size:14px;line-height:1.3}
+.hc .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc .tx small{color:#64748b}
+.hc .bd{display:inline-block;padding:0 6px;border-radius:8px;background:#e0e7ff;color:#3730a3;font-size:12px;margin-right:4px}
+.hc .bd.vg{background:#fef3c7;color:#92400e}.hc .bd.op{background:#dcfce7;color:#166534}
+.hc .more{position:absolute;right:6px;top:6px;background:#fffd;border:none;border-radius:8px;font-size:18px;padding:2px 8px}
+#hEmpty{padding:40px 20px;text-align:center;color:#475569;font-size:16px}
 #stage{position:relative;margin:8px;display:inline-block;background:#fff;box-shadow:0 2px 8px #0003}
 #cv{display:block}
 #loupe{position:fixed;width:170px;height:170px;border-radius:50%;border:3px solid #0f172a;box-shadow:0 6px 20px #0007;pointer-events:none;z-index:50;display:none;background:#fff}
@@ -105,7 +133,7 @@ textarea{min-height:70px;resize:vertical}
 #toast.show{opacity:.92}
 #report{display:none;position:fixed;inset:0;overflow:auto;background:#fff;z-index:50;padding:20px;color:#000}
 body.rep #report{display:block}
-#bkBar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004;max-width:96vw;flex-wrap:wrap;font-size:14px}
+#bkBar{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:40;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004;max-width:96vw;flex-wrap:wrap;font-size:14px}
 .rep-bar input{font-size:15px}
 #fdList{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:58vh;overflow:auto}
 #fdList button{text-align:left;padding:10px;display:flex;gap:8px;align-items:baseline}#fdList button small{color:#64748b;margin-left:auto;white-space:nowrap}
@@ -219,11 +247,12 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5" stroke="#2563eb"/><path d="M3 16l9 5 9-5"/></symbol><symbol id="i-informes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#2563eb"/></symbol><symbol id="i-jornada" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol><symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5" stroke="#2563eb"/><path d="M3 16l9 5 9-5"/></symbol><symbol id="i-informes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#2563eb"/></symbol><symbol id="i-jornada" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
+<nav id="tabs"><button id="tabHome" title="Inicio: carpetas y planos"><svg class="ic"><use href="#i-home"/></svg></button><div id="tabList"></div></nav>
 <header id="bar">
   <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button></span></div><small>Módulo</small></div>
   <div class="rg"><div class="rb">
-    <button id="btnTree" title="Planos"><svg class="ic"><use href="#i-folder"/></svg><span class="lb" id="curPlan">Planos</span></button>
+    <button id="btnTree" title="Planos" style="display:none"><svg class="ic"><use href="#i-folder"/></svg><span class="lb" id="curPlan">Planos</span></button>
     <button id="btnAddPlan" title="Cargar un plano PDF"><svg class="ic"><use href="#i-addplan"/></svg><span class="lb">Cargar</span></button>
     <input type="file" id="filePlan" accept="application/pdf,.pdf,.dxf,image/vnd.dxf,application/dxf" hidden>
     <span class="grp pg"><button id="pPrev" title="Página anterior"><svg class="ic"><use href="#i-prev"/></svg></button><span id="pInfo">–</span><button id="pNext" title="Página siguiente"><svg class="ic"><use href="#i-next"/></svg></button></span>
@@ -261,6 +290,10 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
   <button id="emptyRestore" class="pri" style="margin-top:8px">📥 Restaurar copia de seguridad</button></div></div></div>
 </main>
 
+<section id="home">
+  <div class="hh"><div id="hCrumbs"></div><input id="hSearch" placeholder="🔎 Buscar plano…" autocomplete="off"><button id="hNewF">+ Carpeta</button><button id="hAdd" class="pri">+ Cargar plano</button></div>
+  <div id="hGrid"></div>
+</section>
 <aside id="tree">
   <header>
     <div class="row"><b>Planos</b><button id="btnCloseTree">✕</button></div>
@@ -869,10 +902,15 @@ const planLabel=p=>p?p.name+(p.rev?' '+p.rev:''):'?';
 async function refreshPlans(selectId){
   S.plans=(await dbAll('plans')).sort((a,b)=>a.added-b.added);
   S.folders=await dbAll('folders');
+  S.tabs=S.tabs.filter(t=>S.plans.some(p=>p.id===t.id));saveTabs();
+  for(const k of [...S.docs.keys()])if(!S.plans.some(p=>p.id===k)){try{S.docs.get(k).destroy?.();}catch(_){}S.docs.delete(k);}
   const id=selectId||localStorage.getItem('lastPlan');
-  const p=S.plans.find(x=>x.id===id)||S.plans[0];
-  if(p){await openPlan(p.id);}else{S.plan=null;S.pdf=null;S.marks=[];$('#empty').style.display='flex';$('#stage').style.display='none';updInfo();}
-  updCur();renderTree();
+  const p=S.plans.find(x=>x.id===id&&(selectId||S.tabs.some(t=>t.id===x.id)))||(S.home?null:S.plans.find(x=>x.id===S.tabs[0]?.id));
+  const stay=S.home&&(!selectId||selectId===S.plan?.id);
+  if(p&&!stay){const same=S.plan?.id===p.id;if(same)tabSnap();await openPlan(p.id);await tabRestore(p.id);}
+  else if(!p){S.plan=null;S.pdf=null;S.marks=[];$('#empty').style.display='flex';$('#stage').style.display='none';updInfo();showHome(true);}
+  else renderHome();
+  updCur();renderTree();renderTabs();
 }
 function updCur(){$('#curPlan').textContent=S.plan?planLabel(S.plan):'Planos';$('#btnTree').title=S.plan?(folderPath(S.plan.folderId)||'Sin clasificar')+' / '+planLabel(S.plan):'Planos';}
 
@@ -1154,15 +1192,111 @@ async function blkZone(r){const D=S.pdf?.dxf;if(!D)return;const H=D.hdr;
   for(const n of pick)for(const i of by[n]){const x=i[1]/H.W,y=1-i[2]/H.H;if(all.some(p=>same(p,x,y))||add.some(p=>same(p,x,y)))continue;add.push({x,y,score:1,tag:n,batch});}
   S.found.push(...add);S.cHist.push('f'+batch);
   toast(add.length?pick.map(n=>`${n}: ${add.filter(a=>a.tag===n).length}`).join(' · ')+' · toca uno para quitarlo':'Ya estaban contados');updMeas();drawMarks();}
+/* ---------- Pestañas de planos abiertos e Inicio (biblioteca) ---------- */
+S.tabs=JSON.parse(localStorage.getItem('tabs')||(localStorage.getItem('lastPlan')?JSON.stringify([{id:localStorage.getItem('lastPlan')}]):'[]'));S.docs=new Map();S.home=false;S.homeF=localStorage.getItem('homeF')||null;
+const saveTabs=()=>localStorage.setItem('tabs',JSON.stringify(S.tabs));
+function tabSnap(){if(!S.plan||!S.pdf)return;const t=S.tabs.find(t=>t.id===S.plan.id);if(!t||!cv.clientWidth)return;
+  t.page=S.page;t.scale=S.scale;t.fx=(viewer.scrollLeft-stage.offsetLeft+viewer.clientWidth/2)/cv.clientWidth;t.fy=(viewer.scrollTop-stage.offsetTop+viewer.clientHeight/2)/cv.clientHeight;saveTabs();}
+async function tabRestore(id){const t=S.tabs.find(t=>t.id===id);if(!t||!t.scale||!S.pdf)return;
+  if(t.page&&t.page!==S.page&&t.page<=S.pdf.numPages){S.page=t.page;localStorage.setItem('page_'+id,t.page);}
+  S.scale=t.scale;await render();viewer.scrollLeft=stage.offsetLeft+t.fx*cv.clientWidth-viewer.clientWidth/2;viewer.scrollTop=stage.offsetTop+t.fy*cv.clientHeight-viewer.clientHeight/2;}
+function renderTabs(){
+  $('#tabList').innerHTML=S.tabs.map(t=>{const p=S.plans.find(x=>x.id===t.id);if(!p)return '';
+    return `<div class="tab${!S.home&&S.plan?.id===t.id?' on':''}" data-id="${t.id}" title="${esc((folderPath(p.folderId)||'Sin clasificar')+' / '+planLabel(p))}"><span class="nm">${esc(planLabel(p))}</span><button class="x" title="Cerrar pestaña">✕</button></div>`;}).join('');
+  $('#tabHome').classList.toggle('on',S.home);
+  $('#tabList .tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'});}
+async function openTab(id){
+  if(S.plan?.id===id&&S.pdf){showHome(false);return;}
+  if(S.plan&&hasSess()&&!confirm('Hay una medición sin terminar en este plano. ¿Descartarla y cambiar de plano?'))return;
+  if(S.tool||hasSess()){clearSess();setMode('ver');}
+  await openPlan(id);await tabRestore(id);renderList();}
+async function closeTab(id){
+  const i=S.tabs.findIndex(t=>t.id===id);if(i<0)return;const cur=S.plan?.id===id;
+  if(cur&&hasSess()&&!confirm('Hay una medición sin terminar en este plano. ¿Descartarla y cerrar la pestaña?'))return;
+  if(cur)tabSnap();S.tabs.splice(i,1);saveTabs();
+  if(cur&&!S.home){clearSess();setMode('ver');const n=S.tabs[i]||S.tabs[i-1];if(n)await openTab(n.id);else showHome(true);}
+  renderTabs();}
+function showHome(v){
+  if(v&&!S.home){tabSnap();if(!hasSess())setMode('ver');}
+  S.home=v;document.body.classList.toggle('home',v);if(v)renderHome();renderTabs();}
+$('#tabHome').onclick=()=>showHome(true);
+$('#tabList').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;if(e.target.closest('.x'))closeTab(t.dataset.id);else openTab(t.dataset.id);};
+// Miniatura de la primera página (se guarda con el plano, fuera del deshacer)
+async function makeThumb(id){
+  const p=await dbGet('plans',id);if(!p||p.thumb)return p?.thumb;
+  let doc=S.docs.get(id),own=false;if(!doc){if(p.kind!=='dxf'&&!window.pdfjsLib)return null;doc=await loadPdf(p);own=true;}
+  try{const pg=await doc.getPage(1),v1=pg.getViewport({scale:1}),k=360/Math.max(v1.width,v1.height),vp=pg.getViewport({scale:k});
+    const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:vp}).promise;
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));c.width=c.height=0;if(!b)return null;
+    const fresh=await dbGet('plans',id);if(!fresh)return null;fresh.thumb=b;US.busy=true;try{await rq(os('plans','readwrite').put(fresh));}finally{US.busy=false;}
+    if(S.plan?.id===id)S.plan.thumb=b;const sp=S.plans.find(x=>x.id===id);if(sp)sp.thumb=b;return b;}
+  catch(e){console.warn('miniatura',e);return null;}
+  finally{if(own&&doc.destroy)try{doc.destroy();}catch(_){}}}
+const thumbURL=new Map();
+function thumbSrc(p){if(!p.thumb)return '';let u=thumbURL.get(p.id);if(!u){u=URL.createObjectURL(p.thumb);thumbURL.set(p.id,u);}return u;}
+// Inicio: carpetas y planos en tarjetas, como una biblioteca
+async function renderHome(){
+  const G=$('#hGrid'),q=fold($('#hSearch').value.trim());if(S.homeF&&!fById(S.homeF))S.homeF=null;
+  const cnt={};(await allMarks()).forEach(m=>{if(m.mod===S.mod)cnt[m.planId]=(cnt[m.planId]||0)+1;});
+  const crumbs=[`<a data-f="">🏠 Planos</a>`,...ancestors(S.homeF).reverse().map(f=>`<span class="sep">›</span><a data-f="${f.id}">${esc(f.name)}</a>`)];
+  $('#hCrumbs').innerHTML=q?'🔎 Resultados':crumbs.join('');
+  const countAll=fid=>S.plans.filter(p=>p.folderId===fid).length+S.folders.filter(f=>f.parentId===fid).reduce((a,f)=>a+countAll(f.id),0);
+  const open=new Set(S.tabs.map(t=>t.id));
+  const planCard=(p,olds,path)=>`<div class="hc pl" data-p="${p.id}"><div class="th" ${p.thumb?`style="background-image:url('${thumbSrc(p)}')"`:''}>${p.thumb?'':'📄'}</div><button class="more" data-pm="${p.id}">⋯</button>
+    <div class="tx"><b>${esc(p.name)}</b>${p.rev?`<span class="bd">${esc(p.rev)}</span>`:''}${p.vigente?'<span class="bd vg">★ vigente</span>':''}${open.has(p.id)?'<span class="bd op">abierto</span>':''}
+    <br><small>${cnt[p.id]?cnt[p.id]+' marca'+(cnt[p.id]>1?'s':''):'sin marcas'}${olds?` · ${olds} rev. anterior${olds>1?'es':''}`:''}${path?' · '+esc(folderPath(p.folderId)||'Sin clasificar'):''}</small></div></div>`;
+  let h='',shown=[];
+  if(q){shown=S.plans.filter(p=>fold(planLabel(p)+' '+folderPath(p.folderId)).includes(q)).sort((a,b)=>cmpN(planLabel(a),planLabel(b)));h=shown.map(p=>planCard(p,0,true)).join('');
+    if(!shown.length)h='<div id="hEmpty" style="grid-column:1/-1">Ningún plano coincide.</div>';}
+  else{
+    h+=S.folders.filter(f=>(f.parentId||null)===S.homeF).sort((a,b)=>cmpN(a.name,b.name)).map(f=>`<div class="hc fo" data-f="${f.id}"><div class="th">📁</div><button class="more" data-fm="${f.id}">⋯</button><div class="tx"><b>${esc(f.name)}</b><small>${countAll(f.id)} plano(s)</small></div></div>`).join('');
+    const ps=S.plans.filter(p=>(p.folderId||null)===S.homeF),groups={};ps.forEach(p=>(groups[groupKey(p)]??=[]).push(p));
+    for(const g of Object.values(groups).sort((a,b)=>cmpN(a[0].name,b[0].name))){g.sort((a,b)=>cmpN(b.rev||'',a.rev||''));const main=g.find(p=>p.vigente)||g[0];shown.push(main);h+=planCard(main,g.length-1);}
+    if(!h)h=`<div id="hEmpty" style="grid-column:1/-1">${S.plans.length?'Carpeta vacía.':'Aún no hay planos en este dispositivo.'}<br><br><button class="pri" id="hAdd2" style="padding:10px 16px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:16px">+ Cargar plano PDF</button>${S.plans.length?'':' <button id="hRest" style="padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:16px">📥 Restaurar copia de seguridad</button>'}</div>`;}
+  G.innerHTML=h;
+  $('#hAdd2')?.addEventListener('click',()=>{S.loadInto=S.homeF;$('#filePlan').click();});
+  $('#hRest')?.addEventListener('click',()=>$('#fileRestore').click());
+  // miniaturas que faltan: una a una, sin bloquear
+  const seq=S.homeSeq=(S.homeSeq||0)+1;
+  for(const p of shown){if(p.thumb)continue;if(seq!==S.homeSeq||!S.home)return;const b=await makeThumb(p.id);
+    const el2=G.querySelector(`.hc[data-p="${p.id}"] .th`);if(b&&el2){el2.textContent='';el2.style.backgroundImage=`url('${thumbSrc({id:p.id,thumb:b})}')`;}}}
+$('#hCrumbs').onclick=e=>{const a=e.target.closest('a');if(!a)return;S.homeF=a.dataset.f||null;localStorage.setItem('homeF',S.homeF||'');renderHome();};
+$('#hSearch').oninput=()=>renderHome();
+$('#hAdd').onclick=()=>{S.loadInto=S.homeF;$('#filePlan').click();};
+$('#hNewF').onclick=async()=>{await newFolder(S.homeF);renderHome();};
+$('#hGrid').onclick=e=>{
+  const pm=e.target.closest('[data-pm]'),fm=e.target.closest('[data-fm]');
+  if(pm){const p=S.plans.find(x=>x.id===pm.dataset.pm);if(!p)return;actMenu(planLabel(p),[
+      {t:'📂 Abrir',fn:()=>openTab(p.id)},
+      {t:'✏️ Editar (nombre, revisión, carpeta)',fn:()=>editPlan(p.id)},
+      ...S.plans.filter(o=>o.id!==p.id&&groupKey(o)===groupKey(p)).map(o=>({t:`📄 Abrir revisión ${o.rev||'(sin rev.)'}`,fn:()=>openTab(o.id)})),
+      ...(p.vigente?[]:[{t:'★ Marcar como revisión vigente',fn:()=>setVigente(p.id)}]),
+      {t:'🗑 Eliminar plano y sus marcas',dan:true,fn:()=>delPlan(p.id)}]);return;}
+  if(fm){const f=fById(fm.dataset.fm);if(!f)return;actMenu(f.name,[
+      {t:'📄 Cargar plano aquí',fn:()=>{S.loadInto=f.id;$('#filePlan').click();}},
+      {t:'📁 Nueva subcarpeta',fn:async()=>{await newFolder(f.id);renderHome();}},
+      {t:'✏️ Renombrar',fn:async()=>{await renameFolder(f.id);renderHome();}},
+      {t:'↔️ Mover a…',fn:async()=>{await moveFolder(f.id);renderHome();}},
+      {t:'🗑 Eliminar carpeta (solo si está vacía)',dan:true,fn:async()=>{await delFolder(f.id);renderHome();}}]);return;}
+  const c=e.target.closest('.hc');if(!c)return;
+  if(c.dataset.f){S.homeF=c.dataset.f;localStorage.setItem('homeF',S.homeF);$('#hSearch').value='';renderHome();}
+  else if(c.dataset.p)openTab(c.dataset.p);};
 async function openPlan(id){
   const p=await dbGet('plans',id);if(!p)return;
+  if(S.plan&&S.plan.id!==id)tabSnap();
   if(p.kind!=='dxf'&&!window.pdfjsLib){alert('No se ha podido cargar el visor de PDF (necesita conexión la primera vez).');return;}
   S.plan=p;localStorage.setItem('lastPlan',id);updCur();
-  S.pdf=await loadPdf(p);
+  if(!S.tabs.some(t=>t.id===id)){S.tabs.push({id});saveTabs();}
+  S.home=false;document.body.classList.remove('home');
+  // los últimos planos abiertos se quedan en memoria: cambiar de pestaña es inmediato
+  S.pdf=S.docs.get(id)||await loadPdf(p);S.docs.delete(id);S.docs.set(id,S.pdf);
+  while(S.docs.size>3){const [k,d]=S.docs.entries().next().value;S.docs.delete(k);try{d.destroy?.();}catch(_){}}
   S.page=Math.min(+(localStorage.getItem('page_'+id)||1),S.pdf.numPages);
   S.marks=await dbByPlan(id);
   $('#empty').style.display='none';$('#stage').style.display='inline-block';
-  await fit();
+  await fit();renderTabs();
+  if(!p.thumb)setTimeout(()=>{if(S.plan?.id===id)makeThumb(id);},2500);
 }
 
 /* ---------- Visor ---------- */
@@ -3303,12 +3437,12 @@ showInkTxt();
 // pinta la tinta de una página en una imagen (informes)
 function paintInk(ctx,W,H,plan,pg){for(const k of (plan.ink||[]))if(k.page===pg){ctx.strokeStyle=k.c;ctx.lineWidth=Math.max(1,k.w*W);ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();
   k.pts.forEach((p,i)=>i?ctx.lineTo(p.x*W,p.y*H):ctx.moveTo(p.x*W,p.y*H));if(k.pts.length===1)ctx.lineTo(k.pts[0].x*W+.5,k.pts[0].y*H);ctx.stroke();}}
-new ResizeObserver(()=>document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px')).observe($('#bar'));
+{const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--barH',Math.round($('#bar').getBoundingClientRect().bottom)+'px'));ro.observe($('#bar'));ro.observe($('#tabs'));}
 /* ---------- 🔄 Actualizar la app (la app instalada no tiene barra de direcciones) ---------- */
 async function appVer(){try{const k=(await caches.keys()).filter(x=>x.startsWith('marcas-plano-v')).sort((a,b)=>parseInt(b.slice(14))-parseInt(a.slice(14)))[0];return k?k.slice(13):'';}catch{return '';}}
 function updBar(){if($('#updBar'))return;const d=document.createElement('div');d.id='updBar';
   d.innerHTML='<span>✨ Hay una versión nueva de la app.</span><button class="pri">🔄 Recargar</button>';
-  d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;background:#dbeafe;border:1px solid #3b82f6;color:#0b3a6b;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004';
+  d.style.cssText='position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:60;background:#dbeafe;border:1px solid #3b82f6;color:#0b3a6b;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004';
   d.querySelector('button').onclick=()=>appReload();document.body.appendChild(d);}
 async function appReload(){
   if(hasSess()&&!confirm('Hay una medición sin terminar y se perderá al recargar. ¿Recargar igualmente?'))return;
@@ -3362,7 +3496,7 @@ const u2b=u=>fetch(u).then(r=>r.blob());
 async function backup(){
   toast('Preparando copia…');
   // todo el plano (nombre, revisión, carpeta, vigente, calibración) menos el PDF, que va aparte en base64
-  const plans=await Promise.all((await dbAll('plans')).map(async ({blob,...p})=>({...p,pdf:await b2u(blob)})));
+  const plans=await Promise.all((await dbAll('plans')).map(async ({blob,thumb,...p})=>({...p,pdf:await b2u(blob)})));
   const folders=await dbAll('folders');
   const marks=await Promise.all((await allMarks()).map(async m=>({...m,photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,data:await b2u(p.blob),...(p.orig?{orig:await b2u(p.orig)}:{})})))})));
   const blob=new Blob([JSON.stringify({app:'marcasPlano',v:3,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))})],{type:'application/json'});
