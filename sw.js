@@ -1,10 +1,10 @@
 // Service worker de "Marcas en plano": permite abrir y usar la app sin cobertura.
 // Al publicar una versión nueva de la app, sube el número de CACHE para que los móviles la descarguen.
-const CACHE = 'marcas-plano-v46';
+const CACHE = 'marcas-plano-v47';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const LOCAL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
-const CDN = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js'];
+const CDN = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
 // Rutas propias que sirven el visor de PDF guardado (el "worker" tiene que ser del mismo origen que la app)
 // Lector de etiquetas (OCR): se descarga y se guarda la primera vez que se usa con conexión
 const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
@@ -22,7 +22,13 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('marcas-plano-')) await caches.delete(k);
+    // lo ya descargado (lector OCR, librerías de PDF) pasa a la versión nueva: sigue funcionando sin cobertura
+    const now = await caches.open(CACHE);
+    for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('marcas-plano-')) {
+      try { const old = await caches.open(k);
+        for (const r of await old.keys()) if (!r.url.startsWith(self.location.origin) && !await now.match(r)) await now.put(r, await old.match(r)); } catch (_) {}
+      await caches.delete(k);
+    }
     await self.clients.claim();
   })());
 });
