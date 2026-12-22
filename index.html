@@ -4917,11 +4917,11 @@ function copyCheck(d){
     for(const c of m.certs||[])num(c,'q','marca');for(const q of m.cx?.pru?.q||[])for(const k of ['d','m'])if(q[k]==='')delete q[k];else num(q,k,'equipo');
     for(const p of m.photos||[]){if(p.id==null)bad('foto','id');if(p.date!=null&&isNaN(new Date(p.date)))p.date=m.created||Date.now();}}
   for(const r of d.pln){if(!['cfg','emp','uni','ord','dia','rut'].includes(r.k))bad('planificación','k');
-    for(const k of ['cats','asg','dep','lk','hist','pts','par'])lista(r,k,'planificación');if(r.k!=='dia')lista(r,'z','planificación');
+    for(const k of ['cats','asg','dep','lk','hist','pts','par','zs'])lista(r,k,'planificación');if(r.k!=='dia')lista(r,'z','planificación');
     for(const k of ['dur','hp','prio','h','rn','rh','q','ops','cap'])num(r,k,'planificación');if(r.k==='dia')num(r,'n','planificación');
     for(const k of ['ini','fin','rini','rfin'])if(r[k]&&!/^\d{4}-\d\d-\d\d$/.test(r[k]))bad('planificación',k);if(r.k==='dia'&&!/^\d{4}-\d\d-\d\d$/.test(r.f||''))bad('planificación','f');
     for(const k of ['cod','des','enc','obs'])if(r[k]!=null&&typeof r[k]!=='string')r[k]=typeof r[k]==='object'?bad('planificación',k):String(r[k]);
-    for(const a of r.asg||[])for(const k of ['n','h'])num(a,k,'planificación');if(Array.isArray(r.z))for(const a of r.z)for(const k of ['q','h'])num(a,k,'planificación');window.PL?.fix(r);}
+    for(const a of r.asg||[])for(const k of ['n','h'])num(a,k,'planificación');for(const a of r.zs||[])num(a,'h','planificación');if(Array.isArray(r.z))for(const a of r.z)for(const k of ['q','h'])num(a,k,'planificación');window.PL?.fix(r);}
   for(const k of ['catPart','catHide'])if(d.ls?.[k]!=null){let a;try{a=JSON.parse(d.ls[k]);}catch{}if(!Array.isArray(a))bad('lista de partidas',k);
     a=k==='catHide'?a.filter(x=>typeof x==='string'):a.filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,ud:String(x.ud||''),t:+x.t||0}));d.ls[k]=a;}
   return d;}
@@ -5206,6 +5206,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=53"></script>
+<script src="planificacion.js?v=54"></script>
 </body>
 </html>

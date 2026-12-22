@@ -1,5 +1,5 @@
 /* ============================================================================
-   PLANIFICACIÓN (V53) — módulo aparte de index.html
+   PLANIFICACIÓN (V53) y SUBPLANO DIARIO (V54) — módulo aparte de index.html
    Usa de la app: S, $, el, esc, fnum, parseNum, uid, today, fday, toast, ask, actMenu, dbBatch, dbAll,
    dbByPlan, allMarks, openPlan, setMod, setMode, inPoly, simplify, planLabel, ancestors, fName…
    La app lo llama solo a través de window.PL (al final del archivo).
@@ -8,13 +8,14 @@
      cfg  ajustes: categorías, calendario laboral, colores de estado          (uno solo, id «cfg»)
      emp  empresa o subcontrata        uni  unidad de planificación = grupo de zonas
      ord  orden de trabajo: z[] = partida por zona {p plano, r zona, q cantidad, h horas, est}
-     dia  una cuadrilla, un día: n×h asignado y rn×rh real EN EL MISMO registro (no se duplica)
+     dia  una cuadrilla, un día: n×h asignado y rn×rh real EN EL MISMO registro (no se duplica);
+          zs[] = zonas en las que ha estado {p,r,h}. h = horas de esa zona, solo si se reparten a mano
      rut  hoja de ruta: par[] = paradas en orden; pts[] = recorrido dibujado
    ZONAS: son las «zonas del plano» de siempre (plano.regions, coordenadas 0–1) con más datos; pl=1 si nació aquí.
    SEGUIMIENTO: cada marca puede llevar ot (orden), ote (empresa) y otq (reparto de los ml por zona).
    ============================================================================ */
 (()=>{'use strict';
-const VER=53,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
+const VER=54,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
 let R=new Map(),MK=[],mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
 const recs=k=>[...R.values()].filter(r=>r.k===k);
 
@@ -69,11 +70,15 @@ const asgT=(o,a)=>{const i=a.ini||o.ini,f=a.fin||o.fin;return a.n>0&&a.h>0&&i&&f
 const hPrev=o=>{if(o.hp!=null)return o.hp;const L=(o.asg||[]).map(a=>asgT(o,a)).filter(v=>v!=null);return L.length?q2(sum(L)):null;};
 const qPrev=o=>{const L=(o.z||[]).map(z=>z.q).filter(v=>v!=null);return L.length?q2(sum(L)):null;};
 const diasOf=o=>recs('dia').filter(d=>d.o===o.id),hA=d=>d.n>0&&d.h>0?d.n*d.h:null,hR=d=>d.rn!=null&&d.rh!=null?d.rn*d.rh:null;
+// zonas de un parte. Los de la V53 traen una sola en z; con varias, las horas solo se reparten si lo dice quien lo apunta
+const zsOf=d=>d.zs?.length?d.zs:d.z?[{...d.z,h:null}]:[];
+const hDe=(d,z)=>{const L=zsOf(d);return L.length===1?hR(d):z.h??null;};
+const zsNm=(d,n=3)=>{const L=zsOf(d);return L.length>n?`${L.slice(0,n).map(zNm).join(', ')} y ${L.length-n} más`:L.map(zNm).join(', ');};
 const porPlano=o=>o.ud==='ml'&&o.mq!=='parte';   // de dónde sale lo ejecutado: UNA sola fuente por orden
 function real(o){const z=new Map(),g=k=>{if(!z.has(k))z.set(k,{q:null,h:null});return z.get(k);},ad=(k,f,v)=>{const c=g(k);c[f]=(c[f]||0)+v;};
   const r={q:null,h:null,a:null,sin:0,otra:0,n:0,z};
-  for(const d of diasOf(o)){const a=hA(d),h=hR(d);if(a!=null)r.a=(r.a||0)+a;if(h!=null){r.h=(r.h||0)+h;ad(zk(d.z),'h',h);}
-    if(d.q!=null){if(porPlano(o))r.otra+=d.q;else{r.q=(r.q||0)+d.q;ad(zk(d.z),'q',d.q);}}}
+  for(const d of diasOf(o)){const a=hA(d),h=hR(d);if(a!=null)r.a=(r.a||0)+a;if(h!=null){r.h=(r.h||0)+h;let k=h;for(const z of zsOf(d)){const v=hDe(d,z);if(v!=null){ad(zk(z),'h',v);k-=v;}}if(k>.005)ad('','h',q2(k));}
+    if(d.q!=null){if(porPlano(o))r.otra+=d.q;else{r.q=(r.q||0)+d.q;ad(zsOf(d).length===1?zk(zsOf(d)[0]):'','q',d.q);}}}
   for(const m of MK)if(m.ot===o.id){r.n++;if(!m.hl||m.est!=='res')continue;
     if(!porPlano(o)){r.otra+=m.medido||0;continue;}if(m.medido==null){r.sin++;continue;}
     r.q=(r.q||0)+m.medido;for(const x of m.otq||[{r:'',q:m.medido}])ad(x.r?m.planId+'|'+x.r:'',"q",x.q);}
@@ -151,6 +156,7 @@ async function zoneDlg(p,r){await fresh();const d=win(`📍 Zona ${esc(rNm(r))}`
     ${dl('dlPlt',plantas())}${dl('dlTip',uniqL([...TIPOS,...zList(S.plans).map(x=>x.g.esp)]))}${dl('dlEnc',encs())}<div class="meta">${esc(planLabel(p))} · pág. ${esc(r.page)}</div>
     <h4>Actividades (${os.length})</h4>${hr.map(([o,x,t])=>{const c=t.z.get(zk(z))||{};return `<button class="plo" data-o="${esc(o.id)}"><i style="background:${esc(cat(o.cat).c)}"></i><span><b>${esc(o.cod)}</b> ${esc(cat(o.cat).n)}${o.des?' · '+esc(o.des):''}<small>${fc(o.ini)} → ${fc(o.fin)} · ${esc((o.asg||[]).map(a=>eNm(a.e)).join(' + ')||'Sin empresa')} · ${qt(c.q??null,o.ud)} de ${qt(x.q,o.ud)}</small></span>${bad(estZ(x.est))}</button>`;}).join('')||'<p class="meta">Ninguna orden usa esta zona.</p>'}
     <div class="meta"><b>Empresas:</b> ${esc(E.join(', ')||'—')} · <b>Horas previstas en la zona:</b> ${hp.length?ht(sum(hp)):'— (no repartidas)'} · <b>Horas reales en la zona:</b> ${hh.length?ht(sum(hh)):'—'}</div>
+    ${(L=>L.length?`<h4>Días trabajados (${new Set(L.map(x=>x.f)).size})</h4><div class="meta">${L.slice(0,6).map(x=>`${fday(x.f)} · ${esc(eNm(x.e))} · ${nf(x.rn)||'?'} op. · ${(v=>v!=null?ht(v):'horas compartidas con otras zonas')(hDe(x,zsOf(x).find(q=>zk(q)===zk(z))))}`).join('<br>')}${L.length>6?`<br>… y ${L.length-6} parte(s) más`:''}</div>`:'')(recs('dia').filter(x=>hR(x)!=null&&zsOf(x).some(q=>zk(q)===zk(z))).sort((a,b)=>a.f<b.f?1:-1))}
     ${ms.length?`<div class="meta"><b>Dentro de la zona:</b> ${[md.length?`${md.length} medición(es)`:'',eq.length?`${eq.length} equipo(s) de comisionado: ${esc(eq.map(m=>m.name||'nº '+m.n).join(', '))}`:'',sg.length?`${sg.length} incidencia(s) abierta(s)`:''].filter(Boolean).join(' · ')||'solo avances pintados'}</div>`:''}`;
   d.foot.innerHTML=`<button class="dan" data-b="del">Eliminar</button>${p.id===S.plan?.id?'<button data-b="edit">✏️ Contorno</button><button data-b="cut">✂️ Dividir</button>':''}<button data-b="dup">⧉ Duplicar</button><button data-b="ord">＋ Orden</button><span style="flex:1"></span><button class="pri" data-b="save">Guardar</button>`;
   const save=async()=>{const v={};d.querySelectorAll('[data-f]').forEach(i=>v[i.dataset.f]=i.value.trim());if(!v.name){alert('Pon un nombre a la zona.');return false;}
@@ -211,12 +217,12 @@ async function cutZone(a,b){const p=S.plan,r=p.regions.find(x=>x.id===T.r?.id);i
   await savePlan(p,ops);setMode('ver');redrawAll();toast('Zona dividida');}
 
 // barra inferior de la herramienta en uso
-function bar(){const b=$('#plBar'),m=S.mode,on=S.mod==='pln'&&(m.startsWith('pl-')||selOn);b.style.display=on&&!VW.over?'flex':'none';if(!on)return;const B=(k,t,c='')=>`<button data-t="${k}" class="${c}">${t}</button>`;
+function bar(){if(S.mod==='pln'&&VW.v==='sub'&&!S.home){subBar();return;}const b=$('#plBar'),m=S.mode,on=S.mod==='pln'&&(m.startsWith('pl-')||selOn);b.style.display=on&&!VW.over?'flex':'none';if(!on)return;const B=(k,t,c='')=>`<button data-t="${k}" class="${c}">${t}</button>`;
   b.innerHTML=selOn&&m==='ver'?`<b>${SEL.size} zona(s)</b>${B('ord','＋ Orden de trabajo','pri')}${B('uni','🔗 Agrupar')}${B('rut','🧭 Ruta')}${B('all','Todas')}${B('off','✕')}`
     :m==='pl-edi'?`<b>${esc(T.r?.name||'')}</b>${B('undo','↶')}${B('delv','🗑 Quitar esquina')}${B('sav','Guardar contorno','pri')}${B('esc','✕')}`
     :m==='pl-pol'?`<b>${T.pts.length} punto(s)</b>${B('undo','↶')}${B('pol','Cerrar zona','pri')}${B('esc','✕')}`
     :m==='pl-rut'?`<b>${T.pts.length} punto(s) · ${T.pts.filter(p=>p.r).length} parada(s)</b>${B('undo','↶')}${B('rsv','Terminar ruta','pri')}${B('esc','✕')}`:`${m==='pl-cut'?`<b>Dividir ${esc(T.r?.name||'')}</b>`:'<b>Rectángulo</b>'}${B('esc','✕ Salir')}`;}
-async function barDo(k){const zs=()=>[...SEL].map(i=>({p:S.plan.id,r:i})).filter(zReg);
+async function barDo(k){if(k.startsWith('sb'))return subDo(k);const zs=()=>[...SEL].map(i=>({p:S.plan.id,r:i})).filter(zReg);
   if(k==='esc'){setMode('ver');return;}
   if(k==='undo'){if(S.mode==='pl-edi'){const o=T.H.pop();if(o)T.r.polys=JSON.parse(o);}else if(S.mode==='pl-rut')T.pts.length=T.H.length?T.H.pop():0;else T.pts.pop();bar();drawMarks();return;}
   if(k==='pol')return endPol();
@@ -243,7 +249,7 @@ function zInfo(r){const k=S.plan.id+'|'+r.id,L=recs('ord').filter(o=>o.est!=='ca
   if(lay.col==='tip'){let h=0;for(const ch of r.esp||'')h=(h*31+ch.charCodeAt(0))>>>0;c=r.esp?PCOLORS[h%PCOLORS.length]:'#94a3b8';}
   return {L,c};}
 const label=(x,y,t,c,sz=13)=>{const e=el('text',{x,y,'text-anchor':'middle','font-size':sz,'font-weight':700,fill:c,stroke:'#fff','stroke-width':3.5,'paint-order':'stroke','pointer-events':'none'});e.textContent=t;return e;};
-function draw(W,H,A){if(!S.plan)return;const mode=S.mode;
+function draw(W,H,A){if(!S.plan)return;if(VW.v==='sub')return drawSub(W,H,A);const mode=S.mode;
   for(const r of (S.plan.regions||[])){if(r.page!==S.page||(mode==='pl-edi'&&r.id===T.r?.id))continue;const {L,c}=zInfo(r),s=SEL.has(r.id),g=el('g',{class:'mk plz'});
     r.polys.forEach(P=>g.appendChild(el('polygon',{points:A(P),fill:s?'#facc15':c,'fill-opacity':s?.4:L.length||lay.col==='tip'?.24:.18,stroke:s?'#a16207':c,'stroke-width':s?4:2.5,...(L.length?{}:{'stroke-dasharray':'8 5'})})));
     const P=r.polys[0],B=bbox(P),w=(B[2]-B[0])*W,h=(B[3]-B[1])*H,n=inner(P),tx=w>70?r.name:r.cod||r.name;
@@ -262,7 +268,7 @@ function drawRut(t,W,H,A,on){const {pr,line}=rutPts(t),c=emp(t.emp)?.c||'#7c3aed
   t.par.forEach((x,i)=>{const d=line===t.pts?t.pts.find(p=>p.r&&p.r===x.z?.r):null,q=d||pr[i];if(!q)return;const f=x.est==='hec'?'#334155':c;g.appendChild(el('circle',{cx:q.x*W,cy:q.y*H,r:12,fill:f,stroke:'#fff','stroke-width':2.5}));const n=label(q.x*W,q.y*H+4.5,x.est==='hec'?'✓':i+1,'#fff');n.setAttribute('stroke','none');g.appendChild(n);});
   if(on){g._open=()=>rutDlg(t);g.addEventListener('click',ev=>{ev.stopPropagation();if(Date.now()-(S.mkO||0)>700)rutDlg(t);});}ov.appendChild(g);}
 const rutDia=(t,s)=>!s||t.ini&&t.ini<=s&&s<=(t.fin||t.ini);
-function drawTop(W,H,A){const O='#ea580c',c=T.cur;
+function drawTop(W,H,A){const O='#ea580c',c=T.cur;if(VW.v==='sub')return;
   if(lay.rut&&!S.mode.startsWith('pl-'))for(const t of recs('rut'))if(rutDia(t,lay.day))drawRut(t,W,H,A,true);
   if(S.mode==='pl-edi'&&T.r){T.r.polys.forEach((P,i)=>{ov.appendChild(el('polygon',{points:A(P),fill:O,'fill-opacity':.15,stroke:O,'stroke-width':3}));P.forEach((q,j)=>ov.appendChild(el('circle',{cx:q.x*W,cy:q.y*H,r:10,fill:T.v?.i===i&&T.v.j===j?'#facc15':'#fff',stroke:O,'stroke-width':4})));});}
   if(S.mode==='pl-pol'){const L=[...T.pts,...(c?[c.b]:[])];if(L.length){ov.appendChild(el(L.length>2?'polygon':'polyline',{points:A(L),fill:O,'fill-opacity':.12,stroke:O,'stroke-width':3,'stroke-dasharray':'8 4'}));L.forEach((q,i)=>ov.appendChild(el('circle',{cx:q.x*W,cy:q.y*H,r:i?6:10,fill:'#fff',stroke:O,'stroke-width':3})));}}
@@ -271,7 +277,7 @@ function drawTop(W,H,A){const O='#ea580c',c=T.cur;
   if(S.mode==='pl-rut'){const L=[...T.pts,...(c?c.pts:[])];if(L.length)ov.appendChild(el('polyline',{points:A(L),fill:'none',stroke:'#7c3aed','stroke-width':4.5,'stroke-dasharray':'12 6'}));let n=0;T.pts.forEach((q,i)=>{if(q.r||!i||i===T.pts.length-1)ov.appendChild(el('circle',{cx:q.x*W,cy:q.y*H,r:q.r?12:7,fill:q.r?'#7c3aed':'#fff',stroke:q.r?'#fff':'#7c3aed','stroke-width':3}));if(q.r){const t=label(q.x*W,q.y*H+4.5,++n,'#fff');t.setAttribute('stroke','none');ov.appendChild(t);}});}}
 // en Seguimiento solo se ven, sin poder tocarlas, las zonas de la orden en curso
 function drawSeg(W,H,A){const o=S.mod==='seg'&&act();if(!o)return;for(const z of o.z){const r=z.p===S.plan?.id&&zReg(z);if(!r||r.page!==S.page)continue;const g=el('g',{'pointer-events':'none'}),c=z.est==='hec'?'#16a34a':cat(o.cat).c;r.polys.forEach(P=>g.appendChild(el('polygon',{points:A(P),fill:c,'fill-opacity':.05,stroke:c,'stroke-width':2.5,'stroke-dasharray':'10 6'})));const n=bbox(r.polys[0]);g.appendChild(label((n[0]+n[2])/2*W,n[1]*H+14,(z.est==='hec'?'✓ ':'')+r.name,c,12));ov.appendChild(g);}}
-const redrawAll=()=>{drawMarks();if(VW.over)view();};
+const redrawAll=()=>{drawMarks();if(VW.over||VW.v==='sub')view();};
 
 /* ---------- Ficha de la orden de trabajo ---------- */
 async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R.has(o.id),d=win('','plw'),t=nuevo?real(o):real(R.get(o.id));for(const k of ['z','asg','dep','lk','hist'])o[k]??=[];
@@ -365,36 +371,56 @@ function fillMark(m){const L=recs('ord').filter(o=>o.id===m.ot||o.est!=='can'&&o
 function readMark(m){if(m.mod!=='seg'||$('#mkOtBox').style.display==='none')return;const v=$('#mkOt').value||null;if(v!==(m.ot||null))m.otq=null;if(v||m.ot)m.ot=v;const e=$('#mkOte').value;if(e||m.ote)m.ote=e;}
 
 /* ---------- Parte de una cuadrilla en un día (asignado y real, un solo registro) ---------- */
-const dKey=d=>[d.f,d.e,d.o||'',zk(d.z),d.o?'':fold(d.des||'')].join('~');
-const newDia=x=>({id:uid(),k:'dia',planId:x.o?R.get(x.o)?.planId:S.plan?.id,f:today(),e:'',o:'',z:null,des:'',n:null,h:null,rn:null,rh:null,q:null,obs:'',created:Date.now(),...x});
-function diaDlg(d0,done){const x=clone(d0),nuevo=!R.has(x.id),d=win(nuevo?'👷 Nuevo parte':'👷 Parte de cuadrilla');
-  const ords=()=>recs('ord').filter(o=>o.id===x.o||o.est!=='can'&&o.est!=='bor').sort((a,b)=>cmpN(a.cod,b.cod));
-  const body=()=>{const o=R.get(x.o),qOk=o&&!porPlano(o);d.body.innerHTML=`<div class="two">${lab('Fecha',dat('f',x.f))}${lab('Empresa',sel('e',[...empL(x.e,'Elige…'),['+','＋ Nueva empresa…']],x.e))}</div>
-    <div class="two">${lab('Orden de trabajo',sel('o',[['','Trabajo no previsto (sin orden)'],...ords().map(q=>[q.id,q.cod+' '+(q.des||cat(q.cat).n)])],x.o))}${o?lab('Zona',sel('z',[['','Toda la orden'],...o.z.map(z=>[zk(z),zNm(z)])],zk(x.z))):lab('Qué se ha hecho',inp('des',x.des))}</div>
-    <fieldset><legend>Asignado (lo que se manda)</legend><div class="two">${lab('Operarios',num('n',x.n))}${lab('Horas por operario',num('h',x.h))}</div><div class="meta" data-o="a"></div></fieldset>
-    <fieldset><legend>Real (lo que ha pasado)</legend><div class="two">${lab('Operarios',num('rn',x.rn))}${lab('Horas por operario',num('rh',x.rh))}</div><div><button data-b="cop">= Igual que lo asignado</button></div><div class="meta" data-o="r"></div>
-    ${qOk?lab(`Cantidad ejecutada (${esc(o.ud)})`,num('q',x.q)):o?'<div class="meta">La cantidad de esta orden sale del avance pintado en el plano.</div>':''}
-    ${o&&x.z?`<label class="pki"><input type="checkbox" id="diZ" ${o.z.find(z=>zk(z)===zk(x.z))?.est==='hec'?'checked':''}><span>Zona terminada</span></label>`:''}</fieldset>${lab('Observaciones',`<textarea data-f="obs" rows="2">${esc(x.obs||'')}</textarea>`)}`;out();};
-  const out=()=>{d.querySelector('[data-o=a]').textContent=x.n>0&&x.h>0?`${nf(x.n)} operarios × ${nf(x.h)} h = ${ht(x.n*x.h)}`:'Sin asignar';d.querySelector('[data-o=r]').textContent=hR(x)!=null?`${nf(x.rn)} operarios × ${nf(x.rh)} h = ${ht(hR(x))}`:'Sin registrar (no se cuenta como 0)';};
-  let err=null;const read=i=>{const f=i.dataset.f;if(!f)return;let v=i.value;if(f==='e'&&v==='+')return;if(['n','h','rn','rh','q'].includes(f)){v=parseNum(v);if(Number.isNaN(v)||v<0){err=i.closest('label').firstChild.textContent;return;}}if(f==='z')v=v?{p:v.split('|')[0],r:v.split('|')[1]}:null;x[f]=typeof v==='string'?v.trim():v;};
-  d.addEventListener('change',async e=>{const f=e.target.dataset.f;if(!f)return;if(f==='e'&&e.target.value==='+'){const n=await newEmp();x.e=n?.id||x.e;body();return;}err=null;read(e.target);if(err)return nErr(err);if(f==='o'){x.z=null;body();}else if(f==='z')body();else out();});
+const dKey=d=>[d.f,d.e,d.o||'',d.o?'':fold(d.des||'')].join('~');
+// el mismo parte dos veces: misma fecha, empresa y trabajo, y alguna zona en común (o ninguno de los dos con zona)
+const mismo=(a,b)=>{if(dKey(a)!==dKey(b))return false;const A=zsOf(a),K=new Set(zsOf(b).map(zk));return A.length||K.size?A.some(z=>K.has(zk(z))):true;};
+const newDia=x=>({id:uid(),k:'dia',planId:x.o?R.get(x.o)?.planId:S.plan?.id,f:today(),e:'',o:'',z:null,zs:[],des:'',n:null,h:null,rn:null,rh:null,q:null,obs:'',created:Date.now(),...x});
+// lo que un parte real cambia en su orden: inicio real y estado de las zonas. fin: true = terminadas, false = se desmarcan
+function ordDia(o,x,fin){const K=new Set(zsOf(x).map(zk));if(!o.rini||x.f<o.rini)o.rini=x.f;for(const z of o.z)if(K.has(zk(z))){if(fin)z.est='hec';else if(z.est==='pen'||fin===false&&z.est==='hec')z.est='eje';}
+  if(['pla','lis','bor'].includes(o.est))o.est='eje';autoEst(o);if(o.est==='hec'&&o.rfin<x.f)o.rfin=x.f;}
+function diaDlg(d0,done,sub){const x=clone(d0),nuevo=!R.has(x.id),d=win(nuevo?'👷 Nuevo parte':'👷 Parte de cuadrilla');x.zs=zsOf(x);let fin0=false;
+  const toca=o=>x.zs.length&&x.zs.every(z=>o.z.some(q=>zk(q)===zk(z))),ords=()=>recs('ord').filter(o=>o.id===x.o||o.est!=='can'&&o.est!=='bor').sort((a,b)=>toca(b)-toca(a)||cmpN(a.cod,b.cod));
+  // con una sola orden en marcha para esas zonas y ese día, sale ya elegida (se puede cambiar)
+  if(sub&&nuevo&&!x.o){const L=recs('ord').filter(o=>vivo(o)&&!['bor','blo'].includes(o.est)&&toca(o)&&(o.ini<=x.f&&x.f<=o.fin||o.rini&&o.rini<=x.f));if(L.length===1)x.o=L[0].id;}
+  const body=()=>{const o=R.get(x.o),qOk=o&&!porPlano(o),zo=o?o.z.filter(z=>x.zs.some(q=>zk(q)===zk(z))):[],fu=o?x.zs.length-zo.length:0;fin0=zo.length>0&&zo.every(z=>z.est==='hec');
+    const asig=`<div class="two">${lab('Operarios',num('n',x.n))}${lab('Horas por operario',num('h',x.h))}</div><div class="meta" data-o="a"></div>`;
+    d.body.innerHTML=`<div class="two">${lab('Fecha',dat('f',x.f))}${lab('Empresa',sel('e',[...empL(x.e,'Elige…'),['+','＋ Nueva empresa…']],x.e))}</div>
+    <div class="two">${lab('Orden de trabajo',sel('o',[['','Trabajo sin orden'],...ords().map(q=>[q.id,(toca(q)?'● ':'')+q.cod+' '+(q.des||cat(q.cat).n)])],x.o))}${o?'':lab('Qué se ha hecho',inp('des',x.des,'list="dlDes" placeholder="Ej.: Tuberías"'))}</div>${dl('dlDes',uniqL([...cfg().cats.map(c=>c.n),...recs('dia').map(q=>q.des)]))}
+    ${sub?'':`<fieldset><legend>Asignado (lo que se manda)</legend>${asig}</fieldset>`}
+    <fieldset><legend>Real (lo que ha pasado)</legend><div class="two">${lab('Operarios',num('rn',x.rn))}${lab('Horas por operario',num('rh',x.rh))}</div>${hA(x)!=null?'<div><button data-b="cop">= Igual que lo asignado</button></div>':''}<div class="meta" data-o="r"></div>
+    ${qOk?lab(`Cantidad ejecutada (${esc(o.ud)})`,num('q',x.q)):o?'<div class="meta">La cantidad de esta orden sale del avance pintado en el plano.</div>':''}</fieldset>
+    <fieldset><legend>Zonas en las que ha estado (${x.zs.length})</legend>${x.zs.map((z,i)=>`<div class="inrow diz"><span>${esc(zNm(z))}</span>${x.zs.length>1?`<input data-f="zs.${i}.h" value="${nf(z.h)}" inputmode="decimal" placeholder="horas">`:''}<button data-b="zq" data-i="${i}">✕</button></div>`).join('')||`<div class="meta">${o?'Sin zona: cuenta para toda la orden.':'Sin zona: solo cuenta en el total del día.'}</div>`}
+      <div><button data-b="zp">＋ Elegir zonas</button> ${x.zs.length>1?'<button data-b="eq">÷ Repartir horas a partes iguales</button>':''}</div><div class="meta" data-o="z"></div>
+      ${fu?`<div class="meta venc">${fu} zona(s) no están en ${esc(o.cod)}: contarán como «fuera de la orden».</div>`:''}
+      ${zo.length?`<label class="pki"><input type="checkbox" id="diZ" ${fin0?'checked':''}><span>${zo.length>1?`Las ${zo.length} zonas quedan terminadas`:'Zona terminada'}</span></label>`:''}</fieldset>
+    ${sub?`<details ${hA(x)!=null?'open':''}><summary>Asignado (lo que se mandó)</summary>${asig}</details>`:''}${lab('Observaciones',`<textarea data-f="obs" rows="2">${esc(x.obs||'')}</textarea>`)}`;out();};
+  const zh=()=>q2(sum(x.zs.map(z=>z.h||0)));
+  const out=()=>{const t=k=>d.querySelector(`[data-o=${k}]`),h=hR(x);t('a').textContent=x.n>0&&x.h>0?`${nf(x.n)} operarios × ${nf(x.h)} h = ${ht(x.n*x.h)}`:'Sin asignar';t('r').textContent=h!=null?`${nf(x.rn)} operarios × ${nf(x.rh)} h = ${ht(h)}`:'Sin registrar (no se cuenta como 0)';
+    t('z').innerHTML=x.zs.length>1?(!x.zs.some(z=>z.h!=null)?'Sin repartir: las horas cuentan una sola vez, compartidas entre estas zonas.':h==null?'':zh()>h+.02?`<span class="venc">Las zonas suman ${ht(zh())} y el parte tiene ${ht(h)}.</span>`:h-zh()>.02?`Quedan ${ht(q2(h-zh()))} sin repartir.`:'Horas repartidas.'):'';};
+  let err=null;const read=i=>{const f=i.dataset.f;if(!f)return;let v=i.value;if(f==='e'&&v==='+')return;const zz=/^zs\.(\d+)\.h$/.exec(f);if(zz||['n','h','rn','rh','q'].includes(f)){v=parseNum(v);if(Number.isNaN(v)||v<0){err=zz?'Horas de la zona':i.closest('label').firstChild.textContent;return;}}if(zz){x.zs[+zz[1]].h=v;return;}x[f]=typeof v==='string'?v.trim():v;};
+  d.addEventListener('change',async e=>{const f=e.target.dataset.f;if(!f)return;if(f==='e'&&e.target.value==='+'){const n=await newEmp();x.e=n?.id||x.e;body();return;}err=null;read(e.target);if(err)return nErr(err);if(f==='o')body();else out();});
   d.foot.innerHTML=`${nuevo?'':'<button class="dan" data-b="del">Eliminar</button>'}<span style="flex:1"></span><button data-a="x">Cancelar</button><button class="pri" data-b="save">Guardar</button>`;
-  d.addEventListener('click',async e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;err=null;d.querySelectorAll('[data-f]').forEach(read);if(err)return nErr(err);
+  d.addEventListener('click',async e=>{const B=e.target.closest('[data-b]'),b=B?.dataset.b;if(!b)return;err=null;d.querySelectorAll('[data-f]').forEach(read);if(err)return nErr(err);
     if(b==='cop'){if(!(x.n>0&&x.h>0)){toast('No hay nada asignado');return;}x.rn=x.n;x.rh=x.h;body();}
+    if(b==='zq'){x.zs.splice(+B.dataset.i,1);body();}
+    if(b==='zp'){const v=await pickZ(x.zs,'Zonas en las que ha estado');if(v){const m=new Map(x.zs.map(z=>[zk(z),z]));x.zs=v.map(z=>m.get(zk(z))||{p:z.p,r:z.r,h:null});body();}}
+    if(b==='eq'){const h=hR(x);if(!(h>0)){toast('Pon antes los operarios y las horas reales');return;}const k=x.zs.length,c=q2(h/k);x.zs.forEach((z,i)=>z.h=i?c:q2(h-c*(k-1)));body();}
     if(b==='del'&&confirm('¿Eliminar este parte?')){await dbBatch([{s:'pln',del:x.id}]);d.close();done?.();}
     if(b==='save'){if(!x.f||!x.e){alert('Faltan la fecha o la empresa.');return;}if(!x.o&&!x.des){alert('Indica la orden o qué se ha hecho.');return;}if(hA(x)==null&&hR(x)==null&&x.q==null){alert('Pon los operarios y las horas, asignadas o reales.');return;}
       if((x.rn!=null)!==(x.rh!=null)){alert('En lo real faltan los operarios o las horas por operario.');return;}
       if(x.h>24||x.rh>24){alert('Un operario no puede hacer más de 24 horas en un día.');return;}if(hR(x)!=null&&x.f>today()&&!confirm('La fecha es futura y has puesto horas reales. ¿Seguir?'))return;
-      const y=recs('dia').find(q=>q.id!==x.id&&dKey(q)===dKey(x));if(y){alert(`Ya hay un parte de ${eNm(x.e)} para esa fecha, orden y zona (${ht(hA(y))} asignadas, ${ht(hR(y))} reales). Se abre ese para no duplicar horas.`);d.close();diaDlg(y,done);return;}
-      const ops=[],o0=R.get(x.o);x.planId=o0?.planId||x.planId||S.plan?.id;ops.push({s:'pln',v:x});
-      if(o0&&(hR(x)!=null||x.q!=null)){const o=clone(o0),zt=x.z&&o.z.find(z=>zk(z)===zk(x.z)),fin=$('#diZ')?.checked;if(!o.rini||x.f<o.rini)o.rini=x.f;if(zt){if(fin)zt.est='hec';else if(zt.est!=='blo')zt.est='eje';}if(['pla','lis','bor'].includes(o.est))o.est='eje';autoEst(o);if(o.est==='hec'&&o.rfin<x.f)o.rfin=x.f;if(JSON.stringify(o)!==JSON.stringify(o0)){hist(o,o0);ops.push({s:'pln',v:o});}}
+      if(x.zs.length<2)x.zs.forEach(z=>z.h=null);else if(zh()>(hR(x)??0)+.02){alert(`Las horas de las zonas suman ${fnum(zh())} h y el parte tiene ${hR(x)==null?'las horas reales sin poner':fnum(hR(x))+' h'}. Corrígelo antes de guardar.`);return;}
+      const y=recs('dia').find(q=>q.id!==x.id&&mismo(q,x));if(y){alert(`Ya hay un parte de ${eNm(x.e)} para esa fecha y trabajo en ${zsNm(y)||'toda la orden'} (${ht(hA(y))} asignadas, ${ht(hR(y))} reales). Se abre ese para no duplicar horas.`);d.close();diaDlg(y,done,sub);return;}
+      x.zs=x.zs.map(z=>({p:z.p,r:z.r,nm:zReg(z)?zNm(z):z.nm||'',h:z.h??null}));x.z=x.zs.length===1?{p:x.zs[0].p,r:x.zs[0].r,nm:x.zs[0].nm}:null;
+      const ops=[],o0=R.get(x.o);x.planId=x.zs[0]?.p||o0?.planId||x.planId||S.plan?.id;ops.push({s:'pln',v:x});localStorage.setItem('plEmp',x.e);
+      if(o0&&(hR(x)!=null||x.q!=null)){const o=clone(o0),c=$('#diZ')?.checked;ordDia(o,x,c?true:fin0?false:null);if(JSON.stringify(o)!==JSON.stringify(o0)){hist(o,o0);ops.push({s:'pln',v:o});}}
       await dbBatch(ops);d.close();toast('Parte guardado');done?.();}});
   body();d.showModal();}
 // lista de partes: de una orden, o de un día
 async function partes(f){await fresh();const o=R.get(f.o),d=win(`👷 Partes de ${esc(o?.cod||fday(f.d))}`,'plw'),L=recs('dia').filter(x=>(!f.o||x.o===f.o)&&(!f.d||x.f===f.d)).sort((a,b)=>a.f<b.f?1:-1);
   d.body.innerHTML=diaTab(L,true)+(o?`<div class="meta"><b>Horas:</b> previstas ${ht(hPrev(o))} · asignadas ${ht(real(o).a)} · reales ${ht(real(o).h)}</div>`:'');d.foot.innerHTML='<button data-b="new" class="pri">＋ Registrar parte</button><span style="flex:1"></span><button data-a="x">Cerrar</button>';
   const re=()=>{d.close();partes(f);nav();redrawAll();};d.addEventListener('click',e=>{const r=e.target.closest('[data-d]');if(r)diaDlg(R.get(r.dataset.d),re);if(e.target.closest('[data-b=new]')){const a=o?.asg?.[0];diaDlg(newDia({o:f.o||'',f:f.d||today(),e:a?.e||'',n:a?.n??null,h:a?.h??null}),re);}});d.showModal();}
-const diaTab=(L,fe)=>L.length?`<div class="tw"><table class="plt"><tr>${fe?'<th>Fecha</th>':''}<th>Empresa</th><th>Trabajo</th><th>Zona</th><th class="n">Asignado</th><th class="n">Real</th><th class="n">Cantidad</th></tr>${L.map(x=>{const o=R.get(x.o);return `<tr data-d="${esc(x.id)}" class="tap">${fe?`<td>${fday(x.f)}</td>`:''}<td>${esc(eNm(x.e))}</td><td>${o?`<b>${esc(o.cod)}</b> ${esc(o.des||cat(o.cat).n)}`:x.o?'(orden borrada)':'🔸 '+esc(x.des)}</td><td>${o?esc(zNm(x.z)):'—'}</td><td class="n">${hA(x)!=null?`${nf(x.n)}×${nf(x.h)} = ${ht(hA(x))}`:'—'}</td><td class="n">${hR(x)!=null?`${nf(x.rn)}×${nf(x.rh)} = ${ht(hR(x))}`:'—'}</td><td class="n">${qt(x.q,o?.ud)}</td></tr>`;}).join('')}</table></div>`:'<p class="meta">Sin partes.</p>';
+const diaTab=(L,fe)=>L.length?`<div class="tw"><table class="plt"><tr>${fe?'<th>Fecha</th>':''}<th>Empresa</th><th>Trabajo</th><th>Zona</th><th class="n">Asignado</th><th class="n">Real</th><th class="n">Cantidad</th></tr>${L.map(x=>{const o=R.get(x.o);return `<tr data-d="${esc(x.id)}" class="tap">${fe?`<td>${fday(x.f)}</td>`:''}<td>${esc(eNm(x.e))}</td><td>${o?`<b>${esc(o.cod)}</b> ${esc(o.des||cat(o.cat).n)}`:x.o?'(orden borrada)':'🔸 '+esc(x.des)}</td><td>${esc(zsNm(x)||(o?'Toda la orden':'—'))}</td><td class="n">${hA(x)!=null?`${nf(x.n)}×${nf(x.h)} = ${ht(hA(x))}`:'—'}</td><td class="n">${hR(x)!=null?`${nf(x.rn)}×${nf(x.rh)} = ${ht(hR(x))}`:'—'}</td><td class="n">${qt(x.q,o?.ud)}</td></tr>`;}).join('')}</table></div>`:'<p class="meta">Sin partes.</p>';
 
 /* ---------- Hojas de ruta ---------- */
 const parada=z=>({id:uid(),z:{p:z.p,r:z.r,nm:zNm(z)},ots:recs('ord').filter(o=>vivo(o)&&o.z.some(q=>zk(q)===zk(z))).map(o=>o.id),ins:'',f:'',est:'pen'});
@@ -508,21 +534,78 @@ async function repRut(t){toast('Generando hoja…');const pr=t.par.map((x,i)=>x.
   let h=repBar()+`<h1>Hoja de ruta: ${esc(t.n)}</h1><div><b>Fechas:</b> ${t.ini?fday(t.ini)+(t.fin?' a '+fday(t.fin):''):'sin fecha'} &nbsp; <b>Empresa:</b> ${esc(eNm(t.emp))}${t.cua?` &nbsp; <b>Cuadrilla:</b> ${esc(t.cua)}`:''} &nbsp; <b>Operarios:</b> ${nf(t.ops)||'—'}</div>${t.obs?`<p>${esc(t.obs)}</p>`:''}`;
   h+=sumTable(t.par.map((x,i)=>`<tr><td class="n"><b>${i+1}</b></td><td>${esc(zNm(x.z))}</td><td>${(x.ots||[]).map(k=>R.get(k)).filter(Boolean).map(o=>{const z=o.z.find(q=>zk(q)===zk(x.z));return `${esc(o.cod)} ${esc(o.des||cat(o.cat).n)}${z?.q!=null?`: ${qt(z.q,o.ud)}`:''}`;}).join('<br>')||'—'}</td><td>${esc(x.ins||'')}</td><td>${fday(x.f)||'—'}</td><td>${ZE[x.est]?.[0]||''}</td></tr>`).join(''),['Nº','Zona','Trabajos','Instrucciones','Fecha','Estado']);
   h+=await plImg(ms);showRep(h,'Hoja de ruta',uniqL([t.planId,...t.par.map(x=>x.z?.p)]).filter(planOf));}
-async function csv(k){await fresh();const L=ords(),q=v=>'"'+(typeof v==='number'?nf(q2(v)):String(v??'')).replace(/"/g,'""').replace(/^([=+@-])(?!\d)/,"'$1")+'"';let rows;
-  if(k==='csvh'){const I=new Set(L.map(o=>o.id)),pl=new Set(scP().map(p=>p.id));rows=[['Fecha','Empresa','Orden','Trabajo','Zona','Operarios asignados','Horas/operario asignadas','Horas asignadas','Operarios reales','Horas/operario reales','Horas reales','Cantidad','Unidad','Observaciones'],...recs('dia').filter(x=>x.o?I.has(x.o):pl.has(x.planId)).sort((a,b)=>a.f<b.f?-1:1).map(x=>{const o=R.get(x.o);return [fday(x.f),eNm(x.e),o?.cod||'(no previsto)',o?o.des||cat(o.cat).n:x.des,o?zNm(x.z):'',x.n,x.h,hA(x),x.rn,x.rh,hR(x),x.q,o?.ud||'',x.obs];})];}
+async function csv(k,X,nom){await fresh();const L=ords(),q=v=>'"'+(typeof v==='number'?nf(q2(v)):String(v??'')).replace(/"/g,'""').replace(/^([=+@-])(?!\d)/,"'$1")+'"';let rows;
+  if(k==='csvh'){const I=new Set(L.map(o=>o.id)),pl=new Set(scP().map(p=>p.id));rows=[['Fecha','Empresa','Orden','Trabajo','Zona','Operarios asignados','Horas/operario asignadas','Horas asignadas','Operarios reales','Horas/operario reales','Horas reales','Cantidad','Unidad','Observaciones'],...(X||recs('dia').filter(x=>x.o?I.has(x.o):pl.has(x.planId))).sort((a,b)=>a.f<b.f?-1:1).map(x=>{const o=R.get(x.o);return [fday(x.f),eNm(x.e),o?.cod||'(no previsto)',o?o.des||cat(o.cat).n:x.des,zsNm(x,99)||(o?'Toda la orden':''),x.n,x.h,hA(x),x.rn,x.rh,hR(x),x.q,o?.ud||'',x.obs];})];}
   else rows=[['Orden','Categoría','Descripción','Estado','Zona','Estado de la zona','Empresa','Encargado','Inicio previsto','Fin previsto','Inicio real','Fin real','Unidad','Cantidad prevista zona','Cantidad ejecutada zona','Horas previstas zona','Horas reales zona','Horas previstas orden','Horas reales orden','Observaciones'],...L.flatMap(o=>{const t=real(o),c=t.z.get(''),Q=[...o.z,...(c?[null]:[]),...(o.z.length||c?[]:[undefined])];return Q.map((z,i)=>{const x=z===null?c:t.z.get(zk(z))||{};return [o.cod,cat(o.cat).n,o.des,EST[o.est][0],z===null?'Sin asignar a una zona':z?zNm(z):'Sin zonas',z?estZ(z.est)[0]:'',(o.asg||[]).map(a=>eNm(a.e)).join(' + '),o.enc,fday(o.ini),fday(o.fin),fday(o.rini),fday(o.rfin),o.ud,z?.q,x.q,z?.h,x.h,i?null:hPrev(o),i?null:t.h,i?'':o.obs];});})];
-  await shareFile(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),fName(k==='csvh'?'Planificación-Horas':'Planificación',uniqL(L.map(o=>o.planId)).filter(planOf).length?uniqL(L.map(o=>o.planId)).filter(planOf):[S.plan?.id].filter(Boolean),'csv'),'text/csv');}
+  await shareFile(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),fName(nom||(k==='csvh'?'Planificación-Horas':'Planificación'),!X&&uniqL(L.map(o=>o.planId)).filter(planOf).length?uniqL(L.map(o=>o.planId)).filter(planOf):[S.plan?.id].filter(Boolean),'csv'),'text/csv');}
 // apartado para el parte de Seguimiento: solo aparece si hay partes de cuadrilla en esas fechas
 function daily(d0,d1,sc){const ids=sc==='all'?null:new Set(sc==='p'?[S.plan?.id]:S.plans.filter(p=>ancestors(p.folderId).some(f=>f.id===sc.slice(2))).map(p=>p.id)),L=recs('dia').filter(x=>x.f>=d0&&x.f<=d1&&(!ids||ids.has(x.planId))).sort((a,b)=>a.f<b.f?-1:1);if(!L.length)return '';
-  const r=L.map(hR).filter(v=>v!=null),a=L.map(hA).filter(v=>v!=null);return '<h2>Cuadrillas y horas</h2>'+sumTable(L.map(x=>{const o=R.get(x.o);return `<tr><td>${fday(x.f)}</td><td>${esc(eNm(x.e))}</td><td>${o?esc(o.cod+' '+(o.des||cat(o.cat).n)):esc(x.des)+' (no previsto)'}</td><td>${o?esc(zNm(x.z)):'—'}</td><td class="n">${ht(hA(x))}</td><td class="n">${ht(hR(x))}</td><td class="n">${qt(x.q,o?.ud)}</td><td>${esc(x.obs||'')}</td></tr>`;}).join('')+`<tr class="sub"><td colspan="4">Total</td><td class="n">${ht(a.length?sum(a):null)}</td><td class="n">${ht(r.length?sum(r):null)}</td><td></td><td></td></tr>`,['Fecha','Empresa','Trabajo','Zona','Asignadas','Reales','Cantidad','Observaciones']);}
+  const r=L.map(hR).filter(v=>v!=null),a=L.map(hA).filter(v=>v!=null);return '<h2>Cuadrillas y horas</h2>'+sumTable(L.map(x=>{const o=R.get(x.o);return `<tr><td>${fday(x.f)}</td><td>${esc(eNm(x.e))}</td><td>${o?esc(o.cod+' '+(o.des||cat(o.cat).n)):esc(x.des)+' (no previsto)'}</td><td>${esc(zsNm(x,9)||(o?'Toda la orden':'—'))}</td><td class="n">${ht(hA(x))}</td><td class="n">${ht(hR(x))}</td><td class="n">${qt(x.q,o?.ud)}</td><td>${esc(x.obs||'')}</td></tr>`;}).join('')+`<tr class="sub"><td colspan="4">Total</td><td class="n">${ht(a.length?sum(a):null)}</td><td class="n">${ht(r.length?sum(r):null)}</td><td></td><td></td></tr>`,['Fecha','Empresa','Trabajo','Zona','Asignadas','Reales','Cantidad','Observaciones']);}
+
+/* ---------- Subplano: qué zonas se han trabajado cada día y con qué personal ----------
+   No guarda nada propio: lee y escribe los partes de cuadrilla (dia), los mismos de Recursos, Seguimiento y Resumen */
+const SB={per:'d',dim:localStorage.getItem('plDim')!=='0'};
+const jor=h=>h==null?'—':fnum(h/(cfg().cal.h||8),1);
+function subR(){const s=VW.d;if(SB.per==='s')return [lunes(s),addD(lunes(s),6)];if(SB.per==='m'){const a=s.slice(0,8)+'01',b=addD(addD(a,31).slice(0,8)+'01',-1);return [a,b];}if(SB.per==='t'){const F=recs('dia').filter(aquiD).map(x=>x.f).sort();return [F[0]||s,F[F.length-1]||s];}return [s,s];}
+const aquiD=x=>{const L=zsOf(x);return L.length?L.some(z=>z.p===S.plan?.id):x.planId===S.plan?.id;},trab=x=>hR(x)!=null||x.q!=null;
+const subL=()=>{const [a,b]=subR();return recs('dia').filter(x=>x.f>=a&&x.f<=b&&aquiD(x)).sort((p,q)=>p.f<q.f?-1:p.f>q.f?1:cmpN(eNm(p.e),eNm(q.e)));};
+// por zona: días distintos, horas que se le pueden atribuir y si además tiene horas compartidas sin repartir
+function subZ(L){const M=new Map();for(const x of L)for(const z of zsOf(x)){const k=zk(z);let g=M.get(k);if(!g)M.set(k,g={z,d:new Set(),h:null,comp:false,e:new Set(),L:[],real:false});g.L.push(x);g.e.add(x.e);if(!trab(x))continue;g.real=true;g.d.add(x.f);const v=hDe(x,z);if(v!=null)g.h=(g.h||0)+v;else if(hR(x)!=null)g.comp=true;}return M;}
+const zH=g=>g.h==null?(g.comp?'horas compartidas':'—'):ht(q2(g.h))+(g.comp?' + compartidas':'');
+function drawSub(W,H,A){const M=subZ(subL()),mx=Math.max(1,...[...M.values()].map(g=>g.d.size)),dia=SB.per==='d';
+  for(const r of S.plan.regions||[]){if(r.page!==S.page)continue;const g=M.get(S.plan.id+'|'+r.id),s=SEL.has(r.id),e=el('g',{class:'mk plz'}),c=!g?'#94a3b8':dia?emp([...g.e][0])?.c||'#ea580c':'#c2410c';
+    r.polys.forEach(P=>e.appendChild(el('polygon',{points:A(P),fill:s?'#facc15':c,'fill-opacity':s?.5:!g?.1:!g.real?.12:dia?.5:.2+.5*g.d.size/mx,stroke:s?'#a16207':c,'stroke-width':s?5:g?3.5:1.5,...(g&&!g.real||!g?{'stroke-dasharray':'8 5'}:{})})));
+    const P=r.polys[0],B=bbox(P),w=(B[2]-B[0])*W,h=(B[3]-B[1])*H,n=inner(P);if(w>34&&h>14){const fit=t=>t.length*7>w*1.15?t.slice(0,Math.max(3,Math.floor(w*1.15/7)-1))+'…':t,T2=[];
+      if(g&&h>34){if(!g.real)T2.push('previsto');else if(dia)T2.push(g.L.filter(trab).map(x=>`${nf(x.rn)||'?'} op.`).join(' + ')+(g.h!=null?' · '+ht(q2(g.h)):''));else T2.push(`${g.d.size} d${g.h!=null?' · '+ht(q2(g.h)):''}`);if(h>54)T2.push([...g.e].map(eNm).join(' + '));}
+      const f2=t=>t.length*5.8>w*1.1?t.slice(0,Math.max(4,Math.floor(w*1.1/5.8)-1))+'…':t,y=n.y*H+4-T2.length*7;e.appendChild(label(n.x*W,y,fit(w>70?r.name:r.cod||r.name),g?'#0f172a':'#64748b'));T2.forEach((t,i)=>e.appendChild(label(n.x*W,y+14*(i+1),f2(t),'#7c2d12',11)));}
+    const go=()=>{s?SEL.delete(r.id):SEL.add(r.id);bar();drawMarks();};e._open=go;e.addEventListener('click',ev=>{ev.stopPropagation();if(Date.now()-(S.mkO||0)>700)go();});ov.appendChild(e);}}
+function subBar(){const b=$('#plBar'),n=SEL.size;b.style.display=n?'flex':'none';if(n)b.innerHTML=`<b>${n} zona(s)</b><button data-t="sbAdd" class="pri">👷 Personal del ${fc(VW.d)}</button>${n===1?'<button data-t="sbFic">Ficha</button>':''}<button data-t="sbOff">✕</button>`;}
+const subNew=zs=>diaDlg(newDia({f:VW.d,e:emp(localStorage.getItem('plEmp'))?localStorage.getItem('plEmp'):'',rh:cfg().cal.h,zs:zs.map(z=>({...z,h:null}))}),()=>{SEL.clear();redrawAll();},true);
+function subDo(k){const zs=[...SEL].map(r=>({p:S.plan.id,r})).filter(zReg);if(k==='sbOff'){SEL.clear();bar();drawMarks();}if(k==='sbAdd')subNew(zs);if(k==='sbFic'&&zs[0]){SEL.clear();bar();zoneDlg(S.plan,zReg(zs[0]));}}
+const subT=()=>{const [a,b]=subR();return SB.per==='d'?D(a).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}):SB.per==='m'?D(a).toLocaleDateString('es-ES',{month:'long',year:'numeric'}):`${fday(a)} a ${fday(b)}`;};
+// tablas del panel y del informe: las mismas cuentas en los dos sitios
+function subTot(L){const s=(A,f)=>{const v=A.map(f).filter(x=>x!=null);return v.length?q2(sum(v)):null;},E={};for(const x of L)(E[x.e]??=[]).push(x);const hr=s(L,hR);
+  return {hr,ha:s(L,hA),dias:new Set(L.filter(trab).map(x=>x.f)).size,Z:[...subZ(L).values()].sort((a,b)=>cmpN(zNm(a.z),zNm(b.z))),pend:L.filter(x=>!trab(x)),sinZ:L.filter(x=>trab(x)&&!zsOf(x).length),
+    E:Object.entries(E).map(([k,A])=>({k,a:s(A,hA),r:s(A,hR),d:new Set(A.filter(trab).map(x=>x.f)).size})).sort((a,b)=>cmpN(eNm(a.k),eNm(b.k)))};}
+const tabT=(h,rows)=>`<div class="tw"><table class="plt"><tr>${h.map(x=>`<th class="${x[0]==='>'?'n':''}">${x.replace(/^>/,'')}</th>`).join('')}</tr>${rows}</table></div>`;
+const subE=t=>tabT(['Empresa','>Horas','>Jornadas'],t.E.map(e=>`<tr><td><i class="dt" style="background:${esc(emp(e.k)?.c||'#94a3b8')}"></i>${esc(eNm(e.k))}</td><td class="n">${ht(e.r)}</td><td class="n">${jor(e.r)}</td></tr>`).join('')+(t.E.length>1?`<tr><td><b>Total</b></td><td class="n"><b>${ht(t.hr)}</b></td><td class="n"><b>${jor(t.hr)}</b></td></tr>`:''));
+const subDias=L=>{const F=uniqL(L.map(x=>x.f)).sort();return tabT(['Día','Empresas','>Zonas','>Horas','>Jornadas'],F.map(f=>{const A=L.filter(x=>x.f===f),t=subTot(A);return `<tr class="tap" data-sd="${f}"><td>${dw(f)} ${fc(f)}</td><td>${esc(uniqL(A.map(x=>eNm(x.e))).join(', '))}</td><td class="n">${t.Z.filter(z=>z.real).length}</td><td class="n">${ht(t.hr)}</td><td class="n">${jor(t.hr)}</td></tr>`;}).join(''));};
+const subZT=t=>tabT(['Zona','>Días','>Horas','Empresas'],t.Z.map(g=>`<tr><td>${esc(zNm(g.z))}</td><td class="n">${g.real?g.d.size:'previsto'}</td><td class="n">${zH(g)}</td><td>${esc([...g.e].map(eNm).join(', '))}</td></tr>`).join(''));
+function subView(){const on=S.mod==='pln'&&VW.v==='sub'&&!S.home&&!!S.plan,was=document.body.classList.contains('plsub'),P=$('#plSub');document.body.classList.toggle('plsub',on);document.body.classList.toggle('pldim',on&&SB.dim);
+  if(on!==was&&S.pdf)setTimeout(fit,30);if(!on){P.innerHTML='';return;}
+  const L=subL(),t=subTot(L),dia=SB.per==='d',[a,b]=subR(),nz=(S.plan.regions||[]).length,otros=recs('dia').filter(x=>x.f>=a&&x.f<=b&&!aquiD(x)&&obraOf(x.planId)===obraOf(S.plan.id)),oh=otros.map(hR).filter(v=>v!=null),sc=P.scrollTop;
+  P.innerHTML=`<div class="seg3">${[['d','Día'],['s','Semana'],['m','Mes'],['t','Total']].map(([k,n])=>`<button data-sp="${k}" class="${SB.per===k?'on':''}">${n}</button>`).join('')}</div>
+    ${SB.per==='t'?'':`<div class="inrow sbd"><button data-sn="-1">‹</button><input type="date" data-sday value="${VW.d}"><button data-sn="1">›</button><button data-sn="0">Hoy</button></div>`}<h3>${esc(subT())}${dia&&!isWD(VW.d)?' · no laborable':''}</h3>
+    ${nz?'':'<p class="venc">Este plano aún no tiene zonas. Dibújalas primero en «📍 Plano».</p>'}
+    <div class="plk">${[['Horas reales',ht(t.hr)],['Jornadas',jor(t.hr)],[dia?'Zonas trabajadas':'Días trabajados',dia?t.Z.filter(g=>g.real).length:t.dias]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
+    ${dia?`<div class="sbb"><button data-s1="new">＋ Personal sin zona</button><button data-s1="prev">⧉ Copiar el último día</button>${t.pend.some(x=>hA(x)!=null)?`<button class="pri" data-s1="ok">✓ Confirmar lo asignado (${t.pend.filter(x=>hA(x)!=null).length})</button>`:''}</div>
+      ${L.map(x=>{const o=R.get(x.o);return `<button class="plo" data-sx="${esc(x.id)}"><i style="background:${esc(emp(x.e)?.c||'#94a3b8')}"></i><span><b>${esc(eNm(x.e))}</b> ${hR(x)!=null?`${nf(x.rn)} × ${nf(x.rh)} h = ${ht(hR(x))}`:`<em class="venc">asignado ${ht(hA(x))}, sin confirmar</em>`}<small>${o?esc(o.cod+' '+(o.des||cat(o.cat).n)):x.o?'(orden borrada)':esc(x.des)}</small><small>${esc(zsNm(x)||'Sin zona')}</small></span></button>`;}).join('')||(nz?'<p class="meta">Nada apuntado. Toca en el plano las zonas trabajadas y pulsa «👷 Personal».</p>':'')}`:''}
+    ${L.length?`${dia?'':`<h4>Por día</h4>${subDias(L)}`}<h4>Por empresa</h4>${subE(t)}${dia?'':`<h4>Por zona</h4>${subZT(t)}`}${t.sinZ.length?`<div class="meta">${t.sinZ.length} parte(s) sin zona: ${ht((v=>v.length?q2(sum(v)):null)(t.sinZ.map(hR).filter(v=>v!=null)))}.</div>`:''}<div class="meta">Jornadas = horas ÷ ${nf(cfg().cal.h)} h.</div>`:''}
+    ${otros.length?`<div class="meta">En otros planos de la obra hay ${otros.length} parte(s) más${oh.length?` (${ht(q2(sum(oh)))})`:''}, no sumados aquí.</div>`:''}
+    <div class="sbb"><button data-s1="pdf">📄 Informe (PDF)</button><button data-s1="csv">📊 Excel (CSV)</button></div><label class="pki"><input type="checkbox" data-s1="dim" ${SB.dim?'checked':''}><span>Atenuar el plano para ver las zonas</span></label>`;P.scrollTop=sc;}
+async function subAct(k){const L=subL();
+  if(k==='new')return subNew([]);if(k==='dim'){SB.dim=!SB.dim;localStorage.setItem('plDim',SB.dim?'1':'0');view();return;}
+  if(k==='pdf'||k==='csv'){if(!L.length){toast('No hay partes en estas fechas');return;}if(k==='csv')return csv('csvh',L,'Subplano');return repSub(L);}
+  if(k==='prev'){const F=recs('dia').filter(x=>x.f<VW.d&&aquiD(x)).map(x=>x.f).sort().pop();if(!F){toast('No hay días anteriores con partes');return;}
+    const N=[];for(const x of recs('dia').filter(x=>x.f===F&&aquiD(x))){const n=x.rn??x.n,h=x.rh??x.h;if(!(n>0&&h>0)||x.o&&!vivo(R.get(x.o)||{est:'can'}))continue;const y=newDia({f:VW.d,e:x.e,o:x.o,des:x.des,planId:x.planId,n,h,zs:zsOf(x).filter(zReg).map(z=>({p:z.p,r:z.r,nm:zNm(z),h:null}))});y.z=y.zs.length===1?{p:y.zs[0].p,r:y.zs[0].r,nm:y.zs[0].nm}:null;if(!recs('dia').some(q=>mismo(q,y))&&!N.some(q=>mismo(q,y)))N.push(y);}
+    if(!N.length){toast(`No hay nada nuevo que copiar del ${fday(F)}`);return;}await put(...N);redrawAll();toast(`${N.length} cuadrilla(s) del ${fday(F)} copiadas como asignadas: revísalas y confirma`);return;}
+  if(k==='ok'){if(VW.d>today()){toast('Es una fecha futura: aún no se puede confirmar');return;}const A=L.filter(x=>!trab(x)&&hA(x)!=null);if(!confirm(`¿Dar por real lo asignado en ${A.length} parte(s)? Son ${fnum(q2(sum(A.map(hA))))} h.`))return;
+    const O=new Map(),ops=A.map(x=>{const y={...clone(x),rn:x.n,rh:x.h};if(R.has(y.o)){if(!O.has(y.o))O.set(y.o,clone(R.get(y.o)));ordDia(O.get(y.o),y,null);}return {s:'pln',v:y};});for(const [id,o] of O){hist(o,R.get(id));ops.push({s:'pln',v:o});}await dbBatch(ops);redrawAll();toast(`${A.length} parte(s) confirmados`);}}
+async function repSub(L){toast('Generando informe…');const t=subTot(L),dia=SB.per==='d',mx=Math.max(1,...t.Z.map(g=>g.d.size));
+  let h=repBar()+`<h1>Subplano ${dia?'diario':'de producción'}: ${esc(subT())}</h1><div><b>Plano:</b> ${esc(planLabel(S.plan))} &nbsp; <b>Generado:</b> ${fdate(Date.now())}</div><div class="plk">${[['Horas reales',ht(t.hr)],['Jornadas (÷ '+nf(cfg().cal.h)+' h)',jor(t.hr)],['Zonas trabajadas',t.Z.filter(g=>g.real).length],['Días',t.dias]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`;
+  h+=`<h2>Por empresa</h2>${subE(t)}`+(dia?'':`<h2>Por día</h2>${subDias(L)}`)+(t.Z.length?`<h2>Por zona</h2>${subZT(t)}`:'');
+  h+='<h2>Partes</h2>'+sumTable(L.map(x=>{const o=R.get(x.o);return `<tr><td>${fday(x.f)}</td><td>${esc(eNm(x.e))}</td><td>${o?esc(o.cod+' '+(o.des||cat(o.cat).n)):esc(x.des||'(orden borrada)')}</td><td>${esc(zsNm(x,99)||'Sin zona')}</td><td class="n">${nf(x.rn)||'—'}</td><td class="n">${nf(x.rh)||'—'}</td><td class="n">${ht(hR(x))}</td><td>${esc(x.obs||'')}</td></tr>`;}).join(''),['Fecha','Empresa','Trabajo','Zonas','Operarios','Horas/op.','Horas','Observaciones']);
+  if(t.pend.length)h+=`<p><b>Sin confirmar:</b> ${t.pend.length} parte(s) solo asignados; no suman como horas reales.</p>`;if(t.Z.some(g=>g.comp))h+='<p>«Horas compartidas»: la cuadrilla estuvo en varias zonas y no se repartieron. Cuentan una sola vez en los totales.</p>';
+  if(!dia)h+='<p>En el plano, el número de cada zona son los días que se ha trabajado en ella.</p>';else h+='<p>En el plano, cada zona lleva el color de su empresa; «+» = más de una empresa.</p>';
+  h+=await plImg(t.Z.filter(g=>g.real&&g.z.p===S.plan.id).map(g=>zMark(g.z,dia?[...g.e].length>1?'+':'●':g.d.size,dia?emp([...g.e][0])?.c||'#ea580c':g.d.size>mx/2?'#c2410c':'#f59e0b')).filter(Boolean));showRep(h,'Subplano',[S.plan.id]);}
 
 /* ---------- Navegación del módulo ---------- */
-const TABS=[['plano','📍 Plano'],['ord','📋 Órdenes'],['cal','📅 Calendario'],['rut','🧭 Rutas'],['rec','👷 Recursos'],['res','📊 Resumen']];
+const TABS=[['plano','📍 Plano'],['sub','👷 Subplano'],['ord','📋 Órdenes'],['cal','📅 Calendario'],['rut','🧭 Rutas'],['rec','🏗 Recursos'],['res','📊 Resumen']];
 function nav(){const n=$('#plNav'),p=S.mod==='pln',o=S.mod==='seg'&&act();n.style.display=p||o?'flex':'none';n.classList.toggle('ot',!p);
   if(p)n.innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${VW.v===k?'on':''}">${t}</button>`).join('')+(VW.v==='plano'?`<span class="sp"></span>${[['pl-rec','▭ Zona'],['pl-pol','⬠ Zona libre'],['pl-rut','🧭 Ruta']].map(([m,t])=>`<button data-m="${m}" class="${S.mode===m?'on':''}">${t}</button>`).join('')}<button data-m="sel" class="${selOn?'on':''}">☑ Seleccionar</button><button data-m="lay">🎨 ${{cat:'Categoría',est:'Estado',emp:'Empresa',tip:'Tipo'}[lay.col]}${lay.day?' · '+fc(lay.day):''}</button>`:'');
   else if(o){const t=real(o),q=qPrev(o);n.innerHTML=`<b>🗓 ${esc(o.cod)}</b><span class="ell">${esc(o.des||cat(o.cat).n)} · ${aqui(o)?`${o.z.length} zona(s)`:'<b class="venc">sin zonas en este plano: lo que marques no se vincula</b>'} · ${qt(t.q,o.ud)} de ${qt(q,o.ud)} · ${ht(t.h)} de ${ht(hPrev(o))}</span><button data-s="par">👷 Horas</button><button data-s="zon">✓ Zonas</button><button data-s="ord">Ver orden</button><button data-s="off">✕ Salir</button>`;}else n.innerHTML='';}
-function view(){VW.over=S.mod==='pln'&&VW.v!=='plano'&&!S.home;document.body.classList.toggle('plv',VW.over);nav();bar();const P=$('#plv');if(!VW.over){P.innerHTML='';return;}const k=P.dataset.v===VW.v+VW.cal+VW.rec,t=P.scrollTop,g=P.querySelector('.gs')?.scrollLeft;P.innerHTML=VIEWS[VW.v]();P.dataset.v=VW.v+VW.cal+VW.rec;P.scrollTop=k?t:0;if(k&&g!=null&&P.querySelector('.gs'))P.querySelector('.gs').scrollLeft=g;}
-async function go(v){if(S.mode!=='ver')setMode('ver');selOn=false;SEL.clear();VW.v=v;view();if(v==='plano'){drawMarks();return;}await fresh();view();}
+function view(){VW.over=S.mod==='pln'&&!['plano','sub'].includes(VW.v)&&!S.home;subView();document.body.classList.toggle('plv',VW.over);nav();bar();const P=$('#plv');if(!VW.over){P.innerHTML='';return;}const k=P.dataset.v===VW.v+VW.cal+VW.rec,t=P.scrollTop,g=P.querySelector('.gs')?.scrollLeft;P.innerHTML=VIEWS[VW.v]();P.dataset.v=VW.v+VW.cal+VW.rec;P.scrollTop=k?t:0;if(k&&g!=null&&P.querySelector('.gs'))P.querySelector('.gs').scrollLeft=g;}
+async function go(v){if(S.mode!=='ver')setMode('ver');selOn=false;SEL.clear();VW.v=v;view();if(v==='plano'||v==='sub'){drawMarks();return;}await fresh();view();}
 const zMenu=o=>actMenu(`Zonas de ${o.cod}: toca para marcar como ejecutada`,o.z.map(z=>({t:`${z.est==='hec'?'✅':z.est==='eje'?'🟠':z.est==='blo'?'⛔':'⬜'} ${zNm(z)}`,fn:async()=>{const n=clone(R.get(o.id)),x=n.z.find(q=>zk(q)===zk(z));x.est=x.est==='hec'?'eje':'hec';autoEst(n);await saveOrd(n);drawMarks();nav();toast(`${zNm(z)}: ${ZE[x.est][0]}${n.est==='hec'?` · ${n.cod} ejecutada`:''}`);}})));
 function layDlg(){const d=win('🎨 Qué se ve en el plano');d.body.innerHTML=`${lab('Color de las zonas',sel('col',[['cat','Por categoría de trabajo'],['est','Por estado'],['emp','Por empresa'],['tip','Por tipo de espacio']],lay.col))}${lab('Solo lo planificado el día',dat('day',lay.day))}${[['act','Actividades de cada zona'],['rec','Recursos asignados'],['rut','Rutas'],['av','Avance real pintado en Seguimiento']].map(([k,t])=>`<label class="pki"><input type="checkbox" data-c="${k}" ${lay[k]?'checked':''}><span>${t}</span></label>`).join('')}<div class="meta">${lay.col==='est'?Object.values(ZE).map(bad).join(' '):lay.col==='cat'?cfg().cats.map(c=>bad([c.n,c.c])).join(' '):lay.col==='emp'?recs('emp').map(e=>bad([e.n,e.c])).join(' '):''}</div>`;d.foot.innerHTML='<button data-t0>Hoy</button><button data-t1>Todas las fechas</button><span style="flex:1"></span><button class="pri" data-a="x">Listo</button>';
   const ap=()=>{layS();nav();drawMarks();};d.addEventListener('change',e=>{const f=e.target.dataset.f,c=e.target.dataset.c;if(f)lay[f]=e.target.value;if(c)lay[c]=e.target.checked;ap();if(f==='col'){d.close();layDlg();}});d.addEventListener('click',e=>{if(e.target.matches('[data-t0]')){lay.day=today();ap();d.close();}if(e.target.matches('[data-t1]')){lay.day='';ap();d.close();}});d.showModal();}
@@ -537,10 +620,14 @@ let nT=0;function changed(ops){let p=false,m=false;for(const o of ops){if(o.s===
 const css=document.createElement('style');css.textContent=`
 body.mod-pln #bar{box-shadow:inset 0 3px #c2410c,0 1px 3px #0001}body.mod-pln #bar #modSw button.on{background:#c2410c;border-color:#c2410c}body.mod-pln .dh,.pld .dh{background:#7c2d12}
 #plNav{display:none;gap:5px;align-items:center;padding:5px 8px;background:#fff7ed;border-bottom:1px solid #fdba74;overflow-x:auto;scrollbar-width:none;flex:none}#plNav button{min-height:40px;padding:6px 11px;flex:none;font-size:14px;font-weight:600}#plNav button.on{background:#c2410c;border-color:#c2410c}#plNav .sp{flex:1}#plNav.ot{background:#eff6ff;border-color:#93c5fd}#plNav .ell{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
-body.home #plNav,body.rep #plNav,body.home #plv,body.home #plBar{display:none!important}
+body.home #plSub,body.rep #plSub,body.home #plNav,body.rep #plNav,body.home #plv,body.home #plBar{display:none!important}
 #plv{display:none;flex:1;overflow:auto;background:#f8fafc;padding:12px 16px 40px;-webkit-overflow-scrolling:touch}body.plv #plv{display:block}body.plv #viewer,body.plv #pgPill,body.plv #hint{display:none!important}
 #plBar{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 10px;border-radius:12px;gap:7px;align-items:center;z-index:6;box-shadow:0 4px 16px #0006;max-width:96vw;flex-wrap:wrap;justify-content:center}#plBar button{color:#0f172a;min-height:42px}#plBar button.pri{color:#fff;background:#c2410c;border-color:#c2410c}
 body.mod-pln #toast{bottom:84px}body.mod-pln #mExport{display:none!important}
+#plSub{display:none;position:fixed;right:0;top:var(--barH,110px);bottom:0;width:350px;overflow:auto;background:#fff;border-left:1px solid #fdba74;padding:10px 12px 30px;z-index:4;-webkit-overflow-scrolling:touch}body.plsub #plSub{display:block}body.plsub #viewer{margin-right:350px}body.plsub #plBar{left:calc(50% - 175px);max-width:calc(100vw - 370px)}body.plsub #pgPill{right:372px}body.pldim #stage canvas{opacity:.38}
+#plSub h3{margin:8px 0;font-size:16px}#plSub h3:first-letter{text-transform:uppercase}#plSub .seg3{display:flex}#plSub .seg3 button{flex:1;min-height:40px}#plSub .seg3 button.on{background:#c2410c}#plSub .sbd{margin-top:8px}#plSub .sbd input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:5px;min-height:40px}#plSub .sbb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#plSub .sbb button{min-height:40px;flex:1 1 45%}#plSub button.pri{background:#c2410c;border-color:#c2410c;color:#fff}#plSub .plk>div{flex:1;min-width:84px;padding:6px 8px}#plSub h4{margin:12px 0 2px;font-size:14px}#plSub .plt{font-size:13px}
+.diz{align-items:center;border-bottom:1px solid #f1f5f9;padding:3px 0}.diz span{flex:1}.diz input{width:90px!important;flex:none}
+@media (max-width:900px){#plSub{top:auto;left:0;width:auto;height:44vh;border-left:none;border-top:2px solid #fdba74}body.plsub #viewer{margin-right:0;margin-bottom:44vh}body.plsub #plBar{left:50%;bottom:calc(44vh + 12px);max-width:96vw}body.plsub #pgPill{right:22px;bottom:calc(44vh + 14px)}}
 .plh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.plh h2{margin:0;font-size:20px;flex:1;min-width:150px}.plh button,.plh select,.plh input{min-height:40px;border-radius:8px;border:1px solid #cbd5e1;padding:6px 10px}.plh .seg3 button{border:none;border-radius:0}#plv button.pri,.pld .pri{background:#c2410c;border-color:#c2410c;color:#fff}#plv .seg3 button.on{background:#c2410c}
 .plf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.plf select,.plf input{min-height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;background:#fff;max-width:170px}.plE{text-align:center;color:#475569;padding:36px 12px}
 .tw{overflow-x:auto;max-width:100%}.plt{border-collapse:collapse;width:100%;background:#fff;font-size:14px}.plt th{font-size:12px;color:#475569;text-align:left;white-space:nowrap}.plt td,.plt th{border-bottom:1px solid #e2e8f0;padding:6px 7px;vertical-align:top}.plt .n{text-align:right;white-space:nowrap}.plt small{color:#64748b}.plt.big td{padding:9px 8px}.pld .plt input,.pld .plt select{width:100%;min-width:74px;min-height:38px;padding:5px;border:1px solid #cbd5e1;border-radius:7px}.pld .plt input[type=date]{min-width:128px}.pld .plt select{min-width:112px}
@@ -559,7 +646,7 @@ body.mod-pln #toast{bottom:84px}body.mod-pln #mExport{display:none!important}
 .plc{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}.plc fieldset{background:#fff}.wd{display:flex;gap:4px}.wd button{min-width:42px;min-height:42px}.wd button.on{background:#c2410c;border-color:#c2410c}.plc input{border:1px solid #cbd5e1;border-radius:7px;padding:6px;min-height:38px}`;
 document.head.appendChild(css);
 const mkE=(t,id,b)=>{const e=document.createElement(t);e.id=id;b.parentNode.insertBefore(e,b);return e;};
-mkE('div','plNav',$('#hint'));mkE('section','plv',$('#viewer'));mkE('div','plBar',$('#loupe'));
+mkE('div','plNav',$('#hint'));mkE('section','plv',$('#viewer'));mkE('div','plBar',$('#loupe'));mkE('aside','plSub',$('#loupe'));
 // los avisos de la app salen bajo la última barra visible
 {const ro=new ResizeObserver(()=>{const n=$('#plNav');document.documentElement.style.setProperty('--barH',Math.round((n.offsetHeight?n:$('#bar')).getBoundingClientRect().bottom)+'px');});['#bar','#tabs','#plNav'].forEach(q=>ro.observe($(q)));}
 $('#dlgInf .db').insertAdjacentHTML('afterbegin','<button class="only-pln" data-pl="pdf">📄 Informe de planificación y producción (PDF)</button><button class="only-pln" data-pl="csv">📊 Órdenes por zona a Excel (CSV)</button><button class="only-pln" data-pl="csvh">📊 Horas de cuadrillas a Excel (CSV)</button>');
@@ -573,6 +660,10 @@ $('#plNav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;co
   if(s){const o=act();if(!o)return;if(s==='off')setAct('');if(s==='par'){await fresh();partes({o:o.id});}if(s==='zon')zMenu(o);if(s==='ord')ordDlg(o);return;}
   if(!S.plan){toast('Abre primero un plano');return;}if(m==='lay'){layDlg();return;}
   if(m==='sel'){if(S.mode!=='ver')setMode('ver');selOn=!selOn;SEL.clear();nav();bar();drawMarks();if(selOn)toast('Toca las zonas que van juntas');return;}selOn=false;SEL.clear();setMode(S.mode===m?'ver':m);};
+$('#plSub').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[data-sn],[data-sx],[data-sd],button[data-s1]');if(!b)return;const x=b.dataset;
+  if(x.sp){SB.per=x.sp;SEL.clear();redrawAll();}if(x.sx)diaDlg(R.get(x.sx),redrawAll,true);if(x.sd){VW.d=x.sd;SB.per='d';redrawAll();}if(x.s1)subAct(x.s1);
+  if(x.sn){const n=+x.sn;if(!n)VW.d=today();else if(SB.per==='m'){const d=D(VW.d.slice(0,8)+'01');d.setMonth(d.getMonth()+n);VW.d=iso(d);}else VW.d=addD(VW.d,SB.per==='s'?7*n:n);redrawAll();}});
+$('#plSub').addEventListener('change',e=>{if('sday'in e.target.dataset&&e.target.value){VW.d=e.target.value;redrawAll();}if(e.target.dataset.s1==='dim')subAct('dim');});
 const V=$('#plv');
 V.addEventListener('change',async e=>{const t=e.target,x=t.dataset;if(x.pf){PF[x.pf]=t.value;view();}if('day'in x&&t.value){VW.d=t.value;view();}if('span'in x){VW.span=+t.value;localStorage.setItem('plSpan',t.value);view();}if('grp'in x){VW.grp=t.value;view();}
   const c=clone(cfg());if(x.cf){const v=parseNum(t.value);if(!(v>0&&v<=24)){alert('Pon una jornada entre 0 y 24 horas.');view();return;}c.cal.h=v;await saveCfg(c);}
@@ -590,9 +681,9 @@ V.addEventListener('click',async e=>{const b=e.target.closest('[data-ord],[data-
     case'nemp':{const n=await newEmp();view();if(n)empDlg(n);return;}case'ndia':return diaDlg(newDia({f:VW.d}),view);case'verdia':lay.day=VW.d;await go('plano');return;
     case'afe':{const f=$('#plFe').value;if(!f){toast('Elige la fecha');return;}if(!c.cal.fest.includes(f))c.cal.fest.push(f);return saveCfg(c);}
     case'act':{const n=await ask('Nueva categoría','Nombre del tipo de trabajo','');if(n?.trim()){c.cats.push({id:uid(),n:n.trim(),cod:n.trim().slice(0,3).toUpperCase(),c:PCOLORS[c.cats.length%PCOLORS.length]});return saveCfg(c);}return;}
-    case'traer':{const s=VW.d;if(!isWD(s)&&!confirm('Es un día no laborable. ¿Traer igualmente?'))return;const H=new Set(recs('dia').map(dKey)),N=[];for(const o of ords().filter(o=>vivo(o)&&!['bor','blo'].includes(o.est)))for(const a of o.asg||[]){const i=a.ini||o.ini,f=a.fin||o.fin;if(!a.e||!i||s<i||s>f||!(a.n>0&&a.h>0))continue;
+    case'traer':{const s=VW.d;if(!isWD(s)&&!confirm('Es un día no laborable. ¿Traer igualmente?'))return;const N=[];for(const o of ords().filter(o=>vivo(o)&&!['bor','blo'].includes(o.est)))for(const a of o.asg||[]){const i=a.ini||o.ini,f=a.fin||o.fin;if(!a.e||!i||s<i||s>f||!(a.n>0&&a.h>0))continue;
         // si esa empresa ya tiene parte ese día en la orden, aunque sea por zonas, no se repite
-        if(recs('dia').some(q=>q.f===s&&q.o===o.id&&q.e===a.e))continue;const d=newDia({f:s,e:a.e,o:o.id,n:a.n,h:a.h});if(!H.has(dKey(d))){H.add(dKey(d));N.push(d);}}
+        if(recs('dia').some(q=>q.f===s&&q.o===o.id&&q.e===a.e))continue;if(!N.some(q=>q.o===o.id&&q.e===a.e))N.push(newDia({f:s,e:a.e,o:o.id,n:a.n,h:a.h}));}
       if(!N.length){toast('No hay nada nuevo previsto para ese día');return;}await put(...N);view();toast(`${N.length} cuadrilla(s) asignada(s)`);return;}}});
 // Gantt: arrastrar la barra mueve fechas; el borde derecho cambia la duración
 const G={};
@@ -608,7 +699,7 @@ new MutationObserver(()=>{if(S.mod==='pln'&&VW.home!==S.home){VW.home=S.home;vie
 const HINT={'pl-rec':'Arrastra de esquina a esquina para delimitar una zona','pl-pol':'Toca las esquinas de la zona · toca la primera para cerrar','pl-edi':'Arrastra una esquina · toca un lado para añadir otra · arrastra por dentro para mover la zona','pl-cut':'Arrastra una línea que cruce la zona de lado a lado','pl-rut':'Toca las paradas en orden, o dibuja el recorrido · dentro de una zona se crea parada'};
 window.PL={VER,lay,down,move,up,draw,drawTop,drawSeg,tag,fillMark,readMark,beforeSave,changed,reload,daily,get pid(){return pid;},
   onMod(){clearT();selOn=false;SEL.clear();view();if(S.mod==='pln'||S.mod==='seg')fresh().then(()=>{view();if(S.plan)drawMarks();});},
-  onMode(m){if(!m.startsWith('pl-'))clearT();else{if(m!=='pl-cut'&&m!=='pl-edi')clearT();T.v=null;$('#hint').textContent=HINT[m]+(S.pencil?' · dedos: mover y zoom':' · 2 dedos: mover y zoom');document.body.classList.add('drawing');}if(S.mod==='pln'){nav();bar();}},
+  onMode(m){if(m.startsWith('pl-')&&VW.v==='sub'){VW.v='plano';view();}if(!m.startsWith('pl-'))clearT();else{if(m!=='pl-cut'&&m!=='pl-edi')clearT();T.v=null;$('#hint').textContent=HINT[m]+(S.pencil?' · dedos: mover y zoom':' · 2 dedos: mover y zoom');document.body.classList.add('drawing');}if(S.mod==='pln'){nav();bar();}},
   isZ:n=>!!n&&(S.plan?.regions||[]).some(r=>r.pl&&r.name===n),
   // una copia manipulada o de otra versión no debe traer estados desconocidos
   fix(r){if(r.k==='ord'){if(!Object.hasOwn(EST,r.est))r.est='bor';r.z??=[];}for(const q of [...(r.k==='ord'?r.z:[]),...(r.par||[])])if(!Object.hasOwn(ZE,q.est))q.est='pen';if(r.k==='rut')r.par??=[];if(r.k==='uni')r.z??=[];},
@@ -617,5 +708,5 @@ window.PL={VER,lay,down,move,up,draw,drawTop,drawSeg,tag,fillMark,readMark,befor
   // al quitar o mover hojas, los recorridos dibujados siguen a su página
   async pages(id,mv){const L=recs('rut').filter(t=>t.planId===id&&t.pts?.length&&mv(t.page)!==t.page);if(L.length)await put(...L.map(t=>{const n=mv(t.page);return n?{...t,page:n}:{...t,pts:[],page:1};}));},
   // para las pruebas
-  _t:{recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
+  _t:{recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,diaDlg,zsOf,SB,subL,subTot,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
 })();
