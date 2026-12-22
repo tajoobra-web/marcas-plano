@@ -275,15 +275,15 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 #cThrBox{display:flex;align-items:center;gap:4px;font-size:12px}#cThr{width:90px}
 .th .ed{right:auto;left:3px}
 #askI{font-size:20px;padding:12px;border:2px solid #1d4ed8;border-radius:10px;width:100%}#askT{white-space:normal}
-#kb{display:none;position:fixed;left:0;right:0;bottom:0;z-index:100;background:#cbd5e1;padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0005;-webkit-user-select:none;user-select:none;touch-action:none;color:#0f172a;margin:0}
+#kb{display:none;position:fixed;inset:auto 0 0 0;width:auto;height:auto;max-width:none;max-height:none;border:0;overflow:visible;z-index:100;background:#cbd5e1;padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0005;-webkit-user-select:none;user-select:none;touch-action:none;color:#0f172a;margin:0}
 #kb.on{display:block}#kb .rec{background:#dc2626!important;color:#fff!important}#kbTop{display:flex;gap:6px;align-items:center;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
 #kbTop button{min-height:42px;padding:4px 14px;font-size:16px;font-weight:600;flex:none}#kbTop .sg{background:#ede9fe;border-color:#a78bfa;max-width:260px;overflow:hidden;text-overflow:ellipsis}#kbTop .sp{flex:1}
 #kbKeys .kr{display:flex;gap:6px;justify-content:center;margin-bottom:6px}#kbKeys .kr:last-child{margin-bottom:0}
 #kbKeys button{flex:1 1 0;min-width:0;height:var(--kh,60px);font-size:calc(var(--kh,60px)*.42);font-weight:500;padding:0;border:none;border-radius:9px;background:#fff;box-shadow:0 1px 0 #64748b;touch-action:none}
 #kbKeys button.f{background:#aab6c6;font-size:calc(var(--kh,60px)*.3);font-weight:700}#kbKeys button.go{background:#1d4ed8;color:#fff}#kbKeys button.on{background:#1e3a8a;color:#fff}#kb button.dn{filter:brightness(.82)}
 #kb.num #kbKeys{max-width:640px;margin:0 auto}#kb.num #kbKeys button{font-weight:700}
-body.kbon dialog[open]{margin-top:6px;max-height:calc(100vh - var(--kbh,300px) - 14px)}body.kbon dialog[open] .db{max-height:calc(100vh - var(--kbh,300px) - 124px)}
-body.kbon #mbar{bottom:calc(var(--kbh,300px) + 8px)}body.kbon #panel,body.kbon #tree{bottom:var(--kbh,300px)}
+body.kbon dialog[open]{margin-top:6px;max-height:calc(100vh - var(--kbh,300px) - 14px);display:flex;flex-direction:column;overflow:hidden}body.kbon dialog[open]>*{flex:none}body.kbon dialog[open]>.db{flex:0 1 auto;min-height:0;max-height:none}
+body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bottom:calc(var(--kbh,300px) + 8px)}body.kbon #panel,body.kbon #tree{bottom:var(--kbh,300px)}
 #dlgPhoto{width:min(1100px,98vw)}
 #peTools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px 10px;border-bottom:1px solid #e2e8f0}
 #peTools .col{width:26px;height:26px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px #94a3b8}
@@ -667,7 +667,7 @@ function out(){
     <button id="mShowMed" class="only-seg"></button>
     <button id="mShowInk" class="only-seg"></button>
     <button id="mShowReg"></button>
-    <button id="mShowAv" class="only-med"></button><button id="mShowAvP" class="only-pln"></button>
+    <button id="mShowAv" class="only-med"></button><button id="mShowAvP" class="only-pln"></button><button id="mShowAvC" class="only-cx"></button>
     <div class="only-seg" style="margin-top:8px"><div class="meta"><b>Tipos de marca en el plano</b> · toca para ocultar o mostrar · <a href="#" id="capAll">todos</a> · <a href="#" id="capNone">ninguno</a></div><div class="chips" id="capCats"></div>
       <div class="meta" style="margin-top:6px"><b>Estado</b></div><div class="chips" id="capEst"></div>
       <details style="margin-top:8px"><summary class="meta"><b>🎨 Colores y códigos de cada capa</b></summary><div id="capCfg" style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 8px;align-items:center;margin-top:6px"></div>
@@ -895,7 +895,7 @@ function out(){
   <div class="df" id="rsF2" style="flex-wrap:wrap;display:none"><button id="rsBack">Atrás</button><button id="rsBk">💾 Guardar antes lo actual</button><span style="flex:1"></span><button id="rsGo" class="dan">Sustituir ahora</button></div>
 </dialog>
 <div id="toast"></div>
-<div id="kb"><div id="kbTop"></div><div id="kbKeys"></div></div>
+<div id="kb" popover="manual"><div id="kbTop"></div><div id="kbKeys"></div></div>
 <dialog id="dlgPf"><div class="dh"><span>Falta el PDF del plano</span><button onclick="dlgPf.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db"><div id="pfT"></div></div><div class="df" style="flex-wrap:wrap"><button id="pfRs">♻️ Restaurar copia</button><span style="flex:1"></span><button id="pfGo" class="pri">📄 Cargar el PDF</button></div></dialog>
 <dialog id="dlgImp"><div class="dh"><span>♻️ Restaurar copia: archivos</span><button onclick="dlgImp.close()" style="background:none;color:#fff;border:none">✕</button></div>
@@ -1086,7 +1086,7 @@ const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(v=
 
 /* ---------- Estado y filtros ---------- */
 const S={plans:[],plan:null,pdf:null,page:1,scale:1,marks:[],mode:'ver',drag:null,edit:null,photos:[],hl:null,pw:1,ph:1,
-  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],ty:[],tl:[],cur:null,pend:[]},inp:JSON.parse(localStorage.getItem('inp')||'{}'),mt:{t:'d',pts:[]},qi:{t:(t=>OLDCAT[t]||t)(localStorage.getItem('qiT')||'itf'),ph:localStorage.getItem('qiPh')!=='0',ids:[]},showAvMed:localStorage.getItem('showAvMed')!=='0',showReg:localStorage.getItem('showReg')!=='0',showMed:localStorage.getItem('showMed')!=='0',pzIds:[],vs:null,mag:localStorage.getItem('mag')==='1',cnt:[],tool:null,found:[],cHist:[],csub:'tap',cf:null,thr:.75,cfBatch:0,cfRot:true,busy:false,
+  meas:{t:'lin',pts:[]},calPts:[],sk:{t:'lin',strokes:[],ty:[],tl:[],cur:null,pend:[]},inp:JSON.parse(localStorage.getItem('inp')||'{}'),mt:{t:'d',pts:[]},qi:{t:(t=>OLDCAT[t]||t)(localStorage.getItem('qiT')||'itf'),ph:localStorage.getItem('qiPh')!=='0',ids:[]},showAvMed:localStorage.getItem('showAvMed')!=='0',showAvCx:localStorage.getItem('showAvCx')!=='0',showReg:localStorage.getItem('showReg')!=='0',showMed:localStorage.getItem('showMed')!=='0',pzIds:[],vs:null,mag:localStorage.getItem('mag')==='1',cnt:[],tool:null,found:[],cHist:[],csub:'tap',cf:null,thr:.75,cfBatch:0,cfRot:true,busy:false,
   pencil:localStorage.getItem('pencil')==='1',penDown:false,multi:false,
   mod:localStorage.getItem('mod')||'seg',folders:[],loadInto:null,
   // scope: 'p' plano actual · 'f:<id>' carpeta (con subcarpetas) · 'all' todos los planos
@@ -3000,7 +3000,7 @@ function drawMarks(){
       if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:'none',stroke:'#64748b','stroke-width':2,'stroke-dasharray':'3 2'})));
       drawAvance(g,m,W,H,ptsAttr);ov.appendChild(g);continue;}
     // en Medición, con el avance visible: lo pintado en VERDE en Seguimiento (solo lectura)
-    if(!isSeg()&&(S.mod==='pln'?window.PL?.lay.av:S.showAvMed)&&m.mod==='seg'&&m.hl&&m.est==='res'&&m.page===S.page&&m.strokes){const g=el('g',{'pointer-events':'none'});
+    if(!isSeg()&&(S.mod==='pln'?window.PL?.lay.av:S.mod==='cx'?S.showAvCx:S.showAvMed)&&m.mod==='seg'&&m.hl&&m.est==='res'&&m.page===S.page&&m.strokes){const g=el('g',{'pointer-events':'none'});
       m.strokes.forEach(s=>g.appendChild(el('polyline',{points:ptsAttr(s),fill:'none',stroke:'#16a34a','stroke-opacity':.45,'stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'})));ov.appendChild(g);continue;}
     if(m.page!==S.page||!pass(m))continue;
     const c=mcolor(m),res=m.mod==='seg'&&isClosed(m)&&!m.hl,g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
@@ -3487,7 +3487,7 @@ function pzFill(m){
     const fam=(pzRow($('#pzTipo').value)||[])[1];
     if((m.geom==='lin'||m.geom==='stroke')&&m.medido&&[1,15,6,16,14,17,20,25].includes(fam)&&(pzRow($('#pzTipo').value)||[])[3]?.L1)$('#pz_L1').value=String(Math.round(m.medido*1000));
   }
-  $('#pzBox').style.display=m.kind==='tub'&&!p?'none':'';
+  $('#pzBox').style.display=(m.kind==='tub'||m.geom==='cnt')&&!p?'none':'';
   $('#pzBox').open=!!p||m.kind==='cond'||(!m.kind&&(m.geom==='lin'||m.geom==='stroke'));
   pzForm();
 }
@@ -4238,8 +4238,9 @@ async function planImages(marks){
   S.repPl=[];let h='';const plans=[...new Set(marks.map(m=>m.planId))];
   for(const pid of plans){
     const p=S.plans.find(x=>x.id===pid);if(!p)continue;
-    const pdf=S.plan&&S.plan.id===pid?S.pdf:await loadPdf(await dbGet('plans',pid));
     const pm=marks.filter(m=>m.planId===pid);
+    let pdf=S.plan&&S.plan.id===pid?S.pdf:null;if(!pdf)try{pdf=await loadPdf(await dbGet('plans',pid));}catch(e){console.error(e);
+      h+=`<h2 class="pg">${esc(p.name)}</h2><p><b>⚠️ Este plano no sale dibujado: falta su PDF en este dispositivo.</b> Ábrelo en la app, vuelve a cargarlo y repite el informe. Los datos de sus ${pm.length} marca(s) sí están.</p>`;continue;}
     for(const pg of [...new Set(pm.map(m=>m.page))].sort((a,b)=>a-b)){
       const page=await pdf.getPage(pg);const v1=page.getViewport({scale:1});
       const vp=page.getViewport({scale:2400/Math.max(v1.width,v1.height)});
@@ -5278,7 +5279,7 @@ $('#fileMissing').onchange=async e=>{const fs=[...e.target.files];e.target.value
 function ask(title,help,def='',list='',num){return new Promise(res=>{const d=$('#dlgAsk'),i=$('#askI');let v=null;
   $('#askT').textContent=title;$('#askH').textContent=help||'';i.value=def??'';if(list)i.setAttribute('list',list);else i.removeAttribute('list');i.dataset.im=i.inputMode=num?'decimal':'text';if(KB.on)i.inputMode='none';
   const ok=()=>{v=i.value;d.close();};$('#askOk').onclick=ok;$('#askNo').onclick=()=>d.close();i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok();}};
-  d.addEventListener('close',()=>{kbHide();res(v);},{once:true});d.showModal();i.focus();i.setSelectionRange(0,i.value.length);if(KB.on&&KB.el!==i)kbShow(i);});}
+  d.addEventListener('close',()=>{if(!KB.el||KB.el===i)kbHide();res(v);},{once:true});d.showModal();i.focus();i.setSelectionRange(0,i.value.length);if(KB.on&&KB.el!==i)kbShow(i);});}
 /* ---------- ⌨ Teclado propio: grande, de letras o solo números ---------- */
 const KB={on:false,el:null,mode:'abc',sh:0,ac:false,v0:'',sz:+(localStorage.getItem('kbSz')||1),box:$('#kb')};
 {const p=localStorage.getItem('kb');KB.on=p?p==='1':matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>=700;}
@@ -5292,18 +5293,31 @@ function kbDraw(){const b=KB.box,n=KB.mode==='num';b.classList.toggle('num',n);b
   $('#kbKeys').innerHTML=rows.map(r=>`<div class="kr">${r.map(k=>Array.isArray(k)?K(...k):K(k)).join('')}</div>`).join('');kbTop();}
 function kbTop(){const e=KB.el,q=fold(e?.value||''),L=e?.list?[...new Set([...e.list.options].map(o=>o.value))].filter(v=>v!==e.value&&fold(v).includes(q)).slice(0,8):[];
   $('#kbTop').innerHTML=L.map(v=>`<button tabindex="-1" class="sg" data-s="${esc(v)}">${esc(v)}</button>`).join('')+'<span class="sp"></span><button tabindex="-1" data-k="size">Tamaño</button><button tabindex="-1" data-k="sys">Teclado del iPad</button><button tabindex="-1" data-k="hide">Ocultar ⌄</button>';}
+// a la vista: ni oculta ni dentro de un desplegable cerrado
+const kbVis=x=>!!x.offsetParent&&!x.closest('details:not([open])');
+// cómo volver a encontrar la misma celda si la pantalla se ha rehecho
+function kbRef(e){const h=e.closest('dialog,#plv,#plSub,#mbar,#panel,#tree,#home')||document.body,q=e.id?'#'+CSS.escape(e.id):e.tagName+e.getAttributeNames().filter(a=>a.startsWith('data-')&&a!=='data-im').map(a=>`[${a}="${CSS.escape(e.getAttribute(a))}"]`).join('')+[...e.classList].map(c=>'.'+CSS.escape(c)).join(''),i=[...h.querySelectorAll(q)].indexOf(e);
+  return()=>h.isConnected?h.querySelectorAll(q)[i]:null;}
+const kbObs=new MutationObserver(()=>{const e=KB.el;if(!e||e.isConnected)return;const n=KB.out?null:KB.ref();if(!kbField(n)||!kbVis(n)){kbHide();return;}
+  const ch=KB.ch&&e.value!==KB.v0,v0=KB.v0,mo=KB.mode,a=e.selectionStart,b=e.selectionEnd;if(ch)n.value=e.value;kbPrep(n);n.focus();if(KB.el!==n)kbShow(n);
+  if(ch){KB.ch=true;KB.v0=v0;}if(KB.mode!==mo){KB.mode=mo;kbDraw();}try{n.setSelectionRange(a,b);}catch{}});
 function kbShow(e){clearTimeout(KB.h);if(KB.el!==e){KB.el=e;KB.v0=e.value;KB.ch=false;}
   KB.mode=/decimal|numeric|tel/.test(e.dataset.im)?'num':'abc';KB.ac=false;KB.sh=KB.mode==='abc'&&!e.value&&e.id!=='askI'?1:0;
   const host=e.closest('dialog')||document.body;if(KB.box.parentNode!==host)host.appendChild(KB.box);
-  kbDraw();KB.box.classList.add('on');document.body.style.setProperty('--kbh',KB.box.offsetHeight+'px');document.body.classList.add('kbon');requestAnimationFrame(()=>e.scrollIntoView({block:'center'}));}
-function kbHide(){clearTimeout(KB.h);if(KB.mic)stopDict();KB.el=null;KB.box.classList.remove('on');document.body.classList.remove('kbon');if(KB.box.parentNode!==document.body)document.body.appendChild(KB.box);}
+  KB.out=false;KB.ref=kbRef(e);kbObs.observe(document.body,{childList:true,subtree:true});
+  kbDraw();KB.box.classList.add('on');try{if(KB.box.showPopover&&!KB.box.matches(':popover-open'))KB.box.showPopover();}catch(x){console.warn('teclado',x);}document.body.style.setProperty('--kbh',KB.box.offsetHeight+'px');document.body.classList.add('kbon');requestAnimationFrame(()=>e.scrollIntoView({block:'center'}));}
+function kbHide(){clearTimeout(KB.h);kbObs.disconnect();if(KB.mic)stopDict();KB.el=null;KB.box.classList.remove('on');try{if(KB.box.matches(':popover-open'))KB.box.hidePopover();}catch{}document.body.classList.remove('kbon');if(KB.box.parentNode!==document.body)document.body.appendChild(KB.box);}
 function kbPut(t,del){const e=KB.el;if(!e)return;let a=e.selectionStart??e.value.length,b=e.selectionEnd??a;if(del&&a===b)a=Math.max(0,a-1);
+  if(e.maxLength>0)t=t.slice(0,Math.max(0,e.maxLength-e.value.length+b-a));
   e.value=e.value.slice(0,a)+t+e.value.slice(b);const p=a+t.length;try{e.setSelectionRange(p,p);}catch{}KB.ch=true;e.dispatchEvent(new InputEvent('input',{bubbles:true,data:t||null,inputType:del?'deleteContentBackward':'insertText'}));kbTop();}
 const kbCommit=e=>{if(KB.ch&&e.value!==KB.v0){KB.v0=e.value;KB.ch=false;e.dispatchEvent(new Event('change',{bubbles:true}));}};
-function kbNext(){const e=KB.el;if(!e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true})))return;
-  const host=e.closest('dialog')||e.closest('#mbar,#panel,#tree,#home')||document.body,L=[...host.querySelectorAll('input,textarea')].filter(x=>kbField(x)&&x.offsetParent),n=L[L.indexOf(e)+1],pz=e.closest('#pzCotas');
+let kbPen=null;const kbFlush=()=>{const e=kbPen;kbPen=null;e?.dispatchEvent(new Event('change',{bubbles:true}));};
+function kbNext(){const e=KB.el;if(!e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))){
+    // buscadores: Intro ya ha hecho su trabajo; si seguimos en el mismo campo, se recoge el teclado para ver el resultado
+    setTimeout(()=>{if(KB.el===e&&kbVis(e))e.blur();},300);return;}
+  const host=e.closest('dialog')||e.closest('#mbar,#panel,#tree,#home,#plv')||document.body,L=[...host.querySelectorAll('input,textarea')].filter(x=>kbField(x)&&kbVis(x)),pz=e.closest('#pzCotas');let n=L[L.indexOf(e)+1];
   // en las cotas de una pieza se salta de cota en cota y, al acabar, se cierra
-  if(n&&(!pz||n.closest('#pzCotas'))){n.focus();try{n.setSelectionRange(0,n.value.length);}catch{}}else e.blur();}
+  if(n&&(!pz||n.closest('#pzCotas'))){const q=kbRef(n);kbCommit(e);if(!n.isConnected)n=q();if(!n){kbHide();return;}kbPrep(n);n.focus();try{n.setSelectionRange(0,n.value.length);}catch{}}else e.blur();}
 function kbKey(k){const e=KB.el;if(!e)return;
   if(k==='del')kbPut('',true);else if(k==='clr'){e.setSelectionRange(0,e.value.length);kbPut('',true);}else if(k==='nx')kbNext();else if(k==='nl')kbPut('\n');else if(k==='hide')e.blur();
   else if(k==='abc'||k==='num'){KB.mode=k;KB.sh=0;kbDraw();document.body.style.setProperty('--kbh',KB.box.offsetHeight+'px');}
@@ -5336,8 +5350,12 @@ KB.box.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()
 KB.box.addEventListener('pointerup',e=>{const k=e.target.closest('button')?.dataset.k;if(k==='mic')kbMic();else if(k==='sys'||k==='hide')kbKey(k);kbStop();});KB.box.addEventListener('pointercancel',kbStop);
 KB.box.addEventListener('touchstart',e=>{if(!e.target.closest('#kbTop'))e.preventDefault();},{passive:false});KB.box.addEventListener('mousedown',e=>e.preventDefault());KB.box.addEventListener('click',e=>e.stopPropagation());
 document.addEventListener('pointerdown',e=>{const f=e.target.closest?.('input,textarea')||e.target.closest?.('label')?.control;if(f&&f!==KB.sys)kbPrep(f);},true);
-document.addEventListener('focusin',e=>{const f=e.target;if(!KB.on||!kbField(f)||f===KB.sys)return;kbPrep(f);kbShow(f);});
-document.addEventListener('focusout',e=>{const f=e.target;if(f===KB.el)kbCommit(f);if(f===KB.sys&&f!==KB.el)setTimeout(()=>{if(document.activeElement!==f){KB.sys=null;kbPrep(f);}},50);clearTimeout(KB.h);KB.h=setTimeout(()=>{if(document.activeElement!==KB.el)kbHide();},120);});
+// tocar un campo que ya tenía el cursor no avisa de nuevo: si el teclado no está a la vista, se saca
+document.addEventListener('click',e=>{const f=e.target;if(KB.on&&kbField(f)&&f!==KB.sys&&document.activeElement===f&&(KB.el!==f||!KB.box.classList.contains('on')||!KB.box.offsetHeight)){kbPrep(f);kbShow(f);}});
+document.addEventListener('focusin',e=>{const f=e.target;if(!KB.on||!kbField(f)||f===KB.sys)return;kbPrep(f);kbShow(f);kbFlush();});
+// en el iPad un botón no quita el cursor de la celda: lo escrito se confirma antes de que el botón actúe, y si la celda desaparece se recoge el teclado
+document.addEventListener('click',e=>{if(!KB.el||e.target===KB.el||KB.box.contains(e.target))return;kbCommit(KB.el);setTimeout(()=>{const x=KB.el;if(x&&!kbVis(x)){x.blur();kbHide();}},80);},true);
+document.addEventListener('focusout',e=>{const f=e.target;if(f===KB.el&&KB.ch&&f.value!==KB.v0){if(KB.on&&kbField(e.relatedTarget)&&e.relatedTarget!==KB.sys){KB.ch=false;kbPen=f;setTimeout(kbFlush,0);}else{KB.out=true;kbCommit(f);}}if(f===KB.sys&&f!==KB.el)setTimeout(()=>{if(document.activeElement!==f){KB.sys=null;kbPrep(f);}},50);clearTimeout(KB.h);KB.h=setTimeout(()=>{if(document.activeElement!==KB.el)kbHide();},120);});
 document.addEventListener('close',e=>{if(KB.el&&e.target.contains?.(KB.el)||e.target.contains?.(KB.box))kbHide();},true);
 $('#mKb').onclick=()=>{KB.on=!KB.on;localStorage.setItem('kb',KB.on?'1':'0');document.querySelectorAll('input,textarea').forEach(kbPrep);kbTxt();toast(KB.on?'Teclado grande de la app activado':'Se usará el teclado del dispositivo');};
 document.querySelectorAll('input,textarea').forEach(kbPrep);
@@ -5398,7 +5416,8 @@ $('#mkEditTr').onclick=()=>{const m=S.edit,st=m.geom==='lin'&&m.pts?[m.pts]:m.ge
   closeDlg();S.sk.t='lin';setMode('rot');if(S.mode!=='rot')return;
   S.sk.strokes=st.map(s=>s.map(p=>({x:p.x,y:p.y})));S.sk.ty=st.map(()=>'lin');S.sk.tl=st.map(()=>12/S.scale);S.avH=[];S.editId=m.id;
   S.inp.lin='adj';setMode('rot');toast(`Corrigiendo ${lbl(m)}: arrastra los puntos, o añade o borra tramos · «Guardar trazado» al acabar`);};
-const showAvTxt=()=>{const T=v=>v?'🟩 Avance ejecutado en el plano: VISIBLE (pulsar para ocultar)':'🟩 Avance ejecutado en el plano: oculto (pulsar para ver)';$('#mShowAv').textContent=T(S.showAvMed);if(window.PL)$('#mShowAvP').textContent=T(PL.lay.av);};
+const showAvTxt=()=>{const T=v=>v?'🟩 Avance ejecutado en el plano: VISIBLE (pulsar para ocultar)':'🟩 Avance ejecutado en el plano: oculto (pulsar para ver)';$('#mShowAv').textContent=T(S.showAvMed);$('#mShowAvC').textContent=T(S.showAvCx);if(window.PL)$('#mShowAvP').textContent=T(PL.lay.av);};
+$('#mShowAvC').onclick=()=>{S.showAvCx=!S.showAvCx;localStorage.setItem('showAvCx',S.showAvCx?'1':'0');showAvTxt();drawMarks();};
 $('#mShowAvP').onclick=()=>{PL.setLay('av',!PL.lay.av);showAvTxt();drawMarks();};
 $('#mShowAv').onclick=()=>{S.showAvMed=!S.showAvMed;localStorage.setItem('showAvMed',S.showAvMed?'1':'0');showAvTxt();drawMarks();};
 const showMedTxt=()=>$('#mShowMed').textContent=S.showMed?'👁 Capa de medición en el plano: VISIBLE (pulsar para ocultar)':'👁 Capa de medición en el plano: oculta (pulsar para ver)';
@@ -5470,6 +5489,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=56"></script>
+<script src="planificacion.js?v=57"></script>
 </body>
 </html>
