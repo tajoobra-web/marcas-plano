@@ -1,8 +1,8 @@
 // Service worker de "Marcas en plano": permite abrir y usar la app sin cobertura.
 // Al publicar una versión nueva de la app, sube el número de CACHE para que los móviles la descarguen.
-const CACHE = 'marcas-plano-v52';
+const CACHE = 'marcas-plano-v53';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const LOCAL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+const LOCAL = ['./', './index.html', './planificacion.js?v=53', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const CDN = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
 // Rutas propias que sirven el visor de PDF guardado (el "worker" tiene que ser del mismo origen que la app)
@@ -13,7 +13,8 @@ const VENDOR = { 'vendor/pdf.min.js': CDN[0], 'vendor/pdf.worker.min.js': CDN[1]
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await c.addAll(LOCAL);
+    // 'reload': directo del servidor, sin pasar por la caché del navegador (podría colar un index.html viejo)
+    await c.addAll(LOCAL.map(u => new Request(u, { cache: 'reload' })));
     // el visor de PDF se guarda si hay conexión; si falla, se guardará la próxima vez que se use
     await Promise.all(CDN.map(u => c.add(u).catch(() => {})));
     self.skipWaiting();

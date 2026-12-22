@@ -232,6 +232,7 @@ body.offline #offBadge{display:inline}
 .tn .pth{display:block;font-size:11px;color:#64748b;font-weight:400}
 body.mod-med .only-seg,body.mod-seg .only-med{display:none!important}
 body.mod-cx .only-med,body.mod-cx .only-seg,body.mod-cx .not-cx{display:none!important}body:not(.mod-cx) .only-cx{display:none!important}
+body.mod-pln .only-med,body.mod-pln .only-seg,body.mod-pln .not-cx,body.mod-pln #btnList{display:none!important}body:not(.mod-pln) .only-pln{display:none!important}
 #dlgCx{width:min(720px,96vw)}#dlgCx .cxh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #dlgCx details{border:1px solid #cbd5e1;border-radius:10px;margin-top:8px;padding:4px 8px}#dlgCx summary{font-weight:700;padding:6px 0;cursor:pointer;display:flex;gap:8px;align-items:center}
 #dlgCx .ph-st{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:8px;color:#fff}
@@ -297,10 +298,10 @@ body.kbon #mbar{bottom:calc(var(--kbh,300px) + 8px)}body.kbon #panel,body.kbon #
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-cx" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.2 2.2 4.8-4.8"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/><circle cx="9.5" cy="12.5" r="2.6"/><path d="M15 10.5h3M15 13h3M15 15.5h3M8 18v2M16 18v2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol><symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5" stroke="#2563eb"/><path d="M3 16l9 5 9-5"/></symbol><symbol id="i-informes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#2563eb"/></symbol><symbol id="i-jornada" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-pln" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 9h18M8 3v4M16 3v4"/><path d="M6 13h7M9 17h9" stroke="#ea580c"/></symbol><symbol id="i-med" viewBox="0 0 24 24"><path d="M4 20V5l15 15z"/><path d="M8 16v-4.5l4.5 4.5z" stroke="#2563eb"/><path d="M4 9h2M4 13h2M4 17h2"/></symbol><symbol id="i-seg" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 13l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"/><path d="M3 10h18" stroke="#2563eb"/></symbol><symbol id="i-addplan" viewBox="0 0 24 24"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h7"/><path d="M18 15v6M15 18h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect x="7.5" y="7.5" width="9" height="9" stroke="#2563eb"/></symbol><symbol id="i-ver" viewBox="0 0 24 24"><path d="M5 3l12 8.5-5.2 1.2 3.4 6.6-2.4 1.2-3.4-6.6L5 17.5z" stroke-linejoin="round"/></symbol><symbol id="i-trazar" viewBox="0 0 24 24"><path d="M4 18L10 9l5 6 5-10"/><g stroke="#2563eb" fill="#fff"><rect x="2.5" y="16.5" width="3" height="3"/><rect x="8.5" y="7.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="18.5" y="3.5" width="3" height="3"/></g></symbol><symbol id="i-contar" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><circle cx="14" cy="12" r="2.6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 20l5-5"/><path d="M9 15V5h11v8h-6z" stroke="#2563eb"/><path d="M12 8h5M12 10.5h3.5"/></symbol><symbol id="i-zonas" viewBox="0 0 24 24"><path d="M4 6l9-3 7 6-2 11-12-2z" stroke="#2563eb" stroke-dasharray="3 2"/><path d="M7 13l5-5M8.5 17l8-8M13 18l4.5-4.5" stroke-width="1.1"/></symbol><symbol id="i-inc" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" stroke="#ea580c" stroke-width="1.8"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/></symbol><symbol id="i-punto" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-zona" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="M3.5 5.5h4v4" stroke="#2563eb" stroke-width="2"/><path d="M20.5 18.5h-4v-4" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-avance" viewBox="0 0 24 24"><path d="M3 21h9" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-8.5 8.5H6v-5z"/><path d="M12 6l5 5"/></symbol><symbol id="i-boli" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/><path d="M4 20l4.2-1.1" stroke="#2563eb" stroke-width="2"/></symbol><symbol id="i-borrador" viewBox="0 0 24 24"><path d="M14.5 4l6 6-9 9H7l-3.5-3.5z"/><path d="M9.5 9l6 6" stroke="#dc2626"/><path d="M11 19h9"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M3 12h18" stroke="#2563eb"/><path d="M3 12l3-2.2M3 12l3 2.2M21 12l-3-2.2M21 12l-3 2.2" stroke="#2563eb"/><path d="M3 6v12M21 6v12"/><path d="M8 17v2M12 17v3M16 17v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5"/><path d="M4 10h10a5.5 5.5 0 0 1 0 11h-4"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a5.5 5.5 0 0 0 0 11h4"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-width="2.4"/><path d="M8 9.5h5M8 12h3.5" stroke="#2563eb"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><g stroke="#2563eb" stroke-width="2.6"><path d="M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></g></symbol><symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol><symbol id="i-listo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/></symbol><symbol id="i-cx" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.2 2.2 4.8-4.8"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="2"/><circle cx="9.5" cy="12.5" r="2.6"/><path d="M15 10.5h3M15 13h3M15 15.5h3M8 18v2M16 18v2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol><symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5" stroke="#2563eb"/><path d="M3 16l9 5 9-5"/></symbol><symbol id="i-informes" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#2563eb"/></symbol><symbol id="i-jornada" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-5" stroke="#16a34a" stroke-width="2"/></symbol><symbol id="i-tub" viewBox="0 0 24 24"><path d="M3 9.5h18M3 14.5h18"/><path d="M6 7.5v9M18 7.5v9" stroke="#2563eb" stroke-width="2"/><path d="M10.5 12h3" stroke="#dc2626" stroke-width="2"/></symbol><symbol id="i-cond" viewBox="0 0 24 24"><path d="M3 8l4-3h14l-4 3z"/><path d="M3 8v10h14V8M17 18l4-3V5"/><path d="M6 11h8M6 14h8" stroke="#2563eb"/></symbol><symbol id="i-equipo" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="1.5"/><circle cx="9" cy="12" r="3"/><path d="M9 9v6M6 12h6"/><path d="M17.5 4.5h4M17.5 8h4M18.5 3v6.5M20.5 3v6.5" stroke="#2563eb" stroke-width="1.4"/></symbol><symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 21V4"/><path d="M7 4h11l-2.5 3.5L18 11H7" stroke="#ea580c"/><circle cx="7" cy="21" r=".6"/></symbol><symbol id="i-rotu" viewBox="0 0 24 24"><path d="M3 21h8" stroke="#16a34a" stroke-width="3.2"/><path d="M14.5 3.5l5 5-9 9H6v-4.5z"/><path d="M12 6l5 5"/><path d="M15 20l2-2 2 2" stroke="#2563eb"/></symbol><symbol id="i-laser" viewBox="0 0 24 24"><path d="M3 21l8.5-8.5"/><path d="M10 11l3 3"/><circle cx="15.5" cy="8.5" r="2.2" stroke="#dc2626" fill="#dc2626"/><path d="M15.5 2.5v2M21.5 8.5h-2M19.7 4.3l-1.4 1.4M19.7 12.7l-1.4-1.4M11.3 4.3l1.4 1.4" stroke="#dc2626"/></symbol></svg>
 <nav id="tabs"><button id="tabHome" title="Inicio: carpetas y planos"><svg class="ic"><use href="#i-home"/></svg></button><div id="tabList"></div></nav>
 <header id="bar">
-  <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="cx"><svg class="ic"><use href="#i-cx"/></svg><span class="lb">Comisionado</span></button></span></div><small>Módulo</small></div>
+  <div class="rg"><div class="rb"><span class="grp" id="modSw"><button data-m="pln" id="modPln" title="Planificar zonas, órdenes de trabajo, fechas, recursos y rutas"><svg class="ic"><use href="#i-pln"/></svg><span class="lb">Planificación</span></button><button data-m="seg"><svg class="ic"><use href="#i-seg"/></svg><span class="lb">Seguimiento</span></button><button data-m="med"><svg class="ic"><use href="#i-med"/></svg><span class="lb">Medición</span></button><button data-m="cx"><svg class="ic"><use href="#i-cx"/></svg><span class="lb">Comisionado</span></button></span></div><small>Módulo</small></div>
   <div class="rg"><div class="rb">
     <button id="btnTree" title="Planos" style="display:none"><svg class="ic"><use href="#i-folder"/></svg><span class="lb" id="curPlan">Planos</span></button>
     <button id="btnAddPlan" title="Cargar un plano PDF"><svg class="ic"><use href="#i-addplan"/></svg><span class="lb">Cargar</span></button>
@@ -384,6 +385,7 @@ body.kbon #mbar{bottom:calc(var(--kbh,300px) + 8px)}body.kbon #panel,body.kbon #
       <label>Zona / UTA / estancia<input id="mkZona" list="dlZonas" placeholder="Ej.: S01 · UTA-24E"><datalist id="dlZonas"></datalist></label>
       <label class="only-seg">Responsable / gremio<input id="mkGremio" list="dlGremios" placeholder="Ej.: Electricidad"><datalist id="dlGremios"></datalist></label>
     </div>
+    <div class="two only-seg" id="mkOtBox" style="display:none"><label>🗓 Orden de trabajo<span class="inrow"><select id="mkOt"></select><button type="button" id="mkOtGo">Ver</button></span></label><label>Empresa ejecutora<select id="mkOte"></select></label></div>
     <div class="two only-seg"><label>Fecha límite<input type="date" id="mkPlazo"></label><label id="lbCierre">Fecha de cierre<input type="date" id="mkCierre"></label></div>
     <div class="meta only-seg" id="mkDesHint" style="display:none;color:#15803d;font-weight:600">📷 Añade la foto del «después» para dejar constancia de que está resuelta.</div>
     <fieldset class="only-med">
@@ -917,7 +919,7 @@ const CATS={
 try{const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');for(const [k,v] of Object.entries(cfg))if(CATS[k]){if(v.c)CATS[k].c=v.c;if(v.p)CATS[k].p=v.p;}}catch(e){}
 const OLDCAT={inc:'itf',ref:'ins'};
 const SEGCATS=Object.fromEntries(Object.entries(CATS).filter(([k])=>k!=='med'));
-const MODS={med:'Medición / certificación',seg:'Seguimiento de obra',cx:'Comisionado'};
+const MODS={med:'Medición / certificación',seg:'Seguimiento de obra',cx:'Comisionado',pln:'Planificación'};
 const PCOLORS=['#16a34a','#7c3aed','#0891b2','#c2410c','#be185d','#4d7c0f','#1d4ed8','#a16207','#0f766e','#9333ea'];
 const ESTS={abi:{n:'Abierta',c:'#dc2626'},cur:{n:'En curso',c:'#d97706'},res:{n:'Resuelta',c:'#16a34a'},ver:{n:'Verificada',c:'#1d4ed8'}};
 const isClosed=m=>m.est==='res'||m.est==='ver';
@@ -962,12 +964,13 @@ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc=navigator.serviceWork
 /* ---------- Base de datos local (IndexedDB) ---------- */
 let db;
 const WIN={on:false,lost:false}; // turno de esta ventana (ver «Una sola ventana activa»)
-// v2: añade el almacén de carpetas (árbol de planos). Los datos de v1 se conservan.
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasPlano',2);
+// v2: añade el almacén de carpetas (árbol de planos). v3: añade el de planificación (pln). Lo anterior se conserva.
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasPlano',3);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);
     if(!has('plans'))d.createObjectStore('plans',{keyPath:'id'});
     if(!has('marks'))d.createObjectStore('marks',{keyPath:'id'}).createIndex('plan','planId');
-    if(!has('folders'))d.createObjectStore('folders',{keyPath:'id'});};
+    if(!has('folders'))d.createObjectStore('folders',{keyPath:'id'});
+    if(!has('pln'))d.createObjectStore('pln',{keyPath:'id'});};
   r.onblocked=()=>alert('Hay otra pestaña con una versión anterior de la app abierta. Ciérrala o recárgala para continuar.');
   r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();alert('La app se ha actualizado en otra pestaña. Recarga esta página.');};res(d);};
   r.onerror=()=>rej(r.error);});}
@@ -981,7 +984,7 @@ const touchData=pid=>{const t=Date.now();localStorage.setItem('lastChange',t);if
 const pGet=k=>localStorage.getItem(k+'_'+S.plan?.id),pSet=(k,v)=>{if(S.plan)localStorage.setItem(k+'_'+S.plan.id,v);};
 /* ---------- ↶ ↷ Deshacer general: cada cambio guardado recuerda cómo estaba antes ---------- */
 // Un grupo = todo lo que se guarda tras un mismo toque o tecla del usuario
-const UNDO_ST=['marks','plans','folders'];
+const UNDO_ST=['marks','plans','folders','pln'];
 const US={st:[],re:[],g:0,busy:false,pid:null,by:new Map()};
 document.addEventListener('pointerdown',()=>{US.g++;},true);
 document.addEventListener('keydown',()=>{US.g++;},true);
@@ -1006,14 +1009,15 @@ const txDone=tx=>new Promise((res,rej)=>{tx.oncomplete=()=>res();tx.onabort=()=>
 // ops: [{s:almacén, v:registro}] para guardar · [{s:almacén, del:id}] para borrar
 async function dbBatch(ops){if(!ops.length)return;const un=[],pids=new Set();
   try{if(WIN.lost)throw new Error('la app se está usando en otra ventana');
-    for(const o of ops){const k=o.v?o.v.id:o.del;un.push(await undoRec(o.s,k,o.v));
-      if(o.s==='plans')pids.add(k);else if(o.s==='marks'){const p=o.v?o.v.planId:(await rq(os(o.s).get(k)))?.planId;if(p)pids.add(p);}}
+    for(const o of ops){const k=o.v?o.v.id:o.del;if(o.v)window.PL?.beforeSave(o);un.push(await undoRec(o.s,k,o.v));
+      if(o.s==='plans')pids.add(k);else if(o.s==='marks'){const p=o.v?o.v.planId:(await rq(os(o.s).get(k)))?.planId;if(p)pids.add(p);}
+      else if(o.s==='pln'){const p=(o.v||await rq(os('pln').get(k)))?.planId||S.plan?.id||S.plans[0]?.id;if(p)pids.add(p);}}
     // ts: cuándo se tocó por última vez (también planos y carpetas); sirve para comparar con una copia
     const tx=db.transaction([...new Set(ops.map(o=>o.s))],'readwrite'),done=txDone(tx),ts=Date.now();
     try{for(const o of ops){const st=tx.objectStore(o.s);o.v?st.put({...o.v,ts}):st.delete(o.del);}}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw e;}
     await done;
   }catch(e){un.reverse().forEach(f=>f?.());throw saveErr(e);}
-  if(pids.size)pids.forEach(touchData);else touchData(null);}
+  if(pids.size)pids.forEach(touchData);else touchData(null);window.PL?.changed(ops);}
 const dbPut=(s,v)=>dbBatch([{s,v}]);
 const dbDel=(s,k)=>dbBatch([{s,del:k}]);
 // lo que no se ha podido guardar se quita de la memoria: así un segundo intento no lo repite. La tinta se deja a la vista
@@ -1074,6 +1078,7 @@ function filtText(){const f=S.f,p=[];
 function filtChanged(){document.body.classList.toggle('filt',!!filtActive());drawMarks();renderList();updInfo();}
 // Color: en Seguimiento por tipo; en Medición por partida
 function mcolor(m){
+  if(m.mod==='pln')return m.col||'#64748b';
   if(m.mod==='cx')return CXST[cxSt(m)].c;
   // rotulador de seguimiento: verde si está ejecutado (resuelta), naranja si no
   if(m.mod!=='med')return m.hl?(m.est==='res'?'#16a34a':'#84cc16'):(CATS[m.cat]||CATS.otr).c;
@@ -1083,11 +1088,11 @@ function mcolor(m){
 }
 function setMod(mod){
   S.mod=mod;localStorage.setItem('mod',mod);
-  document.body.classList.toggle('mod-med',mod==='med');document.body.classList.toggle('mod-seg',mod==='seg');document.body.classList.toggle('mod-cx',mod==='cx');
+  document.body.classList.toggle('mod-med',mod==='med');document.body.classList.toggle('mod-seg',mod==='seg');document.body.classList.toggle('mod-cx',mod==='cx');document.body.classList.toggle('mod-pln',mod==='pln');
   document.querySelectorAll('#modSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===mod));
   clearSess();setMode('ver');document.body.classList.remove('measuring');
 
-  filtChanged();renderTree();
+  filtChanged();renderTree();window.PL?.onMod();
 }
 $('#modSw').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==S.mod){setMod(b.dataset.m);toast('Modo '+MODS[b.dataset.m]);}};
 
@@ -1220,7 +1225,7 @@ async function setVigente(id){
 async function delPlan(id){
   const p=S.plans.find(x=>x.id===id);if(!p)return;
   const ms=(await allMarks()).filter(m=>m.planId===id);
-  if(!confirm(`¿Eliminar ${p.kind==='nb'?'el documento':'el plano'} "${planLabel(p)}" y sus ${ms.length} marca(s) con fotos? No se puede deshacer (salvo que tengas copia de seguridad).`))return;
+  if(!confirm(`¿Eliminar ${p.kind==='nb'?'el documento':'el plano'} "${planLabel(p)}" y sus ${ms.length} marca(s) con fotos?${window.PL?.planUse(id)||''} No se puede deshacer (salvo que tengas copia de seguridad).`))return;
   await dbBatch([...ms.map(m=>({s:'marks',del:m.id})),{s:'plans',del:id}]);
   if(S.clip?.p===id)S.clip=null;const tu=thumbURL.get(id);if(tu){URL.revokeObjectURL(tu);thumbURL.delete(id);}
   if(S.plan?.id===id){localStorage.removeItem('lastPlan');S.plan=null;}
@@ -1435,14 +1440,14 @@ function thumbSrc(p){if(!p.thumb)return '';let u=thumbURL.get(p.id);if(!u){u=URL
 // Inicio: carpetas y planos en tarjetas, como una biblioteca
 async function renderHome(){
   const G=$('#hGrid'),q=fold($('#hSearch').value.trim());if(S.homeF&&!fById(S.homeF))S.homeF=null;
-  const cnt={};(await allMarks()).forEach(m=>{if(m.mod===S.mod)cnt[m.planId]=(cnt[m.planId]||0)+1;});
+  const cnt=S.mod==='pln'&&window.PL?PL.cnt():{};(await allMarks()).forEach(m=>{if(m.mod===S.mod)cnt[m.planId]=(cnt[m.planId]||0)+1;});
   const crumbs=[`<a data-f="">🏠 Planos</a>`,...ancestors(S.homeF).reverse().map(f=>`<span class="sep">›</span><a data-f="${esc(f.id)}">${esc(f.name)}</a>`)];
   $('#hCrumbs').innerHTML=q?'🔎 Resultados':crumbs.join('');
   const countAll=fid=>S.plans.filter(p=>p.folderId===fid).length+S.folders.filter(f=>f.parentId===fid).reduce((a,f)=>a+countAll(f.id),0);
   const open=new Set(S.tabs.map(t=>t.id));
   const planCard=(p,olds,path)=>`<div class="hc pl${S.clip?.op==='cut'&&S.clip.p===p.id?' cut':''}" data-p="${esc(p.id)}"><div class="th" ${p.thumb?`style="background-image:url('${thumbSrc(p)}')"`:''}>${p.thumb?'':p.kind==='nb'?'📓':'📄'}</div><button class="more" data-pm="${esc(p.id)}">⋯</button>
     <div class="tx"><b>${esc(p.name)}</b>${p.rev?`<span class="bd">${esc(p.rev)}</span>`:''}${p.vigente?'<span class="bd vg">★ vigente</span>':''}${open.has(p.id)?'<span class="bd op">abierto</span>':''}
-    <br><small>${p.kind==='nb'?`📓 ${+p.np||1} hoja${p.np>1?'s':''} · `:''}${cnt[p.id]?cnt[p.id]+' marca'+(cnt[p.id]>1?'s':''):'sin marcas'}${olds?` · ${olds} rev. anterior${olds>1?'es':''}`:''}${path?' · '+esc(folderPath(p.folderId)||'Sin clasificar'):''}</small></div></div>`;
+    <br><small>${p.kind==='nb'?`📓 ${+p.np||1} hoja${p.np>1?'s':''} · `:''}${S.mod==='pln'?(cnt[p.id]?cnt[p.id]+' orden'+(cnt[p.id]>1?'es':''):'sin órdenes'):cnt[p.id]?cnt[p.id]+' marca'+(cnt[p.id]>1?'s':''):'sin marcas'}${olds?` · ${olds} rev. anterior${olds>1?'es':''}`:''}${path?' · '+esc(folderPath(p.folderId)||'Sin clasificar'):''}</small></div></div>`;
   let h='',shown=[];
   if(q){shown=S.plans.filter(p=>fold(planLabel(p)+' '+folderPath(p.folderId)).includes(q)).sort((a,b)=>cmpN(planLabel(a),planLabel(b)));h=shown.map(p=>planCard(p,0,true)).join('');
     if(!shown.length)h='<div id="hEmpty" style="grid-column:1/-1">Ningún plano coincide.</div>';}
@@ -1602,7 +1607,7 @@ async function editPdf(fn){const p=S.plan;if(!p?.blob||p.kind==='dxf')throw new 
   if(q.cal)q.cal=Object.fromEntries(Object.entries(q.cal).map(([k,v])=>[mv(+k),v]).filter(x=>x[0]));
   if(r.first)delete q.thumb;
   P.put(q);for(const m of await rq(M.index('plan').getAll(p.id))){const n=mv(m.page);if(!n)M.delete(m.id);else if(n!==m.page){m.page=n;m.ts=q.ts;M.put(m);}}
-  await done;touchData(p.id);pdfCop(p.id,null);
+  await done;touchData(p.id);pdfCop(p.id,null);await window.PL?.pages(p.id,mv);
   // lo anterior ya no se puede deshacer: tenía otra numeración de páginas
   US.st=[];US.re=[];updUndo();
   const old=S.docs.get(p.id);S.docs.set(p.id,doc);if(rTask){rTask.cancel();rTask=null;}if(hdTask){hdTask.cancel();hdTask=null;}hdSeq++;try{old?.destroy?.();}catch(_){}
@@ -1962,7 +1967,7 @@ const regs=()=>(S.plan?.regions||[]).filter(r=>r.page===S.page);
 const inPoly=(P,x,y)=>{let k=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)k=!k;}return k;};
 const regArea=r=>r.polys.reduce((a,P)=>a+polyAreaPt(P),0);
 // zona del plano en la que cae un punto (la más pequeña si se solapan)
-function regionAt(page,x,y){const L=(S.plan?.regions||[]).filter(r=>r.page===page&&r.polys.some(P=>inPoly(P,x,y)));
+function regionAt(page,x,y){const L=(S.plan?.regions||[]).filter(r=>r.page===page&&(!r.pl||isSeg())&&r.polys.some(P=>inPoly(P,x,y)));
   return L.length?L.sort((a,b)=>regArea(a)-regArea(b))[0].name:'';}
 const regColor=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return `hsl(${h%360} 70% 40%)`;};
 async function saveRegion(polys){
@@ -2294,7 +2299,7 @@ async function finishMeas(){
       Object.assign(m,{strokes:mine.strokes,x:mine.x,y:mine.y,est:mine.est,medido:mine.medido,cierre:mine.est==='res'?(m.cierre||today()):'',updated:Date.now()});
       if(auto)m.name=mine.est==='res'?'Ejecutado':'En curso';
       await dbPut('marks',m);clearSess();setMode('ver');
-      if(rest.length)await saveCounts(rest.map(g=>({x:g.x,y:g.y,strokes:g.strokes,geom:'stroke',hl:true,cat:'ava',est:g.est,name:g.est==='res'?'Ejecutado':'En curso',medido:g.medido,zona:m.zona})),'seg');
+      if(rest.length)await saveCounts(rest.map(g=>({x:g.x,y:g.y,strokes:g.strokes,geom:'stroke',hl:true,cat:'ava',est:g.est,name:g.est==='res'?'Ejecutado':'En curso',medido:g.medido,zona:m.zona,ot:m.ot||null,ote:m.ote||null})),'seg');
       S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
       toast(`Avance ${lbl(m)} corregido${old!=null&&m.medido!=null?': '+fnum(old)+' → '+fnum(m.medido)+' ml':''}${rest.length?' · el tramo del otro color se guarda aparte':''}`);
       if(upd.length)setTimeout(()=>toast('Medición actualizada · '+upd.join(' · ')),2500);
@@ -2349,7 +2354,7 @@ async function finishMeas(){
 async function saveCounts(list,mod='med'){
   let n=S.marks.filter(m=>m.mod===mod).reduce((a,m)=>Math.max(a,m.n),0);
   const ops=[];for(const geo of list){n++;ops.push({s:'marks',v:norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod,name:'',cierre:geo.est==='res'?today():'',
-    zona:regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo})});}
+    zona:regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...(isSeg()?window.PL?.tag(mod):{}),...geo})});}
   await dbBatch(ops);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
   toast(mod==='seg'?`${list.length} marcas de avance guardadas (verde y naranja)`:`${list.length} marcas de conteo guardadas: revisa zona y mes en ☰ Marcas`);
 }
@@ -2911,7 +2916,8 @@ function drawMarks(){
   const W=parseFloat(cv.style.width)||0,H=parseFloat(cv.style.height)||0;
   ov.setAttribute('width',W);ov.setAttribute('height',H);ov.innerHTML='';
   const ptsAttr=pts=>pts.map(p=>`${p.x*W},${p.y*H}`).join(' ');
-  if(S.showReg)for(const r of regs()){const c=regColor(r.name),g=el('g',{class:'mk reg'});
+  if(S.mod==='pln')window.PL?.draw(W,H,ptsAttr);else window.PL?.drawSeg(W,H,ptsAttr);
+  if(S.showReg&&S.mod!=='pln')for(const r of regs()){if(r.pl)continue;const c=regColor(r.name),g=el('g',{class:'mk reg'});
     r.polys.forEach(P=>g.appendChild(el('polygon',{points:ptsAttr(P),fill:c,'fill-opacity':.06,stroke:c,'stroke-opacity':.7,'stroke-width':2,'stroke-dasharray':'10 6'})));
     const P=r.polys[0],x=Math.min(...P.map(p=>p.x))*W+6,y=Math.min(...P.map(p=>p.y))*H+18;
     const t=el('text',{x,y,'font-size':15,'font-weight':800,fill:c,stroke:'#fff','stroke-width':4,'paint-order':'stroke'});const nc=(S.plan.regions||[]).filter(x=>x.of===r.id).length;t.textContent='🗺 '+r.name+(nc?` · tipo ×${nc+1}`:'');g.appendChild(t);
@@ -2930,7 +2936,7 @@ function drawMarks(){
       if(m.cpts)m.cpts.forEach(p=>g.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:9,fill:'none',stroke:'#64748b','stroke-width':2,'stroke-dasharray':'3 2'})));
       drawAvance(g,m,W,H,ptsAttr);ov.appendChild(g);continue;}
     // en Medición, con el avance visible: lo pintado en VERDE en Seguimiento (solo lectura)
-    if(!isSeg()&&S.showAvMed&&m.mod==='seg'&&m.hl&&m.est==='res'&&m.page===S.page&&m.strokes){const g=el('g',{'pointer-events':'none'});
+    if(!isSeg()&&(S.mod==='pln'?window.PL?.lay.av:S.showAvMed)&&m.mod==='seg'&&m.hl&&m.est==='res'&&m.page===S.page&&m.strokes){const g=el('g',{'pointer-events':'none'});
       m.strokes.forEach(s=>g.appendChild(el('polyline',{points:ptsAttr(s),fill:'none',stroke:'#16a34a','stroke-opacity':.45,'stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'})));ov.appendChild(g);continue;}
     if(m.page!==S.page||!pass(m))continue;
     const c=mcolor(m),res=m.mod==='seg'&&isClosed(m)&&!m.hl,g=el('g',{class:'mk'+(S.hl===m.id?' hl':'')+(res?' res':'')});
@@ -2987,6 +2993,7 @@ function drawMarks(){
   if(S.mode==='cal'&&S.calPts.length){const P=S.calPts;
     if(P.length===2)ov.appendChild(el('line',{x1:P[0].x*W,y1:P[0].y*H,x2:P[1].x*W,y2:P[1].y*H,stroke:'#0891b2','stroke-width':3}));
     P.forEach(p=>ov.appendChild(el('circle',{cx:p.x*W,cy:p.y*H,r:6,fill:'#0891b2',stroke:'#fff','stroke-width':2})));}
+  if(S.mod==='pln')window.PL?.drawTop(W,H,ptsAttr);
   if(S.drag){const d=S.drag;ov.appendChild(el('rect',{x:Math.min(d.x0,d.x1)*W,y:Math.min(d.y0,d.y1)*H,width:Math.abs(d.x1-d.x0)*W,height:Math.abs(d.y1-d.y0)*H,fill:'#1e3a8a','fill-opacity':.1,stroke:'#1e3a8a','stroke-width':2}));}
 }
 function relPt(e){const r=ov.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};}
@@ -3037,6 +3044,7 @@ ov.addEventListener('pointerdown',e=>{
   if(!penAccept(e)||S.multi)return;
   e.preventDefault();const p=relPt(e);
   if(S.busy)return;
+  if(S.mode.startsWith('pl-')){capt(e);PL.down(e,p);return;}
   if(S.mode==='boli'){capt(e);eraCur(e);inkDown(e,p);return;}
   if(S.mode==='laser'){capt(e);lzDown(e);return;}
   S.lpId=e.pointerId;loupeQueue(e);
@@ -3052,6 +3060,7 @@ ov.addEventListener('pointerdown',e=>{
   S.tap={id:e.pointerId,x:e.clientX,y:e.clientY,p};
 });
 ov.addEventListener('pointermove',e=>{
+  if(window.PL?.pid===e.pointerId){PL.move(e,relPt(e));return;}
   if(S.mode==='boli')eraCur(e);
   if(LSR.id===e.pointerId){lzMove(e);return;}
   if(S.ink.id===e.pointerId){inkMove(e);return;}
@@ -3076,10 +3085,11 @@ ov.addEventListener('pointermove',e=>{
     redraw();return;
   }
   if(!S.drag||S.drag.id!==e.pointerId)return;const p=relPt(e);S.drag.x1=p.x;S.drag.y1=p.y;redraw();});
-ov.addEventListener('pointercancel',e=>{if(LSR.id===e.pointerId)lzUp();if(S.ink.id===e.pointerId){S.ink.id=null;S.ink.cur=null;if(S.ink.dirty)inkUp();}loupeHide();if(e.pointerType==='pen')S.penDown=false;if(S.sk.cur)clearTimeout(S.sk.cur.ht);S.tap=null;S.drag=null;S.sk.cur=null;if(S.vd?.vt&&S.vd.on)vtUp();S.vd=null;S.mkT=null;redraw();});
+ov.addEventListener('pointercancel',e=>{if(window.PL?.pid===e.pointerId)PL.up(e,true);if(LSR.id===e.pointerId)lzUp();if(S.ink.id===e.pointerId){S.ink.id=null;S.ink.cur=null;if(S.ink.dirty)inkUp();}loupeHide();if(e.pointerType==='pen')S.penDown=false;if(S.sk.cur)clearTimeout(S.sk.cur.ht);S.tap=null;S.drag=null;S.sk.cur=null;if(S.vd?.vt&&S.vd.on)vtUp();S.vd=null;S.mkT=null;redraw();});
 ov.addEventListener('pointerup',e=>{
   if(e.pointerType==='pen')S.penDown=false;
   const mt=S.mkT;S.mkT=null;if(mt&&mt.id===e.pointerId&&!S.multi&&Math.hypot(e.clientX-mt.x,e.clientY-mt.y)<12){S.mkO=Date.now();setTimeout(mt.g._open,0);return;}
+  if(window.PL?.pid===e.pointerId){PL.up(e,S.multi);return;}
   if(LSR.id===e.pointerId){lzUp();return;}
   if(S.ink.id===e.pointerId){if(e.pointerType==='touch')eraC.style.display='none';inkUp();return;}
   if(S.lpId===e.pointerId)loupeHide();
@@ -3137,6 +3147,7 @@ ov.addEventListener('pointerup',e=>{
 function setMode(m){
   if(['medir','cal','cnt','pieza'].includes(m)&&S.mod!=='med')m='ver';
   if(m==='boli'&&!isSeg())m='ver';
+  if(m.startsWith('pl-')&&(S.mod!=='pln'||!window.PL))m='ver';
   if(m==='rot'){
     if(isSeg()||avT()){if(!avT())S.sk.t='ok';}
     else{if(!['lin','area'].includes(S.sk.t))S.sk.t='lin';
@@ -3168,6 +3179,7 @@ function setMode(m){
     boli:S.ink.k==='era'?'Borrador: pasa por encima de lo escrito para borrarlo':'Escribe o dibuja a mano sobre el plano (se guarda solo)',
     metro:'Metro: toca los puntos a medir · toca el último otra vez para empezar otra medida · no se guarda nada',
     cnt:'Toca o tacha cada elemento',cal:'Calibrar: toca los 2 extremos de una cota conocida'}[m]||'')+(m!=='ver'?' · '+nav:'');
+  window.PL?.onMode(m);
   if(S.tool)updMeas();
   if(m==='cnt')setCHint();
   if(m==='rep')setRepHint();
@@ -3225,7 +3237,7 @@ function newMark(geo){
   const n=S.marks.filter(m=>m.mod===S.mod).reduce((a,m)=>Math.max(a,m.n),0)+1;
   const lc=localStorage.getItem('lastCat');
   S.edit=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:S.mod,cat:S.mod==='med'?'med':(SEGCATS[lc]&&lc!=='ava'?lc:'ins'),name:'',
-    zona:(S.mod==='med'&&actZ())||regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo,_new:true});
+    zona:(S.mod==='med'&&actZ())||regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...window.PL?.tag(S.mod),...geo,_new:true});
   S.drag=null;fillDlg();
 }
 const geoName=m=>({lin:'medición lineal',area:'medición de área',stroke:'trazado a mano',lasso:'área a mano',cnt:'conteo'})[m.geom]||(m.w?'zona':'punto');
@@ -3593,7 +3605,7 @@ function qiTap(p){
   if(S.qi.ph)$('#fileQuick').click();
   const n=S.marks.filter(m=>m.mod==='seg').reduce((a,m)=>Math.max(a,m.n),0)+1,t=S.qi.t;
   const m=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'seg',cat:t,est:'abi',name:QIN[t],x:p.x,y:p.y,cn:0,
-    zona:regionAt(S.page,p.x,p.y)||'',gremio:'',com:'',photos:[],mes:thisMonth()});
+    zona:regionAt(S.page,p.x,p.y)||'',gremio:'',com:'',photos:[],mes:thisMonth(),...window.PL?.tag('seg')});
   S.qi.last=m.id;S.qi.ids.push(m.id);
   S.qiQ=(S.qiQ||Promise.resolve()).catch(()=>{}).then(()=>nextCn(t,m.planId)).then(c=>{m.cn=c;return dbPut('marks',m);}).then(async()=>{S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();
     toast(`${QIE[t]} ${QIN[t]} nº ${lbl(m)} guardada${m.zona?' en '+m.zona:''} · tócala para completar`);});
@@ -3709,7 +3721,7 @@ function fillDlg(){
   m._cat0=m._new?null:m.cat;$('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
   $('#mkCierre').value=m.cierre||'';$('#mkPlazo').value=m.plazo||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
   $('#mkUd').value=m.ud||'';$('#mkCom').value=m.com;
-  if(m.mod==='med')ejFill(m);S.ejAll=false;
+  if(m.mod==='med')ejFill(m);S.ejAll=false;window.PL?.fillMark(m);
   $('#dlgMark').classList.toggle('pz',m.mod==='med'&&m.kind==='cond');
   $('#mkDel').style.display=m._new?'none':'';
   syncCierre();
@@ -3757,11 +3769,12 @@ async function saveMark(){
   Object.assign(m,{cat:m.mod==='med'?'med':$('#mkCat').value,est,name:$('#mkName').value.trim(),zona:$('#mkZona').value.trim(),gremio:$('#mkGremio').value.trim(),
     cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:$('#mkPartida').value.trim(),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
+  window.PL?.readMark(m);
   if(!m._new)m.updated=Date.now();
   if(m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p&&(!m.cn||m._cat0!==m.cat))m.cn=await nextCn(m.cat,m.planId);
   const isNew=m._new,{_cat0,_new,...v}=m;
   await dbPut('marks',v);
-  if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);pSet('lastZona',m.zona);
+  if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);if(!window.PL?.isZ(m.zona))pSet('lastZona',m.zona);
   S.marks=await dbByPlan(S.plan.id);
   const sigue=S.tool==='pieza';if(sigue&&isNew){S.pzIds.push(m.id);S.pzP=m.partida;}if(m.mod==='med'&&m.partida)catTouch(m.partida,m.ud);
   closeDlg();setMode(sigue?'pieza':'ver');updInfo();renderList();if(m.mod==='med')refreshAct();
@@ -3924,7 +3937,7 @@ async function renderList(){
   for(const m of rows){
     const d=document.createElement('div');
     let img='';if(m.photos?.length){const u=URL.createObjectURL(m.photos[0].blob);thumbUrls.push(u);img=`<img src="${u}">`;}
-    const where=`${S.f.scope!=='p'?esc(pn(m.planId))+' · ':''}pág. ${esc(m.page)} · ${fdate(m.created)} · ${m.photos?.length||0} foto(s)`;
+    const where=`${S.f.scope!=='p'?esc(pn(m.planId))+' · ':''}pág. ${esc(m.page)} · ${fdate(m.created)} · ${m.photos?.length||0} foto(s)${m.ot&&window.PL?' · 🗓 '+esc(PL.otName(m.ot)):''}`;
     if(m.mod==='med'){
       d.className='it';
       d.innerHTML=`<div class="dot" style="background:${mcolor(m)}">${esc(lbl(m))}</div><div class="tx"><div class="t">${esc(m.name||m.partida||'(sin título)')}</div>
@@ -3979,7 +3992,7 @@ function paintMarks(ctx,W,H,marks){const k=Math.max(W,H)/2000,kl=Math.max(W,H)/1
     ctx.beginPath();if(sh){sh.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}else ctx.arc(m.x*W,m.y*H,r,0,7);
     ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.5*k;ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.stroke();
     ctx.fillStyle='#fff';ctx.font=`bold ${(L.length>2?13:16)*k}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L,m.x*W,m.y*H+1*k);
-    if(m.mod==='cx'){ctx.textAlign='left';ctx.font=`bold ${12*k}px sans-serif`;ctx.lineWidth=3*k;ctx.strokeStyle='#fff';ctx.strokeText(m.name||'?',m.x*W+r+3*k,m.y*H+1);ctx.fillStyle=c;ctx.fillText(m.name||'?',m.x*W+r+3*k,m.y*H+1);}
+    if(m.mod==='cx'||m.mod==='pln'){ctx.textAlign='left';ctx.font=`bold ${12*k}px sans-serif`;ctx.lineWidth=3*k;ctx.strokeStyle='#fff';ctx.strokeText(m.name||'?',m.x*W+r+3*k,m.y*H+1);ctx.fillStyle=c;ctx.fillText(m.name||'?',m.x*W+r+3*k,m.y*H+1);}
     ctx.restore();}
 }
 function sumTable(rows,head){return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table>`;}
@@ -4184,6 +4197,7 @@ async function buildDaily(day,per,sc){
   if(open.length){const by={};open.forEach(m=>{const k=(CATS[m.cat]||CATS.otr).n+'\u0000'+(m.gremio||'Sin asignar');(by[k]??={n:0,v:0}).n++;if(isVenc(m))by[k].v++;});
     h+=`<h2>Incidencias abiertas ahora</h2>`+sumTable(Object.keys(by).sort().map(k=>{const[t,g]=k.split('\u0000');return `<tr><td>${t}</td><td>${esc(g)}</td><td class="n">${by[k].n} ud</td><td class="n venc">${by[k].v||''}</td></tr>`;}).join(''),['Tipo','Responsable','Abiertas','Vencidas']);}
   if(!medD.length&&!avD.length&&!incD.length&&!resD.length)h+=`<p><b>No hay nada registrado ${one?'el '+fday(d0):'entre el '+fday(d0)+' y el '+fday(d1)}.</b></p>`;
+  if(window.PL)h+=PL.daily(per==='t'?'':d0,d1,sc);
   const dm=[...medD,...avD,...incD,...resD];if(dm.length)h+=await planImages([...new Map(dm.map(m=>[m.id,m])).values()]);
   S.repN={mod:'Parte '+{d:'diario',s:'semanal',m:'mensual',t:'total'}[per],ids:sc==='p'?[S.plan.id]:dm.length?dm.map(m=>m.planId):all.map(m=>m.planId)};const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
   $('#pdSc').value=sc;
@@ -4261,6 +4275,7 @@ async function applyUndo(g){
     const m=o.prev||cur;
     if(o.s==='marks')what.push(`${!cur?'recupera':!o.prev?'quita':'vuelve atrás'} ${lbl(m)}${m.partida?' '+m.partida:m.name?' '+m.name:''}`);
     else if(o.s==='plans')what.push(`plano «${planLabel(m)}» (zonas, calibración…)`);
+    else if(o.s==='pln')what.push('planificación'+(m?.cod?' '+m.cod:m?.n&&typeof m.n==='string'?' «'+m.n+'»':''));
     else what.push('carpeta');}
     await done;}
   catch(e){throw saveErr(e);}
@@ -4270,6 +4285,7 @@ async function applyUndo(g){
   S.plans=(await dbAll('plans')).sort((a,b)=>a.added-b.added);S.folders=await dbAll('folders');
   if(S.plan){const p=await dbGet('plans',S.plan.id);if(p){for(const k of Object.keys(S.plan))if(!(k in p))delete S.plan[k];Object.assign(S.plan,p);S.marks=await dbByPlan(S.plan.id);}else await refreshPlans();}
   if(S.edit&&$('#dlgMark').open)closeDlg();
+  await window.PL?.reload();
   updInfo();updCur();renderTree();renderList();drawMarks();if(S.tool)updMeas();refreshAct?.();if(S.home)renderHome();
   return {inv,txt:what.slice(0,3).join(' · ')+(what.length>3?` · y ${what.length-3} más`:'')};
 }
@@ -4685,7 +4701,7 @@ const planTxt=p=>fileTxt(planLabel(p).replace(/\.(pdf|dxf)\b/gi,''));
 function fName(mod,ids,ext){ids=[...new Set(ids)];const L=ids.map(id=>S.plans.find(p=>p.id===id)).filter(Boolean),f=[...new Set(L.map(p=>p.folderId||''))];
   const n=L.length===1?planTxt(L[0]):f.length===1&&f[0]?`${fileTxt(fById(f[0])?.name||'Carpeta')} (${L.length} planos)`:`${L.length} planos`;
   return `${stamp()}_${mod}_${n}.${ext}`;}
-const MODN={med:'Medición',seg:'Seguimiento',cx:'Comisionado'};
+const MODN={med:'Medición',seg:'Seguimiento',cx:'Comisionado',pln:'Planificación'};
 const fileTxt=t=>pdfTxt(t).replace(/[\\/:*?"<>|]+/g,'-').trim()||'plano';
 // PDF original + marcas elegidas encima (pages = null: todas las páginas). n = páginas con algo encima
 async function markedPdf(p,pdf,o,pages){const PL=await needLib('pdflib'),doc=await PL.PDFDocument.load(await p.blob.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});
@@ -4826,16 +4842,17 @@ async function backupDo(full,ids){
   const fs=set&&new Set(P.flatMap(p=>ancestors(p.folderId).map(f=>f.id))),folders=(await dbAll('folders')).filter(f=>!fs||fs.has(f.id));let nf=0;
   const marks=(await allMarks()).filter(m=>!set||set.has(m.planId)).map(m=>({...m,photos:(m.photos||[]).map(p=>{const r={id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{})};
     if(p.blob){r.file=`fotos/${p.id}.jpg`;files.push([r.file,p.blob]);nf++;}if(p.orig){r.origFile=`fotos/${p.id}-orig.jpg`;files.push([r.origFile,p.orig]);}return r;})}));
-  const meta={app:'marcasPlano',v:4,full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
+  const pids=new Set(P.map(p=>p.id)),pln=(await dbAll('pln')).filter(r=>!set||!r.planId||pids.has(r.planId)||(r.z||[]).some?.(z=>pids.has(z.p)));
+  const meta={app:'marcasPlano',v:pln.length?5:4,...(pln.length?{pln}:{}),full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
   const blob=await zipMake([['copia.json',JSON.stringify(meta)],...files]);
   // se vuelve a leer entera antes de ofrecerla
   const chk=await zipRead(blob),re=JSON.parse(new TextDecoder().decode(await chk['copia.json'].get()));
-  if(re.marks.length!==marks.length||re.plans.length!==plans.length||Object.keys(chk).length!==new Set(files.map(f=>f[0])).size+1)throw new Error('al comprobarla, la copia no está completa. Vuelve a intentarlo');
+  if((re.pln||[]).length!==pln.length||re.marks.length!==marks.length||re.plans.length!==plans.length||Object.keys(chk).length!==new Set(files.map(f=>f[0])).size+1)throw new Error('al comprobarla, la copia no está completa. Vuelve a intentarlo');
   const what=!set?'todos los planos':P.length===1?`«${planLabel(P[0])}»`:`${P.length} planos`;
   S.bk={blob,type:'application/zip',name:`copia-marcas-plano${!set?'':P.length===1?'_'+fileTxt(planLabel(P[0])):`_${P.length}-planos`}_${stamp()}${full?'_completa':''}.zip`,full,ids:P.map(p=>p.id),t:t0,pdfs};bkView(false);const sinPdf=P.filter(p=>p.blob&&!pdfs[p.id]&&pdfCop()[p.id]!==p.blob.size).length;
   $('#bkTitle').textContent='💾 Copia de seguridad';$('#bkHelp').style.display='';
   const pdfMB=P.reduce((a,p)=>a+(p.blob?.size||0),0)/1048576;
-  $('#bkInfo').innerHTML=`<b>Copia ${full?'completa':'ligera'} de ${esc(what)} lista:</b> ${plans.length} plano(s)${full?'':' (sin el PDF de los planos; blocs, escaneos y planos con hojas añadidas sí van)'}, ${marks.length} marca(s), ${nf} foto(s) · <b>${fnum(blob.size/1048576,1)} MB</b>
+  $('#bkInfo').innerHTML=`<b>Copia ${full?'completa':'ligera'} de ${esc(what)} lista:</b> ${plans.length} plano(s)${full?'':' (sin el PDF de los planos; blocs, escaneos y planos con hojas añadidas sí van)'}, ${marks.length} marca(s)${pln.length?`, planificación (${pln.length} registros)`:''}, ${nf} foto(s) · <b>${fnum(blob.size/1048576,1)} MB</b>
     <label style="display:block;margin-top:8px"><input type="checkbox" id="bkFull" ${full?'checked':''}> Incluir los PDF de los planos (copia completa, +${fnum(pdfMB,1)} MB). Úsala para cambiar de iPad o archivar la obra.</label>${sinPdf?`<p><b>⚠️ ${sinPdf} plano(s) no tienen todavía ninguna copia de su PDF:</b> marca la casilla para incluirlos.</p>`:''}`;
   $('#bkFull').onchange=e=>backup(e.target.checked,ids);
   $('#dlgMenu').close();if(!$('#dlgBk').open)$('#dlgBk').showModal();
@@ -4871,13 +4888,13 @@ setTimeout(bkCheck,4000);
 // que el navegador no borre los datos de la app por falta de espacio
 navigator.storage?.persist?.().catch(()=>{});
 // Datos de la copia: solo entran con la forma que usa la app. Los textos libres se admiten tal cual (se protegen al mostrarlos)
-const CP_TXT=new Set(['name','com','zona','gremio','partida','sis','seccion','who','how','group','rev','u','ud','c','n','lect','ut','utTxt','f','tipoTxt','fmt','dxfOff','tag']),
+const CP_TXT=new Set(['name','com','zona','gremio','partida','sis','seccion','who','how','group','rev','u','ud','c','n','lect','ut','utTxt','f','tipoTxt','fmt','dxfOff','tag','planta','enc','obs','des','cod','ins','nm','esp','cua','mot','hist']),
   CP_ID=new Set(['id','planId','folderId','parentId','of']),CP_NUM=new Set(['x','y','page','created','updated','added','ts','np','pdfSize']),CP_FECHA=new Set(['cierre','plazo','mes']);
 function copyCheck(d){
   const bad=(w,k)=>{throw new Error(`contiene un dato no válido (${w}, campo «${String(k).slice(0,30)}»). Puede estar dañada o manipulada`);};
   if(d?.app!=='marcasPlano'||!Array.isArray(d.plans)||!Array.isArray(d.marks))throw new Error('no es una copia de Marcas en plano');
-  if(d.v>4)throw new Error('se hizo con una versión más nueva de la app. Actualiza la app y vuelve a intentarlo');
-  d.folders??=[];if(!Array.isArray(d.folders))bad('carpetas','folders');
+  if(d.v>5)throw new Error('se hizo con una versión más nueva de la app. Actualiza la app y vuelve a intentarlo');
+  d.folders??=[];if(!Array.isArray(d.folders))bad('carpetas','folders');if(d.pln!=null&&!Array.isArray(d.pln))bad('planificación','pln');
   const num=(o,k,w)=>{const v=o[k];if(v==null)return;if(typeof v==='number')return;const n=typeof v==='string'&&v.trim()!==''?Number(v):NaN;if(!isFinite(n))bad(w,k);o[k]=n;};
   const str=(v,k,w)=>{if(CP_ID.has(k)){if(!/^[\w.:-]{1,80}$/.test(v))bad(w,k);}
     else if(CP_FECHA.has(k)){if(v&&!/^\d{4}-\d\d(-\d\d)?$/.test(v))bad(w,k);}
@@ -4887,17 +4904,24 @@ function copyCheck(d){
     for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
       if(!arr&&CP_NUM.has(k))num(o,k,w);const v=o[k];
       if(typeof v==='string')str(v,kk,w);else if(v&&typeof v==='object'){if(!arr&&CP_ID.has(k))bad(w,k);walk(v,w,kk,dep+1);}}};
-  for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
+  for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca'],[d.pln??=[],'planificación']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
   const lista=(o,k,w)=>{if(o[k]!=null&&!Array.isArray(o[k]))bad(w,k);};
   for(const f of d.folders)if(typeof f.name!=='string')f.name=String(f.name??'Carpeta');
   for(const p of d.plans){for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
     if(p.kind&&!['nb','dxf'].includes(p.kind))bad('plano','kind');}
-  for(const m of d.marks){if(m.planId==null)bad('marca','planId');m.planId=String(m.planId);for(const k of ['n','cn','w','h','cant','medido','ejec','ejSt','tol'])num(m,k,'marca');for(const k of ['photos','certs','av','cst','pts','cpts','strokes'])lista(m,k,'marca');
+  for(const m of d.marks){if(m.planId==null)bad('marca','planId');m.planId=String(m.planId);for(const k of ['n','cn','w','h','cant','medido','ejec','ejSt','tol'])num(m,k,'marca');for(const k of ['photos','certs','av','cst','pts','cpts','strokes','otq'])lista(m,k,'marca');
+    for(const q of m.otq||[])num(q,'q','marca');
     for(const k of ['name','com','zona','gremio','partida','sis','ud'])if(m[k]!=null&&typeof m[k]!=='string')m[k]=typeof m[k]==='object'?bad('marca',k):String(m[k]);
     if(m.mod&&!Object.hasOwn(MODS,m.mod))bad('marca','mod');
     if(m.cat&&!Object.hasOwn(CATS,m.cat)&&!Object.hasOwn(OLDCAT,m.cat)&&!Object.hasOwn(CXT,m.cat))m.cat='otr';if(m.est&&!Object.hasOwn(ESTS,m.est))m.est='abi';
     for(const c of m.certs||[])num(c,'q','marca');for(const q of m.cx?.pru?.q||[])for(const k of ['d','m'])if(q[k]==='')delete q[k];else num(q,k,'equipo');
     for(const p of m.photos||[]){if(p.id==null)bad('foto','id');if(p.date!=null&&isNaN(new Date(p.date)))p.date=m.created||Date.now();}}
+  for(const r of d.pln){if(!['cfg','emp','uni','ord','dia','rut'].includes(r.k))bad('planificación','k');
+    for(const k of ['cats','asg','dep','lk','hist','pts','par'])lista(r,k,'planificación');if(r.k!=='dia')lista(r,'z','planificación');
+    for(const k of ['dur','hp','prio','h','rn','rh','q','ops','cap'])num(r,k,'planificación');if(r.k==='dia')num(r,'n','planificación');
+    for(const k of ['ini','fin','rini','rfin'])if(r[k]&&!/^\d{4}-\d\d-\d\d$/.test(r[k]))bad('planificación',k);if(r.k==='dia'&&!/^\d{4}-\d\d-\d\d$/.test(r.f||''))bad('planificación','f');
+    for(const k of ['cod','des','enc','obs'])if(r[k]!=null&&typeof r[k]!=='string')r[k]=typeof r[k]==='object'?bad('planificación',k):String(r[k]);
+    for(const a of r.asg||[])for(const k of ['n','h'])num(a,k,'planificación');if(Array.isArray(r.z))for(const a of r.z)for(const k of ['q','h'])num(a,k,'planificación');window.PL?.fix(r);}
   for(const k of ['catPart','catHide'])if(d.ls?.[k]!=null){let a;try{a=JSON.parse(d.ls[k]);}catch{}if(!Array.isArray(a))bad('lista de partidas',k);
     a=k==='catHide'?a.filter(x=>typeof x==='string'):a.filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,ud:String(x.ud||''),t:+x.t||0}));d.ls[k]=a;}
   return d;}
@@ -4910,7 +4934,7 @@ async function rsCompare(d,Z){
   const zs=n=>n?Z?.[n]?.size:undefined,phS=p=>p.data?b64n(p.data):zs(p.file),orS=p=>typeof p.orig==='string'?b64n(p.orig):zs(p.origFile);
   const when=(s,r)=>s==='marks'?Math.max(r.ts||0,r.updated||0,r.created||0)||null:r.ts||null;
   const cmp=(s,c,o)=>{const a=when(s,c),b=when(s,o);return b&&d.date&&b>d.date?'disp':!a||!b||a===b?'sf':a>b?'copia':'disp';};
-  const by=async s=>new Map((await dbAll(s)).map(r=>[r.id,r])),lp=await by('plans'),lf=await by('folders'),lm=await by('marks'),uniq=L=>[...new Map(L.map(r=>[r.id,r])).values()];
+  const by=async s=>new Map((await dbAll(s)).map(r=>[r.id,r])),lp=await by('plans'),lf=await by('folders'),lm=await by('marks'),lx=await by('pln'),uniq=L=>[...new Map(L.map(r=>[r.id,r])).values()];
   const F=uniq(d.folders).map(c=>{const o=lf.get(c.id);return {s:'folders',c,o,st:!o?'nuevo':cpSig(c)===cpSig(o)?'igual':cmp('folders',c,o)};});
   const cm=uniq(d.marks),ids=new Set(cm.map(m=>m.id)),solo=new Set([...lm.values()].filter(m=>!ids.has(m.id)).map(m=>m.planId)),hoj=new Map();
   const P=uniq(d.plans).map(c=>{const o=lp.get(c.id),cb=c.pdf?b64n(c.pdf):zs(c.pdfFile),n=cb??c.pdfSize;if(!o)return {s:'plans',c,o,st:'nuevo'};
@@ -4922,7 +4946,8 @@ async function rsCompare(d,Z){
   const fs=(L,a,b)=>(L||[]).map(p=>[p.id,p.fase||'',a(p),b(p)].join()).join('|');
   const M=cm.filter(m=>pids.has(m.planId)).map(m=>{const c=norm(m),o0=lm.get(c.id),o=o0&&norm(o0);
     const st=hoj.has(c.planId)?'hojas':!o?'nuevo':cpSig(c)===cpSig(o)&&fs(c.photos,p=>phS(p)??0,p=>orS(p)||0)===fs(o.photos,p=>p.blob?.size||0,p=>p.orig?.size||0)?'igual':cmp('marks',c,o);return {s:'marks',c,o,st};});
-  return {d,Z,F,P,M,hoj,lp,lf,lm,sinPlano};}
+  const X=uniq(d.pln||[]).map(c=>{const o=lx.get(c.id);return {s:'pln',c,o,st:!o?'nuevo':cpSig(c)===cpSig(o)?'igual':cmp('pln',c,o)};});
+  return {d,Z,F,P,M,X,hoj,lp,lf,lm,sinPlano};}
 // Escribe todo en una sola operación: o entra entero o no cambia nada
 async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia'||x.st==='pdf'||old&&(x.st==='disp'||x.st==='sf'||x.st==='hojas'&&R.hoj.get(x.c.planId||x.c.id));
   const file=async(n,ty)=>n&&Z?.[n]?new Blob([await Z[n].get()],{type:ty}):null,ops=[];
@@ -4940,8 +4965,9 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
   for(const x of M){const ph=[];for(const p of x.c.photos||[]){const lo=x.o?.photos?.find(q=>q.id===p.id),blob=p.data?await u2b(p.data):await file(p.file,'image/jpeg')||lo?.blob;if(!blob){sinFoto++;continue;}
       const orig=typeof p.orig==='string'?await u2b(p.orig):await file(p.origFile,'image/jpeg');ph.push({id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{}),blob,...(orig?{orig}:{})});}
     ops.push(['marks',{...x.c,photos:ph}]);}
+  const X=R.X.filter(put);for(const x of X)ops.push(['pln',x.c]);
   if(WIN.lost)throw new Error('la app se está usando en otra ventana');
-  if(ops.length){const tx=db.transaction(['folders','plans','marks'],'readwrite'),done=txDone(tx);
+  if(ops.length){const tx=db.transaction(['folders','plans','marks','pln'],'readwrite'),done=txDone(tx);
     try{for(const [s,v] of ops)tx.objectStore(s).put(v);}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw saveErr(e);}
     await done;}
   // lista de partidas: se suman las que falten; con «volver al estado» queda la de la copia
@@ -4950,8 +4976,8 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
   // ya hay copia de lo que ha venido entero de ella; lo mezclado con cosas del dispositivo queda pendiente de copiar
   for(const x of P){const v=ops.find(o=>o[0]==='plans'&&o[1].id===x.c.id)[1];if((x.c.pdf||x.c.pdfFile)&&v.blob)pdfCop(v.id,v.blob.size);}
   new Set([...P.filter(x=>x.o).map(x=>x.c.id),...M.map(x=>x.c.planId).filter(id=>R.lp.has(id))]).forEach(touchData);
-  US.st=[];US.re=[];US.by.clear();updUndo();
-  return {missing,sinFoto,marcas:M.length,planos:P.length,carpetas:F.length,tocados:new Set(M.map(x=>x.c.planId))};}
+  US.st=[];US.re=[];US.by.clear();updUndo();await window.PL?.reload();
+  return {pln:X.length,missing,sinFoto,marcas:M.length,planos:P.length,carpetas:F.length,tocados:new Set(M.map(x=>x.c.planId))};}
 async function restore(file){let R;
   try{toast('Comprobando la copia…');let d,Z=null;
     if(/\.zip$/i.test(file.name)||/zip/.test(file.type)){Z=await zipRead(file);if(!Z['copia.json'])throw new Error('no es una copia de Marcas en plano');d=JSON.parse(new TextDecoder().decode(await Z['copia.json'].get()));}
@@ -4961,13 +4987,13 @@ async function restore(file){let R;
     R=await rsCompare(d,Z);
   }catch(e){console.error(e);alert('⚠️ No se puede restaurar: '+(e instanceof SyntaxError?'el contenido de la copia está dañado':e.message)+'.\n\nNo se ha cambiado nada.');return;}
   $('#dlgMenu').close();rsShow(R);}
-function rsShow(R){const {d,Z,F,P,M,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(x.st)).length||'—',pl=id=>planLabel(R.lp.get(id)||P.find(x=>x.c.id===id)?.c);
-  const row=(t,k,s)=>[F,P,M].some(L=>L.some(x=>k.includes(x.st)))?`<tr><td>${t}</td>${[F,P,M].map(L=>`<td class="n">${n(L,...k)}</td>`).join('')}<td>${s}</td></tr>`:'';
-  const nom=x=>x.s==='marks'?`${lbl(x.o)} ${x.o.partida||x.o.name||''} (${pl(x.o.planId)})`:x.s==='plans'?`plano «${planLabel(x.o)}»`:`carpeta «${x.o.name}»`;
+function rsShow(R){const {d,Z,F,P,M,X,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(x.st)).length||'—',pl=id=>planLabel(R.lp.get(id)||P.find(x=>x.c.id===id)?.c);
+  const row=(t,k,s)=>[F,P,M,X].some(L=>L.some(x=>k.includes(x.st)))?`<tr><td>${t}</td>${[F,P,M,...(X.length?[X]:[])].map(L=>`<td class="n">${n(L,...k)}</td>`).join('')}<td>${s}</td></tr>`:'';
+  const nom=x=>x.s==='marks'?`${lbl(x.o)} ${x.o.partida||x.o.name||''} (${pl(x.o.planId)})`:x.s==='plans'?`plano «${planLabel(x.o)}»`:x.s==='pln'?`planificación: ${x.o.cod||(typeof x.o.n==='string'?x.o.n:'')||{cfg:'ajustes',dia:'parte del '+fday(x.o.f)}[x.o.k]||x.o.k}`:`carpeta «${x.o.name}»`;
   const lst=(t,L)=>L.length?`<details><summary><b>${t}</b> (${L.length})</summary><div class="meta">${L.slice(0,60).map(x=>'· '+esc(nom(x))).join('<br>')}${L.length>60?`<br>… y ${L.length-60} más`:''}</div></details>`:'';
-  const all=[...F,...P,...M],disp=all.filter(x=>x.st==='disp'),sf=all.filter(x=>x.st==='sf'),H=P.filter(x=>x.st==='hojas'),blq=H.filter(x=>!hoj.get(x.c.id)),chg=all.filter(x=>['nuevo','copia','pdf'].includes(x.st)).length+P.filter(x=>x.falta&&!['nuevo','copia','pdf'].includes(x.st)).length;
+  const all=[...F,...P,...M,...X],disp=all.filter(x=>x.st==='disp'),sf=all.filter(x=>x.st==='sf'),H=P.filter(x=>x.st==='hojas'),blq=H.filter(x=>!hoj.get(x.c.id)),chg=all.filter(x=>['nuevo','copia','pdf'].includes(x.st)).length+P.filter(x=>x.falta&&!['nuevo','copia','pdf'].includes(x.st)).length;
   const base=`<p><b>Copia del ${d.date?fdate(d.date):'(sin fecha)'}</b>${Z&&!d.full?' · ligera, sin los PDF de los planos':''}</p>
-    <table class="rsT"><tr><th>Situación</th><th class="n">Carpetas</th><th class="n">Planos</th><th class="n">Marcas</th><th>Conservando lo más reciente</th></tr>
+    <table class="rsT"><tr><th>Situación</th><th class="n">Carpetas</th><th class="n">Planos</th><th class="n">Marcas</th>${X.length?'<th class="n">Planificación</th>':''}<th>Conservando lo más reciente</th></tr>
     ${row('Solo en la copia',['nuevo'],'Se añade')}${row('Iguales',['igual'],'No se toca')}${row('Falta el PDF en el dispositivo',['pdf'],'Se recupera')}${row('Más nuevo en la copia',['copia'],'Se actualiza')}${row('<b>Más nuevo en el dispositivo</b>',['disp'],'<b>Se conserva</b>')}${row('Distinto, sin fecha para comparar',['sf'],'Se conserva')}${row('Plano con hojas añadidas o quitadas',['hojas'],'No se toca')}</table>
     ${lst('Más nuevo en el dispositivo',disp)}${lst('Sin fecha para comparar',sf)}${lst('Con otras hojas',H)}
     ${R.sinPlano?`<p class="meta">${R.sinPlano} marca(s) de la copia no tienen plano y no se restauran.</p>`:''}${M.some(x=>x.st==='nuevo')&&R.lm.size?'<p class="meta">Si borraste alguna marca después de hacer la copia, está en «Solo en la copia» y volverá a aparecer.</p>':''}`;
@@ -4987,7 +5013,7 @@ async function rsAfter(r){
   await migrateSeg();await migrateCx();renderList();
   // el mismo número en dos marcas del plano: se avisa, no se renumera (puede estar en informes enviados)
   const seen=new Set(),dup=new Set();for(const m of (await allMarks()).filter(m=>r.tocados.has(m.planId))){const c=m.mod==='seg'?segCode(m):m.mod==='cx'?'equipo nº '+m.n:'M'+m.n;if(!c)continue;const k=m.planId+'|'+c;if(seen.has(k))dup.add(`${c} (${pn(m.planId)})`);seen.add(k);}
-  const D=[...dup];toast(`Copia restaurada: ${r.marcas} marca(s), ${r.planos} plano(s), ${r.carpetas} carpeta(s)`);
+  const D=[...dup];toast(`Copia restaurada: ${r.marcas} marca(s), ${r.planos} plano(s), ${r.carpetas} carpeta(s)${r.pln?`, ${r.pln} de planificación`:''}`);
   if(D.length||r.sinFoto)alert([D.length?`Números repetidos tras restaurar: ${D.slice(0,10).join(', ')}${D.length>10?` y ${D.length-10} más`:''}. No se han cambiado.`:'',r.sinFoto?`${r.sinFoto} foto(s) no estaban en la copia y no se han podido recuperar.`:''].filter(Boolean).join('\n\n'));
   if(r.missing.length)askMissing(r.missing);}
 // Planos de una copia ligera que no están en este dispositivo: se emparejan por tamaño o por nombre
@@ -5166,15 +5192,20 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 }
 
 (async()=>{
-  if(!['med','seg','cx'].includes(S.mod))S.mod='med';document.body.classList.add('mod-'+S.mod);if(isIOS())document.body.classList.add('ios');
+  // el módulo de Planificación va en su propio archivo: se espera a que cargue (o falle) para arrancar
+  if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));
+  if(!window.PL)$('#modPln').style.display='none';
+  if(!['med','seg','cx','pln'].includes(S.mod))S.mod='med';if(S.mod==='pln'&&!window.PL)S.mod='seg';document.body.classList.add('mod-'+S.mod);if(isIOS())document.body.classList.add('ios');
   if(!await winStart())return;
   db=await openDB();if(WIN.lost){db.close();return;}
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await refreshPlans();
   // sin espacio, la app tiene que poder abrirse igual (para ver, exportar o borrar)
   try{await migrateSeg();await migrateCx();}catch(e){console.error(e);alert('⚠️ No se han podido actualizar datos antiguos: '+saveErr(e).message+'. Se intentará al volver a abrir.');}
-  setMod(S.mod);await dirtyInit();await renumOnce();
+  await window.PL?.reload();setMod(S.mod);await dirtyInit();await renumOnce();
 })();
 </script>
+<!-- Módulo PLANIFICACIÓN (V53) -->
+<script src="planificacion.js?v=53"></script>
 </body>
 </html>
