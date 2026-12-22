@@ -5482,6 +5482,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
   db=await openDB();if(WIN.lost){db.close();return;}
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await fInit();
+  await window.PL?.load?.();
   await refreshPlans();
   // sin espacio, la app tiene que poder abrirse igual (para ver, exportar o borrar)
   try{await migrateSeg();await migrateCx();}catch(e){console.error(e);alert('⚠️ No se han podido actualizar datos antiguos: '+saveErr(e).message+'. Se intentará al volver a abrir.');}
@@ -5489,6 +5490,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=57"></script>
+<script src="planificacion.js?v=59"></script>
 </body>
 </html>
