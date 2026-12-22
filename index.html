@@ -146,7 +146,8 @@ textarea{min-height:70px;resize:vertical}
 .th{position:relative}
 .th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in}
 .th button{position:absolute;top:3px;right:3px;padding:1px 7px;background:#000a;color:#fff;border:none;border-radius:10px}
-.menu button{width:100%;text-align:left;padding:10px}
+.menu button{width:100%;text-align:left;padding:10px;white-space:normal}
+#dlgExport label{flex-direction:row;align-items:center;gap:9px;min-height:32px}#dlgExport label input[type=checkbox]{width:20px;height:20px;flex:none;padding:0}
 #viewImg{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:30}
 #viewImg img{max-width:100%;max-height:100%}
 .rsT{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}.rsT td,.rsT th{border-bottom:1px solid #e2e8f0;padding:6px 5px;text-align:left}.rsT .n{text-align:right}#dlgRs summary{padding:8px 0;cursor:pointer}
@@ -206,7 +207,7 @@ body.inking.era #ov{cursor:cell}
 .card .ph img{width:calc(33% - 4px);max-height:220px;object-fit:cover}
 body.drawing #ov .mk{pointer-events:none}
 #mType button.qbig{min-height:46px;font-size:15px;font-weight:600;padding:4px 14px}
-.th .fase{position:absolute;left:3px;bottom:3px;background:#1e293b;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;border:none}
+.th .fase{position:absolute;top:auto;right:auto;left:3px;bottom:3px;background:#1e293b;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;border:none}
 .th .fase.des{background:#16a34a}
 .venc{color:#dc2626;font-weight:700}
 #viewer{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -688,7 +689,7 @@ function out(){
   <div class="df"><span style="flex:1"></span><button id="exGo" class="pri">📤 Exportar</button></div>
 </dialog>
 <dialog id="dlgCx">
-  <div class="dh"><span id="cxTitle">Equipo</span><button onclick="dlgCx.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="dh"><span id="cxTitle">Equipo</span><button id="cxX" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db">
     <div class="cxh"><label>Equipo (rótulo)<input id="cxName" placeholder="Ej.: UTA-24E, CCF-E180, R-02"></label><label>Tipo<select id="cxTipo"></select></label>
       <label>Sistema<input id="cxSis" list="dlCxSis" placeholder="Ej.: UTA-24E"><datalist id="dlCxSis"></datalist></label><label>Zona<input id="cxZona" list="dlZonas"></label>
@@ -916,7 +917,7 @@ const CATS={
   med:{n:'Medición',c:'#16a34a'}
 };
 // colores y prefijos propios (Capas › Colores y códigos)
-try{const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');for(const [k,v] of Object.entries(cfg))if(CATS[k]){if(v.c)CATS[k].c=v.c;if(v.p)CATS[k].p=v.p;}}catch(e){}
+const cfgLee=()=>{try{const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');for(const [k,v] of Object.entries(cfg))if(CATS[k]){if(v.c)CATS[k].c=v.c;if(v.p)CATS[k].p=v.p;}}catch(e){}};cfgLee();
 const OLDCAT={inc:'itf',ref:'ins'};
 const SEGCATS=Object.fromEntries(Object.entries(CATS).filter(([k])=>k!=='med'));
 const MODS={med:'Medición / certificación',seg:'Seguimiento de obra',cx:'Comisionado',pln:'Planificación'};
@@ -1007,7 +1008,7 @@ const saveErr=e=>{if(e?.guardado)return e;const n=e?.name||'Error',x=new Error(n
   x.name=n;x.guardado=true;x.cause=e;return x;};
 const txDone=tx=>new Promise((res,rej)=>{tx.oncomplete=()=>res();tx.onabort=()=>rej(saveErr(tx.error));});
 // ops: [{s:almacén, v:registro}] para guardar · [{s:almacén, del:id}] para borrar
-async function dbBatch(ops){if(!ops.length)return;const un=[],pids=new Set();
+async function dbBatch(ops){if(!ops.length)return;ops=avNet(ops);const un=[],pids=new Set();
   try{if(WIN.lost)throw new Error('la app se está usando en otra ventana');
     for(const o of ops){const k=o.v?o.v.id:o.del;if(o.v)window.PL?.beforeSave(o);un.push(await undoRec(o.s,k,o.v));
       if(o.s==='plans')pids.add(k);else if(o.s==='marks'){const p=o.v?o.v.planId:(await rq(os(o.s).get(k)))?.planId;if(p)pids.add(p);}
@@ -1312,7 +1313,7 @@ async function renderTree(){
     loose.forEach(g=>{planRow(g.main,1,false);g.old.forEach(o=>planRow(o,2,true));});}
   if(!S.folders.length&&!S.plans.length)L.innerHTML='<p class="meta" style="padding:12px">Sin planos. Pulsa «+ Cargar plano».</p>';
 }
-async function loadPdf(p){if(p.kind==='dxf')return dxfDoc(p);return pdfjsLib.getDocument({data:await p.blob.arrayBuffer()}).promise;}
+async function loadPdf(p){if(p.kind==='dxf')return dxfDoc(p);return pdfjsLib.getDocument({data:await p.blob.arrayBuffer(),isEvalSupported:false}).promise;}
 /* ---------- DXF: se lee una vez, se guarda la geometría compacta y se dibuja como una página más ---------- */
 const DXF_T='application/x-marcas-dxf',UNAME={1:'pulgadas',2:'pies',4:'mm',5:'cm',6:'m',14:'dm'};
 function dxfCompile(file){return new Promise((res,rej)=>{
@@ -1582,7 +1583,7 @@ function drawTpl(L,p,t){const {width:W,height:H}=p.getSize(),c=L.rgb(.78,.84,.9)
 async function pgWork(fn){if(S.pgBusy){toast('Espera: se está preparando el PDF');return false;}S.pgBusy=true;toast('Preparando el PDF…');
   try{await fn();return true;}catch(e){console.error(e);alert('No se ha podido completar: '+(e.name==='QuotaExceededError'?'no queda espacio en el dispositivo':e.message||e)+'.\nNo se ha cambiado nada.');return false;}
   finally{S.pgBusy=false;}}
-async function checkPdf(bytes,n){const d=await pdfjsLib.getDocument({data:bytes.slice()}).promise;if(d.numPages!==n){d.destroy();throw new Error('el PDF generado no es correcto');}return d;}
+async function checkPdf(bytes,n){const d=await pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;if(d.numPages!==n){d.destroy();throw new Error('el PDF generado no es correcto');}return d;}
 async function newDoc(name,bytes,np,fmt,pen){const d=await checkPdf(bytes,np);d.destroy();
   const p={id:uid(),added:Date.now(),blob:new Blob([bytes],{type:'application/pdf'}),kind:'nb',np,fmt,name,rev:'',folderId:S.homeF||null,vigente:false,group:''};
   const names=new Set(S.plans.map(x=>x.name));for(let i=2;names.has(p.name);i++)p.name=`${name} (${i})`;p.group=groupKey(p);
@@ -1809,10 +1810,13 @@ viewer.addEventListener('scroll',()=>{if(S.pdf)schedHd();},{passive:true});
 window.addEventListener('resize',()=>{if(S.pdf)schedHd();});
 async function fit(){
   if(!S.pdf)return;
+  // visor oculto (tablas de Planificación): se encaja cuando vuelva a verse
+  if(viewer.clientWidth<60){S.fitP=true;await render();return;}S.fitP=false;
   const page=await S.pdf.getPage(S.page);
   S.scale=Math.max(.1,(viewer.clientWidth-20)/page.getViewport({scale:1}).width);
   await render();
 }
+new ResizeObserver(()=>{if(S.fitP&&viewer.clientWidth>=60)fit();}).observe(viewer);
 const MAXS=24,MINS=.1;
 // Zoom manteniendo fijo el punto de pantalla (sx,sy); sin punto, el centro de la vista
 async function zoomAt(f,sx,sy){
@@ -1967,7 +1971,9 @@ const regs=()=>(S.plan?.regions||[]).filter(r=>r.page===S.page);
 const inPoly=(P,x,y)=>{let k=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)k=!k;}return k;};
 const regArea=r=>r.polys.reduce((a,P)=>a+polyAreaPt(P),0);
 // zona del plano en la que cae un punto (la más pequeña si se solapan)
-function regionAt(page,x,y){const L=(S.plan?.regions||[]).filter(r=>r.page===page&&(!r.pl||isSeg())&&r.polys.some(P=>inPoly(P,x,y)));
+function regionAt(page,x,y){const L=(S.plan?.regions||[]).filter(r=>r.page===page&&r.polys.some(P=>inPoly(P,x,y)));
+  // en Medición y Comisionado mandan las zonas propias del plano; las de Planificación entran donde no hay otra
+  if(!isSeg()&&L.some(r=>!r.pl)&&L.some(r=>r.pl))return L.filter(r=>!r.pl).sort((a,b)=>regArea(a)-regArea(b))[0].name;
   return L.length?L.sort((a,b)=>regArea(a)-regArea(b))[0].name:'';}
 const regColor=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return `hsl(${h%360} 70% 40%)`;};
 async function saveRegion(polys){
@@ -2012,7 +2018,7 @@ async function repTap(p){const R=S.rep;
   let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);const ids=[];
   for(const m of marksIn(src)){n++;
     const c={...JSON.parse(JSON.stringify({...m,photos:[]})),...moveGeo(m,dx,dy),id:uid(),n,created:Date.now(),zona:name,tipo:src.id,photos:[]};
-    delete c.updated;delete c.av;delete c.cst;delete c.ejec;delete c.ejSt;delete c.certs;delete c.mes;
+    delete c.updated;delete c.av;delete c.cav;delete c.cb;delete c.ej0;delete c.cst;delete c.ejec;delete c.ejSt;delete c.certs;delete c.mes;
     ops.push({s:'marks',v:norm(c)});ids.push(c.id);}
   await dbBatch(ops);
   R.hist.push({reg:reg.id,ids});S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();
@@ -2275,6 +2281,8 @@ function editAvance(m){
   const k=m.est==='res'?'ok':'wip';S.sk.t=k;setMode('rot');if(S.mode!=='rot')return;
   S.sk.strokes=m.strokes.map(s=>s.map(p=>({x:p.x,y:p.y})));S.sk.ty=m.strokes.map(()=>k);S.sk.tl=m.strokes.map(()=>12/S.scale);S.editId=m.id;S.avEd='adj';S.avH=[];
   setMode('rot');toast(`Editando avance ${lbl(m)}: arrastra un extremo o una esquina a donde quieras · 🧽 Goma para borrar un trozo · «Guardar trazado» al acabar`);}
+const avX=g=>({bruto:g.bruto??null,rp:g.rp||[],pi:g.pi,rw:g.rw,...(g.nd?{nd:true}:{})});
+const avRepTx=()=>S.avRep>0?` · ${fnum(S.avRep)} ml ya estaban pintados y no se suman otra vez`:'';
 async function finishMeas(){
   const tool=S.tool,cal=curCal();let geo=null;
   if(tool==='metro'||tool==='inc'||tool==='pieza'){clearSess();setMode('ver');return;}
@@ -2287,34 +2295,38 @@ async function finishMeas(){
     const avEdit=avT()&&S.editId?S.marks.find(x=>x.id===S.editId):null;
     if(!strokes.length){
       if(avEdit){if(!confirm(`Has borrado todo el trazado. ¿Eliminar el avance ${lbl(avEdit)}?`))return;
-        await dbDel('marks',avEdit.id);clearSess();setMode('ver');S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast('Avance eliminado');return;}
+        const q=await avSigue(avEdit,()=>null);if(!q)return;await dbBatch([...q.ops,{s:'marks',del:avEdit.id}]);clearSess();setMode('ver');S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast('Avance eliminado'+q.msg);return;}
       toast('Aún no hay ningún trazo');return;}
     const cp=s=>s.map(p=>({x:p.x,y:p.y}));
     if(avEdit){const m=avEdit,old=m.medido;
-      const grp=['ok','wip'].map(k=>[k,strokes.filter((_,i)=>S.sk.ty[i]===k)]).filter(g=>g[1].length);
-      const mk=([k,L])=>({k,strokes:L.map(cp),x:L[0][0].x,y:L[0][0].y,est:k==='ok'?'res':'cur',medido:cal?Math.round(rotValue('lin',L,cal.mpp)*100)/100:null});
+      const grp=['ok','wip'].map(k=>[k,strokes.map((_,i)=>i).filter(i=>S.sk.ty[i]===k)]).filter(g=>g[1].length);
+      const km=(grp.find(g=>(g[0]==='ok'?'res':'cur')===m.est)||grp[0])[0],otro=uid();
+      const ap=await applyAvance(strokes.map((s,i)=>({pts:s,st:S.sk.ty[i]==='ok'?2:1,tol:S.sk.tl[i]||12/S.scale,src:S.sk.ty[i]===km?m.id:otro})),m);if(!ap)return;const upd=ap.msg;S.avRep=0;
+      const mk=([k,I])=>{const L=I.map(i=>strokes[i]);return {k,strokes:L.map(cp),x:L[0][0].x,y:L[0][0].y,est:k==='ok'?'res':'cur',medido:cal?Math.round(rotValue('lin',L,cal.mpp)*100)/100:null,pi:I.map(i=>ap.pi[i]),rw:8/S.scale};};
       const G=grp.map(mk),mine=G.find(g=>g.est===m.est)||G[0],rest=G.filter(g=>g!==mine);
-      const upd=await applyAvance(strokes.map((s,i)=>({pts:s,st:S.sk.ty[i]==='ok'?2:1,tol:S.sk.tl[i]||12/S.scale})));
+      G.forEach(g=>avNew(g,g===mine?m:{...m,id:'',created:Date.now()},S.marks.filter(x=>x.id!==m.id)));
       const auto=!m.name||m.name==='Ejecutado'||m.name==='En curso';
-      Object.assign(m,{strokes:mine.strokes,x:mine.x,y:mine.y,est:mine.est,medido:mine.medido,cierre:mine.est==='res'?(m.cierre||today()):'',updated:Date.now()});
+      Object.assign(m,{strokes:mine.strokes,x:mine.x,y:mine.y,est:mine.est,medido:mine.medido,bruto:mine.bruto??null,rp:mine.rp||[],nd:mine.nd||false,pi:mine.pi,rw:mine.rw,cierre:mine.est==='res'?(m.cierre||today()):'',updated:Date.now()});
       if(auto)m.name=mine.est==='res'?'Ejecutado':'En curso';
-      await dbPut('marks',m);clearSess();setMode('ver');
-      if(rest.length)await saveCounts(rest.map(g=>({x:g.x,y:g.y,strokes:g.strokes,geom:'stroke',hl:true,cat:'ava',est:g.est,name:g.est==='res'?'Ejecutado':'En curso',medido:g.medido,zona:m.zona,ot:m.ot||null,ote:m.ote||null})),'seg');
+      await dbBatch([...ap.ops,{s:'marks',v:m}]);clearSess();setMode('ver');
+      if(rest.length)await saveCounts(rest.map(g=>({x:g.x,y:g.y,strokes:g.strokes,geom:'stroke',hl:true,cat:'ava',est:g.est,name:g.est==='res'?'Ejecutado':'En curso',medido:g.medido,...avX(g),id:otro,zona:m.zona,ot:m.ot||null,ote:m.ote||null})),'seg');
       S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
-      toast(`Avance ${lbl(m)} corregido${old!=null&&m.medido!=null?': '+fnum(old)+' → '+fnum(m.medido)+' ml':''}${rest.length?' · el tramo del otro color se guarda aparte':''}`);
+      toast(`Avance ${lbl(m)} corregido${old!=null&&m.medido!=null?': '+fnum(old)+' → '+fnum(m.medido)+' ml':''}${rest.length?' · el tramo del otro color se guarda aparte':''}${avRepTx()}`);
       if(upd.length)setTimeout(()=>toast('Medición actualizada · '+upd.join(' · ')),2500);
       return;}
     if(avT()){ // un avance verde (ejecutado) y/o uno naranja (en curso), también desde Medición
-      const grp=['ok','wip'].map(k=>[k,strokes.filter((_,i)=>S.sk.ty[i]===k)]).filter(g=>g[1].length);
-      const mk=([k,L])=>{const ml=cal?Math.round(rotValue('lin',L,cal.mpp)*100)/100:null;
-        return {x:L[0][0].x,y:L[0][0].y,strokes:L.map(cp),geom:'stroke',hl:true,cat:'ava',est:k==='ok'?'res':'cur',name:k==='ok'?'Ejecutado':'En curso',medido:ml};};
+      const grp=['ok','wip'].map(k=>[k,strokes.map((_,i)=>i).filter(i=>S.sk.ty[i]===k)]).filter(g=>g[1].length);
+      const mk=([k,I])=>{const L=I.map(i=>strokes[i]),ml=cal?Math.round(rotValue('lin',L,cal.mpp)*100)/100:null;
+        return {id:ids[k],x:L[0][0].x,y:L[0][0].y,strokes:L.map(cp),geom:'stroke',hl:true,cat:'ava',est:k==='ok'?'res':'cur',name:k==='ok'?'Ejecutado':'En curso',medido:ml,pi:I.map(i=>ap.pi[i]),rw:8/S.scale};};
       // lo pintado actualiza la ejecución de las unidades medidas que quedan debajo (Medición)
-      const upd=await applyAvance(strokes.map((s,i)=>({pts:s,st:S.sk.ty[i]==='ok'?2:1,tol:S.sk.tl[i]||12/S.scale})));
-      const geos=grp.map(mk),uno=geos.length===1&&isSeg();
+      const ids={ok:uid(),wip:uid()},ap=await applyAvance(strokes.map((s,i)=>({pts:s,st:S.sk.ty[i]==='ok'?2:1,tol:S.sk.tl[i]||12/S.scale,src:ids[S.sk.ty[i]]})));if(!ap)return;const upd=ap.msg;S.avRep=0;
+      const geos=grp.map(mk).map(g=>avNew(g,{id:g.id,page:S.page,created:Date.now(),n:Infinity,ot:isSeg()?window.PL?.tag('seg').ot:null},S.marks)),uno=geos.length===1&&isSeg();
       // lo pintado no se quita de la pantalla hasta que está guardado
-      if(!uno)await saveCounts(geos,'seg');clearSess();setMode('ver');if(uno)newMark(geos[0]);
+      if(!uno)await saveCounts(geos,'seg',ap.ops);clearSess();setMode('ver');if(uno)newMark(geos[0]);
       if(!isSeg()){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}
-      if(upd.length)setTimeout(()=>toast('Medición actualizada · '+upd.join(' · ')),geos.length>1?2500:0);
+      const av2=[upd.length?'Medición actualizada · '+upd.join(' · '):'',avRepTx().slice(3)].filter(Boolean).join(' · ');
+      if(uno){S.avOps=ap.ops;S.avTx=av2;}
+      else if(av2)setTimeout(()=>toast(av2),geos.length>1?2500:0);
       return;}
     if(t==='area'&&!isSeg()){ // zonas del plano
       const ok=await saveRegion(strokes.map(cp));if(!ok)return;clearSess();setMode('ver');drawMarks();return;}
@@ -2326,7 +2338,7 @@ async function finishMeas(){
       m.medido=v;
       // estaba «todo ejecutado»: se corrige el dibujo, no lo que está hecho
       if(full){m.ejec=m.cant;m.av=linePolys(m).map(q=>({s:2,pts:q.map(p=>({x:p.x,y:p.y})),tol:3}));note+=` · sigue como todo ejecutado: ${fnum(m.ejec)} ${m.ud}`;}
-      else if(m.av?.length){const c=coverage(m);m.ejec=r2((m.cant??v)*c.ok);}
+      else if(m.av?.length){avRefit(m);const c=coverage(m);m.ejec=r2((m.cant??v)*c.ok);}
       if(ejecOf(m)!=null&&ejecOf(m)<certSum(m)-.001){Object.assign(m,JSON.parse(bk));alert('Con ese trazado lo ejecutado quedaría por debajo de lo ya certificado. No se guarda.');return;}
       m.updated=Date.now();await dbPut('marks',m);clearSess();setMode('ver');S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();
       toast(`${lbl(m)} corregida: ${old!=null?fnum(old)+' → ':''}${fnum(v)} ml${note}`);return;}
@@ -2351,9 +2363,9 @@ async function finishMeas(){
     await quickSave([geo]);return;}
   geo.cat='med';clearSess();setMode('ver');newMark(geo);
 }
-async function saveCounts(list,mod='med'){
+async function saveCounts(list,mod='med',mas=[]){
   let n=S.marks.filter(m=>m.mod===mod).reduce((a,m)=>Math.max(a,m.n),0);
-  const ops=[];for(const geo of list){n++;ops.push({s:'marks',v:norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod,name:'',cierre:geo.est==='res'?today():'',
+  const ops=[...mas];for(const geo of list){n++;ops.push({s:'marks',v:norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod,name:'',cierre:geo.est==='res'?today():'',
     zona:regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...(isSeg()?window.PL?.tag(mod):{}),...geo})});}
   await dbBatch(ops);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
   toast(mod==='seg'?`${list.length} marcas de avance guardadas (verde y naranja)`:`${list.length} marcas de conteo guardadas: revisa zona y mes en ☰ Marcas`);
@@ -3472,51 +3484,179 @@ function dCover(p,P){
     else{const tc=Math.max(0,Math.min(1,t));d=Math.min(d,4*Math.hypot(X(p)-ax-tc*dx,Y(p)-ay-tc*dy));}}
   return d;
 }
+/* ---------- Avance pintado: a qué trazado medido va y qué estaba ya pintado ---------- */
+const arcs=P=>{const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+segPt(P[i-1],P[i]));return L;};
+// puntos de la polilínea P a menos de lim (pt) de q: uno por cada acercamiento {d: distancia, u: posición a lo largo, g: dirección}
+// ek: lo que queda más allá de los extremos cuenta ek veces más lejos
+function avNear(q,P,A,lim,ek){const out=[],n=P.length-1,X=q.x*S.pw,Y=q.y*S.ph;let c=null;
+  for(let i=0;i<n;i++){const ax=P[i].x*S.pw,ay=P[i].y*S.ph,dx=P[i+1].x*S.pw-ax,dy=P[i+1].y*S.ph-ay,l2=dx*dx+dy*dy;if(!l2)continue;
+    const t=((X-ax)*dx+(Y-ay)*dy)/l2,tc=Math.max(0,Math.min(1,t));let d=Math.hypot(X-ax-tc*dx,Y-ay-tc*dy);
+    if(d>1e-6&&(i===0&&t<0||i===n-1&&t>1))d*=ek;
+    if(d>lim){c=null;continue;}
+    if(!c)out.push(c={d:Infinity});if(d<c.d){c.d=d;c.u=A[i]+tc*(A[i+1]-A[i]);c.g=Math.atan2(dy,dx);}}
+  return out;}
+// puntos repartidos por un trazo, con su posición a lo largo y su dirección
+function avSamp(s,ds,max){const A=arcs(s),T=A[A.length-1],n=Math.max(1,Math.min(max,Math.ceil(T/ds))),out=[];let i=1;
+  for(let k=0;k<=n;k++){const u=T*k/n;while(i<s.length-1&&A[i]<u)i++;const a=s[i-1],b=s[i],t=A[i]>A[i-1]?(u-A[i-1])/(A[i]-A[i-1]):0;
+    out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,u,g:Math.atan2((b.y-a.y)*S.ph,(b.x-a.x)*S.pw)});}
+  return {L:out,T,ds:T/n};}
+const ivJoin=L=>{const R=[];for(const [a,b] of L.slice().sort((x,y)=>x[0]-y[0])){const z=R[R.length-1];if(z&&a<=z[1]+1e-6)z[1]=Math.max(z[1],b);else R.push([a,b]);}return R;};
+// Cada trozo del trazo va a UN solo trazado, el más cercano, sin saltar de uno a otro por el pulso.
+// tr: [{m,k,P,A}] · devuelve tramos [{t: índice en tr, iv, alt: otros trazados igual de cerca, lejos}]
+function avAssign(pts,tr,tol){
+  if(pts.length<2||!arcs(pts).pop()){let b=null;tr.forEach((t,i)=>avNear(pts[0],t.P,t.A,tol/4,1).forEach(c=>{if(!b||c.d<b.d)b={...c,t:i};}));
+    if(!b)return [];const T=tr[b.t].A[tr[b.t].A.length-1];return [{t:b.t,iv:[[Math.max(0,b.u-tol/4),Math.min(T,b.u+tol/4)]],alt:[],lejos:false}];}
+  const sm=avSamp(pts,Math.max(.8,tol/6),1500),w=sm.ds/(tol/6),jump=sm.ds+2.5*tol,N=sm.L.length;
+  const C=sm.L.map(q=>tr.flatMap((t,i)=>avNear(q,t.P,t.A,tol,4).map(c=>({...c,t:i}))));
+  for(let k=0;k<N;k++)for(const c of C[k]){let best=0,from=null;
+    if(k&&C[k-1].length){best=Infinity;for(const p of C[k-1]){const v=p.v+(p.t===c.t&&Math.abs(p.u-c.u)<=jump?0:6);if(v<best){best=v;from=p;}}}
+    c.v=best+c.d/tol*w;c.from=from;}
+  const S1=Array(N).fill(null);for(let k=N-1;k>=0;k--){const nx=k<N-1&&S1[k+1];S1[k]=nx&&nx.from?nx.from:C[k].length?C[k].reduce((a,b)=>b.v<a.v?b:a):null;}
+  const runs=[];for(let k=0;k<N;k++){const c=S1[k];if(!c)continue;const r=runs[runs.length-1];if(r&&r.b===k-1&&r.t===c.t)r.b=k;else runs.push({t:c.t,a:k,b:k});}
+  const mk=(t,a,b,at)=>{const T=tr[t].A[tr[t].A.length-1],iv=[];let z=null,sum=0,n=0,rec=0;
+    for(let k=a;k<=b;k++){const c=at(k);if(!c){z=null;continue;}n++;sum+=c.d;if(z&&Math.abs(z.u-c.u)<=jump){iv.push([Math.min(z.u,c.u),Math.max(z.u,c.u)]);rec+=Math.abs(z.u-c.u);}z=c;}
+    const J=ivJoin(iv).filter(x=>x[1]-x[0]>.01),len=J.reduce((q,x)=>q+x[1]-x[0],0);
+    // el pulso no llega justo al final del tubo: si se queda a un paso, se da por pintado hasta el extremo
+    if(len>tol*.5)for(const x of J){if(x[0]<tol*.5)x[0]=0;if(T-x[1]<tol*.5)x[1]=T;}
+    return {t,iv:J,len,rec,dm:n?sum/n:Infinity,n};};
+  const out=[];
+  for(const r of runs){const R=mk(r.t,r.a,r.b,k=>S1[k]),L=(r.b-r.a)*sm.ds;if(!R.iv.length)continue;
+    // cruzar por encima de un tubo no es pintarlo
+    if(R.rec<L*.25&&R.len<tol*1.5)continue;
+    if(r.a>0&&r.b<N-1&&S1[r.a].d>tol*.6&&S1[r.b].d>tol*.6&&R.len<tol*3)continue;
+    const cu=segPt(sm.L[r.a],sm.L[r.b]);if(cu>tol*.5&&Math.abs(S1[r.b].u-S1[r.a].u)<cu*.8&&R.len<tol*3)continue;
+    R.alt=[];
+    if(R.len>tol*1.5||runs.length===1)for(let t=0;t<tr.length;t++)if(t!==r.t){
+      const q=mk(t,r.a,r.b,k=>C[k].filter(c=>c.t===t).reduce((x,c)=>!x||c.d<x.d?c:x,null));
+      if(q.n>=(r.b-r.a+1)*.7&&q.dm-R.dm<tol*.25&&q.iv.length)R.alt.push(q);}
+    R.lejos=R.dm>tol*.55;out.push(R);}
+  return out;}
+const avPick=(title,items)=>new Promise(res=>{let v=null;actMenu(title,items.map(([t,x])=>({t,fn:()=>{v=x;}})));$('#dlgAct').addEventListener('close',()=>setTimeout(()=>res(v),0),{once:true});});
+// Parte del avance que ya estaba pintada como ejecutada: [[trazo, desde, hasta]] en fracción del trazo, y fracción total
+// A: {strokes,pi,rw} · prev: lo pintado antes, igual · pi: por trazo, los trazados medidos a los que ha ido
+function avRep(A,prev){const rp=[];let T=0,C=0;
+  const box=(s,w)=>{const x=s.map(p=>p.x*S.pw),y=s.map(p=>p.y*S.ph);return [Math.min(...x)-w,Math.min(...y)-w,Math.max(...x)+w,Math.max(...y)+w];};
+  const items=prev.flatMap(m=>m.strokes.map((s,i)=>({s,pi:m.pi?.[i],rw:m.rw})));
+  A.strokes.forEach((s,i)=>{const pi=A.pi?.[i]||[],sm=avSamp(s,.5,3000),b=box(s,0);T+=sm.T;
+    if(!sm.T)return;
+    const near=[];for(const it of [...items,...A.strokes.slice(0,i).map((s,j)=>({s,pi:A.pi?.[j],rw:A.rw}))]){if(it.s.length<2)continue;
+      const q=it.pi||[],same=pi.some(x=>q.includes(x));if(!same&&pi.length&&q.length)continue; // tubos medidos distintos: no es repintar
+      const w=Math.min(A.rw,it.rw??A.rw)*(same?2.5:1),c=box(it.s,w);if(b[0]>c[2]||b[2]<c[0]||b[1]>c[3]||b[3]<c[1])continue;near.push({P:it.s,A:arcs(it.s),w});}
+    const own={P:s,A:arcs(s),w:A.rw},par=(g,h)=>Math.abs(Math.cos(g-h))>.8;let z=null;
+    // dirección suavizada: el pulso no cuenta
+    const st=Math.max(1,Math.round(A.rw/sm.ds)),L=sm.L,dir=k=>{const p=L[Math.max(0,k-st)],q=L[Math.min(L.length-1,k+st)];return Math.atan2((q.y-p.y)*S.ph,(q.x-p.x)*S.pw);};
+    for(let k=0;k<L.length-1;k++){const q={x:(L[k].x+L[k+1].x)/2,y:(L[k].y+L[k+1].y)/2},g=dir(k),u=(L[k].u+L[k+1].u)/2;
+      let hit=near.some(n=>avNear(q,n.P,n.A,n.w,1e6).some(c=>{const T=n.A[n.A.length-1],a=avAt(n,Math.max(0,c.u-A.rw)),e=avAt(n,Math.min(T,c.u+A.rw));return par(g,Math.atan2(e.y-a.y,e.x-a.x));}));
+      // ida y vuelta dentro del mismo trazo
+      if(!hit&&sm.T>A.rw*5)hit=avNear(q,s,own.A,A.rw,1e6).some(c=>c.u<u-A.rw*5&&par(g,c.g));
+      if(hit){C+=sm.ds;const a=k/(L.length-1),e=(k+1)/(L.length-1);if(z&&a-z[2]<1e-9)z[2]=e;else rp.push(z=[i,a,e]);}}});
+  return {rp:rp.map(x=>[x[0],+x[1].toFixed(5),+x[2].toFixed(5)]),f:T?Math.min(1,C/T):0};}
+function avAt(n,u){let i=1;while(i<n.P.length-1&&n.A[i]<u)i++;const a=n.P[i-1],b=n.P[i],l=n.A[i]-n.A[i-1],t=l?(u-n.A[i-1])/l:0;return {x:(a.x+(b.x-a.x)*t)*S.pw,y:(a.y+(b.y-a.y)*t)*S.ph};}
+const avOrd=(a,b)=>a.created-b.created||(a.n||0)-(b.n||0);
+// lo ejecutado que se pintó antes que m, en la misma página y para la misma orden
+const avPrev=(m,L)=>L.filter(x=>x.id!==m.id&&x.hl&&x.est==='res'&&x.page===m.page&&(x.ot||'')===(m.ot||'')&&x.strokes?.length&&avOrd(x,m)<0).sort(avOrd);
+// Antes de guardar: si algo ya estaba pintado, se pregunta (salvo que esté claro) y se descuenta
+function avNew(g,m,L){if(g.est!=='res'||g.medido==null)return g;
+  g.bruto=g.medido;const r=avRep(g,avPrev(m,L)),q=r2(g.bruto*r.f);if(!r.f||q<.01)return g;
+  const seguro=m.ot&&g.pi.every(p=>p.length);
+  if(q>=.5&&!seguro&&!confirm(`${fnum(q)} ml de los ${fnum(g.bruto)} ml pintados ya estaban pintados como ejecutados.\n\nAceptar: no se suman otra vez.\nCancelar: es otra tubería u otro trabajo, y se suma todo.`)){g.nd=true;return g;}
+  g.rp=r.rp;g.medido=r2(g.bruto-q);S.avRep=(S.avRep||0)+q;return g;}
+// Si cambia o se borra un avance, los pintados después sobre el mismo sitio se recalculan en el mismo guardado (y se deshacen juntos)
+function avNet(ops){const id=S.plan?.id;if(!id||!S.pdf)return ops;
+  const t=ops.filter(o=>o.s==='marks'&&(o.v?o.v.planId===id&&o.v.hl:S.marks.some(m=>m.id===o.del&&m.hl)));if(!t.length)return ops;
+  const M=new Map(S.marks.filter(m=>m.hl).map(m=>[m.id,m]));for(const o of t)o.v?M.set(o.v.id,o.v):M.delete(o.del);
+  const pg=new Set(t.map(o=>(o.v||S.marks.find(m=>m.id===o.del)).page)),L=[...M.values()],add=[];
+  for(const m of L){if(m.bruto==null||!pg.has(m.page)||m.page!==S.page||!m.strokes?.length)continue;
+    const r=m.est==='res'&&!m.nd?avRep(m,avPrev(m,L)):{rp:[],f:0},med=r2(m.bruto*(1-r.f));
+    if(med===m.medido&&JSON.stringify(r.rp)===JSON.stringify(m.rp||[]))continue;
+    const v={...m,medido:med,rp:r.rp},o=t.find(o=>o.v?.id===m.id);if(o)o.v=v;else add.push({s:'marks',v});}
+  return add.length?[...ops,...add]:ops;}
 // parte de un trazado cubierta por el avance (el último trazo que pasa por encima manda)
+// lo pintado desde la V55 lleva iv: qué trozo de este trazado es suyo · lo anterior se calcula por cercanía, como siempre
 function coverage(m){
   const polys=linePolys(m);if(!polys||!m.av?.length)return {ok:0,cur:0};
-  let tot=0,ok=0,cur=0;
-  for(const P of polys)for(let i=1;i<P.length;i++){
-    const a=P[i-1],b=P[i],L=Math.hypot((b.x-a.x)*S.pw,(b.y-a.y)*S.ph),n=Math.max(1,Math.ceil(L/2));
-    for(let j=0;j<n;j++){const t=(j+.5)/n,q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};let st=0;
-      for(const s of m.av)if(dCover(q,s.pts)<=s.tol)st=s.s;
-      tot+=L/n;if(st===2)ok+=L/n;else if(st===1)cur+=L/n;}
-  }
-  return tot?{ok:ok/tot,cur:cur/tot}:{ok:0,cur:0};
+  const viejo=m.av.some(s=>!s.iv);let tot=0,ok=0,cur=0;
+  polys.forEach((P,pi)=>{const A=arcs(P),T=A[A.length-1];if(!T)return;tot+=T;
+    const B=[0,T];for(const s of m.av)for(const [k,a,b] of s.iv||[])if(k===pi)B.push(a*T,b*T);
+    if(viejo)for(let i=1;i<P.length;i++){const n=Math.max(1,Math.ceil((A[i]-A[i-1])/2));for(let j=0;j<=n;j++)B.push(A[i-1]+(A[i]-A[i-1])*j/n);}
+    B.sort((a,b)=>a-b);let i=1;
+    for(let k=1;k<B.length;k++){const l=B[k]-B[k-1];if(l<1e-9)continue;const u=(B[k]+B[k-1])/2;while(i<P.length-1&&A[i]<u)i++;
+      const a=P[i-1],b=P[i],t=(u-A[i-1])/(A[i]-A[i-1]||1),q={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};let st=0;
+      for(const s of m.av)if(s.iv?s.iv.some(([k,a,b])=>k===pi&&u>=a*T&&u<=b*T):dCover(q,s.pts)<=s.tol)st=s.s;
+      if(st===2)ok+=l;else if(st===1)cur+=l;}});
+  return tot?{ok:Math.min(1,ok/tot),cur:cur/tot}:{ok:0,cur:0};
 }
+const avFrac=(tr,R)=>{const T=tr.A[tr.A.length-1];return R.iv.map(([a,b])=>[tr.k,+(a/T).toFixed(6),+(b/T).toFixed(6)]);};
+// al corregir el trazado de una medición, lo pintado se vuelve a encajar en él
+function avRefit(m){const tr=linePolys(m).map((P,k)=>({m,k,P,A:arcs(P)}));
+  m.av=m.av.map(s=>s.iv?{...s,iv:avAssign(s.pts,tr,s.tol).flatMap(R=>avFrac(tr[R.t],R))}:s);}
+/* ---------- La medición sigue al avance: si se borra, se acorta o cambia de estado, lo ejecutado se recalcula ----------
+   Trazados: m.av [{src: avance, s, pts, tol, iv}] · m.ej0: lo que había antes de pintar
+   Conteos y áreas: m.cav [{src, s, u: unidades}] sobre m.cb (lo que había antes de pintar) */
+const avSt=est=>est==='res'?2:1;
+const avDe=(x,M)=>x.src?x.src===M.id:!!x.pts&&(M.strokes||[]).some(s=>s.length===x.pts.length&&s.every((p,i)=>p.x===x.pts[i].x&&p.y===x.pts[i].y));
+// cambia (o quita, si fn devuelve null) lo que el avance M puso en la medición m; devuelve la posición que ocupaba, o -1
+function avCambia(m,M,fn){let at=-1;for(const k of ['av','cav']){if(!m[k]?.length)continue;const i=m[k].findIndex(x=>avDe(x,M));if(i<0)continue;at=i;m[k]=m[k].map(x=>avDe(x,M)?fn(x):x).filter(Boolean);}
+  return at;}
+function avCalc(m){
+  if(linePolys(m)){m.ejec=m.av?.length?(b=>b!=null?r2(b*coverage(m).ok):null)(m.cant??m.medido):m.ej0??null;return;}
+  if(!m.cb)return;const L=m.cav||[];
+  if(isCnt(m)){m.cst=m.cb.cst?m.cb.cst.slice():L.length?m.cpts.map(()=>0):null;for(const x of L)for(const i of x.u)if(i<m.cst.length)m.cst[i]=x.s;m.ejec=m.cst?m.cst.filter(s=>s===2).length:m.cb.ejec??null;}
+  else{const s=L.length?L[L.length-1].s:null;m.ejSt=s??m.cb.ejSt;m.ejec=s===2?m.cant??m.medido??null:m.cb.ejec??null;}
+  if(!L.length){m.cav=null;m.cb=null;}}
+// Prepara los cambios en Medición al borrar un avance (fn → null) o cambiarle el estado. null: no se puede, por lo ya certificado
+async function avSigue(M,fn,lista){const ops=[],msg=[],mal=[];
+  for(const o of lista||await dbByPlan(M.planId)){if(o.mod!=='med'||o.page!==M.page)continue;const m={...o},e0=ejecOf(o);let ch=false;if(avCambia(m,M,x=>{const y=fn(x);if(y!==x)ch=true;return y;})<0||!ch)continue;avCalc(m);
+    const e=ejecOf(m),cs=certSum(m);if(cs&&(e==null||e<cs-.001)&&!(e0!=null&&e!=null&&e>=e0)){mal.push(`${lbl(m)} ${m.partida||''}: certificado ${fnum(cs)} ${m.ud||''} y quedaría en ${e==null?'sin registrar':fnum(e)}`);continue;}
+    m.updated=Date.now();ops.push({s:'marks',v:m});if(e!==e0)msg.push(`${lbl(m)} ${m.partida||''}: ${e0==null?'—':fnum(e0)} → ${e==null?'sin registrar':fnum(e)} ${m.ud||''}`);}
+  if(mal.length){alert('No se puede: la medición quedaría por debajo de lo ya certificado.\n'+mal.join('\n')+'\n\nNo se ha cambiado nada.');return null;}
+  return {ops,msg:msg.length?' · Medición: '+msg.join(' · '):''};}
 // Avance pintado en Seguimiento → ejecución de las unidades medidas que quedan debajo
-// list: [{pts,st (2 ejecutado · 1 en curso),tol (pt)}]
-async function applyAvance(list){
-  const rU=9/S.scale,changed=new Map(),blocked=[];
-  for(const m of S.marks){
-    if(m.mod!=='med'||m.page!==S.page)continue;
-    const before=JSON.stringify({cst:m.cst,av:m.av,ejec:m.ejec,ejSt:m.ejSt});let hit=false;
-    for(const {pts,st,tol} of list){
+// list: [{pts,st (2 ejecutado · 1 en curso),tol (pt),src (avance)}] · viejo: el avance que se está corrigiendo · devuelve {msg, pi} o null si se vuelve al dibujo sin guardar
+async function applyAvance(list,viejo){
+  const rU=9/S.scale,changed=[],blocked=[],pi=list.map(()=>[]),plan=new Map(),hechas=new Map();
+  const tr=S.marks.filter(m=>m.mod==='med'&&m.page===S.page&&!isCnt(m)&&linePolys(m)).flatMap(m=>linePolys(m).map((P,k)=>({m,k,P,A:arcs(P)}))).filter(t=>t.A[t.A.length-1]>0);
+  const nom=m=>`${lbl(m)} ${m.partida||m.name||'(sin partida)'}${m.zona?' · '+m.zona:''}`;
+  for(let i=0;i<list.length;i++)for(const R of avAssign(list[i].pts,tr,list[i].tol)){let U=[R];
+    const ids=new Set([R,...R.alt].map(x=>tr[x.t].m.id));
+    if(ids.size>1||R.lejos){const key=[...ids].sort().join()+(ids.size>1?'':'|'+R.lejos);let v=hechas.get(key);
+      if(v===undefined){const ms=[...ids].map(id=>S.marks.find(m=>m.id===id));
+        v=await avPick(ids.size>1?'¿Qué has pintado? Hay varias mediciones casi a la misma distancia':'El trazo queda algo lejos de esta medición. ¿Es esta?',
+          [...ms.map(m=>[nom(m),[m.id]]),...(ms.length>1?[[ms.length>2?'Todas':'Las dos',ms.map(m=>m.id)]]:[]),['Ninguna: no cambiar la medición',[]]]);
+        if(!v)return null;hechas.set(key,v);}
+      U=[R,...R.alt].filter(x=>v.includes(tr[x.t].m.id));}
+    for(const x of U){const t=tr[x.t];if(!pi[i].includes(t.m.id))pi[i].push(t.m.id);if(!plan.has(t.m.id))plan.set(t.m.id,new Map());const g=plan.get(t.m.id);g.set(i,[...(g.get(i)||[]),...avFrac(t,x)]);}}
+  for(const o of S.marks){
+    if(o.mod!=='med'||o.page!==S.page)continue;
+    const m={...o};let hit=false,at=-1;const e0=ejecOf(m);
+    if(viejo){at=avCambia(m,viejo,()=>null);if(at>=0){hit=true;avCalc(m);}}
+    // al corregir, lo nuevo ocupa el sitio de lo anterior: lo pintado después sigue mandando
+    const mete=(k,x)=>{const L=(m[k]||[]).slice();at>=0?L.splice(at++,0,x):L.push(x);m[k]=L;};
+    const base=()=>{m.cb??={cst:m.cst?m.cst.slice():null,ejec:m.ejec??null,ejSt:m.ejSt??0};};
+    list.forEach(({pts,st,tol,src},li)=>{
       if(isCnt(m)){
-        m.cst=m.cst||m.cpts.map(()=>0);
         // sin «comerse» la unidad de al lado: como mucho, algo menos de media separación entre unidades
         let sp=Infinity;const P=m.cpts;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)sp=Math.min(sp,Math.hypot((P[i].x-P[j].x)*S.pw,(P[i].y-P[j].y)*S.ph));
         const tu=Math.min(tol+rU,sp*.45);
-        m.cpts.forEach((u,i)=>{if(dPoly(u,pts)<=tu&&m.cst[i]!==st){m.cst[i]=st;hit=true;}});
-        m.ejec=m.cst.filter(s=>s===2).length;
+        const u=m.cpts.map((q,i)=>dPoly(q,pts)<=tu?i:-1).filter(i=>i>=0);if(u.length){base();mete('cav',{src,s:st,u});hit=true;avCalc(m);}
       }else if(linePolys(m)){
-        if(linePolys(m).some(P=>P.some(q=>dCover(q,pts)<=tol)||pts.some(p=>dPoly(p,P)<=tol))){
-          m.av=[...(m.av||[]),{s:st,pts:pts.map(p=>({x:p.x,y:p.y})),tol}];hit=true;
-          const c=coverage(m),base=m.cant??m.medido;m.ejec=base!=null?r2(base*c.ok):null;}
+        const iv=plan.get(m.id)?.get(li);
+        if(iv){if(!m.av?.length&&at<0)m.ej0=m.ejec??null;mete('av',{src,s:st,pts:pts.map(p=>({x:p.x,y:p.y})),tol,iv});hit=true;avCalc(m);}
       }else{
         const inside=m.w?pts.some(p=>p.x>=m.x&&p.x<=m.x+m.w&&p.y>=m.y&&p.y<=m.y+m.h)
           :pts.some(p=>Math.hypot((p.x-m.x)*S.pw,(p.y-m.y)*S.ph)<=tol+16/S.scale);
-        if(inside&&m.ejSt!==st){m.ejSt=st;if(st===2)m.ejec=m.cant??m.medido??null;hit=true;}
+        if(inside){base();mete('cav',{src,s:st,u:[0]});hit=true;avCalc(m);}
       }
-    }
+    });
     if(!hit)continue;
     const cs=certSum(m);
-    if(ejecOf(m)!=null&&ejecOf(m)<cs-.001){Object.assign(m,JSON.parse(before));blocked.push(`${lbl(m)} (certificado ${fnum(cs)} ${m.ud})`);continue;}
-    m.updated=Date.now();await dbPut('marks',m);changed.set(m.id,m);
+    if(cs&&(ejecOf(m)??0)<cs-.001&&!(e0!=null&&(ejecOf(m)??0)>=e0)){blocked.push(`${lbl(m)} (certificado ${fnum(cs)} ${m.ud})`);continue;}
+    m.updated=Date.now();changed.push(m);
   }
-  const msg=[...changed.values()].map(m=>`${lbl(m)} ${m.partida||''}: ${ejecOf(m)==null?'—':fnum(ejecOf(m))} de ${m.cant!=null?fnum(m.cant):'—'} ${m.ud||''}`);
+  if(viejo&&blocked.length){alert('No se puede dejar por debajo de lo ya certificado:\n'+blocked.join('\n')+'\n\nNo se ha cambiado nada.');return null;}
+  const msg=changed.map(m=>`${lbl(m)} ${m.partida||''}: ${ejecOf(m)==null?'—':fnum(ejecOf(m))} de ${m.cant!=null?fnum(m.cant):'—'} ${m.ud||''}`);
   if(blocked.length)alert('No se puede dejar por debajo de lo ya certificado:\n'+blocked.join('\n'));
-  return msg;
+  return {msg,pi,ops:changed.map(m=>({s:'marks',v:m}))};
 }
 // dibujo del avance (en Medición y como capa en Seguimiento)
 function drawAvance(g,m,W,H,ptsAttr,only){const ok=v=>v&&(!only||v===2);
@@ -3547,14 +3687,14 @@ function ejInfo(){
 }
 $('#mkEj').oninput=()=>{S.ejAll=false;ejInfo();};$('#mkCant').addEventListener('input',()=>{cantSync();pzBtn();});$('#mkUd').addEventListener('change',()=>{$('#ejUd').textContent=$('#mkUd').value;ejInfo();});
 $('#ejAll').onclick=()=>{const m=S.edit;
-  if(isCnt(m)){m.cst=m.cpts.map(()=>2);m.ejec=m.cpts.length;}
+  if(isCnt(m)){m.cav=m.cb=null;m.cst=m.cpts.map(()=>2);m.ejec=m.cpts.length;}
   else{const c=parseNum($('#mkCant').value);if(c==null||Number.isNaN(c)){alert('Primero indica la cantidad medida.');return;}
-    m.ejec=c;m.ejSt=2;S.ejAll=true;
+    m.cav=m.cb=null;m.ejec=c;m.ejSt=2;S.ejAll=true;
     // en los trazados, el plano se ve verde entero
     const P=linePolys(m);if(P)m.av=P.map(q=>({s:2,pts:q.map(p=>({x:p.x,y:p.y})),tol:3}));}
   ejFill(m);};
 $('#ejNone').onclick=()=>{const m=S.edit,cs=certSum(m);if(cs){alert(`Ya hay ${fnum(cs)} ${m.ud} certificados: no se puede dejar en cero.`);return;}
-  S.ejAll=false;if(isCnt(m)){m.cst=m.cpts.map(()=>0);m.ejec=0;}else{m.ejec=0;m.ejSt=0;m.av=[];}ejFill(m);};
+  S.ejAll=false;if(isCnt(m)){m.cav=m.cb=null;m.cst=m.cpts.map(()=>0);m.ejec=0;}else{m.cav=m.cb=null;m.ejec=0;m.ejSt=0;m.av=[];}ejFill(m);};
 // si está «todo ejecutado» y cambia la cantidad, lo ejecutado la sigue
 function cantSync(){const m=S.edit;if(m&&S.ejAll&&!isCnt(m)){const c=parseNum($('#mkCant').value);m.ejec=c==null||Number.isNaN(c)?null:c;$('#mkEj').value=m.ejec==null?'':String(c).replace('.',',');}ejInfo();}
 /* ---------- Certificar el mes ---------- */
@@ -3713,7 +3853,7 @@ function fillDlg(){
   const m=S.edit;
   $('#mkTitle').textContent=(m._new?'Nueva marca':'Marca')+(m.mod==='med'?' de medición ':' de seguimiento ')+'nº '+lbl(m);
   $('#mkMeta').textContent=`${S.plans.find(p=>p.id===m.planId)?.name||''} · pág. ${m.page} · ${geoName(m)} · creada ${fdate(m.created)}${m.updated?' · editada '+fdate(m.updated):''}`
-    +(m.medido!=null?` · medido sobre plano: ${fnum(m.medido)} ${medUd(m)}`:'')+(m.seccion?` · sección ${m.seccion} mm`:'');
+    +(m.medido!=null?` · medido sobre plano: ${fnum(m.medido)} ${medUd(m)}`:'')+(m.bruto>m.medido?` (pintado ${fnum(m.bruto)}; ${fnum(m.bruto-m.medido)} ya estaban pintados antes)`:'')+(m.seccion?` · sección ${m.seccion} mm`:'');
   pzFill(m);
   $('#mkShare').style.display=m._new?'none':'';
   $('#mkEditAv').style.display=!m._new&&m.hl&&m.strokes?.length?'':'none';
@@ -3726,7 +3866,7 @@ function fillDlg(){
   $('#mkDel').style.display=m._new?'none':'';
   syncCierre();
   S.photos=(m.photos||[]).map(p=>({...p,url:URL.createObjectURL(p.blob)}));
-  fillLists();drawThumbs();$('#dlgMark').showModal();$('#dlgMark .db').scrollTop=0;pzBtn();
+  fillLists();drawThumbs();$('#dlgMark').showModal();$('#dlgMark .db').scrollTop=0;pzBtn();S.mk0=mkFoto();
   if(m._new&&m.kind==='cond'&&KB.on){const f=[...document.querySelectorAll('#pzCotas input')].find(i=>i.offsetParent&&!i.value);if(f){f.focus();if(KB.el!==f)kbShow(f);}}
 }
 async function fillLists(){
@@ -3747,7 +3887,13 @@ function drawThumbs(){
     d.querySelector('.rm').onclick=()=>{if(confirm('¿Quitar esta foto?')){S.photos.splice(i,1);drawThumbs();}};
     $('#thumbs').appendChild(d);});
 }
-function closeDlg(){stopDict();S.photos.forEach(p=>URL.revokeObjectURL(p.url));S.photos=[];S.edit=null;$('#dlgMark').close();drawMarks();}
+// al cerrar sin guardar, se avisa si se ha cambiado algo o si se perdería lo dibujado
+const mkFoto=()=>{const {photos,...v}=S.edit||{};return JSON.stringify([v,S.photos.map(p=>[p.id,p.fase,p.blob?.size]),...[...document.querySelectorAll('#dlgMark input:not([type=file]),#dlgMark select,#dlgMark textarea')].map(i=>i.type==='checkbox'?i.checked:i.value)]);};
+function mkCerrar(){const m=S.edit;if(!m){closeDlg();return;}stopDict();
+  const dib=m._new&&(m.strokes||m.pts||m.cpts);
+  if((dib||mkFoto()!==S.mk0)&&!confirm(dib?(m.hl?'El avance pintado aún no se ha guardado. ¿Cerrar y perderlo?':'La medición aún no se ha guardado. ¿Cerrar y perderla?'):'Hay cambios sin guardar en esta ficha. ¿Cerrar y perderlos?'))return;
+  closeDlg();}
+function closeDlg(){stopDict();S.photos.forEach(p=>URL.revokeObjectURL(p.url));S.photos=[];S.edit=null;S.avOps=null;S.avTx='';$('#dlgMark').close();drawMarks();}
 async function saveMark(){
   const m=S.edit;
   const cant=parseNum($('#mkCant').value);
@@ -3761,6 +3907,7 @@ async function saveMark(){
     if(e!=null&&e<certSum(m)-.001){alert(`No puede quedar por debajo de lo ya certificado (${fnum(certSum(m))} ${ud}).`);return;}
     if(e!=null&&cant!=null&&e>cant+.001&&!confirm(`El ejecutado (${fnum(e)}) supera lo medido (${fnum(cant)}). ¿Guardar igualmente?`))return;
     if(e!==m.ejec&&m.av?.length&&e!=null)m.av=[];  // corregido a mano: deja de calcularse por el avance pintado
+    if(e!==m.ejec)m.cav=m.cb=null;
     if(e!==m.ejec&&m.ejSt)m.ejSt=e!=null&&cant!=null&&e>=cant-.001?2:e>0?1:0;
     m.ejec=e;
   }
@@ -3772,18 +3919,21 @@ async function saveMark(){
   window.PL?.readMark(m);
   if(!m._new)m.updated=Date.now();
   if(m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p&&(!m.cn||m._cat0!==m.cat))m.cn=await nextCn(m.cat,m.planId);
-  const isNew=m._new,{_cat0,_new,...v}=m;
-  await dbPut('marks',v);
+  // avance que pasa de ejecutado a en curso, o al revés
+  const pend=m._new&&S.avOps||[],q=m.hl?await avSigue(m,x=>x.s===avSt(m.est)?x:{...x,s:avSt(m.est)},m._new?pend.map(o=>o.v):null):{ops:[],msg:''};if(!q)return;
+  const isNew=m._new,tx=q.msg||(S.avTx?' · '+S.avTx:''),{_cat0,_new,...v}=m;
+  await dbBatch([...pend.filter(o=>!q.ops.some(x=>x.v.id===o.v.id)),...q.ops,{s:'marks',v}]);
   if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);if(!window.PL?.isZ(m.zona))pSet('lastZona',m.zona);
   S.marks=await dbByPlan(S.plan.id);
   const sigue=S.tool==='pieza';if(sigue&&isNew){S.pzIds.push(m.id);S.pzP=m.partida;}if(m.mod==='med'&&m.partida)catTouch(m.partida,m.ud);
-  closeDlg();setMode(sigue?'pieza':'ver');updInfo();renderList();if(m.mod==='med')refreshAct();
-  toast((isNew?'Marca guardada':'Marca actualizada')+(pass(m)?'':' (oculta por el filtro)'));
+  closeDlg();setMode(sigue?'pieza':'ver');updInfo();renderList();if(m.mod==='med'||q.ops.length||pend.length)refreshAct();
+  toast((isNew?'Marca guardada':'Marca actualizada')+tx+(pass(m)?'':' (oculta por el filtro)'));
 }
 async function delMark(){
   const cs=certSum(S.edit);
   if(!confirm(cs?`¡Atención! Esta marca tiene ${fnum(cs)} ${S.edit.ud} CERTIFICADOS.\n¿Eliminarla igualmente con sus fotos?`:'¿Eliminar esta marca y sus fotos?'))return;
-  await dbDel('marks',S.edit.id);S.marks=await dbByPlan(S.plan.id);closeDlg();updInfo();renderList();toast('Marca eliminada');
+  const q=S.edit.hl?await avSigue(S.edit,()=>null):{ops:[],msg:''};if(!q)return;
+  await dbBatch([...q.ops,{s:'marks',del:S.edit.id}]);S.marks=await dbByPlan(S.plan.id);closeDlg();updInfo();renderList();if(q.ops.length)refreshAct();toast('Marca eliminada'+q.msg);
 }
 async function compress(file){
   let img;
@@ -4052,7 +4202,7 @@ async function planImages(marks){
   return h;
 }
 const photosHtml=m=>{const seg=m.mod==='seg',ps=[...(m.photos||[])].sort((a,b)=>(a.fase==='des')-(b.fase==='des'));
-  const ph=ps.map(p=>{const u=URL.createObjectURL(p.blob);thumbUrls.push(u);return seg?`<figure class="phf"><img src="${u}"><figcaption>${p.fase==='des'?'Después':'Antes'} · ${fday(new Date(p.date||m.created).toISOString().slice(0,10))}</figcaption></figure>`:`<img src="${u}">`;}).join('');
+  const ph=ps.map(p=>{const u=URL.createObjectURL(p.blob);thumbUrls.push(u);return seg?`<figure class="phf"><img src="${u}"><figcaption>${p.fase==='des'?'Después':'Antes'} · ${fday(isoD(new Date(p.date||m.created)))}</figcaption></figure>`:`<img src="${u}">`;}).join('');
   return ph?`<div class="ph">${ph}</div>`:'<div class="meta">Sin fotos</div>';};
 const comHtml=m=>m.com?`<div style="margin-top:4px;white-space:pre-wrap">${esc(m.com)}</div>`:'';
 const dates=m=>`Creada ${fdate(m.created)}${m.updated?' · Editada '+fdate(m.updated):''}`;
@@ -4101,7 +4251,7 @@ async function buildActa(){
   const all=(await filterSource()).filter(m=>m.mod==='seg'&&!m.hl&&m.cat!=='ava');
   if(!all.length){toast('No hay marcas de seguimiento en este ámbito');return;}
   const asis=await ask('Asistentes a la visita','Opcional',localStorage.getItem('actaAsis')||'');if(asis===null)return;localStorage.setItem('actaAsis',asis);
-  const aK='actaLast_'+(S.f.scope==='p'?S.plan?.id:S.f.scope),since=+(localStorage.getItem(aK)||localStorage.getItem('actaLast')||0)||Date.now()-7*86400000,sinceD=new Date(since).toISOString().slice(0,10);
+  const aK='actaLast_'+(S.f.scope==='p'?S.plan?.id:S.f.scope),since=+(localStorage.getItem(aK)||localStorage.getItem('actaLast')||0)||Date.now()-7*86400000,sinceD=isoD(new Date(since));
   const open=all.filter(m=>!isClosed(m)).sort((a,b)=>(isVenc(b)-isVenc(a))||((a.plazo||'9')<(b.plazo||'9')?-1:1)||a.created-b.created);
   const res=all.filter(m=>m.est==='res').sort(byPlanN);
   const ver=all.filter(m=>m.est==='ver'&&m.cierre>=sinceD).sort(byPlanN);
@@ -4110,7 +4260,7 @@ async function buildActa(){
   const grp={};open.forEach(m=>(grp[G(m)]??=[]).push(m));
   const gs=Object.keys(grp).sort((a,b)=>a==='Sin asignar'?1:b==='Sin asignar'?-1:a.localeCompare(b,'es'));
   const row=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<tr><td><b style="color:${c.c}">${esc(lbl(m))}</b></td><td>${c.n}</td><td>${esc(m.name||'(sin título)')}${m.com?`<div class="meta">${esc(m.com)}</div>`:''}</td>
-    <td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.zona||'—')}</td><td><span class="est" style="background:${e.c}">${e.n}</span></td><td>${fday(new Date(m.created).toISOString().slice(0,10))}</td>
+    <td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.zona||'—')}</td><td><span class="est" style="background:${e.c}">${e.n}</span></td><td>${fday(isoD(new Date(m.created)))}</td>
     <td class="${isVenc(m)?'venc':''}">${m.plazo?fday(m.plazo)+(isVenc(m)?' ⚠ vencida':''):'<i>sin fecha</i>'}</td><td class="n">${daysOpen(m)}</td></tr>`;};
   const head=['Nº','Tipo','Descripción','Plano · zona','Estado','Alta','Límite','Días'];
   let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">📄 Guardar PDF</button><button class="noios" onclick="print()">🖨 Imprimir</button><button onclick="closeReport()">Cerrar</button></div>
@@ -4482,7 +4632,11 @@ function openCx(m){S.cxe=JSON.parse(JSON.stringify({...m,photos:[]}));S.cxe._ph=
   $('#cxSis').value=e.sis||'';$('#cxZona').value=e.zona||'';$('#cxWho').value=localStorage.getItem('cxWho')||'';$('#cxCom').value=e.com||'';
   const tol=cxTolOf(e),std=['0.05','0.1','0.15','0.2'].includes(String(tol));$('#cxTol').value=std?String(tol):'x';$('#cxTolO').style.display=std?'none':'';$('#cxTolO').value=std?'':fnum(tol*100,1);
   $('#dlCxSis').innerHTML=[...new Set(S.marks.filter(x=>x.mod==='cx').map(x=>x.sis).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
-  $('#cxDel').style.display=m._new?'none':'';S.cxe._tipoTocado=!m._new;cxDraw(true);$('#dlgCx').showModal();}
+  $('#cxDel').style.display=m._new?'none':'';S.cxe._tipoTocado=!m._new;cxDraw(true);$('#dlgCx').showModal();S.cx0=cxFoto();}
+// al cerrar sin guardar, se avisa solo si se ha cambiado algo
+const cxFoto=()=>{const {_ph,_tipoTocado,...v}=S.cxe;return JSON.stringify([v,...[...document.querySelectorAll('#dlgCx input:not([data-q]),#dlgCx select,#dlgCx textarea')].map(i=>i.value)]);};
+function cxCerrar(){document.activeElement?.blur?.();if(S.cxe&&cxFoto()!==S.cx0&&!confirm('Hay cambios sin guardar en este equipo. ¿Cerrar y perderlos?'))return;$('#dlgCx').close();}
+$('#cxX').onclick=cxCerrar;$('#dlgCx').addEventListener('cancel',e=>{e.preventDefault();cxCerrar();});
 function cxDraw(fresh){const e=S.cxe,t=T(e),tol=cxTolOf(e),was=fresh?null:[...document.querySelectorAll('#cxPh details[open]')].map(d=>d.dataset.ph);let first=true;
   $('#cxPh').innerHTML=CXPH.map(([k,n])=>{const it=t[k]||[],d=e.cx[k]||{},v=d.i||{},st=cxPhSt(e,k),open=was?was.includes(k):st!=='ok'&&first;if(open)first=false;
     let h=`<details ${open?'open':''} data-ph="${k}"><summary>${n}<span class="ph-st" style="background:${CXST[st].c}">${CXST[st].n}${d.d&&st==='ok'?' '+fday(d.d):''}</span></summary><div class="meta">${CXH[k]}</div>`;
@@ -4504,8 +4658,12 @@ $('#cxPh').onclick=async e=>{const b=e.target.closest('button');if(!b)return;con
 $('#cxPh').onchange=e=>{const E=S.cxe;
   if(e.target.dataset.c){E.cx[e.target.dataset.c].c=e.target.value.trim();return;}
   const q=e.target.dataset.q;if(!q)return;const [j,k]=q.split(':'),v=parseNum(e.target.value);E.cx.pru.q[+j][k]=v==null||Number.isNaN(v)?undefined:v;cxStamp('pru');cxDraw();};
-$('#cxTipo').onchange=e=>{const E=S.cxe;E.cat=e.target.value;E._tipoTocado=true;if(!E.cx.pru.q.some(q=>q.d!=null||q.m!=null||q.x))E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));E.cx.pre.i={};E.cx.pem.i={};E.cx.pru.i={};cxDraw(true);};
-$('#cxName').onchange=e=>{const E=S.cxe;if(E._tipoTocado)return;const g=cxGuess(e.target.value);if(g!==E.cat){E.cat=g;$('#cxTipo').value=g;E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));cxDraw(true);}};
+// comprobaciones, medidas o comentarios ya anotados: cambiar el tipo los borraría
+const cxHay=E=>E.cx.pru.q.some(q=>q.d!=null||q.m!=null||q.x||q.na)||CXPH.some(([k])=>Object.keys(E.cx[k]?.i||{}).length);
+$('#cxTipo').onchange=e=>{const E=S.cxe,n=CXPH.reduce((a,[k])=>a+Object.keys(E.cx[k]?.i||{}).length,0);
+  if(n&&!confirm(`Este equipo tiene ${n} comprobación(es) hechas.\nCada tipo tiene su lista: si cambias a «${CXT[e.target.value].n}» se borran esas comprobaciones.\n\n¿Cambiar el tipo?`)){e.target.value=E.cat;return;}
+  for(const [k] of CXPH){delete E.cx[k].d;delete E.cx[k].who;}E.cat=e.target.value;E._tipoTocado=true;if(!E.cx.pru.q.some(q=>q.d!=null||q.m!=null||q.x))E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));E.cx.pre.i={};E.cx.pem.i={};E.cx.pru.i={};cxDraw(true);};
+$('#cxName').onchange=e=>{const E=S.cxe;if(E._tipoTocado||cxHay(E))return;const g=cxGuess(e.target.value);if(g!==E.cat){E.cat=g;$('#cxTipo').value=g;E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));cxDraw(true);}};
 $('#cxTol').onchange=e=>{const v=e.target.value;$('#cxTolO').style.display=v==='x'?'':'none';if(v==='x'){$('#cxTolO').focus();return;}S.cxe.tol=+v;localStorage.setItem('cxTol',v);cxDraw();};
 $('#cxTolO').onchange=e=>{const v=parseNum(e.target.value);if(!(v>0)){toast('Escribe el % de tolerancia');return;}S.cxe.tol=v/100;localStorage.setItem('cxTol',String(v/100));cxDraw();};
 $('#cxDel').onclick=async()=>{const e=S.cxe;if(!confirm(`¿Eliminar el equipo nº ${e.n} ${e.name||''}?`))return;
@@ -4843,7 +5001,7 @@ async function backupDo(full,ids){
   const marks=(await allMarks()).filter(m=>!set||set.has(m.planId)).map(m=>({...m,photos:(m.photos||[]).map(p=>{const r={id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{})};
     if(p.blob){r.file=`fotos/${p.id}.jpg`;files.push([r.file,p.blob]);nf++;}if(p.orig){r.origFile=`fotos/${p.id}-orig.jpg`;files.push([r.origFile,p.orig]);}return r;})}));
   const pids=new Set(P.map(p=>p.id)),pln=(await dbAll('pln')).filter(r=>!set||!r.planId||pids.has(r.planId)||(r.z||[]).some?.(z=>pids.has(z.p)));
-  const meta={app:'marcasPlano',v:pln.length?5:4,...(pln.length?{pln}:{}),full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
+  const meta={app:'marcasPlano',v:pln.length?5:4,...(pln.length?{pln}:{}),full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide','segCfg'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
   const blob=await zipMake([['copia.json',JSON.stringify(meta)],...files]);
   // se vuelve a leer entera antes de ofrecerla
   const chk=await zipRead(blob),re=JSON.parse(new TextDecoder().decode(await chk['copia.json'].get()));
@@ -4909,7 +5067,7 @@ function copyCheck(d){
   for(const f of d.folders)if(typeof f.name!=='string')f.name=String(f.name??'Carpeta');
   for(const p of d.plans){for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
     if(p.kind&&!['nb','dxf'].includes(p.kind))bad('plano','kind');}
-  for(const m of d.marks){if(m.planId==null)bad('marca','planId');m.planId=String(m.planId);for(const k of ['n','cn','w','h','cant','medido','ejec','ejSt','tol'])num(m,k,'marca');for(const k of ['photos','certs','av','cst','pts','cpts','strokes','otq'])lista(m,k,'marca');
+  for(const m of d.marks){if(m.planId==null)bad('marca','planId');m.planId=String(m.planId);for(const k of ['n','cn','w','h','cant','medido','ejec','ejSt','tol'])num(m,k,'marca');for(const k of ['photos','certs','av','cav','cst','pts','cpts','strokes','otq'])lista(m,k,'marca');
     for(const q of m.otq||[])num(q,'q','marca');
     for(const k of ['name','com','zona','gremio','partida','sis','ud'])if(m[k]!=null&&typeof m[k]!=='string')m[k]=typeof m[k]==='object'?bad('marca',k):String(m[k]);
     if(m.mod&&!Object.hasOwn(MODS,m.mod))bad('marca','mod');
@@ -4924,6 +5082,8 @@ function copyCheck(d){
     for(const a of r.asg||[])for(const k of ['n','h'])num(a,k,'planificación');for(const a of r.zs||[])num(a,'h','planificación');if(Array.isArray(r.z))for(const a of r.z)for(const k of ['q','h'])num(a,k,'planificación');window.PL?.fix(r);}
   for(const k of ['catPart','catHide'])if(d.ls?.[k]!=null){let a;try{a=JSON.parse(d.ls[k]);}catch{}if(!Array.isArray(a))bad('lista de partidas',k);
     a=k==='catHide'?a.filter(x=>typeof x==='string'):a.filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,ud:String(x.ud||''),t:+x.t||0}));d.ls[k]=a;}
+  if(d.ls?.segCfg!=null){let a;try{a=JSON.parse(d.ls.segCfg);}catch{}if(!a||typeof a!=='object'||Array.isArray(a))bad('colores y códigos','segCfg');
+    d.ls.segCfg=Object.fromEntries(Object.keys(CATS).filter(k=>Object.hasOwn(a,k)&&a[k]).map(k=>[k,{...(/^#[0-9a-f]{6}$/i.test(a[k].c)?{c:a[k].c}:{}),...(CATS[k].p&&/^[A-Z0-9]{1,4}$/.test(a[k].p)?{p:a[k].p}:{})}]).filter(x=>Object.keys(x[1]).length));}
   return d;}
 // contenido sin fechas técnicas ni archivos, para saber si dos versiones son iguales
 const cpSig=r=>{const f=v=>{if(Array.isArray(v))return v.map(f);if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v).sort()){const x=f(v[k]);if(x!=null&&x!==''&&x!==false&&!(typeof x==='object'&&!Object.keys(x).length))o[k]=x;}return o;}return v;};
@@ -4973,6 +5133,8 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
   // lista de partidas: se suman las que falten; con «volver al estado» queda la de la copia
   const L=d.ls||{},cp=catGet();if(old||!cp.length&&!hideGet().length){if(L.catPart)catSet(L.catPart);if(L.catHide)hideSet(L.catHide);}
   else if(L.catPart){const h=new Set(cp.map(c=>c.n));catSet([...cp,...L.catPart.filter(c=>!h.has(c.n))]);}
+  // colores y códigos: los propios del dispositivo se conservan, salvo que se vuelva al estado de la copia
+  if(L.segCfg){let me={};try{me=JSON.parse(localStorage.getItem('segCfg')||'{}');}catch{}const c={};for(const k of new Set([...Object.keys(L.segCfg),...Object.keys(me)]))c[k]=old?{...me[k],...L.segCfg[k]}:{...L.segCfg[k],...me[k]};localStorage.setItem('segCfg',JSON.stringify(c));cfgLee();}
   // ya hay copia de lo que ha venido entero de ella; lo mezclado con cosas del dispositivo queda pendiente de copiar
   for(const x of P){const v=ops.find(o=>o[0]==='plans'&&o[1].id===x.c.id)[1];if((x.c.pdf||x.c.pdfFile)&&v.blob)pdfCop(v.id,v.blob.size);}
   new Set([...P.filter(x=>x.o).map(x=>x.c.id),...M.map(x=>x.c.planId).filter(id=>R.lp.has(id))]).forEach(touchData);
@@ -5116,8 +5278,8 @@ $('#fReset').onclick=resetFilters;$('#fReport').onclick=buildReport;
 $('#btnCam').onclick=()=>$('#fileCam').click();$('#btnGal').onclick=()=>$('#fileGal').click();
 $('#fileCam').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
 $('#fileGal').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
-$('#mkSave').onclick=saveMark;$('#mkCancel').onclick=closeDlg;$('#mkX').onclick=closeDlg;$('#mkDel').onclick=delMark;
-$('#dlgMark').addEventListener('cancel',e=>{e.preventDefault();closeDlg();});
+$('#mkSave').onclick=saveMark;$('#mkCancel').onclick=mkCerrar;$('#mkX').onclick=mkCerrar;$('#mkDel').onclick=delMark;
+$('#dlgMark').addEventListener('cancel',e=>{e.preventDefault();mkCerrar();});
 $('#btnMenu').onclick=async()=>{
   installHint();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();
   $('#mFilt').textContent=`Modo ${MODS[S.mod]} · Filtro: ${filtText()}`;
@@ -5206,6 +5368,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=54"></script>
+<script src="planificacion.js?v=55"></script>
 </body>
 </html>

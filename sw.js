@@ -1,8 +1,8 @@
 // Service worker de "Marcas en plano": permite abrir y usar la app sin cobertura.
 // Al publicar una versión nueva de la app, sube el número de CACHE para que los móviles la descarguen.
-const CACHE = 'marcas-plano-v54';
+const CACHE = 'marcas-plano-v55';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const LOCAL = ['./', './index.html', './planificacion.js?v=54', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+const LOCAL = ['./', './index.html', './planificacion.js?v=55', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const CDN = [PDFJS + 'pdf.min.js', PDFJS + 'pdf.worker.min.js', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
 // Rutas propias que sirven el visor de PDF guardado (el "worker" tiene que ser del mismo origen que la app)
