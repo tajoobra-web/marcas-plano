@@ -149,6 +149,7 @@ textarea{min-height:70px;resize:vertical}
 .menu button{width:100%;text-align:left;padding:10px}
 #viewImg{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:30}
 #viewImg img{max-width:100%;max-height:100%}
+.rsT{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}.rsT td,.rsT th{border-bottom:1px solid #e2e8f0;padding:6px 5px;text-align:left}.rsT .n{text-align:right}#dlgRs summary{padding:8px 0;cursor:pointer}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none}
 #toast.show{opacity:.92}
 #report{display:none;position:fixed;inset:0;overflow:auto;background:#fff;z-index:50;padding:20px;color:#000}
@@ -878,12 +879,23 @@ function out(){
 <div id="bkBar" style="display:none"><span id="bkTxt"></span><button id="bkGo" class="pri">💾 Hacer copia</button><button id="bkLater">Mañana</button></div>
 <dialog id="dlgBk">
   <div class="dh"><span id="bkTitle">💾 Copia de seguridad</span><button onclick="dlgBk.close()" style="background:none;color:#fff;border:none">✕</button></div>
-  <div class="db"><div id="bkInfo"></div>
+  <div class="db" id="bkQ" style="display:none"><p style="font-size:16px"><b>¿Ha quedado guardada la copia?</b></p><p class="meta" id="bkQn" style="word-break:break-all"></p><p class="meta">Compruébalo en Archivos. La app no puede saberlo, y hasta que contestes «Sí» seguirá avisando.</p></div>
+  <div class="db" id="bkBody"><div id="bkInfo"></div>
     <p class="meta" id="bkHelp">En el iPad, «Guardar en Archivos» y elige iCloud Drive o «En mi iPad». Para recuperar: ⋯ Más › Restaurar copia. La copia ligera no lleva los PDF de los planos: al restaurarla en otro iPad te pedirá cargarlos.</p></div>
-  <div class="df"><button id="bkDown">⬇ Descargar</button><span style="flex:1"></span><button id="bkShare" class="pri">💾 Guardar en Archivos / iCloud</button></div>
+  <div class="df" id="bkQf" style="display:none"><button id="bkNo">No, volver</button><span style="flex:1"></span><button id="bkSi" class="pri">Sí, está guardada</button></div>
+  <div class="df" id="bkFt"><button id="bkDown">⬇ Descargar</button><span style="flex:1"></span><button id="bkShare" class="pri">💾 Guardar en Archivos / iCloud</button></div>
+</dialog>
+<dialog id="dlgRs">
+  <div class="dh"><span>♻️ Restaurar copia</span><button onclick="dlgRs.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db"><div id="rsInfo"></div></div>
+  <div class="df" id="rsF1" style="flex-wrap:wrap"><button id="rsOld" class="dan">Volver al estado de la copia…</button><span style="flex:1"></span><button id="rsNew" class="pri">Conservar lo más reciente</button></div>
+  <div class="df" id="rsF2" style="flex-wrap:wrap;display:none"><button id="rsBack">Atrás</button><button id="rsBk">💾 Guardar antes lo actual</button><span style="flex:1"></span><button id="rsGo" class="dan">Sustituir ahora</button></div>
 </dialog>
 <div id="toast"></div>
 <div id="kb"><div id="kbTop"></div><div id="kbKeys"></div></div>
+<dialog id="dlgWin"><div class="dh"><span>La app ya está abierta en otra ventana</span></div>
+  <div class="db"><p id="winT" style="font-size:16px;margin:4px 0"></p></div>
+  <div class="df"><button id="winGo" class="pri" style="flex:1;padding:12px">Usar aquí</button></div></dialog>
 <dialog id="dlgAsk"><div class="dh"><span id="askT"></span></div><div class="db"><div class="meta" id="askH" style="font-size:14px"></div><input id="askI" autocomplete="off"></div>
   <div class="df"><button id="askNo">Cancelar</button><button id="askOk" class="pri">Aceptar</button></div></dialog>
 
@@ -915,10 +927,13 @@ const GREMIOS=['Climatización (propio)','Fontanería (propio)','Electricidad','
 const UDS=['ml','m²','ud','kg','h','PA'];
 
 const $=s=>document.querySelector(s);
+// si no caben las preferencias, que no se corte lo que se estaba guardando
+{const set=Storage.prototype.setItem;let last=0;Storage.prototype.setItem=function(k,v){try{set.call(this,k,v);}catch(e){console.warn('preferencia',k,e);
+  if(Date.now()-last>60000){last=Date.now();setTimeout(()=>alert('⚠️ No queda espacio para guardar '+(/^cat(Part|Hide)$/.test(k)?'la lista de partidas':'las preferencias de la app')+'. Las marcas se guardan aparte.'));}}};}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fdate=t=>new Date(t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const fday=s=>s?s.split('-').reverse().join('/'):'';
+const fday=s=>s?String(s).replace(/[<>&"']/g,'').split('-').reverse().join('/'):'';
 // Formato español 1.234,56 (también con 4 cifras, que toLocaleString deja sin punto)
 const fnum=(v,n=2)=>{const [e,d]=Math.abs(Number(v)).toFixed(n).split('.');return (v<0?'-':'')+e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'');};
 const fmes=s=>{if(!s)return'';const[y,m]=s.split('-');const t=new Date(+y,+m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
@@ -946,6 +961,7 @@ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc=navigator.serviceWork
 
 /* ---------- Base de datos local (IndexedDB) ---------- */
 let db;
+const WIN={on:false,lost:false}; // turno de esta ventana (ver «Una sola ventana activa»)
 // v2: añade el almacén de carpetas (árbol de planos). Los datos de v1 se conservan.
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasPlano',2);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);
@@ -959,6 +975,7 @@ const os=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 // cambios sin copia, plano a plano
 const dirtyGet=()=>JSON.parse(localStorage.getItem('dirtyP')||'{}');
+// después de guardar: una copia empezada antes no lo da por copiado
 const touchData=pid=>{const t=Date.now();localStorage.setItem('lastChange',t);if(pid){const d=dirtyGet();d[pid]={a:d[pid]?.a||t,t};localStorage.setItem('dirtyP',JSON.stringify(d));}};
 // datos recordados de cada plano (zona y sistema en uso)
 const pGet=k=>localStorage.getItem(k+'_'+S.plan?.id),pSet=(k,v)=>{if(S.plan)localStorage.setItem(k+'_'+S.plan.id,v);};
@@ -974,14 +991,45 @@ async function undoRec(s,key,v){
   if(s==='plans'&&!prev)return; // dar de alta un plano no se deshace desde aquí
   const o=s==='marks'?(prev||v)?.planId:s==='plans'?key:null,U=o&&o!==US.pid?undoOf(o):US;
   let g=U.st[U.st.length-1];if(!g||g.id!==US.g){g={ops:[],id:US.g};U.st.push(g);U.re=[];if(U.st.length>40)U.st.shift();}
-  if(!g.ops.some(o=>o.s===s&&o.key===key))g.ops.push({s,key,prev});
-  updUndo();
+  if(g.ops.some(o=>o.s===s&&o.key===key)){updUndo();return;}
+  const op={s,key,prev};g.ops.push(op);updUndo();
+  // si luego no se puede guardar, este paso no cuenta
+  return ()=>{const i=g.ops.indexOf(op);if(i>=0)g.ops.splice(i,1);if(!g.ops.length){const j=U.st.indexOf(g);if(j>=0)U.st.splice(j,1);}updUndo();};
 }
 // cada plano guarda su propia lista de deshacer; se recuerdan los últimos 8
 function undoOf(id){let u=US.by.get(id);if(!u){u={st:[],re:[]};US.by.set(id,u);if(US.by.size>8)US.by.delete(US.by.keys().next().value);}return u;}
 function undoSwitch(id){if(US.pid===id)return;if(US.pid){US.by.delete(US.pid);US.by.set(US.pid,{st:US.st,re:US.re});}const u=US.by.get(id);US.by.delete(id);US.st=u?.st||[];US.re=u?.re||[];US.pid=id;updUndo();}
-const dbPut=async(s,v)=>{await undoRec(s,v?.id,v);touchData(s==='marks'?v.planId:s==='plans'?v.id:null);return rq(os(s,'readwrite').put(v));};
-const dbDel=async(s,k)=>{await undoRec(s,k);touchData(s==='marks'?(await rq(os(s).get(k)))?.planId:null);return rq(os(s,'readwrite').delete(k));};
+// Un guardado cuenta cuando la base de datos confirma la escritura entera; varios cambios juntos: o todos o ninguno
+const saveErr=e=>{if(e?.guardado)return e;const n=e?.name||'Error',x=new Error(n==='QuotaExceededError'?'no queda espacio en el dispositivo':n==='InvalidStateError'?'se ha cortado la conexión con los datos: recarga la app':e?.message||'error al guardar');
+  x.name=n;x.guardado=true;x.cause=e;return x;};
+const txDone=tx=>new Promise((res,rej)=>{tx.oncomplete=()=>res();tx.onabort=()=>rej(saveErr(tx.error));});
+// ops: [{s:almacén, v:registro}] para guardar · [{s:almacén, del:id}] para borrar
+async function dbBatch(ops){if(!ops.length)return;const un=[],pids=new Set();
+  try{if(WIN.lost)throw new Error('la app se está usando en otra ventana');
+    for(const o of ops){const k=o.v?o.v.id:o.del;un.push(await undoRec(o.s,k,o.v));
+      if(o.s==='plans')pids.add(k);else if(o.s==='marks'){const p=o.v?o.v.planId:(await rq(os(o.s).get(k)))?.planId;if(p)pids.add(p);}}
+    // ts: cuándo se tocó por última vez (también planos y carpetas); sirve para comparar con una copia
+    const tx=db.transaction([...new Set(ops.map(o=>o.s))],'readwrite'),done=txDone(tx),ts=Date.now();
+    try{for(const o of ops){const st=tx.objectStore(o.s);o.v?st.put({...o.v,ts}):st.delete(o.del);}}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw e;}
+    await done;
+  }catch(e){un.reverse().forEach(f=>f?.());throw saveErr(e);}
+  if(pids.size)pids.forEach(touchData);else touchData(null);}
+const dbPut=(s,v)=>dbBatch([{s,v}]);
+const dbDel=(s,k)=>dbBatch([{s,del:k}]);
+// lo que no se ha podido guardar se quita de la memoria: así un segundo intento no lo repite. La tinta se deja a la vista
+async function saveUndoMem(){if(!S.plan||WIN.lost)return;const id=S.plan.id,p=await dbGet('plans',id),ms=await dbByPlan(id);if(S.plan?.id!==id)return;
+  const tinta=!!p&&JSON.stringify(p.ink||[])!==JSON.stringify(S.plan.ink||[]);
+  if(p)for(const k of ['regions','cal'])if(p[k]===undefined)delete S.plan[k];else S.plan[k]=p[k];
+  if(S.rgEd)S.rgEd=(S.plan.regions||[]).find(r=>r.id===S.rgEd.id)||S.rgEd;
+  S.marks=ms;updInfo();renderList();drawMarks();if($('#dlgCert').open)renderCert();return tinta;}
+async function saveFail(e){console.error(e);if(WIN.lost)return;let tinta=false;try{tinta=await saveUndoMem();}catch(x){console.error(x);}
+  const ficha=['#dlgMark','#dlgCx','#dlgReg'].some(d=>$(d).open),q=e.name==='QuotaExceededError';
+  alert('⚠️ NO SE HA GUARDADO: '+e.message+'.\n\n'+(ficha?'Lo que has escrito sigue en la ficha, pero se perderá si cierras la app.':tinta?'Lo último del rotulador se ve en el plano, pero no está guardado: se perderá si cierras la app.':hasSess()?'La medición sigue en pantalla, pero se perderá si cierras la app.':'Lo último que has hecho no ha quedado: tendrás que repetirlo.')
+    +(q?' Libera espacio en el dispositivo'+(ficha?' (o quita alguna foto de la ficha)':'')+' y vuelve a guardar.':' Vuelve a intentarlo.'));}
+// red de seguridad: ningún error se queda sin decir
+function errAny(e){if(!e||WIN.lost)return;if(e.guardado){saveFail(e);return;}if(/^(AbortError|RenderingCancelledException)$/.test(e.name))return;
+  toast('⚠️ Algo ha fallado: comprueba que lo último se ha guardado'+(e.message?' ('+e.message+')':''));}
+addEventListener('unhandledrejection',e=>errAny(e.reason));addEventListener('error',e=>{if(e.error)errAny(e.error);});
 const dbGet=(s,k)=>rq(os(s).get(k));
 const dbAll=s=>rq(os(s).getAll());
 const allMarks=async()=>(await dbAll('marks')).map(norm);
@@ -1132,8 +1180,9 @@ $('#dpSave').onclick=async()=>{
   const p=DP.file?{id:uid(),added:Date.now(),blob:DP.file,...(DP.extra?(({dxfInfo,...x})=>x)(DP.extra):{})}:await dbGet('plans',DP.id);
   Object.assign(p,{name,rev,folderId,group:''});p.group=groupKey(p);
   const vig=$('#dpVig').checked;p.vigente=vig;
-  if(vig)for(const o of S.plans.filter(o=>o.id!==p.id&&groupKey(o)===p.group&&o.vigente)){const full=await dbGet('plans',o.id);full.vigente=false;await dbPut('plans',full);}
-  await dbPut('plans',p);
+  const ops=[{s:'plans',v:p}];
+  if(vig)for(const o of S.plans.filter(o=>o.id!==p.id&&groupKey(o)===p.group&&o.vigente)){const full=await dbGet('plans',o.id);full.vigente=false;ops.push({s:'plans',v:full});}
+  await dbBatch(ops);
   const root=ancestors(folderId).pop();if(root)localStorage.setItem('lastRoot',root.id);
   if(folderId)openTreeTo(folderId);
   const isNew=!!DP.file;DP=null;$('#dlgPlan').close();
@@ -1172,7 +1221,7 @@ async function delPlan(id){
   const p=S.plans.find(x=>x.id===id);if(!p)return;
   const ms=(await allMarks()).filter(m=>m.planId===id);
   if(!confirm(`¿Eliminar ${p.kind==='nb'?'el documento':'el plano'} "${planLabel(p)}" y sus ${ms.length} marca(s) con fotos? No se puede deshacer (salvo que tengas copia de seguridad).`))return;
-  for(const m of ms)await dbDel('marks',m.id);await dbDel('plans',id);
+  await dbBatch([...ms.map(m=>({s:'marks',del:m.id})),{s:'plans',del:id}]);
   if(S.clip?.p===id)S.clip=null;const tu=thumbURL.get(id);if(tu){URL.revokeObjectURL(tu);thumbURL.delete(id);}
   if(S.plan?.id===id){localStorage.removeItem('lastPlan');S.plan=null;}
   await refreshPlans(S.plan?.id);renderList();
@@ -1350,7 +1399,7 @@ async function tabRestore(id){const t=S.tabs.find(t=>t.id===id);if(!t||!t.scale|
   S.scale=t.scale;await render();viewer.scrollLeft=stage.offsetLeft+t.fx*cv.clientWidth-viewer.clientWidth/2;viewer.scrollTop=stage.offsetTop+t.fy*cv.clientHeight-viewer.clientHeight/2;return true;}
 function renderTabs(){
   $('#tabList').innerHTML=S.tabs.map(t=>{const p=S.plans.find(x=>x.id===t.id);if(!p)return '';
-    return `<div class="tab${!S.home&&S.plan?.id===t.id?' on':''}" data-id="${t.id}" title="${esc((folderPath(p.folderId)||'Sin clasificar')+' / '+planLabel(p))}"><span class="nm">${esc(planLabel(p))}</span><button class="x" title="Cerrar pestaña">✕</button></div>`;}).join('');
+    return `<div class="tab${!S.home&&S.plan?.id===t.id?' on':''}" data-id="${esc(t.id)}" title="${esc((folderPath(p.folderId)||'Sin clasificar')+' / '+planLabel(p))}"><span class="nm">${esc(planLabel(p))}</span><button class="x" title="Cerrar pestaña">✕</button></div>`;}).join('');
   $('#tabHome').classList.toggle('on',S.home);
   $('#tabList .tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'});}
 async function openTab(id){
@@ -1387,18 +1436,18 @@ function thumbSrc(p){if(!p.thumb)return '';let u=thumbURL.get(p.id);if(!u){u=URL
 async function renderHome(){
   const G=$('#hGrid'),q=fold($('#hSearch').value.trim());if(S.homeF&&!fById(S.homeF))S.homeF=null;
   const cnt={};(await allMarks()).forEach(m=>{if(m.mod===S.mod)cnt[m.planId]=(cnt[m.planId]||0)+1;});
-  const crumbs=[`<a data-f="">🏠 Planos</a>`,...ancestors(S.homeF).reverse().map(f=>`<span class="sep">›</span><a data-f="${f.id}">${esc(f.name)}</a>`)];
+  const crumbs=[`<a data-f="">🏠 Planos</a>`,...ancestors(S.homeF).reverse().map(f=>`<span class="sep">›</span><a data-f="${esc(f.id)}">${esc(f.name)}</a>`)];
   $('#hCrumbs').innerHTML=q?'🔎 Resultados':crumbs.join('');
   const countAll=fid=>S.plans.filter(p=>p.folderId===fid).length+S.folders.filter(f=>f.parentId===fid).reduce((a,f)=>a+countAll(f.id),0);
   const open=new Set(S.tabs.map(t=>t.id));
-  const planCard=(p,olds,path)=>`<div class="hc pl${S.clip?.op==='cut'&&S.clip.p===p.id?' cut':''}" data-p="${p.id}"><div class="th" ${p.thumb?`style="background-image:url('${thumbSrc(p)}')"`:''}>${p.thumb?'':p.kind==='nb'?'📓':'📄'}</div><button class="more" data-pm="${p.id}">⋯</button>
+  const planCard=(p,olds,path)=>`<div class="hc pl${S.clip?.op==='cut'&&S.clip.p===p.id?' cut':''}" data-p="${esc(p.id)}"><div class="th" ${p.thumb?`style="background-image:url('${thumbSrc(p)}')"`:''}>${p.thumb?'':p.kind==='nb'?'📓':'📄'}</div><button class="more" data-pm="${esc(p.id)}">⋯</button>
     <div class="tx"><b>${esc(p.name)}</b>${p.rev?`<span class="bd">${esc(p.rev)}</span>`:''}${p.vigente?'<span class="bd vg">★ vigente</span>':''}${open.has(p.id)?'<span class="bd op">abierto</span>':''}
-    <br><small>${p.kind==='nb'?`📓 ${p.np||1} hoja${p.np>1?'s':''} · `:''}${cnt[p.id]?cnt[p.id]+' marca'+(cnt[p.id]>1?'s':''):'sin marcas'}${olds?` · ${olds} rev. anterior${olds>1?'es':''}`:''}${path?' · '+esc(folderPath(p.folderId)||'Sin clasificar'):''}</small></div></div>`;
+    <br><small>${p.kind==='nb'?`📓 ${+p.np||1} hoja${p.np>1?'s':''} · `:''}${cnt[p.id]?cnt[p.id]+' marca'+(cnt[p.id]>1?'s':''):'sin marcas'}${olds?` · ${olds} rev. anterior${olds>1?'es':''}`:''}${path?' · '+esc(folderPath(p.folderId)||'Sin clasificar'):''}</small></div></div>`;
   let h='',shown=[];
   if(q){shown=S.plans.filter(p=>fold(planLabel(p)+' '+folderPath(p.folderId)).includes(q)).sort((a,b)=>cmpN(planLabel(a),planLabel(b)));h=shown.map(p=>planCard(p,0,true)).join('');
     if(!shown.length)h='<div id="hEmpty" style="grid-column:1/-1">Ningún plano coincide.</div>';}
   else{
-    h+=S.folders.filter(f=>(f.parentId||null)===S.homeF).sort((a,b)=>cmpN(a.name,b.name)).map(f=>`<div class="hc fo${S.clip?.op==='cut'&&S.clip.f===f.id?' cut':''}" data-f="${f.id}"><div class="th">📁</div><button class="more" data-fm="${f.id}">⋯</button><div class="tx"><b>${esc(f.name)}</b><small>${countAll(f.id)} plano(s)</small></div></div>`).join('');
+    h+=S.folders.filter(f=>(f.parentId||null)===S.homeF).sort((a,b)=>cmpN(a.name,b.name)).map(f=>`<div class="hc fo${S.clip?.op==='cut'&&S.clip.f===f.id?' cut':''}" data-f="${esc(f.id)}"><div class="th">📁</div><button class="more" data-fm="${esc(f.id)}">⋯</button><div class="tx"><b>${esc(f.name)}</b><small>${countAll(f.id)} plano(s)</small></div></div>`).join('');
     const ps=S.plans.filter(p=>(p.folderId||null)===S.homeF),groups={};ps.forEach(p=>(groups[groupKey(p)]??=[]).push(p));
     for(const g of Object.values(groups).sort((a,b)=>cmpN(a[0].name,b[0].name))){g.sort((a,b)=>cmpN(b.rev||'',a.rev||''));const main=g.find(p=>p.vigente)||g[0];shown.push(main);h+=planCard(main,g.length-1);}
     if(!h)h=`<div id="hEmpty" style="grid-column:1/-1">${S.plans.length?'Carpeta vacía.':'Aún no hay planos en este dispositivo.'}<br><br><button class="pri" id="hAdd2" style="padding:10px 16px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:16px">+ Cargar plano PDF</button>${S.plans.length?'':' <button id="hRest" style="padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:16px">📥 Restaurar copia de seguridad</button>'}</div>`;}
@@ -1529,7 +1578,6 @@ async function pgWork(fn){if(S.pgBusy){toast('Espera: se está preparando el PDF
   try{await fn();return true;}catch(e){console.error(e);alert('No se ha podido completar: '+(e.name==='QuotaExceededError'?'no queda espacio en el dispositivo':e.message||e)+'.\nNo se ha cambiado nada.');return false;}
   finally{S.pgBusy=false;}}
 async function checkPdf(bytes,n){const d=await pdfjsLib.getDocument({data:bytes.slice()}).promise;if(d.numPages!==n){d.destroy();throw new Error('el PDF generado no es correcto');}return d;}
-const txDone=tx=>new Promise((res,rej)=>{tx.oncomplete=res;tx.onabort=tx.onerror=()=>rej(tx.error||new Error('no se ha podido guardar'));});
 async function newDoc(name,bytes,np,fmt,pen){const d=await checkPdf(bytes,np);d.destroy();
   const p={id:uid(),added:Date.now(),blob:new Blob([bytes],{type:'application/pdf'}),kind:'nb',np,fmt,name,rev:'',folderId:S.homeF||null,vigente:false,group:''};
   const names=new Set(S.plans.map(x=>x.name));for(let i=2;names.has(p.name);i++)p.name=`${name} (${i})`;p.group=groupKey(p);
@@ -1547,14 +1595,14 @@ async function editPdf(fn){const p=S.plan;if(!p?.blob||p.kind==='dxf')throw new 
   // plano, marcas, tinta, zonas y escala se renumeran en una sola operación: o todo o nada
   const tx=db.transaction(['plans','marks'],'readwrite'),done=txDone(tx);done.catch(()=>{});
   const P=tx.objectStore('plans'),M=tx.objectStore('marks'),q=await rq(P.get(p.id)),mv=x=>r.map(x);
-  q.blob=new Blob([bytes],{type:'application/pdf'});q.np=np;
+  q.blob=new Blob([bytes],{type:'application/pdf'});q.np=np;q.ts=Date.now();
   q.own=[...new Set([...(q.own||[]).map(mv).filter(Boolean),...(r.own||[])])].sort((a,b)=>a-b);
   if(q.ink)q.ink=q.ink.map(k=>({...k,page:mv(k.page)})).filter(k=>k.page);
   if(q.regions)q.regions=q.regions.map(k=>({...k,page:mv(k.page)})).filter(k=>k.page);
   if(q.cal)q.cal=Object.fromEntries(Object.entries(q.cal).map(([k,v])=>[mv(+k),v]).filter(x=>x[0]));
   if(r.first)delete q.thumb;
-  P.put(q);for(const m of await rq(M.index('plan').getAll(p.id))){const n=mv(m.page);if(!n)M.delete(m.id);else if(n!==m.page){m.page=n;M.put(m);}}
-  await done;touchData(p.id);
+  P.put(q);for(const m of await rq(M.index('plan').getAll(p.id))){const n=mv(m.page);if(!n)M.delete(m.id);else if(n!==m.page){m.page=n;m.ts=q.ts;M.put(m);}}
+  await done;touchData(p.id);pdfCop(p.id,null);
   // lo anterior ya no se puede deshacer: tenía otra numeración de páginas
   US.st=[];US.re=[];updUndo();
   const old=S.docs.get(p.id);S.docs.set(p.id,doc);if(rTask){rTask.cancel();rTask=null;}if(hdTask){hdTask.cancel();hdTask=null;}hdSeq++;try{old?.destroy?.();}catch(_){}
@@ -1923,7 +1971,7 @@ async function saveRegion(polys){
   const r={id:uid(),page:S.page,name:name.trim(),polys};S.plan.regions=[...(S.plan.regions||[]),r];await dbPut('plans',S.plan);
   const sin=S.marks.filter(m=>m.page===S.page&&!m.zona&&r.polys.some(P=>inPoly(P,m.x,m.y)));
   if(sin.length&&confirm(`${sin.length} marca(s) sin zona caen dentro de «${r.name}». ¿Asignarles esa zona?`)){
-    for(const m of sin){m.zona=r.name;m.updated=Date.now();await dbPut('marks',m);}S.marks=await dbByPlan(S.plan.id);renderList();}
+    await dbBatch(sin.map(m=>({s:'marks',v:{...m,zona:r.name,updated:Date.now()}})));S.marks=await dbByPlan(S.plan.id);renderList();}
   toast(`Zona «${r.name}» creada: lo que marques dentro tomará esa zona`);return true;}
 // marcas de Medición cuyo punto de anclaje cae dentro de la zona
 const marksIn=r=>S.marks.filter(m=>m.mod==='med'&&m.page===r.page&&r.polys.some(P=>inPoly(P,m.x,m.y)));
@@ -1936,9 +1984,9 @@ function editRegion(r){
   $('#rgRep').disabled=!ms.length;fillLists();$('#dlgReg').showModal();
 }
 $('#rgSave').onclick=async()=>{const r=S.rgEd,n=$('#rgName').value.trim();if(!n){alert('Pon un nombre (o usa «Borrar zona»).');return;}
-  const old=r.name;r.name=n;const ms=S.marks.filter(m=>m.zona===old);
-  if(ms.length&&old!==n&&confirm(`¿Cambiar también «${old}» → «${n}» en ${ms.length} marca(s) de este plano?`)){for(const m of ms){m.zona=n;m.updated=Date.now();await dbPut('marks',m);}S.marks=await dbByPlan(S.plan.id);renderList();}
-  await dbPut('plans',S.plan);$('#dlgReg').close();drawMarks();};
+  const old=r.name;r.name=n;const ms=S.marks.filter(m=>m.zona===old),ops=[{s:'plans',v:S.plan}];
+  if(ms.length&&old!==n&&confirm(`¿Cambiar también «${old}» → «${n}» en ${ms.length} marca(s) de este plano?`))ops.push(...ms.map(m=>({s:'marks',v:{...m,zona:n,updated:Date.now()}})));
+  await dbBatch(ops);if(ops.length>1){S.marks=await dbByPlan(S.plan.id);renderList();}$('#dlgReg').close();drawMarks();};
 $('#rgDel').onclick=async()=>{const r=S.rgEd;if(!confirm(`¿Borrar la zona del plano «${r.name}»? Las marcas no se tocan.`))return;
   S.plan.regions=S.plan.regions.filter(x=>x.id!==r.id);await dbPut('plans',S.plan);$('#dlgReg').close();drawMarks();};
 /* ---------- 📋 Repetir grupo: copia la zona y sus marcas en cada sitio donde se repite ---------- */
@@ -1955,16 +2003,17 @@ async function repTap(p){const R=S.rep;
   const k=(S.plan.regions||[]).filter(x=>x.of===src.id).length+2;
   const name=`${src.name} (${k})`;
   const reg={id:uid(),page:src.page,name,polys:src.polys.map(P=>P.map(q=>({x:q.x+dx,y:q.y+dy}))),of:src.id};
-  S.plan.regions=[...(S.plan.regions||[]),reg];await dbPut('plans',S.plan);
+  S.plan.regions=[...(S.plan.regions||[]),reg];const ops=[{s:'plans',v:S.plan}];
   let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);const ids=[];
   for(const m of marksIn(src)){n++;
     const c={...JSON.parse(JSON.stringify({...m,photos:[]})),...moveGeo(m,dx,dy),id:uid(),n,created:Date.now(),zona:name,tipo:src.id,photos:[]};
     delete c.updated;delete c.av;delete c.cst;delete c.ejec;delete c.ejSt;delete c.certs;delete c.mes;
-    await dbPut('marks',norm(c));ids.push(c.id);}
+    ops.push({s:'marks',v:norm(c)});ids.push(c.id);}
+  await dbBatch(ops);
   R.hist.push({reg:reg.id,ids});S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();
   toast(`Copia «${name}»: ${ids.length} marca(s)`);}
 async function repUndo(){const R=S.rep,h=R?.hist.pop();if(!h){if(R?.ref){R.ref=null;setRepHint();updMeas();drawMarks();}return;}
-  for(const id of h.ids)await dbDel('marks',id);S.plan.regions=S.plan.regions.filter(x=>x.id!==h.reg);await dbPut('plans',S.plan);
+  S.plan.regions=S.plan.regions.filter(x=>x.id!==h.reg);try{await dbBatch([...h.ids.map(id=>({s:'marks',del:id})),{s:'plans',v:S.plan}]);}catch(e){R.hist.push(h);throw e;}
   S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();toast('Última copia quitada');}
 /* ---------- 📏 Metro: solo mide, no guarda ---------- */
 function mtTap(p){const P=S.mt.pts,R=ov.getBoundingClientRect(),q=P[P.length-1];
@@ -2067,7 +2116,8 @@ async function quickSave(list){
   let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);const out=[];
   for(const geo of list){n++;const m=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'med',cat:'med',name:'',
     zona:actZ()||regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],...geo});if(!m.zona)m.zona=actZ()||regionAt(S.page,geo.x,geo.y)||'';
-    await dbPut('marks',m);out.push(m);if(m.partida)catTouch(m.partida,m.ud);}
+    out.push(m);}
+  await dbBatch(out.map(v=>({s:'marks',v})));out.forEach(m=>{if(m.partida)catTouch(m.partida,m.ud);});
   if(actZ())pSet('lastZona',actZ());
   S.marks=await dbByPlan(S.plan.id);updInfo();renderList();
   // sigue en la misma herramienta, lista para la siguiente
@@ -2255,8 +2305,9 @@ async function finishMeas(){
         return {x:L[0][0].x,y:L[0][0].y,strokes:L.map(cp),geom:'stroke',hl:true,cat:'ava',est:k==='ok'?'res':'cur',name:k==='ok'?'Ejecutado':'En curso',medido:ml};};
       // lo pintado actualiza la ejecución de las unidades medidas que quedan debajo (Medición)
       const upd=await applyAvance(strokes.map((s,i)=>({pts:s,st:S.sk.ty[i]==='ok'?2:1,tol:S.sk.tl[i]||12/S.scale})));
-      const geos=grp.map(mk);clearSess();setMode('ver');
-      if(geos.length>1||!isSeg())await saveCounts(geos,'seg');else newMark(geos[0]);
+      const geos=grp.map(mk),uno=geos.length===1&&isSeg();
+      // lo pintado no se quita de la pantalla hasta que está guardado
+      if(!uno)await saveCounts(geos,'seg');clearSess();setMode('ver');if(uno)newMark(geos[0]);
       if(!isSeg()){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}
       if(upd.length)setTimeout(()=>toast('Medición actualizada · '+upd.join(' · ')),geos.length>1?2500:0);
       return;}
@@ -2297,9 +2348,9 @@ async function finishMeas(){
 }
 async function saveCounts(list,mod='med'){
   let n=S.marks.filter(m=>m.mod===mod).reduce((a,m)=>Math.max(a,m.n),0);
-  for(const geo of list){n++;await dbPut('marks',norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod,name:'',cierre:geo.est==='res'?today():'',
-    zona:regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo}));}
-  S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
+  const ops=[];for(const geo of list){n++;ops.push({s:'marks',v:norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod,name:'',cierre:geo.est==='res'?today():'',
+    zona:regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...geo})});}
+  await dbBatch(ops);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
   toast(mod==='seg'?`${list.length} marcas de avance guardadas (verde y naranja)`:`${list.length} marcas de conteo guardadas: revisa zona y mes en ☰ Marcas`);
 }
 /* ---------- 🟩 Desde avance: equipos pintados como ejecutados en Seguimiento → conteo en Medición (opcional) ---------- */
@@ -3508,10 +3559,10 @@ async function renderCert(){
     return {m,e,p,cm,ok:p!=null&&p>.004}}).filter(r=>r.ok||r.cm);
   const sinEj=marks.filter(m=>ejecOf(m)==null);
   $('#ctList').innerHTML=rows.length?`<table class="ct"><tr><th></th><th>Nº</th><th>Partida · zona</th><th>Ejecutado</th><th>Cert. antes</th><th>Cert. ${esc(fmes(mes))}</th><th>A certificar</th></tr>`
-    +rows.map(({m,e,p,cm},i)=>`<tr><td>${p>.004?`<input type="checkbox" data-i="${i}" checked>`:''}</td><td>${lbl(m)}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.partida||NOP)} · ${esc(m.zona||'sin zona')}</td>
+    +rows.map(({m,e,p,cm},i)=>`<tr><td>${p>.004?`<input type="checkbox" data-i="${i}" checked>`:''}</td><td>${esc(lbl(m))}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.partida||NOP)} · ${esc(m.zona||'sin zona')}</td>
       <td class="n">${fnum(e)} ${esc(m.ud)}</td><td class="n">${fnum(certSum(m,c=>c.mes<mes))}</td><td class="n">${fnum(cm)}</td><td class="n"><b>${p>.004?fnum(p):'—'}</b></td></tr>`).join('')+'</table>'
     :'<p class="meta">No hay nada ejecutado pendiente de certificar con el filtro actual.</p>';
-  $('#ctWarn').innerHTML=sinEj.length?`<b>Sin ejecución registrada</b> (no se certifican ni se asume 0): ${sinEj.map(m=>lbl(m)+(m.partida?' '+esc(m.partida):'')).join(', ')}`:'';
+  $('#ctWarn').innerHTML=sinEj.length?`<b>Sin ejecución registrada</b> (no se certifican ni se asume 0): ${sinEj.map(m=>esc(lbl(m))+(m.partida?' '+esc(m.partida):'')).join(', ')}`:'';
   $('#ctList').dataset.rows='';S.ctRows=rows;
   $('#ctUndo').textContent=`Anular la certificación de ${fmes(mes)}`;
 }
@@ -3521,8 +3572,9 @@ $('#ctGo').onclick=async()=>{
   const sel=[...document.querySelectorAll('#ctList input:checked')].map(x=>S.ctRows[+x.dataset.i]);
   if(!sel.length){toast('No hay nada marcado');return;}
   if(!confirm(`Certificar en ${fmes(mes)} ${sel.length} unidad(es) medida(s)?\n`+sel.slice(0,12).map(r=>`· ${lbl(r.m)} ${r.m.partida||''}: ${fnum(r.p)} ${r.m.ud}`).join('\n')+(sel.length>12?'\n…':'')))return;
-  for(const r of sel){const m=r.m;m.certs=m.certs||[];const c=m.certs.find(c=>c.mes===mes);if(c){c.q=r2(c.q+r.p);c.date=Date.now();}else m.certs.push({mes,q:r.p,date:Date.now()});
-    m.certs.sort((a,b)=>a.mes.localeCompare(b.mes));m.updated=Date.now();await dbPut('marks',m);}
+  const ops=sel.map(r=>{const m={...r.m,certs:(r.m.certs||[]).map(c=>({...c}))};const c=m.certs.find(c=>c.mes===mes);if(c){c.q=r2(c.q+r.p);c.date=Date.now();}else m.certs.push({mes,q:r.p,date:Date.now()});
+    m.certs.sort((a,b)=>a.mes.localeCompare(b.mes));m.updated=Date.now();return {s:'marks',v:m};});
+  await dbBatch(ops);
   if(S.plan)S.marks=await dbByPlan(S.plan.id);
   toast(`Certificado ${fmes(mes)}: ${sel.length} unidad(es)`);renderCert();renderList();drawMarks();
   if(confirm('Certificación registrada. ¿Hacer ahora una copia de seguridad?')){$('#dlgCert').close();S.f.scope==='p'?backup(true,[S.plan.id]):backup();}
@@ -3531,7 +3583,7 @@ $('#ctUndo').onclick=async()=>{
   const mes=$('#ctMes').value;const marks=(await filterSource()).filter(m=>m.mod==='med'&&pass(m)&&(m.certs||[]).some(c=>c.mes===mes));
   if(!marks.length){toast(`No hay nada certificado en ${fmes(mes)} con este filtro`);return;}
   if(!confirm(`¿Anular la certificación de ${fmes(mes)} en ${marks.length} unidad(es)? Lo ejecutado no cambia: vuelve a quedar pendiente de certificar.`))return;
-  for(const m of marks){m.certs=m.certs.filter(c=>c.mes!==mes);m.updated=Date.now();await dbPut('marks',m);}
+  await dbBatch(marks.map(m=>({s:'marks',v:{...m,certs:m.certs.filter(c=>c.mes!==mes),updated:Date.now()}})));
   if(S.plan)S.marks=await dbByPlan(S.plan.id);toast('Certificación anulada');renderCert();renderList();drawMarks();
 };
 /* ---------- ⚠ Incidencia rápida: tipo + toque (+ foto) ---------- */
@@ -3545,18 +3597,20 @@ function qiTap(p){
   S.qi.last=m.id;S.qi.ids.push(m.id);
   S.qiQ=(S.qiQ||Promise.resolve()).catch(()=>{}).then(()=>nextCn(t,m.planId)).then(c=>{m.cn=c;return dbPut('marks',m);}).then(async()=>{S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();
     toast(`${QIE[t]} ${QIN[t]} nº ${lbl(m)} guardada${m.zona?' en '+m.zona:''} · tócala para completar`);});
+  S.qiQ.catch(e=>{S.qi.ids=S.qi.ids.filter(i=>i!==m.id);if(S.qi.last===m.id)S.qi.last=null;errAny(e);});
 }
-$('#fileQuick').onchange=async e=>{const files=[...e.target.files];e.target.value='';const id=S.qi.last;if(!files.length||!id)return;
-  const m=await dbGet('marks',id);if(!m)return;
+$('#fileQuick').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;await S.qiQ?.catch(()=>{});const id=S.qi.last,m=id&&await dbGet('marks',id);
+  if(!m){alert('⚠️ La foto NO se ha guardado: su incidencia no está guardada. Vuelve a marcarla y repite la foto.');return;}
   for(const f of files){try{const blob=await compress(f);m.photos.push({id:uid(),blob,date:f.lastModified||Date.now(),fase:'ant'});}catch(err){console.error(err);toast('No se pudo leer la foto');}}
-  await dbPut('marks',m);S.marks=await dbByPlan(S.plan.id);drawMarks();toast(`📷 Foto añadida a la nº ${lbl(m)}`);};
+  try{await dbPut('marks',m);}catch(e){console.error(e);if(!WIN.lost)alert(`⚠️ La foto NO se ha guardado: ${e.message}. La incidencia nº ${lbl(m)} sigue guardada sin ella.`);return;}
+  S.marks=await dbByPlan(S.plan.id);drawMarks();toast(`📷 Foto añadida a la nº ${lbl(m)}`);};
 // cada plano es un archivo independiente: su numeración empieza en 1
 async function nextCn(cat,pid){return (await dbByPlan(pid)).filter(m=>m.mod==='seg'&&!m.hl&&m.cat===cat).reduce((a,m)=>Math.max(a,m.cn||0),0)+1;}
 // marcas de estos planos cuyo número cambiaría al renumerar 1, 2, 3… (en el orden que ya tienen)
 async function renumPlan(pid,save){const g={},ch=[];
   for(const m of await dbByPlan(pid)){const k=m.mod==='cx'?'cx':m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p?m.cat:'';if(k)(g[k]??=[]).push(m);}
   for(const [k,L] of Object.entries(g)){const c=k==='cx'?'n':'cn';L.sort((a,b)=>(a[c]||1e9)-(b[c]||1e9)||a.created-b.created).forEach((m,i)=>{if(m[c]!==i+1){m[c]=i+1;ch.push(m);}});}
-  if(save&&ch.length){const tx=db.transaction('marks','readwrite'),done=txDone(tx);ch.forEach(m=>tx.objectStore('marks').put(m));await done;touchData(pid);
+  if(save&&ch.length){const tx=db.transaction('marks','readwrite'),done=txDone(tx);ch.forEach(m=>tx.objectStore('marks').put({...m,ts:Date.now()}));await done;touchData(pid);
     if(US.pid===pid){US.st=[];US.re=[];updUndo();}US.by.delete(pid);
     if(S.plan?.id===pid){S.marks=await dbByPlan(pid);updInfo();renderList();drawMarks();}}
   return ch.length;}
@@ -3704,9 +3758,9 @@ async function saveMark(){
     cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:$('#mkPartida').value.trim(),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
   if(!m._new)m.updated=Date.now();
-  if(m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p&&(!m.cn||m._cat0!==m.cat))m.cn=await nextCn(m.cat,m.planId);delete m._cat0;
-  const isNew=m._new;delete m._new;
-  await dbPut('marks',m);
+  if(m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p&&(!m.cn||m._cat0!==m.cat))m.cn=await nextCn(m.cat,m.planId);
+  const isNew=m._new,{_cat0,_new,...v}=m;
+  await dbPut('marks',v);
   if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);pSet('lastZona',m.zona);
   S.marks=await dbByPlan(S.plan.id);
   const sigue=S.tool==='pieza';if(sigue&&isNew){S.pzIds.push(m.id);S.pzP=m.partida;}if(m.mod==='med'&&m.partida)catTouch(m.partida,m.ud);
@@ -3870,20 +3924,20 @@ async function renderList(){
   for(const m of rows){
     const d=document.createElement('div');
     let img='';if(m.photos?.length){const u=URL.createObjectURL(m.photos[0].blob);thumbUrls.push(u);img=`<img src="${u}">`;}
-    const where=`${S.f.scope!=='p'?esc(pn(m.planId))+' · ':''}pág. ${m.page} · ${fdate(m.created)} · ${m.photos?.length||0} foto(s)`;
+    const where=`${S.f.scope!=='p'?esc(pn(m.planId))+' · ':''}pág. ${esc(m.page)} · ${fdate(m.created)} · ${m.photos?.length||0} foto(s)`;
     if(m.mod==='med'){
       d.className='it';
-      d.innerHTML=`<div class="dot" style="background:${mcolor(m)}">${lbl(m)}</div><div class="tx"><div class="t">${esc(m.name||m.partida||'(sin título)')}</div>
+      d.innerHTML=`<div class="dot" style="background:${mcolor(m)}">${esc(lbl(m))}</div><div class="tx"><div class="t">${esc(m.name||m.partida||'(sin título)')}</div>
         <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${esc(m.partida||NOP)}</div>
         <div class="s">${esc(m.zona||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
         <div class="s">${where}</div></div>${img}`;
     }else if(m.mod==='cx'){const st=cxSt(m),t=CXT[m.cat]||CXT.otr;
-      d.innerHTML=`<div class="dot" style="background:${CXST[st].c}">${m.n}</div><div class="tx"><div class="t"><b>${esc(m.name||'(sin nombre)')}</b> · ${t.n}</div>
+      d.innerHTML=`<div class="dot" style="background:${CXST[st].c}">${esc(m.n)}</div><div class="tx"><div class="t"><b>${esc(m.name||'(sin nombre)')}</b> · ${t.n}</div>
         <div class="s"><span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> ${cxDone(m)}/${cxTot(m)} fases${m.sis?' · '+esc(m.sis):''}${cxDev(m)!=null?` · caudal ${cxDev(m)>0?'+':''}${fnum(cxDev(m)*100,1)} %`:''}</div>
         <div class="s">${where}</div></div>${img}`;
     }else{
       const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;d.className='it'+(isClosed(m)?' res':'');
-      d.innerHTML=`<div class="dot" style="background:${c.c};${c.f==='sq'?'border-radius:4px':c.f==='dia'?'border-radius:3px;transform:rotate(45deg) scale(.85)':''}">${c.f==='dia'?`<span style="transform:rotate(-45deg)">${mapLbl(m)}</span>`:mapLbl(m)}</div><div class="tx"><div class="t">${segCode(m)?`<b style="color:${c.c}">${segCode(m)}</b> · `:''}${esc(m.name||'(sin título)')}</div>
+      d.innerHTML=`<div class="dot" style="background:${c.c};${c.f==='sq'?'border-radius:4px':c.f==='dia'?'border-radius:3px;transform:rotate(45deg) scale(.85)':''}">${c.f==='dia'?`<span style="transform:rotate(-45deg)">${esc(mapLbl(m))}</span>`:mapLbl(m)}</div><div class="tx"><div class="t">${segCode(m)?`<b style="color:${c.c}">${esc(segCode(m))}</b> · `:''}${esc(m.name||'(sin título)')}</div>
         <div class="s"><span class="est" style="background:${e.c}">${e.n}</span> ${c.n}${m.gremio?' · '+esc(m.gremio):''}</div>
         <div class="s">${m.zona?esc(m.zona):''}${m.plazo&&!isClosed(m)?` <span class="${isVenc(m)?'venc':''}">⏰ ${isVenc(m)?'vencida ':'límite '}${fday(m.plazo)}</span>`:''}</div>
         <div class="s">${where}</div></div>${img}`;
@@ -3950,8 +4004,8 @@ function quantities(marks){
     out=sumTable(r,['Partida','Zona / UTA','Medido','Ejecutado a origen','Cert. anterior',`Cert. ${esc(fmes(M))}`,'Pendiente de certificar']);
   }
   const sinCant=marks.filter(m=>m.cant==null),sinEj=withQ.filter(m=>ejecOf(m)==null);
-  if(sinCant.length)out+=`<p><b>Aviso:</b> ${sinCant.length} marca(s) sin cantidad (${sinCant.map(lbl).join(', ')}): no se suman y no se asumen 0.</p>`;
-  if(sinEj.length)out+=`<p><b>Sin ejecución registrada:</b> ${sinEj.map(lbl).join(', ')} — no entran en ejecutado ni en certificable (no se asumen 0).</p>`;
+  if(sinCant.length)out+=`<p><b>Aviso:</b> ${sinCant.length} marca(s) sin cantidad (${sinCant.map(m=>esc(lbl(m))).join(', ')}): no se suman y no se asumen 0.</p>`;
+  if(sinEj.length)out+=`<p><b>Sin ejecución registrada:</b> ${sinEj.map(m=>esc(lbl(m))).join(', ')} — no entran en ejecutado ni en certificable (no se asumen 0).</p>`;
   return out;
 }
 // una pieza cuenta en los resúmenes solo si la cantidad de la marca sigue siendo la calculada
@@ -4005,7 +4059,7 @@ async function buildReport(){
     h+=await planImages(marks);
     h+=`<h2 class="pg">Detalle de mediciones</h2>`;
     for(const m of marks){const c=mcolor(m);
-      h+=`<div class="card"><b style="color:${c}">● ${lbl(m)} — ${esc(m.partida||'Sin partida')}</b> &nbsp; <b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b>
+      h+=`<div class="card"><b style="color:${c}">● ${esc(lbl(m))} — ${esc(m.partida||'Sin partida')}</b> &nbsp; <b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b>
         ${m.name?' &nbsp; '+esc(m.name):''}<br>
         ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)}${m.medido!=null?` (medido sobre plano: ${fnum(m.medido)} ${medUd(m)}${m.seccion&&!m.pieza?', sección '+esc(m.seccion)+' mm':''})`:''}${pzTxt(m)}
         · Zona/UTA: ${esc(m.zona||'—')} · Ejecutado: ${ejecOf(m)==null?'sin registrar':fnum(ejecOf(m))+' '+esc(m.ud)} · Certificado: ${(m.certs||[]).length?m.certs.map(c=>fmes(c.mes)+' '+fnum(c.q)).join(', '):'—'} · ${dates(m)}
@@ -4022,9 +4076,9 @@ async function buildReport(){
     h+=await planImages(marks);
     h+=`<h2 class="pg">Detalle de marcas</h2>`;
     for(const m of marks){const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;
-      h+=`<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b>
+      h+=`<div class="card"><b style="color:${c.c}">● Nº ${esc(lbl(m))} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b>
         &nbsp; <span class="est" style="background:${e.c}">${e.n}${isClosed(m)&&m.cierre?' '+fday(m.cierre):''}</span><br>
-        ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)} · Zona/UTA: ${esc(m.zona||'—')} · Gremio: ${esc(m.gremio||'—')}${m.plazo?` · Límite: <span class="${isVenc(m)?'venc':''}">${fday(m.plazo)}${isVenc(m)?' (vencida)':''}</span>`:''} · ${dates(m)}
+        ${multi?esc(pn(m.planId))+' · ':''}Pág. ${esc(m.page)} · ${geoName(m)} · Zona/UTA: ${esc(m.zona||'—')} · Gremio: ${esc(m.gremio||'—')}${m.plazo?` · Límite: <span class="${isVenc(m)?'venc':''}">${fday(m.plazo)}${isVenc(m)?' (vencida)':''}</span>`:''} · ${dates(m)}
         ${comHtml(m)}${photosHtml(m)}</div>`;}
   }
   S.repN={mod:MODN[S.mod],ids:marks.map(m=>m.planId)};const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
@@ -4042,7 +4096,7 @@ async function buildActa(){
   const multi=new Set(all.map(m=>m.planId)).size>1,G=m=>m.gremio||'Sin asignar';
   const grp={};open.forEach(m=>(grp[G(m)]??=[]).push(m));
   const gs=Object.keys(grp).sort((a,b)=>a==='Sin asignar'?1:b==='Sin asignar'?-1:a.localeCompare(b,'es'));
-  const row=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<tr><td><b style="color:${c.c}">${lbl(m)}</b></td><td>${c.n}</td><td>${esc(m.name||'(sin título)')}${m.com?`<div class="meta">${esc(m.com)}</div>`:''}</td>
+  const row=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<tr><td><b style="color:${c.c}">${esc(lbl(m))}</b></td><td>${c.n}</td><td>${esc(m.name||'(sin título)')}${m.com?`<div class="meta">${esc(m.com)}</div>`:''}</td>
     <td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.zona||'—')}</td><td><span class="est" style="background:${e.c}">${e.n}</span></td><td>${fday(new Date(m.created).toISOString().slice(0,10))}</td>
     <td class="${isVenc(m)?'venc':''}">${m.plazo?fday(m.plazo)+(isVenc(m)?' ⚠ vencida':''):'<i>sin fecha</i>'}</td><td class="n">${daysOpen(m)}</td></tr>`;};
   const head=['Nº','Tipo','Descripción','Plano · zona','Estado','Alta','Límite','Días'];
@@ -4059,10 +4113,10 @@ async function buildActa(){
     for(const g of gs)h+=`<h3>${esc(g)} — ${grp[g].length} pendiente(s)${grp[g].some(isVenc)?` · <span class="venc">${grp[g].filter(isVenc).length} vencida(s)</span>`:''}</h3>${sumTable(grp[g].map(row).join(''),head)}`;
     h+=await planImages(open);
     h+=`<h2 class="pg">Fotos de los pendientes</h2>`;
-    for(const m of open.filter(m=>m.photos?.length))h+=`<div class="card"><b style="color:${(CATS[m.cat]||CATS.otr).c}">● Nº ${lbl(m)} — ${esc(m.name||'')}</b> · ${esc(G(m))} · ${esc(m.zona||'')}${photosHtml(m)}</div>`;}
+    for(const m of open.filter(m=>m.photos?.length))h+=`<div class="card"><b style="color:${(CATS[m.cat]||CATS.otr).c}">● Nº ${esc(lbl(m))} — ${esc(m.name||'')}</b> · ${esc(G(m))} · ${esc(m.zona||'')}${photosHtml(m)}</div>`;}
   else h+=`<p><b>No hay pendientes abiertos.</b></p>`;
   if(res.length){h+=`<h2 class="pg">Resueltas, pendientes de verificar</h2>${sumTable(res.map(row).join(''),head)}`;
-    for(const m of res.filter(m=>m.photos?.length))h+=`<div class="card"><b>● Nº ${lbl(m)} — ${esc(m.name||'')}</b> · ${esc(G(m))}${m.cierre?' · resuelta '+fday(m.cierre):''}${photosHtml(m)}</div>`;}
+    for(const m of res.filter(m=>m.photos?.length))h+=`<div class="card"><b>● Nº ${esc(lbl(m))} — ${esc(m.name||'')}</b> · ${esc(G(m))}${m.cierre?' · resuelta '+fday(m.cierre):''}${photosHtml(m)}</div>`;}
   if(ver.length)h+=`<h2>Verificadas desde la visita anterior</h2>${sumTable(ver.map(row).join(''),head)}`;
   S.repN={mod:'Seguimiento-Acta',ids:all.map(m=>m.planId)};const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
   localStorage.setItem(aK,Date.now());
@@ -4120,10 +4174,10 @@ async function buildDaily(day,per,sc){
       ['Día','Mediciones','Avance ejecutado','Avance en curso','Incid. nuevas','Incid. resueltas','Fotos']);}
   if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
     h+=`<h2>Medido ${one?'hoy':'en el periodo'}</h2>`+sumTable(Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const[p,z,u]=k.split('\u0000');return `<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k])} ${esc(u)}</td></tr>`;}).join(''),['Partida','Zona / UTA','Cantidad']);
-    const sc2=medD.filter(m=>m.cant==null);if(sc2.length)h+=`<p><b>Sin cantidad:</b> ${sc2.map(lbl).join(', ')} — no se suman (no se asume 0).</p>`;}
+    const sc2=medD.filter(m=>m.cant==null);if(sc2.length)h+=`<p><b>Sin cantidad:</b> ${sc2.map(m=>esc(lbl(m))).join(', ')} — no se suman (no se asume 0).</p>`;}
   if(avD.length){const g={};for(const m of avD){const k=(m.est==='res'?'🟩 Ejecutado':'🟢 En curso')+'\u0000'+(m.zona||'Sin asignar (sin zona)');(g[k]??={n:0,ml:0,sin:0});g[k].n++;if(m.medido!=null)g[k].ml+=m.medido;else g[k].sin++;}
     h+=`<h2>Avance pintado</h2>`+sumTable(Object.keys(g).sort().map(k=>{const[e,z]=k.split('\u0000'),o=g[k];return `<tr><td>${e}</td><td>${esc(z)}</td><td class="n">${o.n}</td><td class="n">${o.ml?fnum(o.ml)+' ml':'—'}${o.sin?` (${o.sin} sin calibrar)`:''}</td></tr>`;}).join(''),['Estado','Zona','Trazos','Longitud']);}
-  const card=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<div class="card"><b style="color:${c.c}">● Nº ${lbl(m)} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b> &nbsp; <span class="est" style="background:${e.c}">${e.n}${isClosed(m)&&m.cierre?' '+fday(m.cierre):''}</span><br>
+  const card=m=>{const c=CATS[m.cat]||CATS.otr,e=ESTS[m.est]||ESTS.abi;return `<div class="card"><b style="color:${c.c}">● Nº ${esc(lbl(m))} — ${c.n}</b> &nbsp; <b>${esc(m.name||'(sin título)')}</b> &nbsp; <span class="est" style="background:${e.c}">${e.n}${isClosed(m)&&m.cierre?' '+fday(m.cierre):''}</span><br>
     ${pl(m)}Zona: ${esc(m.zona||'—')} · Responsable: ${esc(m.gremio||'—')} · Alta ${fdate(m.created)}${m.plazo?` · Límite <span class="${isVenc(m)?'venc':''}">${fday(m.plazo)}</span>`:''}${comHtml(m)}${photosHtml(m)}</div>`;};
   if(incD.length)h+=`<h2 class="pg">Incidencias nuevas</h2>`+incD.sort((a,b)=>a.created-b.created).map(card).join('');
   if(resD.length)h+=`<h2>Incidencias resueltas / verificadas</h2>`+resD.sort((a,b)=>a.cierre<b.cierre?-1:1).map(card).join('');
@@ -4173,7 +4227,7 @@ async function runFind(){
   const multi=S.plans.length>1,pg=n=>S.pdf.numPages>1?` · pág. ${n}`:'';
   let h='';
   if(tx.length)h+=`<h4>En el plano (${tx.length}${tx.length===60?'+':''})</h4>`+tx.map((t,i)=>`<button data-k="tx" data-i="${i}">📄 ${esc(t.str.slice(0,60))}<small>${pg(t.pg)}</small></button>`).join('');
-  if(mk.length)h+=`<h4>Marcas (${mk.length})</h4>`+mk.map((m,i)=>`<button data-k="mk" data-i="${i}">${m.mod==='med'?'📐':QIE[m.cat]||'📍'} ${lbl(m)} ${esc(m.name||m.partida||'')}${m.zona?' · '+esc(m.zona):''}<small>${multi?esc(pn(m.planId)):''}${pg(m.page)}</small></button>`).join('');
+  if(mk.length)h+=`<h4>Marcas (${mk.length})</h4>`+mk.map((m,i)=>`<button data-k="mk" data-i="${i}">${m.mod==='med'?'📐':QIE[m.cat]||'📍'} ${esc(lbl(m))} ${esc(m.name||m.partida||'')}${m.zona?' · '+esc(m.zona):''}<small>${multi?esc(pn(m.planId)):''}${pg(m.page)}</small></button>`).join('');
   if(rg.length)h+=`<h4>Zonas del plano (${rg.length})</h4>`+rg.map(({p,r},i)=>`<button data-k="rg" data-i="${i}">🗺 ${esc(r.name)}<small>${multi?esc(planLabel(p)):''}</small></button>`).join('');
   if(mk.length)h=`<button id="fdFilt" class="pri" style="width:100%">☰ Ver estas marcas en la lista (filtrar por «${esc(q)}»)</button>`+h;
   $('#fdList').innerHTML=h;
@@ -4200,13 +4254,16 @@ $('#btnFind').onclick=openFind;
 // aplica un grupo (deshacer o rehacer) y devuelve el grupo contrario
 async function applyUndo(g){
   const inv={ops:[]},what=[];US.busy=true;
-  try{for(const o of [...g.ops].reverse()){
-    const cur=(await rq(os(o.s).get(o.key)))??null;inv.ops.unshift({s:o.s,key:o.key,prev:cur});
-    if(o.prev)await rq(os(o.s,'readwrite').put(o.prev));else await rq(os(o.s,'readwrite').delete(o.key));
+  try{if(WIN.lost)throw saveErr(new Error('la app se está usando en otra ventana'));const tx=db.transaction(UNDO_ST,'readwrite'),done=txDone(tx);done.catch(()=>{});
+    for(const o of [...g.ops].reverse()){const st=tx.objectStore(o.s);
+    const cur=(await rq(st.get(o.key)))??null;inv.ops.unshift({s:o.s,key:o.key,prev:cur});
+    if(o.prev)st.put({...o.prev,ts:Date.now()});else st.delete(o.key);
     const m=o.prev||cur;
     if(o.s==='marks')what.push(`${!cur?'recupera':!o.prev?'quita':'vuelve atrás'} ${lbl(m)}${m.partida?' '+m.partida:m.name?' '+m.name:''}`);
     else if(o.s==='plans')what.push(`plano «${planLabel(m)}» (zonas, calibración…)`);
-    else what.push('carpeta');}}
+    else what.push('carpeta');}
+    await done;}
+  catch(e){throw saveErr(e);}
   finally{US.busy=false;}
   for(const o of g.ops)touchData(o.s==='plans'?o.key:o.prev?.planId||S.plan?.id);
   // refresco de lo que se ve
@@ -4217,9 +4274,9 @@ async function applyUndo(g){
   return {inv,txt:what.slice(0,3).join(' · ')+(what.length>3?` · y ${what.length-3} más`:'')};
 }
 async function doUndo(){if(US.busy)return;const g=US.st.pop();if(!g){toast('Nada que deshacer');updUndo();return;}
-  const {inv,txt}=await applyUndo(g);US.re.push(inv);updUndo();toast('↶ Deshecho: '+txt);}
+  let r;try{r=await applyUndo(g);}catch(e){US.st.push(g);updUndo();throw e;}const {inv,txt}=r;US.re.push(inv);updUndo();toast('↶ Deshecho: '+txt);}
 async function doRedo(){if(US.busy)return;const g=US.re.pop();if(!g){toast('Nada que rehacer');updUndo();return;}
-  const {inv,txt}=await applyUndo(g);US.st.push(inv);updUndo();toast('↷ Rehecho: '+txt);}
+  let r;try{r=await applyUndo(g);}catch(e){US.re.push(g);updUndo();throw e;}const {inv,txt}=r;US.st.push(inv);updUndo();toast('↷ Rehecho: '+txt);}
 function updUndo(){const u=$('#btnUndo'),r=$('#btnRedo');if(!u)return;u.disabled=!US.st.length;r.disabled=!US.re.length;
   u.title=US.st.length?`Deshacer el último cambio guardado (${US.st.length} en la lista) · Ctrl+Z`:'Nada que deshacer';}
 $('#btnUndo').onclick=()=>{if(hasSess()){toast('Hay una medición sin terminar: usa el ↶ de la barra de abajo, o termínala');return;}doUndo();};
@@ -4441,15 +4498,15 @@ $('#cxSave').onclick=async()=>{const e=S.cxe;e.name=$('#cxName').value.trim();e.
   document.querySelectorAll('#cxPh textarea[data-c]').forEach(t=>e.cx[t.dataset.c].c=t.value.trim());
   localStorage.setItem('cxWho',$('#cxWho').value.trim());if(e.sis)pSet('cxSis',e.sis);e.tol=cxTolOf(e);
   if(!e.name&&!confirm('El equipo no tiene rótulo. ¿Guardar igualmente?'))return;
-  const ph=e._ph;delete e._ph;delete e._tipoTocado;const isNew=e._new;delete e._new;if(!isNew)e.updated=Date.now();
-  await dbPut('marks',{...e,photos:ph});$('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
+  const {_ph,_tipoTocado,_new,...v}=e;if(!_new)v.updated=Date.now();
+  await dbPut('marks',{...v,photos:_ph});$('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
   const nc=cxNC(e).length;toast(`Equipo nº ${e.n} ${e.name||''}: ${CXST[cxSt(e)].n} · ${cxDone(e)}/${cxTot(e)} fases${nc?` · ${nc} no conformidad(es)`:''}`);};
 // Informe
 async function buildCx(){
   const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m)).sort((a,b)=>cmpN((a.sis||'~')+'|'+String(a.n).padStart(5,'0'),(b.sis||'~')+'|'+String(b.n).padStart(5,'0')));
   if(!ms.length){toast('No hay equipos de comisionado en este ámbito');return;}
   $('#dlgInf').close();$('#panel').classList.remove('open');toast('Generando informe…');
-  const multi=new Set(ms.map(m=>m.planId)).size>1,pct=(a,b)=>b?fnum(a/b*100,0)+' %':'—',nm=m=>`nº ${m.n} · ${esc(m.name||'(sin rótulo)')}`;
+  const multi=new Set(ms.map(m=>m.planId)).size>1,pct=(a,b)=>b?fnum(a/b*100,0)+' %':'—',nm=m=>`nº ${esc(m.n)} · ${esc(m.name||'(sin rótulo)')}`;
   let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">📄 Guardar PDF</button><button class="noios" onclick="print()">🖨 Imprimir</button><button onclick="closeReport()">Cerrar</button></div>
     <h1>Informe de comisionado</h1><div><b>Planos:</b> ${[...new Set(ms.map(m=>pn(m.planId)))].map(esc).join(', ')} &nbsp; <b>Fecha:</b> ${fdate(Date.now())} &nbsp; <b>Equipos:</b> ${ms.length}</div>`;
   const by={};ms.forEach(m=>(by[m.sis||'Sin asignar (sin sistema)']??=[]).push(m));
@@ -4739,79 +4796,200 @@ async function zipMake(files){const enc=new TextEncoder(),parts=[],cen=[];let of
     parts.push(h.buffer,n,data instanceof Blob?data:u);
     const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint32(16,c,true);d.setUint32(20,u.length,true);d.setUint32(24,u.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);
     cen.push(d.buffer,n);off+=30+n.length+u.length;}
+  if(files.length>65000||off>4e9)throw new Error('es demasiado grande para un solo archivo: haz la copia por carpetas o por planos');
   const cs=cen.reduce((a,x)=>a+(x.byteLength??x.length),0),e=new DataView(new ArrayBuffer(22));
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});}
-async function zipRead(blob){const b=new Uint8Array(await blob.arrayBuffer()),v=new DataView(b.buffer),out={};
-  let e=b.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('ZIP no válido');
-  let p=v.getUint32(e+16,true);const N=v.getUint16(e+10,true),dec=new TextDecoder();
-  for(let i=0;i<N;i++){const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
-    const name=dec.decode(b.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-    const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let u=b.subarray(ds,ds+cs);
-    if(meth===8)u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-    else if(meth!==0)throw new Error('ZIP con compresión no admitida');
-    out[name]=u;}
+// Lee el índice y comprueba el código de control de cada archivo. Los datos se leen uno a uno, no todos a la vez
+async function zipRead(blob){const rd=async(a,b)=>new Uint8Array(await blob.slice(a,b).arrayBuffer()),V=u=>new DataView(u.buffer),out=Object.create(null),bad=[];
+  const cut=()=>new Error('el archivo está incompleto o no es un ZIP válido');
+  const t0=Math.max(0,blob.size-65557),tail=await rd(t0,blob.size),tv=V(tail);
+  let e=tail.length-22;while(e>=0&&tv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw cut();
+  const N=tv.getUint16(e+10,true),cs0=tv.getUint32(e+12,true),co=tv.getUint32(e+16,true);if(co+cs0>t0+e)throw cut();
+  const C=await rd(co,co+cs0),v=V(C),dec=new TextDecoder();let p=0;
+  for(let i=0;i<N;i++){if(p+46>C.length||v.getUint32(p,true)!==0x02014b50)throw cut();
+    const fl=v.getUint16(p+8,true),meth=v.getUint16(p+10,true),crc=v.getUint32(p+16,true),cs=v.getUint32(p+20,true),us=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+    const name=dec.decode(C.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(name.endsWith('/'))continue;
+    if(fl&1||meth!==0&&meth!==8)throw new Error('es un ZIP cifrado o con una compresión no admitida');
+    const h=await rd(lo,lo+30);if(h.length<30||V(h).getUint32(0,true)!==0x04034b50){bad.push(name);continue;}
+    const ds=lo+30+V(h).getUint16(26,true)+V(h).getUint16(28,true);
+    const get=async()=>{let u=await rd(ds,ds+cs);if(meth===8)u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return u;};
+    let ok=false;try{const u=await get();ok=u.length===us&&crc32(u)===crc;}catch(x){console.error(name,x);}
+    if(!ok)bad.push(name);out[name]={size:us,get};}
+  if(bad.length)throw new Error(`hay ${bad.length} archivo(s) dañado(s) dentro de la copia: ${bad.slice(0,4).join(', ')}${bad.length>4?'…':''}`);
   return out;}
-async function backup(full,ids){
+async function backup(full,ids){try{await backupDo(full,ids);}catch(e){console.error(e);alert('⚠️ No se ha podido hacer la copia: '+(e.message||e)+'.');}}
+async function backupDo(full,ids){
   toast('Preparando copia…');full=!!full;const t0=Date.now(),set=ids&&new Set(ids);
-  const P=(await dbAll('plans')).filter(p=>!set||set.has(p.id)),files=[];
-  const plans=P.map(({blob,thumb,...p})=>{const r={...p,pdfSize:blob?.size||0};if(blob&&(full||p.kind==='nb'||p.own?.length)){r.pdfFile=`planos/${p.id}.${p.kind==='dxf'?'dxf.bin':'pdf'}`;files.push([r.pdfFile,blob]);}return r;});
+  const P=(await dbAll('plans')).filter(p=>!set||set.has(p.id)),files=[],pdfs={};
+  const plans=P.map(({blob,thumb,...p})=>{const r={...p,pdfSize:blob?.size||0};if(blob&&(full||p.kind==='nb'||p.own?.length)){r.pdfFile=`planos/${p.id}.${p.kind==='dxf'?'dxf.bin':'pdf'}`;files.push([r.pdfFile,blob]);pdfs[p.id]=blob.size;}return r;});
   const fs=set&&new Set(P.flatMap(p=>ancestors(p.folderId).map(f=>f.id))),folders=(await dbAll('folders')).filter(f=>!fs||fs.has(f.id));let nf=0;
   const marks=(await allMarks()).filter(m=>!set||set.has(m.planId)).map(m=>({...m,photos:(m.photos||[]).map(p=>{const r={id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{})};
-    r.file=`fotos/${p.id}.jpg`;files.push([r.file,p.blob]);nf++;if(p.orig){r.origFile=`fotos/${p.id}-orig.jpg`;files.push([r.origFile,p.orig]);}return r;})}));
+    if(p.blob){r.file=`fotos/${p.id}.jpg`;files.push([r.file,p.blob]);nf++;}if(p.orig){r.origFile=`fotos/${p.id}-orig.jpg`;files.push([r.origFile,p.orig]);}return r;})}));
   const meta={app:'marcasPlano',v:4,full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
   const blob=await zipMake([['copia.json',JSON.stringify(meta)],...files]);
+  // se vuelve a leer entera antes de ofrecerla
+  const chk=await zipRead(blob),re=JSON.parse(new TextDecoder().decode(await chk['copia.json'].get()));
+  if(re.marks.length!==marks.length||re.plans.length!==plans.length||Object.keys(chk).length!==new Set(files.map(f=>f[0])).size+1)throw new Error('al comprobarla, la copia no está completa. Vuelve a intentarlo');
   const what=!set?'todos los planos':P.length===1?`«${planLabel(P[0])}»`:`${P.length} planos`;
-  S.bk={blob,type:'application/zip',name:`copia-marcas-plano${!set?'':P.length===1?'_'+fileTxt(planLabel(P[0])):`_${P.length}-planos`}_${stamp()}${full?'_completa':''}.zip`,full,ids:P.map(p=>p.id),t:t0};
+  S.bk={blob,type:'application/zip',name:`copia-marcas-plano${!set?'':P.length===1?'_'+fileTxt(planLabel(P[0])):`_${P.length}-planos`}_${stamp()}${full?'_completa':''}.zip`,full,ids:P.map(p=>p.id),t:t0,pdfs};bkView(false);const sinPdf=P.filter(p=>p.blob&&!pdfs[p.id]&&pdfCop()[p.id]!==p.blob.size).length;
   $('#bkTitle').textContent='💾 Copia de seguridad';$('#bkHelp').style.display='';
   const pdfMB=P.reduce((a,p)=>a+(p.blob?.size||0),0)/1048576;
   $('#bkInfo').innerHTML=`<b>Copia ${full?'completa':'ligera'} de ${esc(what)} lista:</b> ${plans.length} plano(s)${full?'':' (sin el PDF de los planos; blocs, escaneos y planos con hojas añadidas sí van)'}, ${marks.length} marca(s), ${nf} foto(s) · <b>${fnum(blob.size/1048576,1)} MB</b>
-    <label style="display:block;margin-top:8px"><input type="checkbox" id="bkFull" ${full?'checked':''}> Incluir los PDF de los planos (copia completa, +${fnum(pdfMB,1)} MB). Úsala para cambiar de iPad o archivar la obra.</label>`;
+    <label style="display:block;margin-top:8px"><input type="checkbox" id="bkFull" ${full?'checked':''}> Incluir los PDF de los planos (copia completa, +${fnum(pdfMB,1)} MB). Úsala para cambiar de iPad o archivar la obra.</label>${sinPdf?`<p><b>⚠️ ${sinPdf} plano(s) no tienen todavía ninguna copia de su PDF:</b> marca la casilla para incluirlos.</p>`:''}`;
   $('#bkFull').onchange=e=>backup(e.target.checked,ids);
   $('#dlgMenu').close();if(!$('#dlgBk').open)$('#dlgBk').showModal();
 }
-const bkDone=()=>{if(S.bk.exp)return;const d=dirtyGet();for(const id of S.bk.ids)if(d[id]&&d[id].t<=S.bk.t)delete d[id];localStorage.setItem('dirtyP',JSON.stringify(d));localStorage.setItem('lastBackup',Date.now());bkCheck();};
+// tamaño del PDF de cada plano que ya está en alguna copia guardada: pdfCop() lo lee · pdfCop(id,tamaño|null) lo apunta
+function pdfCop(id,n){const o=JSON.parse(localStorage.getItem('pdfCop')||'{}');if(id){if(n)o[id]=n;else delete o[id];localStorage.setItem('pdfCop',JSON.stringify(o));}return o;}
+const pdfPend=()=>{const c=pdfCop();return S.plans.filter(p=>p.blob&&c[p.id]!==p.blob.size);};
+const bkDone=()=>{if(S.bk.exp)return;const d=dirtyGet();for(const id of S.bk.ids)if(d[id]&&d[id].t<=S.bk.t)delete d[id];localStorage.setItem('dirtyP',JSON.stringify(d));
+  for(const [id,n] of Object.entries(S.bk.pdfs||{}))pdfCop(id,n);localStorage.setItem('lastBackup',Date.now());bkCheck();};
+// la app no puede saber si el archivo ha quedado guardado: se pregunta, y hasta el «sí» el aviso sigue
+function bkView(q){$('#bkBody').style.display=$('#bkFt').style.display=q?'none':'';$('#bkQ').style.display=$('#bkQf').style.display=q?'':'none';if(q)$('#bkQn').textContent=S.bk.name;}
+const bkAsk=()=>{if(S.bk.exp){$('#dlgBk').close();toast('Guardado');}else bkView(true);};
+$('#dlgBk').addEventListener('close',()=>bkView(false));
+$('#bkSi').onclick=()=>{bkDone();$('#dlgBk').close();toast('Copia anotada');};
+$('#bkNo').onclick=()=>bkView(false);
 async function dirtyInit(){if(localStorage.getItem('dirtyP'))return;const lc=+localStorage.getItem('lastChange')||0,d={};if(lc>(+localStorage.getItem('lastBackup')||0))S.plans.forEach(p=>{d[p.id]={a:lc-86400000,t:lc};});localStorage.setItem('dirtyP',JSON.stringify(d));}
 $('#bkShare').onclick=async()=>{const f=new File([S.bk.blob],S.bk.name,{type:S.bk.type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:S.bk.name});bkDone();$('#dlgBk').close();toast('Guardado');}catch(e){if(e.name!=='AbortError')toast('No se ha podido compartir: usa Descargar');}}
-  else{download(S.bk.blob,S.bk.name);bkDone();$('#dlgBk').close();toast('Descargado');}};
-$('#bkDown').onclick=()=>{download(S.bk.blob,S.bk.name);bkDone();$('#dlgBk').close();toast('Descargado');};
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:S.bk.name});bkAsk();}catch(e){if(e.name!=='AbortError')toast('No se ha podido compartir: usa Descargar');}}
+  else{download(S.bk.blob,S.bk.name);bkAsk();}};
+$('#bkDown').onclick=()=>{download(S.bk.blob,S.bk.name);bkAsk();};
 // aviso: hay cambios sin copia desde hace más de un día
-function bkCheck(){
-  const dp=dirtyGet(),di=S.plans.filter(p=>dp[p.id]),lc=Math.min(...di.map(p=>dp[p.id].a)),lb=+localStorage.getItem('lastBackup')||0,sn=+localStorage.getItem('bkSnooze')||0,now=Date.now();
-  const show=di.length&&now-lc>=20*3600000&&now>sn&&!document.body.classList.contains('rep');
-  if(show)$('#bkTxt').textContent=`Hay cambios sin copia de seguridad en ${di.length===1?`«${planLabel(di[0])}»`:di.length+' planos'}${lb?'':' (nunca se ha hecho una)'}.`;
+function bkCheck(){if(!db||WIN.lost)return;
+  const dp=dirtyGet(),di=S.plans.filter(p=>dp[p.id]),lc=Math.min(...di.map(p=>dp[p.id].a)),lb=+localStorage.getItem('lastBackup')||0,sn=+localStorage.getItem('bkSnooze')||0,now=Date.now(),H=20*3600000;
+  const a=di.length&&now-lc>=H,b=pdfPend().filter(p=>now-(p.added||0)>=H),q=L=>L.length===1?`«${planLabel(L[0])}»`:L.length+' planos';
+  const show=(a||b.length)&&now>sn&&!document.body.classList.contains('rep');
+  if(show)$('#bkTxt').textContent=[a?`Hay cambios sin copia de seguridad en ${q(di)}${lb?'':' (nunca se ha hecho una)'}.`:'',b.length?`Falta una copia completa, con el PDF, de ${q(b)}.`:''].filter(Boolean).join(' ');
   $('#bkBar').style.display=show?'':'none';
 }
-$('#bkGo').onclick=()=>{const d=dirtyGet(),L=S.plans.filter(p=>d[p.id]).map(p=>p.id);$('#bkBar').style.display='none';backup(L.length===1,L.length?L:null);};
+$('#bkGo').onclick=()=>{const d=dirtyGet(),pp=pdfPend().map(p=>p.id),L=[...new Set([...S.plans.filter(p=>d[p.id]).map(p=>p.id),...pp])];$('#bkBar').style.display='none';backup(pp.length>0||L.length===1,L.length?L:null);};
 $('#bkLater').onclick=()=>{const t=new Date();t.setHours(24,0,0,0);localStorage.setItem('bkSnooze',t.getTime());$('#bkBar').style.display='none';};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkCheck();});
 setTimeout(bkCheck,4000);
 // que el navegador no borre los datos de la app por falta de espacio
 navigator.storage?.persist?.().catch(()=>{});
-async function restore(file){
-  try{let d,Z=null;
-    if(/\.zip$/i.test(file.name)||file.type==='application/zip'){Z=await zipRead(file);if(!Z['copia.json'])throw new Error('No es una copia de Marcas en plano');d=JSON.parse(new TextDecoder().decode(Z['copia.json']));}
+// Datos de la copia: solo entran con la forma que usa la app. Los textos libres se admiten tal cual (se protegen al mostrarlos)
+const CP_TXT=new Set(['name','com','zona','gremio','partida','sis','seccion','who','how','group','rev','u','ud','c','n','lect','ut','utTxt','f','tipoTxt','fmt','dxfOff','tag']),
+  CP_ID=new Set(['id','planId','folderId','parentId','of']),CP_NUM=new Set(['x','y','page','created','updated','added','ts','np','pdfSize']),CP_FECHA=new Set(['cierre','plazo','mes']);
+function copyCheck(d){
+  const bad=(w,k)=>{throw new Error(`contiene un dato no válido (${w}, campo «${String(k).slice(0,30)}»). Puede estar dañada o manipulada`);};
+  if(d?.app!=='marcasPlano'||!Array.isArray(d.plans)||!Array.isArray(d.marks))throw new Error('no es una copia de Marcas en plano');
+  if(d.v>4)throw new Error('se hizo con una versión más nueva de la app. Actualiza la app y vuelve a intentarlo');
+  d.folders??=[];if(!Array.isArray(d.folders))bad('carpetas','folders');
+  const num=(o,k,w)=>{const v=o[k];if(v==null)return;if(typeof v==='number')return;const n=typeof v==='string'&&v.trim()!==''?Number(v):NaN;if(!isFinite(n))bad(w,k);o[k]=n;};
+  const str=(v,k,w)=>{if(CP_ID.has(k)){if(!/^[\w.:-]{1,80}$/.test(v))bad(w,k);}
+    else if(CP_FECHA.has(k)){if(v&&!/^\d{4}-\d\d(-\d\d)?$/.test(v))bad(w,k);}
+    else if(['data','pdf','orig'].includes(k)){if(!/^data:[\w/+.-]*;base64,/.test(v))bad(w,k);}
+    else if(!CP_TXT.has(k)&&/[<>"'`&]/.test(v))bad(w,k);};
+  const walk=(o,w,pk,dep)=>{if(dep>12)bad(w,pk);
+    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
+      if(!arr&&CP_NUM.has(k))num(o,k,w);const v=o[k];
+      if(typeof v==='string')str(v,kk,w);else if(v&&typeof v==='object'){if(!arr&&CP_ID.has(k))bad(w,k);walk(v,w,kk,dep+1);}}};
+  for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
+  const lista=(o,k,w)=>{if(o[k]!=null&&!Array.isArray(o[k]))bad(w,k);};
+  for(const f of d.folders)if(typeof f.name!=='string')f.name=String(f.name??'Carpeta');
+  for(const p of d.plans){for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
+    if(p.kind&&!['nb','dxf'].includes(p.kind))bad('plano','kind');}
+  for(const m of d.marks){if(m.planId==null)bad('marca','planId');m.planId=String(m.planId);for(const k of ['n','cn','w','h','cant','medido','ejec','ejSt','tol'])num(m,k,'marca');for(const k of ['photos','certs','av','cst','pts','cpts','strokes'])lista(m,k,'marca');
+    for(const k of ['name','com','zona','gremio','partida','sis','ud'])if(m[k]!=null&&typeof m[k]!=='string')m[k]=typeof m[k]==='object'?bad('marca',k):String(m[k]);
+    if(m.mod&&!Object.hasOwn(MODS,m.mod))bad('marca','mod');
+    if(m.cat&&!Object.hasOwn(CATS,m.cat)&&!Object.hasOwn(OLDCAT,m.cat)&&!Object.hasOwn(CXT,m.cat))m.cat='otr';if(m.est&&!Object.hasOwn(ESTS,m.est))m.est='abi';
+    for(const c of m.certs||[])num(c,'q','marca');for(const q of m.cx?.pru?.q||[])for(const k of ['d','m'])if(q[k]==='')delete q[k];else num(q,k,'equipo');
+    for(const p of m.photos||[]){if(p.id==null)bad('foto','id');if(p.date!=null&&isNaN(new Date(p.date)))p.date=m.created||Date.now();}}
+  for(const k of ['catPart','catHide'])if(d.ls?.[k]!=null){let a;try{a=JSON.parse(d.ls[k]);}catch{}if(!Array.isArray(a))bad('lista de partidas',k);
+    a=k==='catHide'?a.filter(x=>typeof x==='string'):a.filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,ud:String(x.ud||''),t:+x.t||0}));d.ls[k]=a;}
+  return d;}
+// contenido sin fechas técnicas ni archivos, para saber si dos versiones son iguales
+const cpSig=r=>{const f=v=>{if(Array.isArray(v))return v.map(f);if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v).sort()){const x=f(v[k]);if(x!=null&&x!==''&&x!==false&&!(typeof x==='object'&&!Object.keys(x).length))o[k]=x;}return o;}return v;};
+  const {ts,updated,thumb,blob,pdf,pdfFile,pdfSize,photos,group,...o}=r;return JSON.stringify(f(o));};
+const b64n=s=>{const i=s.indexOf(',')+1;return Math.floor((s.length-i)*3/4)-(s.endsWith('==')?2:s.endsWith('=')?1:0);};
+// Compara la copia con lo que hay. st: nuevo · igual · copia (más nueva la copia) · disp (más nuevo el dispositivo) · sf (distinto, sin fecha que decida) · pdf (solo falta el PDF) · hojas (otra paginación)
+async function rsCompare(d,Z){
+  const zs=n=>n?Z?.[n]?.size:undefined,phS=p=>p.data?b64n(p.data):zs(p.file),orS=p=>typeof p.orig==='string'?b64n(p.orig):zs(p.origFile);
+  const when=(s,r)=>s==='marks'?Math.max(r.ts||0,r.updated||0,r.created||0)||null:r.ts||null;
+  const cmp=(s,c,o)=>{const a=when(s,c),b=when(s,o);return b&&d.date&&b>d.date?'disp':!a||!b||a===b?'sf':a>b?'copia':'disp';};
+  const by=async s=>new Map((await dbAll(s)).map(r=>[r.id,r])),lp=await by('plans'),lf=await by('folders'),lm=await by('marks'),uniq=L=>[...new Map(L.map(r=>[r.id,r])).values()];
+  const F=uniq(d.folders).map(c=>{const o=lf.get(c.id);return {s:'folders',c,o,st:!o?'nuevo':cpSig(c)===cpSig(o)?'igual':cmp('folders',c,o)};});
+  const cm=uniq(d.marks),ids=new Set(cm.map(m=>m.id)),solo=new Set([...lm.values()].filter(m=>!ids.has(m.id)).map(m=>m.planId)),hoj=new Map();
+  const P=uniq(d.plans).map(c=>{const o=lp.get(c.id),cb=c.pdf?b64n(c.pdf):zs(c.pdfFile),n=cb??c.pdfSize;if(!o)return {s:'plans',c,o,st:'nuevo'};
+    // al plano se le han puesto o quitado hojas en uno de los dos lados: mezclarlo movería las marcas de página
+    if(o.blob&&(o.np||c.np)&&o.blob.size!==n){hoj.set(c.id,cb!=null&&!solo.has(c.id));return {s:'plans',c,o,st:'hojas'};}
+    const same=cpSig(c)===cpSig(o);if(!o.blob&&cb!=null&&same)return {s:'plans',c,o,st:'pdf'};
+    return {s:'plans',c,o,falta:!o.blob&&cb!=null,st:same&&(cb==null||!o.blob||o.blob.size===cb)?'igual':cmp('plans',c,o)};});
+  const pids=new Set([...lp.keys(),...P.map(p=>p.c.id)]),sinPlano=cm.filter(m=>!pids.has(m.planId)).length;
+  const fs=(L,a,b)=>(L||[]).map(p=>[p.id,p.fase||'',a(p),b(p)].join()).join('|');
+  const M=cm.filter(m=>pids.has(m.planId)).map(m=>{const c=norm(m),o0=lm.get(c.id),o=o0&&norm(o0);
+    const st=hoj.has(c.planId)?'hojas':!o?'nuevo':cpSig(c)===cpSig(o)&&fs(c.photos,p=>phS(p)??0,p=>orS(p)||0)===fs(o.photos,p=>p.blob?.size||0,p=>p.orig?.size||0)?'igual':cmp('marks',c,o);return {s:'marks',c,o,st};});
+  return {d,Z,F,P,M,hoj,lp,lf,lm,sinPlano};}
+// Escribe todo en una sola operación: o entra entero o no cambia nada
+async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia'||x.st==='pdf'||old&&(x.st==='disp'||x.st==='sf'||x.st==='hojas'&&R.hoj.get(x.c.planId||x.c.id));
+  const file=async(n,ty)=>n&&Z?.[n]?new Blob([await Z[n].get()],{type:ty}):null,ops=[];
+  const F=R.F.filter(put),par=new Map([...R.lf.values()].map(f=>[f.id,f.parentId||null]));F.forEach(x=>par.set(x.c.id,x.c.parentId||null));
+  for(const x of F){const v={...x.c};let k=v.parentId||null,seen=new Set([v.id]);
+    if(k&&!par.has(k))v.parentId=null;else while(k){if(seen.has(k)){v.parentId=null;break;}seen.add(k);k=par.get(k)||null;}
+    par.set(v.id,v.parentId||null);ops.push(['folders',v]);}
+  const P=R.P.filter(x=>put(x)||x.falta),pw=new Set(P.map(x=>x.c.id)),vg=new Set([...R.lp.values()].filter(p=>p.vigente&&!pw.has(p.id)).map(groupKey)),missing=[];
+  for(const x of P){const {pdf,pdfFile,...c}=x.c,o=x.o,blob=(pdf?await u2b(pdf):await file(pdfFile,/\.pdf$/.test(pdfFile||'')?'application/pdf':'application/octet-stream'))||o?.blob||null;
+    // solo se recupera el PDF: lo demás del plano se queda como está en el dispositivo
+    if(!put(x)||x.st==='pdf'){ops.push(['plans',{...o,blob}]);continue;}
+    const v={...c,blob};if(o?.thumb&&o.blob&&blob&&o.blob.size===blob.size)v.thumb=o.thumb;if(v.folderId&&!par.has(v.folderId))v.folderId=null;
+    if(!old&&v.vigente&&vg.has(groupKey(v)))v.vigente=false;if(!blob)missing.push(x.c);ops.push(['plans',v]);}
+  let sinFoto=0;const M=R.M.filter(put);
+  for(const x of M){const ph=[];for(const p of x.c.photos||[]){const lo=x.o?.photos?.find(q=>q.id===p.id),blob=p.data?await u2b(p.data):await file(p.file,'image/jpeg')||lo?.blob;if(!blob){sinFoto++;continue;}
+      const orig=typeof p.orig==='string'?await u2b(p.orig):await file(p.origFile,'image/jpeg');ph.push({id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{}),blob,...(orig?{orig}:{})});}
+    ops.push(['marks',{...x.c,photos:ph}]);}
+  if(WIN.lost)throw new Error('la app se está usando en otra ventana');
+  if(ops.length){const tx=db.transaction(['folders','plans','marks'],'readwrite'),done=txDone(tx);
+    try{for(const [s,v] of ops)tx.objectStore(s).put(v);}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw saveErr(e);}
+    await done;}
+  // lista de partidas: se suman las que falten; con «volver al estado» queda la de la copia
+  const L=d.ls||{},cp=catGet();if(old||!cp.length&&!hideGet().length){if(L.catPart)catSet(L.catPart);if(L.catHide)hideSet(L.catHide);}
+  else if(L.catPart){const h=new Set(cp.map(c=>c.n));catSet([...cp,...L.catPart.filter(c=>!h.has(c.n))]);}
+  // ya hay copia de lo que ha venido entero de ella; lo mezclado con cosas del dispositivo queda pendiente de copiar
+  for(const x of P){const v=ops.find(o=>o[0]==='plans'&&o[1].id===x.c.id)[1];if((x.c.pdf||x.c.pdfFile)&&v.blob)pdfCop(v.id,v.blob.size);}
+  new Set([...P.filter(x=>x.o).map(x=>x.c.id),...M.map(x=>x.c.planId).filter(id=>R.lp.has(id))]).forEach(touchData);
+  US.st=[];US.re=[];US.by.clear();updUndo();
+  return {missing,sinFoto,marcas:M.length,planos:P.length,carpetas:F.length,tocados:new Set(M.map(x=>x.c.planId))};}
+async function restore(file){let R;
+  try{toast('Comprobando la copia…');let d,Z=null;
+    if(/\.zip$/i.test(file.name)||/zip/.test(file.type)){Z=await zipRead(file);if(!Z['copia.json'])throw new Error('no es una copia de Marcas en plano');d=JSON.parse(new TextDecoder().decode(await Z['copia.json'].get()));}
     else d=JSON.parse(await file.text());
-    if(d.app!=='marcasPlano')throw new Error('Archivo no válido');
-    if(!confirm(`Se añadirán/actualizarán ${(d.folders||[]).length} carpeta(s), ${d.plans.length} plano(s) y ${d.marks.length} marca(s)${Z&&!d.full?' (copia ligera: sin los PDF de los planos)':''}. ¿Continuar?`))return;
-    const fz=n=>n&&Z?.[n]?new Blob([Z[n]],{type:/\.pdf$/.test(n)?'application/pdf':'image/jpeg'}):null;
-    for(const [k,v] of Object.entries(d.ls||{}))if(['catPart','catHide'].includes(k))localStorage.setItem(k,v);
-    for(const f of d.folders||[])await dbPut('folders',f);
-    const missing=[],skip=new Set();
-    for(const {pdf,pdfFile,...p} of d.plans){const old=await dbGet('plans',p.id);
-      // al plano se le han puesto o quitado hojas después de esta copia: mezclarlo movería las marcas de página
-      if(!pdf&&!pdfFile&&old?.blob&&old.np&&old.blob.size!==p.pdfSize){skip.add(p.id);continue;}
-      const blob=pdf?await u2b(pdf):fz(pdfFile)||old?.blob||null;
-      if(!blob)missing.push(p);await dbPut('plans',{...p,blob,...(old?.thumb&&blob===old?.blob?{thumb:old.thumb}:{})});}
-    for(const m of d.marks)if(!skip.has(m.planId))await dbPut('marks',{...norm(m),photos:await Promise.all((m.photos||[]).map(async p=>({id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{}),
-      blob:p.data?await u2b(p.data):fz(p.file),...(p.orig?{orig:await u2b(p.orig)}:p.origFile?{orig:fz(p.origFile)}:{})})))});
-    $('#dlgMenu').close();toast('Copia restaurada');S.docs.forEach(x=>{try{x.destroy?.();}catch(_){}});S.docs.clear();bmpCache.clear();rKey='';S.pdf=null;thumbURL.forEach(u=>URL.revokeObjectURL(u));thumbURL.clear();await refreshPlans();
-    if(skip.size)alert('Se han dejado como están (se les añadieron o quitaron hojas después de hacer la copia):\n'+S.plans.filter(p=>skip.has(p.id)).map(p=>'· '+planLabel(p)).join('\n'));
-    await migrateSeg();await migrateCx();renderList();
-    if(missing.length)askMissing(missing);
-  }catch(e){alert('No se pudo restaurar: '+e.message);}
-}
+    copyCheck(d);
+    if(Z){const f=[...d.plans.map(p=>p.pdfFile),...d.marks.flatMap(m=>(m.photos||[]).flatMap(p=>[p.file,p.origFile]))].filter(n=>n&&!Z[n]);if(f.length)throw new Error(`faltan ${f.length} archivo(s) dentro de la copia: ${f.slice(0,4).join(', ')}${f.length>4?'…':''}`);}
+    R=await rsCompare(d,Z);
+  }catch(e){console.error(e);alert('⚠️ No se puede restaurar: '+(e instanceof SyntaxError?'el contenido de la copia está dañado':e.message)+'.\n\nNo se ha cambiado nada.');return;}
+  $('#dlgMenu').close();rsShow(R);}
+function rsShow(R){const {d,Z,F,P,M,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(x.st)).length||'—',pl=id=>planLabel(R.lp.get(id)||P.find(x=>x.c.id===id)?.c);
+  const row=(t,k,s)=>[F,P,M].some(L=>L.some(x=>k.includes(x.st)))?`<tr><td>${t}</td>${[F,P,M].map(L=>`<td class="n">${n(L,...k)}</td>`).join('')}<td>${s}</td></tr>`:'';
+  const nom=x=>x.s==='marks'?`${lbl(x.o)} ${x.o.partida||x.o.name||''} (${pl(x.o.planId)})`:x.s==='plans'?`plano «${planLabel(x.o)}»`:`carpeta «${x.o.name}»`;
+  const lst=(t,L)=>L.length?`<details><summary><b>${t}</b> (${L.length})</summary><div class="meta">${L.slice(0,60).map(x=>'· '+esc(nom(x))).join('<br>')}${L.length>60?`<br>… y ${L.length-60} más`:''}</div></details>`:'';
+  const all=[...F,...P,...M],disp=all.filter(x=>x.st==='disp'),sf=all.filter(x=>x.st==='sf'),H=P.filter(x=>x.st==='hojas'),blq=H.filter(x=>!hoj.get(x.c.id)),chg=all.filter(x=>['nuevo','copia','pdf'].includes(x.st)).length+P.filter(x=>x.falta&&!['nuevo','copia','pdf'].includes(x.st)).length;
+  const base=`<p><b>Copia del ${d.date?fdate(d.date):'(sin fecha)'}</b>${Z&&!d.full?' · ligera, sin los PDF de los planos':''}</p>
+    <table class="rsT"><tr><th>Situación</th><th class="n">Carpetas</th><th class="n">Planos</th><th class="n">Marcas</th><th>Conservando lo más reciente</th></tr>
+    ${row('Solo en la copia',['nuevo'],'Se añade')}${row('Iguales',['igual'],'No se toca')}${row('Falta el PDF en el dispositivo',['pdf'],'Se recupera')}${row('Más nuevo en la copia',['copia'],'Se actualiza')}${row('<b>Más nuevo en el dispositivo</b>',['disp'],'<b>Se conserva</b>')}${row('Distinto, sin fecha para comparar',['sf'],'Se conserva')}${row('Plano con hojas añadidas o quitadas',['hojas'],'No se toca')}</table>
+    ${lst('Más nuevo en el dispositivo',disp)}${lst('Sin fecha para comparar',sf)}${lst('Con otras hojas',H)}
+    ${R.sinPlano?`<p class="meta">${R.sinPlano} marca(s) de la copia no tienen plano y no se restauran.</p>`:''}${M.some(x=>x.st==='nuevo')&&R.lm.size?'<p class="meta">Si borraste alguna marca después de hacer la copia, está en «Solo en la copia» y volverá a aparecer.</p>':''}`;
+  const rep=[...disp,...sf,...H.filter(x=>hoj.get(x.c.id))];
+  const v=two=>{$('#rsF1').style.display=two?'none':'';$('#rsF2').style.display=two?'':'none';
+    $('#rsInfo').innerHTML=two?`<p><b>Vas a sustituir lo que tienes por lo que había en la copia.</b> Se perderá la versión del dispositivo de ${rep.length} elemento(s) y no se puede deshacer.</p>${lst('Se sustituirá',rep)}${blq.length?`<p>No se tocan, porque tienen otras hojas y no se pueden mezclar: ${blq.map(x=>'«'+esc(planLabel(x.o))+'»').join(', ')}.</p>`:''}<p class="meta">Lo que hayas creado después de la copia no se borra.</p>`:base;};
+  v(false);$('#rsOld').style.display=rep.length?'':'none';$('#rsNew').textContent=chg?'Conservar lo más reciente':'No hay nada que restaurar';$('#rsNew').disabled=!chg;
+  const go=async old=>{const B=['#rsOld','#rsNew','#rsBack','#rsBk','#rsGo'].map($);if(R.busy)return;R.busy=true;B.forEach(b=>b.disabled=true);toast('Restaurando…');let r;
+    try{r=await rsApply(R,old);}catch(e){console.error(e);alert('⚠️ No se ha restaurado: '+saveErr(e).message+'.\n\nNo se ha cambiado nada.');return;}
+    finally{R.busy=false;B.forEach(b=>b.disabled=false);$('#dlgRs').close();}
+    await rsAfter(r);};
+  $('#rsNew').onclick=()=>go(false);$('#rsOld').onclick=()=>v(true);$('#rsBack').onclick=()=>v(false);$('#rsGo').onclick=()=>go(true);
+  $('#rsBk').onclick=()=>backup(true,[...new Set([...P.filter(x=>x.o).map(x=>x.o.id),...M.filter(x=>x.o).map(x=>x.o.planId)])]);
+  $('#dlgRs').showModal();}
+async function rsAfter(r){
+  S.docs.forEach(x=>{try{x.destroy?.();}catch(_){}});S.docs.clear();bmpCache.clear();rKey='';S.pdf=null;thumbURL.forEach(u=>URL.revokeObjectURL(u));thumbURL.clear();await refreshPlans();
+  await migrateSeg();await migrateCx();renderList();
+  // el mismo número en dos marcas del plano: se avisa, no se renumera (puede estar en informes enviados)
+  const seen=new Set(),dup=new Set();for(const m of (await allMarks()).filter(m=>r.tocados.has(m.planId))){const c=m.mod==='seg'?segCode(m):m.mod==='cx'?'equipo nº '+m.n:'M'+m.n;if(!c)continue;const k=m.planId+'|'+c;if(seen.has(k))dup.add(`${c} (${pn(m.planId)})`);seen.add(k);}
+  const D=[...dup];toast(`Copia restaurada: ${r.marcas} marca(s), ${r.planos} plano(s), ${r.carpetas} carpeta(s)`);
+  if(D.length||r.sinFoto)alert([D.length?`Números repetidos tras restaurar: ${D.slice(0,10).join(', ')}${D.length>10?` y ${D.length-10} más`:''}. No se han cambiado.`:'',r.sinFoto?`${r.sinFoto} foto(s) no estaban en la copia y no se han podido recuperar.`:''].filter(Boolean).join('\n\n'));
+  if(r.missing.length)askMissing(r.missing);}
 // Planos de una copia ligera que no están en este dispositivo: se emparejan por tamaño o por nombre
 function askMissing(list){
   if(!confirm(`Faltan los PDF de ${list.length} plano(s):\n${list.map(p=>'· '+planLabel(p)).join('\n')}\n\n¿Cargarlos ahora? (puedes elegir varios a la vez; también se pedirán al abrir cada plano)`))return;
@@ -4944,6 +5122,27 @@ $('#fileRestore').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e
 $('#mRename').onclick=()=>{if(!S.plan)return;$('#dlgMenu').close();editPlan(S.plan.id);};
 $('#mDelPlan').onclick=()=>{if(!S.plan)return;$('#dlgMenu').close();delPlan(S.plan.id);};
 
+/* ---------- Una sola ventana activa: dos a la vez se borrarían cambios entre sí ---------- */
+const winCh=window.BroadcastChannel?new BroadcastChannel('marcas-plano-ventana'):null;
+const winBusy=()=>!!(hasSess()||S.edit||S.cxe&&$('#dlgCx').open||SC.L.length||S.pgBusy||document.querySelector('dialog[open]:not(#dlgWin)'));
+winCh?.addEventListener('message',e=>{if(e.data==='estado?'&&WIN.on&&!WIN.lost)winCh.postMessage({busy:winBusy()});});
+// true = esta ventana manda · false = ya hay otra. Sin este mecanismo en el navegador, todo sigue como antes
+function winLock(steal){return new Promise(res=>{
+  navigator.locks.request('marcas-plano-ventana',steal?{steal:true}:{ifAvailable:true},l=>{if(!l){res(false);return;}WIN.on=true;res(true);return new Promise(()=>{});})
+    .catch(e=>{if(WIN.on)winLost();else{console.warn('ventana',e);res(true);}});});}
+async function winStart(){if(!navigator.locks?.request)return true;
+  const take=sessionStorage.getItem('winTake');sessionStorage.removeItem('winTake');
+  // al recargar, la página anterior puede tardar un instante en soltar el turno
+  for(let i=0;i<5;i++){if(await winLock(!!take))return true;await new Promise(r=>setTimeout(r,200));}
+  winShow('Usa la que ya tienes abierta, o pulsa «Usar aquí» para seguir en esta. La otra quedará bloqueada.');return false;}
+function winShow(t){WIN.lost=true;$('#winT').textContent=t;const d=$('#dlgWin');if(!d.open)d.showModal();}
+function winLost(){winShow('Has pasado a usar la app en otra ventana. Esta se ha parado para no mezclar los datos.');try{db?.close();}catch{}}
+$('#dlgWin').addEventListener('cancel',e=>e.preventDefault());$('#dlgWin').addEventListener('close',()=>{if(WIN.lost)$('#dlgWin').showModal();});
+$('#winGo').onclick=async()=>{
+  const r=winCh?await new Promise(res=>{const f=e=>{if(e.data&&'busy' in e.data){winCh.removeEventListener('message',f);res(e.data);}};winCh.addEventListener('message',f);winCh.postMessage('estado?');setTimeout(()=>{winCh.removeEventListener('message',f);res(null);},700);}):null;
+  if(r?.busy&&!confirm('En la otra ventana hay algo a medias (una medición, una ficha o un documento) y se perderá.\n\n¿Usar aquí igualmente?'))return;
+  sessionStorage.setItem('winTake','1');location.reload();};
+
 /* ---------- App instalable y sin conexión ---------- */
 const updOnline=()=>document.body.classList.toggle('offline',!navigator.onLine);
 addEventListener('online',updOnline);addEventListener('offline',updOnline);updOnline();
@@ -4968,10 +5167,12 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 
 (async()=>{
   if(!['med','seg','cx'].includes(S.mod))S.mod='med';document.body.classList.add('mod-'+S.mod);if(isIOS())document.body.classList.add('ios');
-  db=await openDB();
+  if(!await winStart())return;
+  db=await openDB();if(WIN.lost){db.close();return;}
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await refreshPlans();
-  await migrateSeg();await migrateCx();
+  // sin espacio, la app tiene que poder abrirse igual (para ver, exportar o borrar)
+  try{await migrateSeg();await migrateCx();}catch(e){console.error(e);alert('⚠️ No se han podido actualizar datos antiguos: '+saveErr(e).message+'. Se intentará al volver a abrir.');}
   setMod(S.mod);await dirtyInit();await renumOnce();
 })();
 </script>
