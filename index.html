@@ -276,7 +276,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.c
 .th .ed{right:auto;left:3px}
 #askI{font-size:20px;padding:12px;border:2px solid #1d4ed8;border-radius:10px;width:100%}#askT{white-space:normal}
 #kb{display:none;position:fixed;left:0;right:0;bottom:0;z-index:100;background:#cbd5e1;padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0005;-webkit-user-select:none;user-select:none;touch-action:none;color:#0f172a;margin:0}
-#kb.on{display:block}#kbTop{display:flex;gap:6px;align-items:center;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
+#kb.on{display:block}#kb .rec{background:#dc2626!important;color:#fff!important}#kbTop{display:flex;gap:6px;align-items:center;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
 #kbTop button{min-height:42px;padding:4px 14px;font-size:16px;font-weight:600;flex:none}#kbTop .sg{background:#ede9fe;border-color:#a78bfa;max-width:260px;overflow:hidden;text-overflow:ellipsis}#kbTop .sp{flex:1}
 #kbKeys .kr{display:flex;gap:6px;justify-content:center;margin-bottom:6px}#kbKeys .kr:last-child{margin-bottom:0}
 #kbKeys button{flex:1 1 0;min-width:0;height:var(--kh,60px);font-size:calc(var(--kh,60px)*.42);font-weight:500;padding:0;border:none;border-radius:9px;background:#fff;box-shadow:0 1px 0 #64748b;touch-action:none}
@@ -667,7 +667,7 @@ function out(){
     <button id="mShowMed" class="only-seg"></button>
     <button id="mShowInk" class="only-seg"></button>
     <button id="mShowReg"></button>
-    <button id="mShowAv" class="only-med"></button>
+    <button id="mShowAv" class="only-med"></button><button id="mShowAvP" class="only-pln"></button>
     <div class="only-seg" style="margin-top:8px"><div class="meta"><b>Tipos de marca en el plano</b> · toca para ocultar o mostrar · <a href="#" id="capAll">todos</a> · <a href="#" id="capNone">ninguno</a></div><div class="chips" id="capCats"></div>
       <div class="meta" style="margin-top:6px"><b>Estado</b></div><div class="chips" id="capEst"></div>
       <details style="margin-top:8px"><summary class="meta"><b>🎨 Colores y códigos de cada capa</b></summary><div id="capCfg" style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 8px;align-items:center;margin-top:6px"></div>
@@ -732,7 +732,7 @@ function out(){
     <button id="mZonas" class="only-med">🗺 Zonas del plano: dibujar Norte, pasillos, aseos tipo…</button>
     <button id="mBackup">💾 Copia de seguridad de este plano</button>
     <button id="mRestore">♻️ Restaurar copia de seguridad</button>
-    <input type="file" id="fileRestore" accept=".zip,.json,application/zip,application/json" hidden><input type="file" id="fileMissing" accept="application/pdf,.pdf" multiple hidden>
+    <input type="file" id="fileRestore" multiple hidden><input type="file" id="fileRsDir" webkitdirectory multiple hidden><input type="file" id="fileMissing" accept="application/pdf,.pdf" multiple hidden>
     <button id="mRename">✏️ Editar plano actual (nombre, revisión, carpeta)</button>
     <button id="mPages">📑 Páginas: ver, añadir hoja en blanco o escanear</button>
     <button id="mRenum">🔢 Renumerar este plano desde 1</button>
@@ -884,7 +884,7 @@ function out(){
   <div class="dh"><span id="bkTitle">💾 Copia de seguridad</span><button onclick="dlgBk.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db" id="bkQ" style="display:none"><p style="font-size:16px"><b>¿Ha quedado guardada la copia?</b></p><p class="meta" id="bkQn" style="word-break:break-all"></p><p class="meta">Compruébalo en Archivos. La app no puede saberlo, y hasta que contestes «Sí» seguirá avisando.</p></div>
   <div class="db" id="bkBody"><div id="bkInfo"></div>
-    <p class="meta" id="bkHelp">En el iPad, «Guardar en Archivos» y elige iCloud Drive o «En mi iPad». Para recuperar: ⋯ Más › Restaurar copia. La copia ligera no lleva los PDF de los planos: al restaurarla en otro iPad te pedirá cargarlos.</p></div>
+    <p class="meta" id="bkHelp">En el iPad, «Guardar en Archivos» y elige iCloud Drive o «En mi iPad». Para recuperar: ⋯ Más › Restaurar copia y elige este archivo .zip <b>sin abrirlo</b> (al tocarlo, el iPad lo descomprime en una carpeta; esa carpeta también sirve). La copia ligera no lleva los PDF de los planos: al restaurarla en otro iPad te pedirá cargarlos.</p></div>
   <div class="df" id="bkQf" style="display:none"><button id="bkNo">No, volver</button><span style="flex:1"></span><button id="bkSi" class="pri">Sí, está guardada</button></div>
   <div class="df" id="bkFt"><button id="bkDown">⬇ Descargar</button><span style="flex:1"></span><button id="bkShare" class="pri">💾 Guardar en Archivos / iCloud</button></div>
 </dialog>
@@ -896,6 +896,10 @@ function out(){
 </dialog>
 <div id="toast"></div>
 <div id="kb"><div id="kbTop"></div><div id="kbKeys"></div></div>
+<dialog id="dlgPf"><div class="dh"><span>Falta el PDF del plano</span><button onclick="dlgPf.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db"><div id="pfT"></div></div><div class="df" style="flex-wrap:wrap"><button id="pfRs">♻️ Restaurar copia</button><span style="flex:1"></span><button id="pfGo" class="pri">📄 Cargar el PDF</button></div></dialog>
+<dialog id="dlgImp"><div class="dh"><span>♻️ Restaurar copia: archivos</span><button onclick="dlgImp.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="db"><div id="imT"></div></div><div class="df" style="flex-wrap:wrap"><button id="imDir">📁 Añadir carpeta</button><button id="imAdd">➕ Añadir archivos</button><span style="flex:1"></span><button id="imGo" class="pri">Continuar</button></div></dialog>
 <dialog id="dlgWin"><div class="dh"><span>La app ya está abierta en otra ventana</span></div>
   <div class="db"><p id="winT" style="font-size:16px;margin:4px 0"></p></div>
   <div class="df"><button id="winGo" class="pri" style="flex:1;padding:12px">Usar aquí</button></div></dialog>
@@ -965,18 +969,57 @@ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc=navigator.serviceWork
 /* ---------- Base de datos local (IndexedDB) ---------- */
 let db;
 const WIN={on:false,lost:false}; // turno de esta ventana (ver «Una sola ventana activa»)
-// v2: añade el almacén de carpetas (árbol de planos). v3: añade el de planificación (pln). Lo anterior se conserva.
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasPlano',3);
+// v2: añade el almacén de carpetas (árbol de planos). v3: añade el de planificación (pln). v4: añade el de archivos (files). Lo anterior se conserva.
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('marcasPlano',4);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);
     if(!has('plans'))d.createObjectStore('plans',{keyPath:'id'});
     if(!has('marks'))d.createObjectStore('marks',{keyPath:'id'}).createIndex('plan','planId');
     if(!has('folders'))d.createObjectStore('folders',{keyPath:'id'});
-    if(!has('pln'))d.createObjectStore('pln',{keyPath:'id'});};
+    if(!has('pln'))d.createObjectStore('pln',{keyPath:'id'});
+    if(!has('files'))d.createObjectStore('files',{keyPath:'id'});};
   r.onblocked=()=>alert('Hay otra pestaña con una versión anterior de la app abierta. Ciérrala o recárgala para continuar.');
   r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();alert('La app se ha actualizado en otra pestaña. Recarga esta página.');};res(d);};
   r.onerror=()=>rej(r.error);});}
 const os=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+/* ---------- Archivos aparte: cada PDF, foto y miniatura se escribe UNA vez y no se vuelve a tocar ----------
+   Antes iban dentro del plano o de la marca y se reescribían con cada trazo; en Safari (iPad) reescribir un archivo
+   ya guardado puede dejarlo ilegible al volver a abrir la app. Ahora el registro solo guarda la referencia {f,n,t}. */
+const FB=new Map(),FK=new WeakMap(),FBAD=new Set();let NOF=null,WR=0;
+const isB=v=>v instanceof Blob,hasF=s=>s==='plans'||s==='marks',txSt=L=>[...new Set(L.flatMap(s=>hasF(s)?[s,'files']:[s]))];
+const fEach=(s,v,fn)=>{if(!v)return;if(s==='plans'){fn(v,'blob');fn(v,'thumb');}else if(s==='marks')for(const p of v.photos||[]){fn(p,'blob');fn(p,'orig');}};
+// al leer: la referencia se cambia por el archivo
+function fRd(s,v){if(v&&hasF(s))fEach(s,v,(o,k)=>{const x=o[k];if(!x)return;const b=isB(x)?(FBAD.has(v.id+k+(o===v?'':o.id))?null:x):FB.get(x.f);
+  if(b)o[k]=b;else if(s==='marks'&&k==='blob'&&NOF)o[k]=NOF;else delete o[k];});return v;}
+// al guardar: lo nuevo va a «files» y en el registro queda la referencia
+async function fPrep(L){const nu=new Map();
+  for(const [s,v] of L){const bs=[];if(hasF(s))fEach(s,v,(o,k)=>{if(isB(o[k])&&!FK.has(o[k])&&!nu.has(o[k]))bs.push(o[k]);});
+    // un archivo elegido en el iPad puede desaparecer de su sitio: se guarda su contenido, no el enlace
+    for(const b of bs)if(!nu.has(b))nu.set(b,{k:'f'+uid(),b:b instanceof File?new Blob([await b.arrayBuffer()],{type:b.type}):b});}
+  const ref=b=>isB(b)?{f:FK.get(b)||nu.get(b).k,n:b.size,t:b.type}:b;
+  return {rec(s,v){if(!hasF(s))return v;const o={...v};if(s==='plans'){for(const k of ['blob','thumb'])if(o[k])o[k]=ref(o[k]);}
+      else if(o.photos)o.photos=o.photos.map(p=>{const q={...p};for(const k of ['blob','orig'])if(q[k])q[k]=ref(q[k]);return q;});return o;},
+    put(tx){nu.forEach(x=>tx.objectStore('files').put({id:x.k,b:x.b}));},
+    ok(){nu.forEach((x,b)=>{FK.set(b,x.k);FK.set(x.b,x.k);FB.set(x.k,x.b);});}};}
+// guarda registros sin pasar por el deshacer: [[almacén, registro], …], todos o ninguno
+async function fPut(L){if(!L.length)return;WR++;try{const F=await fPrep(L),tx=db.transaction(txSt(L.map(x=>x[0])),'readwrite'),done=txDone(tx);
+    try{F.put(tx);for(const [s,v] of L)tx.objectStore(s).put(F.rec(s,v));}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw saveErr(e);}
+    await done;F.ok();}finally{WR--;}}
+// al arrancar: pasa a «files» lo guardado por versiones anteriores, limpia lo que ya no usa nadie y deja los archivos a mano
+async function fInit(){const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');g.fillStyle='#e2e8f0';g.fillRect(0,0,640,480);g.fillStyle='#b91c1c';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('Foto dañada: no se puede leer',320,250);
+  NOF=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));let malas=0,n=0,lleno=null;
+  for(const s of ['plans','marks'])for(const v of await rq(os(s).getAll())){const bs=[];fEach(s,v,(o,k)=>{if(isB(o[k]))bs.push([o,k]);});if(!bs.length)continue;
+    if(!n++)toast('Preparando los planos y las fotos para esta versión…');let mal=false;
+    for(const [o,k] of bs){let u=null;for(let i=0;i<3&&!u;i++)try{if(i)await new Promise(r=>setTimeout(r,250));u=await o[k].arrayBuffer();}catch(e){console.warn('archivo ilegible',v.id,k,e);}
+      if(u)o[k]=new Blob([u],{type:o[k].type});else{mal=true;if(s==='marks'&&k==='blob')malas++;FBAD.add(v.id+k+(o===v?'':o.id));}}
+    // con algo ilegible el registro se deja como está: puede leerse otro día
+    if(!mal&&!lleno)try{await fPut([[s,v]]);}catch(e){lleno=e;console.error(e);}}
+  const tx=db.transaction(['plans','marks','files'],'readwrite'),done=txDone(tx);done.catch(()=>{});const uso=new Set();
+  for(const s of ['plans','marks'])for(const v of await rq(tx.objectStore(s).getAll()))fEach(s,v,(o,k)=>{if(o[k]?.f)uso.add(o[k].f);});
+  for(const x of await rq(tx.objectStore('files').getAll()))if(uso.has(x.id)){FB.set(x.id,x.b);FK.set(x.b,x.id);}else tx.objectStore('files').delete(x.id);
+  await done;
+  if(lleno)alert('⚠️ '+saveErr(lleno).message+': algunos planos se quedan guardados como antes. No se ha perdido nada; libera espacio y vuelve a abrir la app.');
+  if(malas)alert(`⚠️ ${malas} foto(s) guardadas por una versión anterior no se pueden leer. Sus marcas siguen. Si tienes una copia de seguridad, restáurala para recuperarlas.`);}
 // cambios sin copia, plano a plano
 const dirtyGet=()=>JSON.parse(localStorage.getItem('dirtyP')||'{}');
 // después de guardar: una copia empezada antes no lo da por copiado
@@ -1008,16 +1051,16 @@ const saveErr=e=>{if(e?.guardado)return e;const n=e?.name||'Error',x=new Error(n
   x.name=n;x.guardado=true;x.cause=e;return x;};
 const txDone=tx=>new Promise((res,rej)=>{tx.oncomplete=()=>res();tx.onabort=()=>rej(saveErr(tx.error));});
 // ops: [{s:almacén, v:registro}] para guardar · [{s:almacén, del:id}] para borrar
-async function dbBatch(ops){if(!ops.length)return;ops=avNet(ops);const un=[],pids=new Set();
+async function dbBatch(ops){if(!ops.length)return;ops=avNet(ops);const un=[],pids=new Set();WR++;
   try{if(WIN.lost)throw new Error('la app se está usando en otra ventana');
     for(const o of ops){const k=o.v?o.v.id:o.del;if(o.v)window.PL?.beforeSave(o);un.push(await undoRec(o.s,k,o.v));
       if(o.s==='plans')pids.add(k);else if(o.s==='marks'){const p=o.v?o.v.planId:(await rq(os(o.s).get(k)))?.planId;if(p)pids.add(p);}
       else if(o.s==='pln'){const p=(o.v||await rq(os('pln').get(k)))?.planId||S.plan?.id||S.plans[0]?.id;if(p)pids.add(p);}}
     // ts: cuándo se tocó por última vez (también planos y carpetas); sirve para comparar con una copia
-    const tx=db.transaction([...new Set(ops.map(o=>o.s))],'readwrite'),done=txDone(tx),ts=Date.now();
-    try{for(const o of ops){const st=tx.objectStore(o.s);o.v?st.put({...o.v,ts}):st.delete(o.del);}}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw e;}
-    await done;
-  }catch(e){un.reverse().forEach(f=>f?.());throw saveErr(e);}
+    const F=await fPrep(ops.filter(o=>o.v).map(o=>[o.s,o.v])),tx=db.transaction(txSt(ops.map(o=>o.s)),'readwrite'),done=txDone(tx),ts=Date.now();
+    try{F.put(tx);for(const o of ops){const st=tx.objectStore(o.s);o.v?st.put({...F.rec(o.s,o.v),ts}):st.delete(o.del);}}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw e;}
+    await done;F.ok();
+  }catch(e){un.reverse().forEach(f=>f?.());throw saveErr(e);}finally{WR--;}
   if(pids.size)pids.forEach(touchData);else touchData(null);window.PL?.changed(ops);}
 const dbPut=(s,v)=>dbBatch([{s,v}]);
 const dbDel=(s,k)=>dbBatch([{s,del:k}]);
@@ -1034,11 +1077,12 @@ async function saveFail(e){console.error(e);if(WIN.lost)return;let tinta=false;t
 // red de seguridad: ningún error se queda sin decir
 function errAny(e){if(!e||WIN.lost)return;if(e.guardado){saveFail(e);return;}if(/^(AbortError|RenderingCancelledException)$/.test(e.name))return;
   toast('⚠️ Algo ha fallado: comprueba que lo último se ha guardado'+(e.message?' ('+e.message+')':''));}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.plan&&(S.ink.dirty||S.ink.cur))inkUp();});
 addEventListener('unhandledrejection',e=>errAny(e.reason));addEventListener('error',e=>{if(e.error)errAny(e.error);});
-const dbGet=(s,k)=>rq(os(s).get(k));
-const dbAll=s=>rq(os(s).getAll());
+const dbGet=async(s,k)=>fRd(s,await rq(os(s).get(k)));
+const dbAll=async s=>(await rq(os(s).getAll())).map(v=>fRd(s,v));
 const allMarks=async()=>(await dbAll('marks')).map(norm);
-const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(norm);
+const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(v=>norm(fRd('marks',v)));
 
 /* ---------- Estado y filtros ---------- */
 const S={plans:[],plan:null,pdf:null,page:1,scale:1,marks:[],mode:'ver',drag:null,edit:null,photos:[],hl:null,pw:1,ph:1,
@@ -1432,7 +1476,7 @@ async function makeThumb(id){
     const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
     await pg.render({canvasContext:x,viewport:vp}).promise;
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));c.width=c.height=0;if(!b)return null;
-    const fresh=await dbGet('plans',id);if(!fresh)return null;fresh.thumb=b;US.busy=true;try{await rq(os('plans','readwrite').put(fresh));}finally{US.busy=false;}
+    const fresh=await dbGet('plans',id);if(!fresh)return null;fresh.thumb=b;await fPut([['plans',fresh]]);
     if(S.plan?.id===id)S.plan.thumb=b;const sp=S.plans.find(x=>x.id===id);if(sp)sp.thumb=b;return b;}
   catch(e){console.warn('miniatura',e);return null;}
   finally{if(own&&doc.destroy)try{doc.destroy();}catch(_){}}}
@@ -1599,16 +1643,16 @@ async function editPdf(fn){const p=S.plan;if(!p?.blob||p.kind==='dxf')throw new 
   const r=await fn(L,D),bytes=await D.save(),np=D.getPageCount(),doc=await checkPdf(bytes,np);
   if(S.plan?.id!==p.id){doc.destroy();throw new Error('se ha cambiado de plano a mitad');}
   // plano, marcas, tinta, zonas y escala se renumeran en una sola operación: o todo o nada
-  const tx=db.transaction(['plans','marks'],'readwrite'),done=txDone(tx);done.catch(()=>{});
+  const tx=db.transaction(['plans','marks','files'],'readwrite'),done=txDone(tx);done.catch(()=>{});
   const P=tx.objectStore('plans'),M=tx.objectStore('marks'),q=await rq(P.get(p.id)),mv=x=>r.map(x);
-  q.blob=new Blob([bytes],{type:'application/pdf'});q.np=np;q.ts=Date.now();
+  const nf={id:'f'+uid(),b:new Blob([bytes],{type:'application/pdf'})};tx.objectStore('files').put(nf);q.blob={f:nf.id,n:nf.b.size,t:nf.b.type};q.np=np;q.ts=Date.now();
   q.own=[...new Set([...(q.own||[]).map(mv).filter(Boolean),...(r.own||[])])].sort((a,b)=>a-b);
   if(q.ink)q.ink=q.ink.map(k=>({...k,page:mv(k.page)})).filter(k=>k.page);
   if(q.regions)q.regions=q.regions.map(k=>({...k,page:mv(k.page)})).filter(k=>k.page);
   if(q.cal)q.cal=Object.fromEntries(Object.entries(q.cal).map(([k,v])=>[mv(+k),v]).filter(x=>x[0]));
   if(r.first)delete q.thumb;
   P.put(q);for(const m of await rq(M.index('plan').getAll(p.id))){const n=mv(m.page);if(!n)M.delete(m.id);else if(n!==m.page){m.page=n;m.ts=q.ts;M.put(m);}}
-  await done;touchData(p.id);pdfCop(p.id,null);await window.PL?.pages(p.id,mv);
+  await done;FB.set(nf.id,nf.b);FK.set(nf.b,nf.id);fRd('plans',q);touchData(p.id);pdfCop(p.id,null);await window.PL?.pages(p.id,mv);
   // lo anterior ya no se puede deshacer: tenía otra numeración de páginas
   US.st=[];US.re=[];updUndo();
   const old=S.docs.get(p.id);S.docs.set(p.id,doc);if(rTask){rTask.cancel();rTask=null;}if(hdTask){hdTask.cancel();hdTask=null;}hdSeq++;try{old?.destroy?.();}catch(_){}
@@ -1729,17 +1773,25 @@ $('#scGo').onclick=async()=>{if(!SC.L.length||S.pgBusy)return;const name=$('#scN
   if($('#dlgScan').open)scUI();};
 $('#hNewNb').onclick=()=>openHoja(true);$('#hScan').onclick=()=>openScan(false);
 
+// El plano existe pero su PDF no está o no se puede leer: se dice, y se puede volver a poner sin perder nada
+async function pdfFalta(p,e){const ms=(await dbByPlan(p.id)).length,hj=p.own?.length||p.kind==='nb';
+  if(!S.plan||!S.pdf){S.plan=null;S.pdf=null;S.marks=[];$('#stage').style.display='none';showHome(true);}
+  $('#pfT').innerHTML=`<p><b>«${esc(planLabel(p))}»</b>: ${e?'no se puede leer su PDF.':'falta su PDF.'}</p><p>Lo demás sigue guardado: <b>${ms} marca(s)</b>${p.ink?.length?`, ${p.ink.length} trazo(s) de rotulador`:''}${p.regions?.length?`, ${p.regions.length} zona(s)`:''}.</p><p>${hj?'Este documento tiene hojas creadas en la app, así que el PDF original no sirve: <b>restaura una copia de seguridad</b> y volverá todo a su sitio.':'Vuelve a cargar <b>el mismo PDF</b> y aparecerá todo en su sitio.'}</p>${e?`<p class="meta">Detalle: ${esc(e.name||'')} ${esc(e.message||'')}</p>`:''}`;
+  $('#pfGo').style.display=hj?'none':'';$('#pfRs').className=hj?'pri':'';$('#pfGo').onclick=()=>{S.missing=[p];$('#dlgPf').close();$('#fileMissing').click();};$('#pfRs').onclick=()=>{$('#dlgPf').close();$('#fileRestore').click();};
+  if(!$('#dlgPf').open)$('#dlgPf').showModal();}
 async function openPlan(id){
   const p=await dbGet('plans',id);if(!p)return;
   if(S.plan&&S.plan.id!==id){tabSnap();bmpKeep();}
-  if(!p.blob){if(confirm(`Este plano («${planLabel(p)}») viene de una copia ligera y le falta el PDF. ¿Cargarlo ahora?`)){S.missing=[p];$('#fileMissing').click();}return;}
+  if(!p.blob){await pdfFalta(p);return;}
   if(p.kind!=='dxf'&&!window.pdfjsLib){alert('No se ha podido cargar el visor de PDF (necesita conexión la primera vez).');return;}
+  // primero se lee el PDF: si falla, lo que hay en pantalla y lo guardado no se tocan
+  let doc=S.docs.get(id);if(!doc)try{doc=await loadPdf(p);}catch(e){console.error(e);await pdfFalta(p,e);return;}
   if(S.plan?.id!==id||US.pid!==id){S.f.scope='p';undoSwitch(id);}
   S.plan=p;localStorage.setItem('lastPlan',id);$('#actZ').value=pGet('actZ')||'';updCur();
   if(!S.tabs.some(t=>t.id===id)){S.tabs.push({id});saveTabs();}
   S.home=false;document.body.classList.remove('home');
   // los últimos planos abiertos se quedan en memoria: cambiar de pestaña es inmediato
-  S.pdf=S.docs.get(id)||await loadPdf(p);S.docs.delete(id);S.docs.set(id,S.pdf);
+  S.pdf=doc;S.docs.delete(id);S.docs.set(id,S.pdf);
   while(S.docs.size>3){const [k,d]=S.docs.entries().next().value;S.docs.delete(k);try{d.destroy?.();}catch(_){}}
   S.page=Math.min(+(localStorage.getItem('page_'+id)||1),S.pdf.numPages);
   S.marks=await dbByPlan(id);
@@ -3762,7 +3814,7 @@ async function nextCn(cat,pid){return (await dbByPlan(pid)).filter(m=>m.mod==='s
 async function renumPlan(pid,save){const g={},ch=[];
   for(const m of await dbByPlan(pid)){const k=m.mod==='cx'?'cx':m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p?m.cat:'';if(k)(g[k]??=[]).push(m);}
   for(const [k,L] of Object.entries(g)){const c=k==='cx'?'n':'cn';L.sort((a,b)=>(a[c]||1e9)-(b[c]||1e9)||a.created-b.created).forEach((m,i)=>{if(m[c]!==i+1){m[c]=i+1;ch.push(m);}});}
-  if(save&&ch.length){const tx=db.transaction('marks','readwrite'),done=txDone(tx);ch.forEach(m=>tx.objectStore('marks').put({...m,ts:Date.now()}));await done;touchData(pid);
+  if(save&&ch.length){await fPut(ch.map(m=>['marks',{...m,ts:Date.now()}]));touchData(pid);
     if(US.pid===pid){US.st=[];US.re=[];updUndo();}US.by.delete(pid);
     if(S.plan?.id===pid){S.marks=await dbByPlan(pid);updInfo();renderList();drawMarks();}}
   return ch.length;}
@@ -3779,7 +3831,7 @@ async function migrateSeg(){const all=(await allMarks()).filter(m=>m.mod==='seg'
   for(const m of all){let d=false;if(OLDCAT[m.cat]){m.cat=OLDCAT[m.cat];if(m.name==='Incidencia')m.name='Interferencia';if(m.name==='Referencia')m.name='Inspección';d=true;}
     if(!CATS[m.cat]){m.cat='otr';d=true;}
     if(!m.cn&&CATS[m.cat].p){const k=m.planId+'|'+m.cat;m.cn=max[k]=(max[k]||0)+1;d=true;}
-    if(d){US.busy=true;try{await rq(os('marks','readwrite').put(m));}finally{US.busy=false;}ch++;}}
+    if(d){await fPut([['marks',m]]);ch++;}}
   if(ch&&S.plan){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}return ch;}
 async function pzUndo(){const id=S.pzIds.pop();if(!id){toast('Nada que deshacer');return;}
   await dbDel('marks',id);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();refreshAct();toast('Última pieza quitada');}
@@ -3956,16 +4008,17 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
 function stopDict(){if(rec){try{rec.stop();}catch{}}}
 function joinTxt(a,b){b=(b||'').trim();if(!b)return a;if(!a.trim())return b[0].toUpperCase()+b.slice(1);return a.replace(/\s*$/,'')+(/[.!?]$/.test(a.trim())?' '+b[0].toUpperCase()+b.slice(1):' '+b);}
+const DICE={'not-allowed':'permiso de micrófono denegado','no-speech':'no se ha oído nada','network':'sin conexión (el dictado necesita internet)','audio-capture':'no hay micrófono'};
+function dictOk(){if(!localStorage.getItem('dictOK')&&!confirm('AVISO: el dictado lo hace el propio navegador y puede enviar el audio a su servicio de reconocimiento (Google en Chrome, Microsoft en Edge, Apple en Safari) para pasarlo a texto. La app no guarda el audio.\n\nNo dictes datos que no deban salir del dispositivo.\n\n¿Usar el dictado?'))return false;localStorage.setItem('dictOK','1');return true;}
 function dictate(btn){
   if(rec){stopDict();return;}
   if(!SR){alert('Este navegador no tiene dictado por voz.\n\nAlternativa: en el móvil, toca el campo y usa el micrófono del teclado (funciona igual y no depende de la app).');return;}
-  if(!localStorage.getItem('dictOK')&&!confirm('AVISO: el dictado lo hace el propio navegador y puede enviar el audio a su servicio de reconocimiento (Google en Chrome, Microsoft en Edge, Apple en Safari) para pasarlo a texto. La app no guarda el audio.\n\nNo dictes datos que no deban salir del dispositivo.\n\n¿Usar el dictado?'))return;
-  localStorage.setItem('dictOK','1');
+  if(!dictOk())return;
   const target=$('#'+btn.dataset.t),base=target.value;let fin='';
   rec=new SR();rec.lang='es-ES';rec.interimResults=true;rec.continuous=target.tagName==='TEXTAREA';
   rec.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=' '+r[0].transcript;else inter+=' '+r[0].transcript;}
     target.value=joinTxt(base,fin+inter);};
-  rec.onerror=e=>toast('Dictado: '+({'not-allowed':'permiso de micrófono denegado','no-speech':'no se ha oído nada','network':'sin conexión (el dictado necesita internet)','audio-capture':'no hay micrófono'}[e.error]||e.error));
+  rec.onerror=e=>toast('Dictado: '+(DICE[e.error]||e.error));
   rec.onend=()=>{target.value=joinTxt(base,fin);btn.classList.remove('rec');rec=null;};
   btn.classList.add('rec');
   try{rec.start();toast('Habla… (toca 🎤 otra vez para parar)');}catch(e){btn.classList.remove('rec');rec=null;toast('No se pudo iniciar el dictado');}
@@ -4550,7 +4603,11 @@ function updBar(){if($('#updBar'))return;const d=document.createElement('div');d
   d.querySelector('button').onclick=()=>appReload();document.body.appendChild(d);}
 async function appReload(){
   if(hasSess()&&!confirm('Hay una medición sin terminar y se perderá al recargar. ¿Recargar igualmente?'))return;
-  toast('Buscando actualización…');
+  if(S.pgBusy){toast('Espera: se está preparando el PDF');return;}
+  if(S.ink.dirty||S.ink.cur)await inkUp();
+  for(let i=0;WR&&i<100;i++)await new Promise(r=>setTimeout(r,100));
+  if(WR&&!confirm('Todavía se está guardando algo. ¿Recargar igualmente?'))return;
+  tabSnap();toast('Buscando actualización…');
   try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.update();const w=r.installing||r.waiting;
     if(w)await new Promise(res=>{const t=setTimeout(res,8000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(t);res();},{once:true});});}}catch{}
   location.reload();}
@@ -4622,7 +4679,7 @@ async function cxNextN(pid){return (await dbByPlan(pid)).filter(m=>m.mod==='cx')
 // equipos de la versión anterior (Instalado / Equilibrado / Recepción)
 async function migrateCx(){let ch=0;for(const m of (await allMarks()).filter(m=>m.mod==='cx'&&m.cx&&(m.cx.ins||m.cx.equ||m.cx.rec||m.nc))){
     const o=m.cx,q=T(m).q.map(([n,u])=>({n,u}));if(o.equ&&q[0]){q[0].d=o.equ.qd??undefined;q[0].m=o.equ.qm??undefined;}
-    m.cx={pre:{},pru:{q},pem:{}};m.tol??=.1;delete m.nc;US.busy=true;try{await rq(os('marks','readwrite').put(m));}finally{US.busy=false;}ch++;}
+    m.cx={pre:{},pru:{q},pem:{}};m.tol??=.1;delete m.nc;await fPut([['marks',m]]);ch++;}
   if(ch&&S.plan){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}return ch;}
 async function cxNew(p){const n=await cxNextN(S.plan.id);
   openCx(norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'cx',cat:'otr',name:'',x:p.x,y:p.y,zona:regionAt(S.page,p.x,p.y)||'',sis:pGet('cxSis')||'',cx:{},photos:[],com:'',_new:true}));}
@@ -5105,7 +5162,7 @@ async function rsCompare(d,Z){
   const pids=new Set([...lp.keys(),...P.map(p=>p.c.id)]),sinPlano=cm.filter(m=>!pids.has(m.planId)).length;
   const fs=(L,a,b)=>(L||[]).map(p=>[p.id,p.fase||'',a(p),b(p)].join()).join('|');
   const M=cm.filter(m=>pids.has(m.planId)).map(m=>{const c=norm(m),o0=lm.get(c.id),o=o0&&norm(o0);
-    const st=hoj.has(c.planId)?'hojas':!o?'nuevo':cpSig(c)===cpSig(o)&&fs(c.photos,p=>phS(p)??0,p=>orS(p)||0)===fs(o.photos,p=>p.blob?.size||0,p=>p.orig?.size||0)?'igual':cmp('marks',c,o);return {s:'marks',c,o,st};});
+    const st=hoj.has(c.planId)?'hojas':!o?'nuevo':cpSig(c)===cpSig(o)&&o.photos?.some(p=>p.blob?.size===NOF?.size&&c.photos?.some(q=>q.id===p.id&&phS(q)))?'copia':cpSig(c)===cpSig(o)&&fs(c.photos,p=>phS(p)??0,p=>orS(p)||0)===fs(o.photos,p=>p.blob?.size||0,p=>p.orig?.size||0)?'igual':cmp('marks',c,o);return {s:'marks',c,o,st};});
   const X=uniq(d.pln||[]).map(c=>{const o=lx.get(c.id);return {s:'pln',c,o,st:!o?'nuevo':cpSig(c)===cpSig(o)?'igual':cmp('pln',c,o)};});
   return {d,Z,F,P,M,X,hoj,lp,lf,lm,sinPlano};}
 // Escribe todo en una sola operación: o entra entero o no cambia nada
@@ -5127,9 +5184,7 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
     ops.push(['marks',{...x.c,photos:ph}]);}
   const X=R.X.filter(put);for(const x of X)ops.push(['pln',x.c]);
   if(WIN.lost)throw new Error('la app se está usando en otra ventana');
-  if(ops.length){const tx=db.transaction(['folders','plans','marks','pln'],'readwrite'),done=txDone(tx);
-    try{for(const [s,v] of ops)tx.objectStore(s).put(v);}catch(e){done.catch(()=>{});try{tx.abort();}catch{}throw saveErr(e);}
-    await done;}
+  await fPut(ops);
   // lista de partidas: se suman las que falten; con «volver al estado» queda la de la copia
   const L=d.ls||{},cp=catGet();if(old||!cp.length&&!hideGet().length){if(L.catPart)catSet(L.catPart);if(L.catHide)hideSet(L.catHide);}
   else if(L.catPart){const h=new Set(cp.map(c=>c.n));catSet([...cp,...L.catPart.filter(c=>!h.has(c.n))]);}
@@ -5139,16 +5194,45 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
   for(const x of P){const v=ops.find(o=>o[0]==='plans'&&o[1].id===x.c.id)[1];if((x.c.pdf||x.c.pdfFile)&&v.blob)pdfCop(v.id,v.blob.size);}
   new Set([...P.filter(x=>x.o).map(x=>x.c.id),...M.map(x=>x.c.planId).filter(id=>R.lp.has(id))]).forEach(touchData);
   US.st=[];US.re=[];US.by.clear();updUndo();await window.PL?.reload();
-  return {pln:X.length,missing,sinFoto,marcas:M.length,planos:P.length,carpetas:F.length,tocados:new Set(M.map(x=>x.c.planId))};}
-async function restore(file){let R;
-  try{toast('Comprobando la copia…');let d,Z=null;
-    if(/\.zip$/i.test(file.name)||/zip/.test(file.type)){Z=await zipRead(file);if(!Z['copia.json'])throw new Error('no es una copia de Marcas en plano');d=JSON.parse(new TextDecoder().decode(await Z['copia.json'].get()));}
-    else d=JSON.parse(await file.text());
-    copyCheck(d);
-    if(Z){const f=[...d.plans.map(p=>p.pdfFile),...d.marks.flatMap(m=>(m.photos||[]).flatMap(p=>[p.file,p.origFile]))].filter(n=>n&&!Z[n]);if(f.length)throw new Error(`faltan ${f.length} archivo(s) dentro de la copia: ${f.slice(0,4).join(', ')}${f.length>4?'…':''}`);}
-    R=await rsCompare(d,Z);
-  }catch(e){console.error(e);alert('⚠️ No se puede restaurar: '+(e instanceof SyntaxError?'el contenido de la copia está dañado':e.message)+'.\n\nNo se ha cambiado nada.');return;}
-  $('#dlgMenu').close();rsShow(R);}
+  return {pln:X.length,missing,sinFoto,marcas:M.length,planos:P.length,pids:[...new Set([...P.map(x=>x.c.id),...M.map(x=>x.c.planId)])],carpetas:F.length,tocados:new Set(M.map(x=>x.c.planId))};}
+// La copia puede venir como ZIP, como carpeta o como archivos sueltos (el iPad descomprime el ZIP al tocarlo):
+// se va juntando lo que se elija y cada archivo se reconoce por su nombre
+const bas=n=>String(n).split('/').pop(),restore=f=>impAdd([f]);
+async function impAdd(L,mas){
+  try{toast('Comprobando la copia…');if(!mas||!S.im)S.im={d:null,pool:new Map(),n:0};const I=S.im;
+    const json=async t=>{let d;try{d=JSON.parse(t);}catch{throw new Error('el contenido de la copia está dañado');}if(d?.app!=='marcasPlano'&&I.d)return;
+      copyCheck(d);if(I.d&&I.d.date!==d.date)throw new Error('has elegido dos copias distintas. Elige los archivos de una sola');I.d=d;};
+    for(const f of L){if(/^\._|^\.DS_Store$/.test(f.name))continue;const h=new Uint8Array(await f.slice(0,4).arrayBuffer());
+      if(h[0]===0x50&&h[1]===0x4b&&h[2]===3&&h[3]===4){const Z=await zipRead(f),N=Object.keys(Z).filter(n=>!/(^|\/)(__MACOSX\/|\._)/.test(n)),j=N.find(n=>bas(n)==='copia.json');
+        if(!j&&!I.d)throw new Error(`«${f.name}» no es una copia de Marcas en plano`);if(j)await json(new TextDecoder().decode(await Z[j].get()));
+        for(const n of N)if(n!==j)I.pool.set(bas(n),Z[n]);}
+      else if(/\.json$/i.test(f.name)||/json/.test(f.type))await json(await f.text());
+      else I.pool.set(f.name,{size:f.size,get:async()=>new Uint8Array(await f.arrayBuffer())});}
+    const st=impSt();if(I.d&&!st.fp.length&&!st.ff.length&&!mas)await impGo();else impShow(st);
+  }catch(e){console.error(e);alert('⚠️ No se puede restaurar: '+e.message+'.\n\nNo se ha cambiado nada.');if(!mas)S.im=null;}}
+// qué pide la copia y qué falta por elegir
+function impSt(){const {d,pool}=S.im,Z=Object.create(null),fp=[],ff=[];let np=0,nf=0;if(!d)return {Z,fp,ff,np,nf};
+  // en una copia ligera, el PDF original también vale si pesa lo mismo
+  const usado=new Set();
+  for(const p of d.plans){const b=p.pdfFile&&pool.get(bas(p.pdfFile));if(b){np++;Z[p.pdfFile]=b;continue;}if(p.pdf)continue;
+    const o=p.pdfSize?[...pool].find(([n,x])=>!usado.has(n)&&x.size===p.pdfSize&&!/\.jpe?g$/i.test(n)):null;if(o){usado.add(o[0]);np++;p.pdfFile??=`planos/${p.id}.${p.kind==='dxf'?'dxf.bin':'pdf'}`;Z[p.pdfFile]=o[1];}else if(p.pdfFile)fp.push(p);}
+  for(const m of d.marks)for(const p of m.photos||[])for(const n of [p.file,p.origFile])if(n){const b=pool.get(bas(n));if(b){nf++;Z[n]=b;}else ff.push(n);}
+  return {Z,fp,ff,np,nf};}
+function impShow(st){const {d}=S.im,r=(ok,t)=>`<p>${ok?'✅':'⬜'} ${t}</p>`;
+  $('#imT').innerHTML=(d?`<p><b>Copia del ${d.date?fdate(d.date):'(sin fecha)'}</b> · ${d.plans.length} plano(s) · ${d.marks.length} marca(s)</p>`:'')
+    +r(d,'<b>copia.json</b>: los datos de los planos y las marcas'+(d?'':' · <b>falta: es imprescindible</b>'))
+    +(d?(st.np+st.fp.length?r(!st.fp.length,`<b>carpeta planos</b>: ${st.np} de ${st.np+st.fp.length} PDF${st.fp.length?' · faltan los de '+st.fp.slice(0,6).map(p=>'«'+esc(planLabel(p))+'»').join(', ')+(st.fp.length>6?'…':''):''}`):'')
+      +(st.nf+st.ff.length?r(!st.ff.length,`<b>carpeta fotos</b>: ${st.nf} de ${st.nf+st.ff.length} foto(s)`):''):'')
+    +(!d||st.fp.length||st.ff.length?`<p class="meta">Si tienes el archivo <b>.zip</b>, elígelo con «Añadir archivos» y ya está todo. Si está descomprimido: «Añadir carpeta» y elige la carpeta entera; o «Añadir archivos», entra en cada carpeta (<b>planos</b>, <b>fotos</b>) y elige todo lo que haya dentro. Puedes repetirlo las veces que haga falta.</p>${d?'<p class="meta">Si continúas sin ellos, los planos pedirán su PDF al abrirlos y las fotos que falten no se recuperan.</p>':''}`:'');
+  $('#imGo').disabled=!d;$('#imGo').textContent=st.fp.length||st.ff.length?'Continuar sin lo que falta':'Continuar';$('#dlgMenu').close();if(!$('#dlgImp').open)$('#dlgImp').showModal();}
+async function impGo(){let R;const {d}=S.im;
+  try{// un archivo del dispositivo que ya no se puede leer no cuenta como bueno: se recupera el de la copia
+    const ids=new Set([...d.plans,...d.marks].map(x=>x.id));
+    for(const s of ['plans','marks'])for(const v of await dbAll(s))if(ids.has(v.id)){const bs=[];fEach(s,v,(o,k)=>{if(isB(o[k])&&FK.has(o[k]))bs.push(o[k]);});
+      for(const b of bs)try{await b.arrayBuffer();}catch(e){console.warn('ilegible',v.id,e);FB.delete(FK.get(b));}}
+    R=await rsCompare(d,impSt().Z);}catch(e){console.error(e);alert('⚠️ No se puede restaurar: '+e.message+'.\n\nNo se ha cambiado nada.');return;}
+  $('#dlgImp').close();$('#dlgMenu').close();rsShow(R);}
+$('#imGo').onclick=impGo;$('#dlgImp').addEventListener('close',()=>{if(!$('#dlgRs').open)setTimeout(()=>{if(!$('#dlgRs').open)S.im=null;},60000);});
 function rsShow(R){const {d,Z,F,P,M,X,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(x.st)).length||'—',pl=id=>planLabel(R.lp.get(id)||P.find(x=>x.c.id===id)?.c);
   const row=(t,k,s)=>[F,P,M,X].some(L=>L.some(x=>k.includes(x.st)))?`<tr><td>${t}</td>${[F,P,M,...(X.length?[X]:[])].map(L=>`<td class="n">${n(L,...k)}</td>`).join('')}<td>${s}</td></tr>`:'';
   const nom=x=>x.s==='marks'?`${lbl(x.o)} ${x.o.partida||x.o.name||''} (${pl(x.o.planId)})`:x.s==='plans'?`plano «${planLabel(x.o)}»`:x.s==='pln'?`planificación: ${x.o.cod||(typeof x.o.n==='string'?x.o.n:'')||{cfg:'ajustes',dia:'parte del '+fday(x.o.f)}[x.o.k]||x.o.k}`:`carpeta «${x.o.name}»`;
@@ -5177,7 +5261,7 @@ async function rsAfter(r){
   const seen=new Set(),dup=new Set();for(const m of (await allMarks()).filter(m=>r.tocados.has(m.planId))){const c=m.mod==='seg'?segCode(m):m.mod==='cx'?'equipo nº '+m.n:'M'+m.n;if(!c)continue;const k=m.planId+'|'+c;if(seen.has(k))dup.add(`${c} (${pn(m.planId)})`);seen.add(k);}
   const D=[...dup];toast(`Copia restaurada: ${r.marcas} marca(s), ${r.planos} plano(s), ${r.carpetas} carpeta(s)${r.pln?`, ${r.pln} de planificación`:''}`);
   if(D.length||r.sinFoto)alert([D.length?`Números repetidos tras restaurar: ${D.slice(0,10).join(', ')}${D.length>10?` y ${D.length-10} más`:''}. No se han cambiado.`:'',r.sinFoto?`${r.sinFoto} foto(s) no estaban en la copia y no se han podido recuperar.`:''].filter(Boolean).join('\n\n'));
-  if(r.missing.length)askMissing(r.missing);}
+  if(r.missing.length)askMissing(r.missing);else if(r.pids.length===1&&(S.home||!S.plan))await openTab(r.pids[0]);}
 // Planos de una copia ligera que no están en este dispositivo: se emparejan por tamaño o por nombre
 function askMissing(list){
   if(!confirm(`Faltan los PDF de ${list.length} plano(s):\n${list.map(p=>'· '+planLabel(p)).join('\n')}\n\n¿Cargarlos ahora? (puedes elegir varios a la vez; también se pedirán al abrir cada plano)`))return;
@@ -5188,7 +5272,7 @@ $('#fileMissing').onchange=async e=>{const fs=[...e.target.files];e.target.value
     if(!p)continue;p._done=true;const rec=await dbGet('plans',p.id);if(!rec)continue;rec.blob=f;delete rec.thumb;await dbPut('plans',rec);ok++;}
   const left=list.filter(p=>!p._done);
   toast(`${ok} plano(s) recuperado(s)${left.length?' · faltan '+left.length+': '+left.map(planLabel).join(', '):''}`);
-  S.docs?.clear?.();await refreshPlans(S.plan?.id);};
+  for(const p of list)if(p._done)S.docs.delete(p.id);await refreshPlans(S.plan?.id);if(ok===1)await openTab(list.find(p=>p._done).id);};
 
 /* ---------- Pregunta con campo de texto (en vez de la ventana del sistema) ---------- */
 function ask(title,help,def='',list='',num){return new Promise(res=>{const d=$('#dlgAsk'),i=$('#askI');let v=null;
@@ -5202,9 +5286,9 @@ const KSZ=[50,62,74],kbField=e=>e?.matches?.('input,textarea')&&!e.readOnly&&!e.
 const kbTxt=()=>{const b=$('#mKb');if(b)b.textContent=KB.on?'⌨️ Teclado: GRANDE, de la app — pulsar para usar el del dispositivo':'⌨️ Teclado: el del dispositivo — pulsar para usar el grande de la app';};
 const kbPrep=e=>{if(!kbField(e))return;e.dataset.im??=e.getAttribute('inputmode')||'text';e.inputMode=KB.on?'none':e.dataset.im;};
 function kbDraw(){const b=KB.box,n=KB.mode==='num';b.classList.toggle('num',n);b.style.setProperty('--kh',KSZ[KB.sz]+'px');const K=(k,t,c='',f=0)=>`<button tabindex="-1" data-k="${esc(k)}" class="${c}" ${f?`style="flex-grow:${f}"`:''}>${esc(t??k)}</button>`,up=c=>KB.sh?c.toUpperCase():c;
-  const rows=n?[['7','8','9',['del','⌫','f']],['4','5','6',['clr','Borrar','f']],['1','2','3',['-','−','f']],[['0','0','',2.12],[',',','],['nx','Siguiente','f go']],[['x','x','f'],[':',':','f'],['/','/','f'],['abc','ABC','f']]]
+  const rows=n?[['7','8','9',['del','⌫','f']],['4','5','6',['clr','Borrar','f']],['1','2','3',['-','−','f']],[['0','0','',2.12],[',',','],['nx','Siguiente','f go']],[['x','x','f'],[':',':','f'],['/','/','f'],['mic','🎤','f'+(KB.mic?' rec':'')],['abc','ABC','f']]]
     :[[...'1234567890'],[...'qwertyuiop'].map(c=>[up(c)]),[...'asdfghjklñ'].map(c=>[up(c)]),[['sh',KB.sh===2?'⇪':'⇧','f'+(KB.sh?' on':''),1.4],...[...'zxcvbnm'].map(c=>[up(c)]),['ac','´','f'+(KB.ac?' on':'')],['del','⌫','f',1.4]],
-      [['num','123','f',1.4],['-','-'],['.','.'],[',',','],[' ','espacio','',4],['/','/'],['Ø','Ø'],...(KB.el?.tagName==='TEXTAREA'?[['nl','↵','f',1.2]]:[]),['nx','Siguiente','f go',2]]];
+      [['num','123','f',1.4],['mic','🎤','f'+(KB.mic?' rec':''),1.4],['-','-'],['.','.'],[',',','],[' ','espacio','',4],['/','/'],['Ø','Ø'],...(KB.el?.tagName==='TEXTAREA'?[['nl','↵','f',1.2]]:[]),['nx','Siguiente','f go',2]]];
   $('#kbKeys').innerHTML=rows.map(r=>`<div class="kr">${r.map(k=>Array.isArray(k)?K(...k):K(k)).join('')}</div>`).join('');kbTop();}
 function kbTop(){const e=KB.el,q=fold(e?.value||''),L=e?.list?[...new Set([...e.list.options].map(o=>o.value))].filter(v=>v!==e.value&&fold(v).includes(q)).slice(0,8):[];
   $('#kbTop').innerHTML=L.map(v=>`<button tabindex="-1" class="sg" data-s="${esc(v)}">${esc(v)}</button>`).join('')+'<span class="sp"></span><button tabindex="-1" data-k="size">Tamaño</button><button tabindex="-1" data-k="sys">Teclado del iPad</button><button tabindex="-1" data-k="hide">Ocultar ⌄</button>';}
@@ -5212,7 +5296,7 @@ function kbShow(e){clearTimeout(KB.h);if(KB.el!==e){KB.el=e;KB.v0=e.value;KB.ch=
   KB.mode=/decimal|numeric|tel/.test(e.dataset.im)?'num':'abc';KB.ac=false;KB.sh=KB.mode==='abc'&&!e.value&&e.id!=='askI'?1:0;
   const host=e.closest('dialog')||document.body;if(KB.box.parentNode!==host)host.appendChild(KB.box);
   kbDraw();KB.box.classList.add('on');document.body.style.setProperty('--kbh',KB.box.offsetHeight+'px');document.body.classList.add('kbon');requestAnimationFrame(()=>e.scrollIntoView({block:'center'}));}
-function kbHide(){clearTimeout(KB.h);KB.el=null;KB.box.classList.remove('on');document.body.classList.remove('kbon');if(KB.box.parentNode!==document.body)document.body.appendChild(KB.box);}
+function kbHide(){clearTimeout(KB.h);if(KB.mic)stopDict();KB.el=null;KB.box.classList.remove('on');document.body.classList.remove('kbon');if(KB.box.parentNode!==document.body)document.body.appendChild(KB.box);}
 function kbPut(t,del){const e=KB.el;if(!e)return;let a=e.selectionStart??e.value.length,b=e.selectionEnd??a;if(del&&a===b)a=Math.max(0,a-1);
   e.value=e.value.slice(0,a)+t+e.value.slice(b);const p=a+t.length;try{e.setSelectionRange(p,p);}catch{}KB.ch=true;e.dispatchEvent(new InputEvent('input',{bubbles:true,data:t||null,inputType:del?'deleteContentBackward':'insertText'}));kbTop();}
 const kbCommit=e=>{if(KB.ch&&e.value!==KB.v0){KB.v0=e.value;KB.ch=false;e.dispatchEvent(new Event('change',{bubbles:true}));}};
@@ -5228,13 +5312,28 @@ function kbKey(k){const e=KB.el;if(!e)return;
   else if(k==='sh'){const t=Date.now();KB.sh=KB.sh?(KB.sh===1&&t-KB.st<350?2:0):1;KB.st=t;kbDraw();}
   else if(k==='ac'){KB.ac=!KB.ac;kbDraw();}
   else{let c=k,re=false;if(KB.ac){const m={a:'á',e:'é',i:'í',o:'ó',u:'ú',A:'Á',E:'É',I:'Í',O:'Ó',U:'Ú',n:'ñ',N:'Ñ'};c=m[k]||k;KB.ac=false;re=true;}if(KB.sh===1&&/\p{L}/u.test(k)){KB.sh=0;re=true;}kbPut(c);if(re)kbDraw();}}
+// 🎤 del teclado: escribe lo dictado donde está el cursor. Si la app no puede dictar, pasa al teclado del iPad, que tiene su micrófono
+function kbMic(){if(rec){stopDict();return;}const e=KB.el;if(!e)return;
+  const alt=t=>{toast(t+'. Pulsa el micrófono del teclado del iPad');if(KB.el===e)kbKey('sys');};
+  if(!SR){alt('Aquí el dictado lo hace el iPad');return;}if(!dictOk())return;
+  const num=KB.mode==='num',v=e.value,a=e.selectionStart??v.length,b=e.selectionEnd??a,A=v.slice(0,a),B=v.slice(b);let fin='',ult='',mal='';
+  const pon=t=>{t=t.trim();if(num)t=(t.toLowerCase().replace(/\s*coma\s*/g,',').replace(/\s*por\s*/g,'x').match(/[\d.,x:/-]+/g)||[]).join('');if(t===ult)return;ult=t;
+    const T=num?A+t:t?joinTxt(A,t):A;e.value=T+(B&&!num&&t&&!/^\s/.test(B)?' ':'')+B;try{e.setSelectionRange(T.length,T.length);}catch{}KB.ch=true;e.dispatchEvent(new InputEvent('input',{bubbles:true,data:t,inputType:'insertText'}));
+    // si ya se ha salido del campo, el cambio se confirma aquí
+    if(KB.el!==e)e.dispatchEvent(new Event('change',{bubbles:true}));};
+  rec=new SR();rec.lang='es-ES';rec.interimResults=true;rec.continuous=e.tagName==='TEXTAREA';
+  rec.onresult=x=>{let inter='';for(let i=x.resultIndex;i<x.results.length;i++){const q=x.results[i];if(q.isFinal)fin+=' '+q[0].transcript;else inter+=' '+q[0].transcript;}pon(fin+inter);};
+  rec.onerror=x=>{mal=x.error;};
+  const off=()=>{rec=null;KB.mic=false;if(KB.el)kbDraw();};
+  rec.onend=()=>{off();if(fin)pon(fin);if(mal&&mal!=='aborted'){if(['service-not-allowed','language-not-supported','not-allowed'].includes(mal))alt(mal==='not-allowed'?'Sin permiso de micrófono para la app':'Aquí el dictado lo hace el iPad');else toast('Dictado: '+(DICE[mal]||mal));}else if(num&&fin&&!ult)toast('No se ha entendido ningún número');};
+  try{rec.start();KB.mic=true;KB.sh=0;kbDraw();toast('Habla… (🎤 otra vez para parar)');}catch(x){console.warn(x);off();alt('No se ha podido iniciar el dictado');}}
 let kbRep=0;const kbStop=()=>{clearTimeout(kbRep);KB.box.querySelectorAll('.dn').forEach(b=>b.classList.remove('dn'));};
 KB.box.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('button');if(!b)return;kbStop();
   if(b.dataset.s!=null){const x=KB.el;if(x){x.value='';x.setSelectionRange(0,0);kbPut(b.dataset.s);}return;}
-  const k=b.dataset.k;if(k==='sys'||k==='hide')return;b.classList.add('dn');kbKey(k);
+  const k=b.dataset.k;if(k==='sys'||k==='hide'||k==='mic')return;b.classList.add('dn');kbKey(k);
   if(k==='del'){const f=()=>{kbKey('del');kbRep=setTimeout(f,60);};kbRep=setTimeout(f,420);}});
-// estas dos cambian el foco: se hacen al soltar para que el iPad las admita
-KB.box.addEventListener('pointerup',e=>{const k=e.target.closest('button')?.dataset.k;if(k==='sys'||k==='hide')kbKey(k);kbStop();});KB.box.addEventListener('pointercancel',kbStop);
+// estas cambian el foco o piden el micrófono: se hacen al soltar para que el iPad las admita
+KB.box.addEventListener('pointerup',e=>{const k=e.target.closest('button')?.dataset.k;if(k==='mic')kbMic();else if(k==='sys'||k==='hide')kbKey(k);kbStop();});KB.box.addEventListener('pointercancel',kbStop);
 KB.box.addEventListener('touchstart',e=>{if(!e.target.closest('#kbTop'))e.preventDefault();},{passive:false});KB.box.addEventListener('mousedown',e=>e.preventDefault());KB.box.addEventListener('click',e=>e.stopPropagation());
 document.addEventListener('pointerdown',e=>{const f=e.target.closest?.('input,textarea')||e.target.closest?.('label')?.control;if(f&&f!==KB.sys)kbPrep(f);},true);
 document.addEventListener('focusin',e=>{const f=e.target;if(!KB.on||!kbField(f)||f===KB.sys)return;kbPrep(f);kbShow(f);});
@@ -5299,14 +5398,16 @@ $('#mkEditTr').onclick=()=>{const m=S.edit,st=m.geom==='lin'&&m.pts?[m.pts]:m.ge
   closeDlg();S.sk.t='lin';setMode('rot');if(S.mode!=='rot')return;
   S.sk.strokes=st.map(s=>s.map(p=>({x:p.x,y:p.y})));S.sk.ty=st.map(()=>'lin');S.sk.tl=st.map(()=>12/S.scale);S.avH=[];S.editId=m.id;
   S.inp.lin='adj';setMode('rot');toast(`Corrigiendo ${lbl(m)}: arrastra los puntos, o añade o borra tramos · «Guardar trazado» al acabar`);};
-const showAvTxt=()=>$('#mShowAv').textContent=S.showAvMed?'🟩 Avance ejecutado en el plano: VISIBLE (pulsar para ocultar)':'🟩 Avance ejecutado en el plano: oculto (pulsar para ver)';
+const showAvTxt=()=>{const T=v=>v?'🟩 Avance ejecutado en el plano: VISIBLE (pulsar para ocultar)':'🟩 Avance ejecutado en el plano: oculto (pulsar para ver)';$('#mShowAv').textContent=T(S.showAvMed);if(window.PL)$('#mShowAvP').textContent=T(PL.lay.av);};
+$('#mShowAvP').onclick=()=>{PL.setLay('av',!PL.lay.av);showAvTxt();drawMarks();};
 $('#mShowAv').onclick=()=>{S.showAvMed=!S.showAvMed;localStorage.setItem('showAvMed',S.showAvMed?'1':'0');showAvTxt();drawMarks();};
 const showMedTxt=()=>$('#mShowMed').textContent=S.showMed?'👁 Capa de medición en el plano: VISIBLE (pulsar para ocultar)':'👁 Capa de medición en el plano: oculta (pulsar para ver)';
 $('#mShowMed').onclick=()=>{S.showMed=!S.showMed;localStorage.setItem('showMed',S.showMed?'1':'0');showMedTxt();drawMarks();};$('#mCsv').onclick=exportCsv;$('#mBackup').onclick=()=>{if(!S.plan){toast('Abre primero un plano');return;}backup(true,[S.plan.id]);};$('#mRenum').onclick=()=>{$('#dlgMenu').close();renumAsk();};
 $('#hExp').onclick=()=>expMenu(plansIn(S.homeF).map(p=>p.id),S.homeF?fById(S.homeF).name:'Todos los planos',S.homeF||null);
 $('#mRestore').onclick=()=>$('#fileRestore').click();
 $('#emptyRestore').onclick=()=>$('#fileRestore').click();
-$('#fileRestore').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value='';};
+for(const i of ['#fileRestore','#fileRsDir'])$(i).onchange=e=>{const L=[...e.target.files];e.target.value='';if(L.length)impAdd(L,$('#dlgImp').open);};
+$('#imAdd').onclick=()=>$('#fileRestore').click();$('#imDir').onclick=()=>$('#fileRsDir').click();
 $('#mRename').onclick=()=>{if(!S.plan)return;$('#dlgMenu').close();editPlan(S.plan.id);};
 $('#mDelPlan').onclick=()=>{if(!S.plan)return;$('#dlgMenu').close();delPlan(S.plan.id);};
 
@@ -5321,7 +5422,7 @@ function winLock(steal){return new Promise(res=>{
 async function winStart(){if(!navigator.locks?.request)return true;
   const take=sessionStorage.getItem('winTake');sessionStorage.removeItem('winTake');
   // al recargar, la página anterior puede tardar un instante en soltar el turno
-  for(let i=0;i<5;i++){if(await winLock(!!take))return true;await new Promise(r=>setTimeout(r,200));}
+  for(let i=0;i<15;i++){if(await winLock(!!take))return true;await new Promise(r=>setTimeout(r,200));}
   winShow('Usa la que ya tienes abierta, o pulsa «Usar aquí» para seguir en esta. La otra quedará bloqueada.');return false;}
 function winShow(t){WIN.lost=true;$('#winT').textContent=t;const d=$('#dlgWin');if(!d.open)d.showModal();}
 function winLost(){winShow('Has pasado a usar la app en otra ventana. Esta se ha parado para no mezclar los datos.');try{db?.close();}catch{}}
@@ -5361,6 +5462,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
   if(!await winStart())return;
   db=await openDB();if(WIN.lost){db.close();return;}
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+  await fInit();
   await refreshPlans();
   // sin espacio, la app tiene que poder abrirse igual (para ver, exportar o borrar)
   try{await migrateSeg();await migrateCx();}catch(e){console.error(e);alert('⚠️ No se han podido actualizar datos antiguos: '+saveErr(e).message+'. Se intentará al volver a abrir.');}
@@ -5368,6 +5470,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=55"></script>
+<script src="planificacion.js?v=56"></script>
 </body>
 </html>

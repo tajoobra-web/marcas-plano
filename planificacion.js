@@ -698,7 +698,7 @@ new MutationObserver(()=>{if(S.mod==='pln'&&VW.home!==S.home){VW.home=S.home;vie
 
 /* ---------- Lo que usa la app ---------- */
 const HINT={'pl-rec':'Arrastra de esquina a esquina para delimitar una zona','pl-pol':'Toca las esquinas de la zona · toca la primera para cerrar','pl-edi':'Arrastra una esquina · toca un lado para añadir otra · arrastra por dentro para mover la zona','pl-cut':'Arrastra una línea que cruce la zona de lado a lado','pl-rut':'Toca las paradas en orden, o dibuja el recorrido · dentro de una zona se crea parada'};
-window.PL={VER,lay,down,move,up,draw,drawTop,drawSeg,tag,fillMark,readMark,beforeSave,changed,reload,daily,get pid(){return pid;},
+window.PL={VER,lay,setLay(k,v){lay[k]=v;layS();},down,move,up,draw,drawTop,drawSeg,tag,fillMark,readMark,beforeSave,changed,reload,daily,get pid(){return pid;},
   onMod(){clearT();selOn=false;SEL.clear();view();if(S.mod==='pln'||S.mod==='seg')fresh().then(()=>{view();if(S.plan)drawMarks();});},
   onMode(m){if(m.startsWith('pl-')&&VW.v==='sub'){VW.v='plano';view();}if(!m.startsWith('pl-'))clearT();else{if(m!=='pl-cut'&&m!=='pl-edi')clearT();T.v=null;$('#hint').textContent=HINT[m]+(S.pencil?' · dedos: mover y zoom':' · 2 dedos: mover y zoom');document.body.classList.add('drawing');}if(S.mod==='pln'){nav();bar();}},
   isZ:n=>!!n&&(S.plan?.regions||[]).some(r=>r.pl&&r.name===n),
