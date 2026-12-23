@@ -15,7 +15,7 @@
    SEGUIMIENTO: cada marca puede llevar ot (orden), ote (empresa) y otq (reparto de los ml por zona).
    ============================================================================ */
 (()=>{'use strict';
-const VER=65,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
+const VER=66,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
 let R=new Map(),MK=[],UN=new Map(),mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
 const recs=k=>[...R.values()].filter(r=>r.k===k);
 
@@ -93,7 +93,7 @@ function real(o){const z=new Map(),g=k=>{if(!z.has(k))z.set(k,{q:null,h:null});r
     if(!porPlano(o)){r.otra+=m.medido||0;continue;}if(m.medido==null){r.sin++;continue;}
     r.q=(r.q||0)+m.medido;for(const x of m.otq||[{r:'',q:m.medido}])ad(x.r?m.planId+'|'+x.r:'',"q",x.q);}
   for(const k of ['q','h','a'])if(r[k]!=null)r[k]=q2(r[k]);return r;}
-const pct=(a,b)=>a!=null&&b>0?Math.round(a/b*100):null;
+const pct=(a,b)=>a!=null&&b>0?pcAv(a,b):null;
 const vivo=o=>!['hec','can'].includes(o.est);
 const estZ=k=>ZE[k]||ZE.pen;
 // lo que falta en una zona para llegar a lo previsto: {q hecho, f falta}, o null si está completa o no se puede saber
@@ -200,7 +200,7 @@ function win(title,cls=''){const d=document.createElement('dialog');d.className=
 const lab=(t,h,c='')=>`<label class="${c}">${t}${h}</label>`,inp=(f,v,a='')=>`<input data-f="${f}" value="${esc(v??'')}" ${a}>`,num=(f,v,a='')=>inp(f,nf(v),'inputmode="decimal" '+a),dat=(f,v)=>`<input type="date" data-f="${f}" value="${esc(v||'')}">`;
 const sel=(f,L,v,a='')=>`<select data-f="${f}" ${a}>${L.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v??'')?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
 const uniqL=L=>[...new Set(L.filter(Boolean))].sort(cmpN);
-const encs=()=>uniqL([...recs('ord').map(o=>o.enc),...zList(S.plans).map(z=>z.g.enc)]),plantas=()=>uniqL(zList(S.plans).map(z=>z.g.planta));
+const encs=()=>uniqL([...recs('ord').map(o=>o.enc),...zList(S.plans).map(z=>z.g.enc)]),plantas=()=>uniqL([...obraPlts(S.plan?.folderId),...zList(S.plans).map(z=>z.g.planta)]);
 const dl=(id,L)=>`<datalist id="${id}">${L.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
 const empL=(v,t='Sin asignar')=>[['',t],...recs('emp').sort((a,b)=>cmpN(a.n,b.n)).map(e=>[e.id,e.n]),...(v&&!emp(v)?[[v,'(empresa borrada)']]:[])];
 const nErr=t=>{alert(`«${t}» no es un número válido (usa coma para los decimales).`);return true;};
@@ -213,7 +213,7 @@ function pick(title,groups,on,ok){return new Promise(res=>{const d=win(title),s=
   d.foot.innerHTML=`<button data-a="x">Cancelar</button><button class="pri" data-ok>${ok||'Aceptar'}</button>`;
   d.querySelector('#pkQ').oninput=e=>{const q=fold(e.target.value);d.querySelectorAll('.pki').forEach(l=>l.style.display=fold(l.textContent).includes(q)?'':'none');};
   d.addEventListener('click',e=>{if(e.target.closest('[data-g]')){let n=e.target.closest('h4').nextElementSibling;const L=[];while(n&&n.classList.contains('pki')){if(n.style.display!=='none')L.push(n.querySelector('input'));n=n.nextElementSibling;}const all=L.every(i=>i.checked);L.forEach(i=>i.checked=!all);}
-    if(e.target.closest('[data-ok]')){v=[...d.querySelectorAll('.pki input:checked')].map(i=>i.value);d.close();}});
+    if(e.target.closest('[data-ok]')){v=[...d.querySelectorAll('.pki input:checked')].map(i=>i.value);d.close();res(v);}});
   d.addEventListener('close',()=>res(v));d.showModal();});}
 async function pickZ(cur,title='Zonas de la orden'){const g=[],P=obraPlans(),U=recs('uni').filter(u=>u.z.some(z=>zReg(z)&&P.some(p=>p.id===z.p)));
   if(U.length)g.push(['Unidades de planificación',U.map(u=>['u:'+u.id,u.n,u.z.length+' zona(s)'])]);
@@ -325,23 +325,37 @@ function clip(P,a,b,s){const W=S.pw,H=S.ph,f=p=>s*((b.x-a.x)*W*(p.y-a.y)*H-(b.y-
   P.forEach((p,i)=>{const q=P[(i+1)%P.length],u=f(p),v=f(q);if(u>=0)out.push({x:p.x,y:p.y});if(u>=0!==v>=0){const t=u/(u-v);out.push({x:p.x+t*(q.x-p.x),y:p.y+t*(q.y-p.y)});}});return out;}
 // zonas iguales en dos planos de la misma planta: se copian juntas y se arrastran hasta encajar, sin volver a dibujarlas
 async function copyZ(){if(!S.plan||S.home){toast('Abre primero el plano al que quieres llevar las zonas');return;}let k=plantaDe(S.plan);
-  if(!k){k=(await ask('¿De qué planta es este plano?','Solo se ofrecen zonas de planos de la misma planta. Ej.: P00, S01, CUB','',''))?.trim();if(!k)return;k=plantaDe({planta:k});await dbPut('plans',{...S.plan,planta:k});S.plan.planta=k;S.plans=S.plans.map(p=>p.id===S.plan.id?{...p,planta:k}:p);}
+  if(!k)return pidePlt(copyZ);
   const L=zMisma(),sin=conZonas().filter(p=>!plantaDe(p));
-  if(!L.length&&!sin.length){alert(`Ningún otro plano de ${k} tiene zonas en esta obra.\n\nSi hay uno y no sale, mira su planta en Inicio › ⋯ del plano › Editar.`);return;}
+  if(!L.length&&!sin.length){const Z=conZonas();alert(`Ningún otro plano de ${k} tiene zonas en esta obra.\n\n`+(Z.length?`Con zonas hay:\n${Z.slice(0,8).map(p=>`· ${planLabel(p)}: ${plantaDe(p)}`).join('\n')}${Z.length>8?`\n· y ${Z.length-8} más`:''}\n\nSi alguna planta está mal, cámbiala en Inicio › 🏗 Datos de la obra.`:'Todavía no hay zonas dibujadas en otros planos.'));return;}
   actMenu(`Zonas de otro plano de ${k}`,[...L,...sin].map(p=>({t:`${planLabel(p)} · ${planOf(p.id).regions.length} zona(s)${plantaDe(p)?'':' · sin planta indicada'}`,fn:()=>copyPick(planOf(p.id))})));}
 // planos de la misma obra y planta que ya tienen zonas: conductos y tubería de P00 las pueden compartir; S01 no las ve
 const conZonas=()=>obraPlans().filter(p=>p.id!==S.plan.id&&p.kind!=='nb'&&(planOf(p.id)?.regions||[]).length),zMisma=()=>{const k=plantaDe(S.plan);return k?conZonas().filter(p=>plantaDe(p)===k):[];};
 async function copyPick(p){const ya=new Set((S.plan.regions||[]).filter(r=>r.page===S.page).map(r=>fold(r.name))),hs=[...new Set(p.regions.map(r=>r.page))].sort((a,b)=>a-b),pg=hs.includes(S.page)?S.page:hs[0],L=p.regions.filter(r=>r.page===pg&&!ya.has(fold(r.name)));if(!L.length){toast('Este plano ya tiene todas esas zonas');return;}
   const v=await pick('¿Qué zonas copias?',[[planLabel(p)+(hs.length>1?` · solo la hoja ${pg} (de ${hs.length} con zonas)`:''),L.map(r=>[r.id,rNm(r),r.esp||''])]],L.map(r=>r.id),'Copiar');if(v?.length)await copyFrom(p,new Set(v));}
+// el plano no dice su planta: se elige de las de la obra y se sigue
+function pidePlt(sigue,no){const id=S.plan.id,ob=ancestors(S.plan.folderId).pop()?.id,pon=async t=>{await setPlanta(id,t);if(ob)await pltAdd(ob,[t]);if(S.plan?.id===id)sigue();};
+  actMenu('¿De qué planta es este plano?',[...obraPlts(S.plan.folderId).map(t=>({t,fn:()=>pon(t)})),{t:'✎ Otra…',fn:async()=>{const t=(await ask('¿De qué planta es este plano?','Así se ofrecen las zonas de los planos de la misma planta. Ej.: P00, S01, CUB, Entreplanta',''))?.trim().slice(0,40);if(t)await pon(t);}},...(no?[{t:'✏️ Dibujar sin indicarla',fn:no}]:[])]);}
 // al ir a dibujar la primera zona de un plano: aprovechar las de su planta o hacer otras
-function zPrimera(m){const L=!(S.plan.regions||[]).some(r=>r.page===S.page)&&!S.zNo?.has(S.plan.id)?zMisma():[];if(!L.length)return false;
-  actMenu(`Zonas de ${plantaDe(S.plan)}: ya las hay en otro plano`,[...L.map(p=>({t:`🗺 Aprovechar las de ${planLabel(p)} · ${planOf(p.id).regions.length} zona(s)`,fn:()=>copyPick(planOf(p.id))})),{t:'✏️ Dibujar otras para este plano',fn:()=>{(S.zNo??=new Set()).add(S.plan.id);setMode(m);}}]);return true;}
+function zPrimera(m){if((S.plan.regions||[]).some(r=>r.page===S.page)||S.zNo?.has(S.plan.id))return false;const L=zMisma(),k=plantaDe(S.plan),no=()=>{(S.zNo??=new Set()).add(S.plan.id);setMode(m);};
+  if(!L.length){if(!conZonas().length)return false;if(!k){pidePlt(()=>{if(!zPrimera(m))setMode(m);},no);return true;}
+    toast(`Ningún otro plano de ${k} tiene zonas todavía: dibújalas aquí`);return false;}
+  actMenu(`Zonas de ${plantaDe(S.plan)}: ya las hay en otro plano`,[...L.map(p=>({t:`🗺 Aprovechar las de ${planLabel(p)} · ${planOf(p.id).regions.length} zona(s)`,fn:()=>copyPick(planOf(p.id))})),{t:'✏️ Dibujar otras para este plano',fn:no}]);return true;}
 async function copyFrom(p,ids){const ya=new Set((S.plan.regions||[]).filter(r=>r.page===S.page).map(r=>fold(r.name))),R0=ids?p.regions.filter(r=>ids.has(r.id)):p.regions,pg=R0.some(r=>r.page===S.page)?S.page:R0[0].page,L=R0.filter(r=>r.page===pg&&!ya.has(fold(r.name))).map(r=>{const n=clone(r);n.id=uid();n.page=S.page;n.pl=1;delete n.of;return n;});
   if(!L.length){toast('Este plano ya tiene todas esas zonas');return;}
   // misma escala en papel aunque la hoja tenga otro tamaño
-  try{const d=await loadPdf(await dbGet('plans',p.id)),v=(await d.getPage(pg)).getViewport({scale:1}),c1=p.cal?.[pg]?.mpp,c2=S.plan.cal?.[S.page]?.mpp,k=c1&&c2?c1/c2:1;d.destroy?.();for(const r of L)for(const P of r.polys)for(const q of P){q.x=q.x*v.width*k/S.pw;q.y=q.y*v.height*k/S.ph;}}
+  let F=null;try{const d=await loadPdf(await dbGet('plans',p.id)),h=await d.getPage(pg),v=h.getViewport({scale:1}),c1=p.cal?.[pg]?.mpp,c2=S.plan.cal?.[S.page]?.mpp,k=c1&&c2?c1/c2:1;try{F=ejesFit(await ejesTxt(h),await ejesTxt(await S.pdf.getPage(S.page)),k);}catch(e){console.warn('ejes',e);}d.destroy?.();for(const r of L)for(const P of r.polys)for(const q of P){q.x=q.x*v.width*k/S.pw;q.y=q.y*v.height*k/S.ph;}}
   catch(e){console.warn('copiar zonas',e);toast('No se ha podido leer el PDF de origen: las zonas pueden no salir a escala');}
-  VW.v='plano';view();setMode('pl-mov');T.mv={L,dx:0,dy:0};bar();drawMarks();toast(`${L.length} zona(s): arrástralas hasta que encajen y pulsa «Dejar aquí»`);}
+  VW.v='plano';view();setMode('pl-mov');T.mv={L,dx:F?F.dx/S.pw:0,dy:F?F.dy/S.ph:0};bar();drawMarks();toast(F?`${L.length} zona(s) encajadas con ${F.n} ejes del plano (${F.e}). Compruébalo, arrastra si hace falta y pulsa «Dejar aquí»`:`${L.length} zona(s): arrástralas hasta que encajen y pulsa «Dejar aquí»`);}
+// los rótulos de los ejes (A, B, C1…) están en los dos planos: su desfase es lo que hay que mover las zonas
+async function ejesTxt(h){const v=h.getViewport({scale:1});return (await h.getTextContent()).items.filter(i=>/^(?=.*[A-Z0-9])[A-Z]{0,2}\d{0,2}$/.test((i.str||'').trim())).map(i=>{const [x,y]=v.convertToViewportPoint(i.transform[4],i.transform[5]);return {t:i.str.trim(),x,y};}).slice(0,1500);}
+// un eje se puede rotular más lejos o más cerca, pero siempre sobre su línea: los puestos en fila (A, B, C…) dan el desfase horizontal y los puestos en columna (1, 2, 3…), el vertical
+function ejesFit(A,B,k){const uno=(c,o)=>{const al=L=>L.filter(a=>new Set(L.filter(b=>b.t!==a.t&&Math.abs(b[o]-a[o])<3).map(b=>b.t)).size>=2),P=al(A),Q=al(B),V=[];
+    for(const a of P)for(const b of Q)if(a.t===b.t)V.push([a.t,b[c]-a[c]*k]);
+    const g=V.map(v=>{const W=V.filter(w=>Math.abs(w[1]-v[1])<2.5);return {n:new Set(W.map(w=>w[0])).size,d:v[1],W};}).sort((x,y)=>y.n-x.n),m=g[0];if(!m||m.n<3)return null;
+    const r=g.find(x=>Math.abs(x.d-m.d)>5);if(r&&r.n>m.n*.6)return null;   // dos encajes posibles: decide el usuario
+    const D=m.W.map(w=>w[1]).sort((x,y)=>x-y);return {d:D[D.length>>1],n:m.n,e:[...new Set(m.W.map(w=>w[0]))]};};
+  const X=uno('x','y'),Y=uno('y','x');return X&&Y?{dx:X.d,dy:Y.d,n:X.n+Y.n,e:[...X.e.slice(0,2),...Y.e.slice(0,2)].join(', ')}:null;}
 async function movSave(){const M=T.mv;if(!M)return;const c=v=>q5(cl(v));for(const r of M.L)r.polys=r.polys.map(P=>P.map(q=>({x:c(q.x+M.dx),y:c(q.y+M.dy)})));S.plan.regions=[...(S.plan.regions||[]),...M.L];await savePlan(S.plan);setMode('ver');redrawAll();toast(`${M.L.length} zona(s) copiadas`);}
 async function cutZone(a,b){const p=S.plan,r=p.regions.find(x=>x.id===T.r?.id);if(!r)return;const side=s=>r.polys.map(P=>clip(P,a,b,s)).filter(P=>P.length>2&&polyAreaPt(P)>1e-3),A=side(1),B=side(-1);
   if(!A.length||!B.length){toast('La línea no cruza la zona');return;}
@@ -736,20 +750,31 @@ function empDlg(e0){const e=clone(e0),d=win('🏗 Empresa');d.body.innerHTML=`${
     d.querySelectorAll('[data-f]').forEach(i=>e[i.dataset.f]=i.dataset.f==='cap'?parseNum(i.value):i.value.trim());if(!e.n){alert('Pon el nombre.');return;}if(Number.isNaN(e.cap)||e.cap<0)return nErr('Operarios disponibles');if(recs('emp').some(x=>x.id!==e.id&&fold(x.n)===fold(e.n))){alert('Ya hay una empresa con ese nombre.');return;}await put(e);d.close();view();drawMarks();});d.vig(()=>[...d.querySelectorAll('[data-f]')].map(i=>i.value.trim()).join('\n'));d.showModal();}
 /* Datos de la obra: lo que se define una vez y vale para todos sus planos. Las empresas y el calendario sirven también para otras obras; las partidas del contrato son de cada una */
 async function obraDlg(ob){await fresh();const f=fById(ob),d=win(`🏗 ${esc(f?.name||'Datos de la obra')}`);let ab='';
-  const obs=new Set([ob,...(f?descIds(ob):[])]),mias=()=>catGet().filter(c=>c.obr?.some(i=>obs.has(i))).sort((a,b)=>cmpN(a.n,b.n)),usa=new Set((await allMarks()).map(m=>m.partida).filter(Boolean));
-  const body=()=>{const E=recs('emp').sort((a,b)=>cmpN(a.n,b.n)),P=mias(),c=cfg(),t=d.body.scrollTop;
+  const obs=new Set([ob,...(f?descIds(ob):[])]),pls=()=>S.plans.filter(p=>f&&p.kind!=='nb'&&ancestors(p.folderId).some(a=>a.id===ob)),plts=()=>pltSort([...ancestors(ob).flatMap(a=>a.plts||[]),...S.folders.filter(a=>obs.has(a.id)).flatMap(a=>a.plts||[])]),detc=L=>pltSort(pls().map(plantaDe).filter(k=>k&&!L.some(t=>pltEs(k,t)))),mias=()=>catGet().filter(c=>c.obr?.some(i=>obs.has(i))).sort((a,b)=>cmpN(a.n,b.n)),usa=new Set((await allMarks()).map(m=>m.partida).filter(Boolean));
+  const body=()=>{const E=recs('emp').sort((a,b)=>cmpN(a.n,b.n)),P=mias(),c=cfg(),t=d.body.scrollTop,L=plts(),D=detc(L),A=pls().map(p=>({p,k:plantaDe(p)})).sort((a,b)=>!!a.k-!!b.k||(a.k?pltN(a.k)-pltN(b.k):0)||cmpN(planLabel(a.p),planLabel(b.p))),sinP=A.filter(x=>!x.k).length,ab0=d.querySelector('details')?.open,bp=d.querySelector('[data-x=bp]')?.value||'';
     d.body.innerHTML=`<p class="meta">Se rellena una vez y sale en todos los planos, también en los que cargues más adelante.</p>
+    ${f?`<fieldset><legend>Plantas (${L.length})</legend>${L.length?`<div>${L.map(t=>{const n=A.filter(x=>pltEs(x.k,t)).length;return `<button data-ptq="${esc(t)}" title="Quitar de la lista">${esc(t)} <small class="meta">${n} plano${n===1?'':'s'}</small> ✕</button>`;}).join(' ')}</div>`:'<p class="meta">Los planos de la misma planta pueden compartir zonas. Escribe las plantas de la obra, separadas por comas.</p>'}
+      <div class="inrow"><input data-x="plt" placeholder="Ej.: S01, P00, P01, CUB"><button data-b="plt">＋ Añadir</button></div>${D.length?`<button data-b="pld">Añadir las de los planos: ${esc(D.join(', '))}</button>`:''}
+      ${A.length?`<details ${ab0?'open':''}><summary style="padding:10px 0;cursor:pointer"><b>Planta de cada plano</b>${sinP?` <span class="venc">· ${sinP} sin planta</span>`:''}</summary>${A.map(({p,k})=>`<div class="inrow"><span style="flex:1;align-self:center">${esc(planLabel(p))} <small class="meta">${(planOf(p.id)?.regions||[]).length} zona(s)</small></span><select data-pp="${esc(p.id)}" style="width:auto;max-width:50%">${pltOpts(L,p.planta||'',plantaDe({...p,planta:''}))}</select></div>`).join('')}</details>`:''}</fieldset>`:''}
     <fieldset><legend>Empresas (${E.length})</legend>${E.map(e=>`<button class="plo" data-e="${esc(e.id)}"><i style="background:${esc(e.c)}"></i><span><b>${esc(e.n)}</b><small>${esc(e.esp||'Sin especialidad')} · ${e.cap?nf(e.cap)+' operarios':'plantilla sin indicar'}</small></span></button>`).join('')||'<p class="meta">Aún no hay empresas.</p>'}
       <div class="inrow"><button data-b="nemp">＋ Empresa</button><button data-b="pe">📋 Pegar varias desde Excel</button></div>${ab==='pe'?`<textarea data-x="pe" rows="4" placeholder="Empresa&#9;Especialidad&#9;Operarios"></textarea><button class="pri" data-b="peok">Añadir empresas</button>`:''}</fieldset>
-    ${f?`<fieldset><legend>Partidas del contrato (${P.length})</legend>${P.length?`<div style="max-height:240px;overflow:auto">${P.map(p=>`<div class="inrow"><span style="flex:1;align-self:center">${esc(p.n)} <small class="meta">${esc(p.ud||'sin unidad')}</small></span><button data-pq="${esc(p.n)}" title="Quitar">✕</button></div>`).join('')}</div>`:'<p class="meta">Pega aquí las del contrato: saldrán al medir en cualquier plano de esta obra.</p>'}
+    ${f?`<fieldset><legend>Partidas del contrato (${P.length})</legend>${P.length?`${P.length>12?`<input data-x="bp" value="${esc(bp)}" placeholder="🔍 Buscar en las partidas…">`:''}${P.some(p=>!p.ud)?`<p class="venc">${P.filter(p=>!p.ud).length} sin unidad: están arriba. Escríbela en Excel y vuelve a pegarlas.</p>`:''}<div data-lp style="max-height:240px;overflow:auto">${P.slice().sort((a,b)=>!!a.ud-!!b.ud).map(p=>`<div class="inrow"><span style="flex:1;align-self:center">${esc(p.n)} <small class="${p.ud?'meta':'venc'}">${esc(p.ud||'sin unidad')}</small></span><button data-pq="${esc(p.n)}" title="Quitar">✕</button></div>`).join('')}</div>`:'<p class="meta">Pega aquí las del contrato: saldrán al medir en cualquier plano de esta obra.</p>'}
       <div class="inrow"><button data-b="pp">📋 Pegar desde Excel</button></div>${ab==='pp'?`<p class="meta">En Excel, copia las columnas de código, descripción y unidad. Precios y cantidades no se guardan.</p><textarea data-x="pp" rows="5" placeholder="01.02.003&#9;Conducto de chapa galvanizada&#9;m²"></textarea><button class="pri" data-b="ppok">Añadir partidas</button>`:''}</fieldset>`:'<p class="meta">Crea la carpeta de la obra para cargar las partidas de su contrato.</p>'}
+    ${f&&!f.parentId?(m=>`<fieldset><legend>Mínimo por pieza de conducto</legend><p class="meta">Lo que se cobra como mínimo por cada pieza, según el contrato. Pon 0 si no hay mínimo.</p><div class="two">${lab('Chapa (m²)',`<input data-x="mi2" inputmode="decimal" value="${nf(m.m2)}">`)}${lab('Conducto circular (ml)',`<input data-x="mil" inputmode="decimal" value="${nf(m.ml)}">`)}</div><button data-b="min">Cambiar el mínimo</button></fieldset>`)(pzMin(ob)):''}
     <fieldset><legend>Calendario</legend><div class="wd">${[[1,'L'],[2,'M'],[3,'X'],[4,'J'],[5,'V'],[6,'S'],[0,'D']].map(([k,x])=>`<button data-w="${k}" class="${c.cal.dias.includes(k)?'on':''}">${x}</button>`).join('')}</div>
-      <div><b>Festivos y cierres</b> <input type="date" data-x="fe" style="width:auto"> <button data-b="fe">＋ Añadir</button></div><div>${c.cal.fest.slice().sort().map(x=>`<button data-fq="${esc(x)}">${fday(x)} ✕</button>`).join(' ')||'<span class="meta">Ninguno: los festivos cuentan como laborables hasta que los añadas.</span>'}</div></fieldset>`;d.body.scrollTop=t;};
+      <div><b>Festivos y cierres</b> <input type="date" data-x="fe" style="width:auto"> <button data-b="fe">＋ Añadir</button></div><div>${c.cal.fest.slice().sort().map(x=>`<button data-fq="${esc(x)}">${fday(x)} ✕</button>`).join(' ')||'<span class="meta">Ninguno: los festivos cuentan como laborables hasta que los añadas.</span>'}</div></fieldset>`;fil();d.body.scrollTop=t;};
+  const fil=()=>{const w=fold(d.querySelector('[data-x=bp]')?.value||'').split(/\s+/).filter(Boolean);d.querySelectorAll('[data-lp] .inrow').forEach(r=>{const t=fold(r.textContent);r.style.display=w.every(x=>t.includes(x))?'':'none';});};
+  d.addEventListener('input',e=>{if(e.target.dataset.x==='bp')fil();});
   d.foot.innerHTML='<span style="flex:1"></span><button class="pri" data-a="x">Listo</button>';
+  d.addEventListener('change',async ev=>{const s=ev.target.closest('[data-pp]');if(s){await setPlanta(s.dataset.pp,s.value);body();}});
   d.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||b.dataset.a)return;const x=b.dataset,v=k=>d.querySelector(`[data-x=${k}]`)?.value||'',c=clone(cfg());
+    if(x.b==='plt'||x.b==='pld'){const T=x.b==='pld'?detc(plts()):v('plt').split(/[,;\n]/).filter(t=>t.trim());if(!T.length)return;const n=await pltAdd(ob,T);if(x.b==='pld'){const i=v('plt');body();d.querySelector('[data-x=plt]').value=i;}else body();toast(n===T.length?`${n} planta(s) añadidas`:`${n} añadida(s); el resto ya estaba, aunque sea con otro nombre`);return;}
+    if(x.ptq){const n=pls().filter(p=>p.planta===x.ptq).length;if(n&&!confirm(`${n} plano(s) tienen puesta «${x.ptq}»: la conservan. ¿Quitarla de la lista?`))return;
+      for(const a of S.folders)if((obs.has(a.id)||ancestors(ob).includes(a))&&a.plts?.includes(x.ptq)){a.plts=a.plts.filter(t=>t!==x.ptq);await dbPut('folders',a);}body();return;}
     if(x.e||x.b==='nemp'){const e=x.e?R.get(x.e):await newEmp();if(!e)return body();empDlg(e);const w=[...document.querySelectorAll('dialog[open]')].pop();if(w!==d)w.addEventListener('close',body);return body();}
     if(x.b==='pe'||x.b==='pp'){ab=ab===x.b?'':x.b;body();d.querySelector(`[data-x=${ab}]`)?.focus();return;}
-    if(x.b==='peok'){const ya=new Set(recs('emp').map(e=>fold(e.n))),L=[],mal=[];for(const l of v('pe').split(/\r?\n/)){const [n,esp='',cap='']=l.split(/\t|;/).map(s=>s.trim());if(!n||ya.has(fold(n)))continue;ya.add(fold(n));const k=parseNum(cap);if(Number.isNaN(k)||k<0)mal.push(n);
+    if(x.b==='min'){const a=parseNum(v('mi2')),l=parseNum(v('mil'));if(!(a>=0&&a<=100&&l>=0&&l<=100)||v('mi2').trim()===''||v('mil').trim()===''){alert('Escribe los dos mínimos (0 si no hay).');return;}await minSet(ob,{m2:a,ml:l});body();return;}
+    if(x.b==='peok'){const ya=new Set(recs('emp').map(e=>fold(e.n))),L=[],mal=[];for(const l of v('pe').split(/\r?\n/)){const [n,esp='',cap='']=l.replace(/^[\t;\s]+/,'').split(/\t|;/).map(s=>s.trim());if(!n||/^(empresas?|nombre|disciplinas?|especialidad(es)?|operarios)$/i.test(n)||ya.has(fold(n)))continue;ya.add(fold(n));const k=parseNum(cap);if(Number.isNaN(k)||k<0)mal.push(n);
         L.push({id:uid(),k:'emp',n:n.slice(0,80),esp:esp.slice(0,60),cap:k>0?k:null,c:PCOLORS[(recs('emp').length+L.length)%PCOLORS.length],obs:''});}
       if(L.length){await dbBatch(L.map(v=>({s:'pln',v})));await load();}ab='';body();toast(`${L.length} empresa(s) añadidas`+(mal.length?` · operarios no válidos en ${mal.join(', ')}: quedan sin indicar`:''));return;}
     if(x.b==='ppok'){const a=catGet(),n=partAdd(a,v('pp'),ob);catSet(a);ab='';body();toast((n?`${n} partida(s) añadidas a la obra`:'No hay partidas nuevas en lo pegado')+partDup());return;}
@@ -758,7 +783,7 @@ async function obraDlg(ob){await fresh();const f=fById(ob),d=win(`🏗 ${esc(f?.
     if(x.w!=null){const k=+x.w,D=c.cal.dias;c.cal.dias=D.includes(k)?D.filter(i=>i!==k):[...D,k];if(!c.cal.dias.length){toast('Tiene que haber al menos un día laborable');return;}await put(c);body();return;}
     if(x.b==='fe'){const s=v('fe');if(!s)return;c.cal.fest=[...new Set([...c.cal.fest,s])];await put(c);body();return;}
     if(x.fq){c.cal.fest=c.cal.fest.filter(s=>s!==x.fq);await put(c);body();}});
-  d.vig(()=>[...d.querySelectorAll('textarea')].map(i=>i.value.trim()).join(''));body();d.showModal();}
+  d.vig(()=>[...d.querySelectorAll('textarea,[data-x=plt]')].map(i=>i.value.trim()).join(''));body();d.showModal();}
 /* Resumen: previsto frente a real */
 // días de diferencia entre lo que prometió el proveedor y lo que pasó
 const matTab=L=>tabT(['Material','Orden','Proveedor','>Cantidad','Previsto','Recibido','Dónde está','Estado'],L.slice().sort((a,b)=>matOk(a[1])-matOk(b[1])||(a[1].prev||'9').localeCompare(b[1].prev||'9')).map(([o,m])=>`<tr class="tap" data-mat="${esc(o.id)}|${esc(m.id)}"><td><b>${esc(m.des)}</b></td><td>${esc(o.cod)}<br><small>empieza ${fc(o.rini||o.ini)}</small></td><td>${esc(m.prov||'—')}</td><td class="n">${matQ(m)}</td><td>${fday(m.prev)||'—'}${m.prev0?`<br><small>al principio ${fday(m.prev0)}</small>`:''}</td><td>${fday(m.rec)||'—'}${(p=>m.rec&&p&&m.rec>p?`<br><small class="venc">+${lab0(p,m.rec)} días</small>`:'')(m.prev0||m.prev)}</td><td>${esc(m.ubi||'—')}</td><td>${bad(matE(m))}</td></tr>`).join(''));
@@ -986,8 +1011,98 @@ new MutationObserver(()=>{if(S.mod==='pln'&&VW.home!==S.home){VW.home=S.home;vie
 const HINT={'pl-mov':'Arrastra todas las zonas a la vez hasta que encajen con el plano','pl-rec':'Arrastra de esquina a esquina para delimitar una zona','pl-pol':'Toca las esquinas de la zona · arrastra una para moverla · toca la primera para cerrar','pl-edi':'Arrastra una esquina: se pega a la zona vecina · toca un lado para añadir otra · toca otra zona para ajustarla','pl-cut':'Arrastra una línea que cruce la zona de lado a lado','pl-rut':'Toca las paradas en orden, o dibuja el recorrido · dentro de una zona se crea parada'};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mod==='pln'&&HOY!==today()&&!document.querySelector('dialog[open]'))view();});
 // lo hecho que solo consta en partes: no pasa por Medición, así que no se certifica solo
-const enPartes=(ids,f)=>recs('ord').filter(o=>ids.has(o.planId)&&!porPlano(o)&&o.est!=='can').sort((a,b)=>cmpN(a.cod,b.cod)).map(o=>[o,q2(sum(diasOf(o).filter(d=>d.q!=null&&d.f<=f).map(d=>d.q)))]).filter(x=>x[1]>0).map(([o,q])=>`${o.cod} ${o.des||cat(o.cat).n}: ${nf(q)} ${o.ud}`);
-window.PL={VER,obraDlg,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.cod} · ${o.des||cat(o.cat).n}`:'';},lay,setLay(k,v){lay[k]=v;layS();},down,move,up,draw,drawTop,drawSeg,tag,udOt:id=>{const o=R.get(id);return o?.k==='ord'?o.ud:'';},fillMark,readMark,beforeSave,changed,load,reload,daily,fresh,split:splitZ,uds:id=>UN.get(id),
+/* ---------- Aislamiento a partir del tubo medido ----------
+   Una marca por zona y partida de tubo: {ais:{partida del tubo, r: zona, q: lo último que calculó la app}}. La cantidad sale del tubo y lo ejecutado, de las órdenes de aislamiento */
+const esAis=o=>/aisl/i.test(cat(o.cat).n),esTub=m=>m.mod==='med'&&!m.hl&&!m.ais&&!m.pieza&&m.kind!=='cond'&&m.ud==='ml'&&medUd(m)==='ml'&&(m.strokes?.length||m.pts?.length>1)&&m.partida&&m.cant!=null;
+// lo ejecutado de una orden hasta el día f, por zona
+function qHasta(o,f){const z=new Map(),ad=(k,q)=>z.set(k,(z.get(k)||0)+q);
+  if(!porPlano(o)){for(const d of diasOf(o))if(d.q!=null&&d.f<=f)ad(zsOf(d).length===1?zk(zsOf(d)[0]):'',d.q);}
+  else for(const m of MK)if(m.ot===o.id&&m.hl&&m.est==='res'&&m.medido!=null&&(m.cierre||iso(new Date(m.created)))<=f)for(const x of m.otq||[{r:'',q:m.medido}])ad(x.r?m.planId+'|'+x.r:'',x.q);
+  return z;}
+// reparte lo aislado entre las marcas de su zona según sus metros, sin pasar de lo que hay. q: marca → ejecutado · cub: orden → lo que ha entrado
+async function aisEj(L,f='9999'){await fresh();const A=L.filter(m=>m.ais),q=new Map(),cub=new Map(),v=new Map(A.map(m=>[m.id,0]));
+  for(const o of recs('ord').filter(o=>o.ud==='ml'&&o.est!=='can'&&esAis(o)).sort((a,b)=>cmpN(a.cod,b.cod))){
+    const G0=A.filter(m=>m.ais.r&&o.z.some(z=>z.p===m.planId&&z.r===m.ais.r));if(!G0.length)continue;const D=(o.qm?.des||'').split(' + ').filter(Boolean),E=G0.filter(m=>D.includes(m.partida)||D.includes(m.ais.partida)),G=E.length?E:G0,Z=qHasta(o,f);let t=0;
+    const rep=(M,x)=>{const lib=M.map(m=>Math.max(0,m.cant-v.get(m.id))),C=sum(lib);if(!(C>0))return;const k=Math.min(1,x/C);M.forEach((m,i)=>v.set(m.id,v.get(m.id)+lib[i]*k));t+=C*k;};
+    for(const [k,x] of Z)if(k)rep(G.filter(m=>m.planId+'|'+m.ais.r===k),x);if(Z.get(''))rep(G,Z.get(''));
+    if(Z.size)G.forEach(m=>q.set(m.id,0));cub.set(o.id,q2(t));}
+  for(const m of A)if(m.ejec!=null&&m.ejec!==m.ais.q)q.delete(m.id);else if(q.has(m.id))q.set(m.id,q2(v.get(m.id)));   // lo corregido a mano manda
+  return {q,cub};}
+// metros de cada partida de tubo por zona; lo que cae fuera de las zonas va aparte
+async function aisCant(p,M){const T=new Map(),RG=p.regions||[];for(const m of M.filter(esTub)){const t=T.get(m.partida)||T.set(m.partida,{m:0,c:0,L:[]}).get(m.partida);t.m+=m.medido||0;t.c+=m.cant;t.L.push(m);}
+  const Z=RG.length&&T.size?await medZonas({ud:'ml',z:RG.map(r=>({p:p.id,r:r.id}))}):new Map(),out=[];
+  for(const [k,t] of T){let res=t.c;const f=t.m?t.c/t.m:1,pt=r=>{for(const m of t.L)if(!r||m.page===r.page)for(const s of m.strokes?.length?m.strokes:[m.pts])for(let i=0;i<s.length;i++){const a=s[i],b=s[i+1]||a;for(const u of [0,.25,.5,.75]){const x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u;if(r?r.polys.some(P=>inPoly(P,x,y)):!RG.some(g=>g.page===m.page&&g.polys.some(P=>inPoly(P,x,y))))return {x,y,page:m.page};}}return null;};
+    for(const r of RG){const q=q2((Z.get(k)?.z.get(p.id+'|'+r.id)||0)*f);if(q<.005)continue;res-=q;const P=r.polys[0];out.push({k,r:r.id,zona:r.name,q,...(pt(r)||{x:sum(P.map(a=>a.x))/P.length,y:sum(P.map(a=>a.y))/P.length,page:r.page})});}
+    if(res>.05)out.push({k,r:'',zona:'',q:q2(res),...(pt(null)||{x:t.L[0].x,y:t.L[0].y,page:t.L[0].page})});else if(res&&out.at(-1)?.k===k)out.at(-1).q=q2(out.at(-1).q+res);}
+  return out;}
+// crea, actualiza o quita las marcas de aislamiento de un plano. cf: partida de tubo → partida de aislamiento
+async function aisOps(p,M,cf){const ya=M.filter(m=>m.ais),usa=new Set(),ops=[],av=[];let n=M.reduce((a,m)=>m.mod==='med'?Math.max(a,m.n||0):a,0);
+  for(const c of await aisCant(p,M)){if(!cf.has(c.k))continue;const o=ya.find(m=>m.ais.partida===c.k&&m.ais.r===c.r&&!usa.has(m.id)),pa=cf.get(c.k);if(o)usa.add(o.id);
+    const b=o||norm({id:uid(),planId:p.id,page:c.page,n:++n,created:Date.now(),mod:'med',cat:'med',kind:'tub',name:'Aislamiento · '+c.k.replace(/^\S+ · /,''),x:c.x,y:c.y,photos:[],tol:.1,com:'Calculado por la app: los metros medidos de «'+c.k+'»'+(c.r?'':' que caen fuera de las zonas')});
+    const m={...b,partida:pa,cant:c.q,ud:'ml',zona:c.zona,ais:{...b.ais,partida:c.k,r:c.r}};if(certSum(m)>c.q+.005)av.push(`${lbl(m)}: certificado ${fnum(certSum(m))} ml y ahora hay ${fnum(c.q)} ml`);if(!o||o.cant!==m.cant||o.partida!==m.partida||o.zona!==m.zona)ops.push(m);}
+  const del=ya.filter(m=>!usa.has(m.id)),qui=del.filter(m=>!certSum(m));for(const m of del)if(certSum(m))av.push(`${lbl(m)}: ya no hay tubo medido, pero tiene ${fnum(certSum(m))} ml certificados: se conserva`);
+  return {ops,qui,av};}
+const aisEst=(m,E)=>{if(m.ejec!=null&&m.ejec!==m.ais.q)return m;const q=E.q.get(m.id)??null;return m.ejec===q&&m.ais.q===q?m:{...m,ejec:q,ejSt:q==null?0:q>=m.cant-.005?2:q>0?1:0,ais:{...m.ais,q}};};
+// pone al día las marcas ya creadas, si ha cambiado el tubo o lo aislado; no cuenta como paso para deshacer
+let aisB=null;const aisSync=()=>aisB??=(async()=>{const all=(await marksLite()).some(m=>m.ais)?await allMarks():[],por=new Map();for(const m of all)if(m.ais)por.set(m.planId,1);let av=[];
+  for(const id of por.keys()){const p=planOf(id);if(!p)continue;const M=all.filter(m=>m.planId===id),cf=new Map();for(const m of M)if(m.ais&&!cf.has(m.ais.partida))cf.set(m.ais.partida,m.partida);
+    const pm=new Map(M.filter(m=>m.ais).map(m=>[m.id,m.partida])),r=await aisOps(p,M,cf);for(const m of r.ops)if(pm.has(m.id))m.partida=pm.get(m.id);av.push(...r.av);
+    const N=new Map(M.filter(m=>m.ais&&!r.qui.includes(m)).map(m=>[m.id,m]));for(const m of r.ops)N.set(m.id,m);const E=await aisEj([...N.values()]),ops=[];for(const m of N.values()){const x=aisEst(m,E),o=M.find(y=>y.id===m.id);if(!o||JSON.stringify({...x,photos:0})!==JSON.stringify({...o,photos:0}))ops.push({s:'marks',v:{...x,updated:Date.now()}});}
+    for(const m of r.qui)ops.push({s:'marks',del:m.id});
+    if(ops.length){const u=US.busy;US.busy=true;try{await dbBatch(ops);}finally{US.busy=u;}if(S.plan?.id===id){S.marks=await dbByPlan(id);updInfo();renderList();drawMarks();}}}
+  if(av.length)toast('⚠️ Aislamiento: '+av.slice(0,2).join(' · '));})().finally(()=>{aisB=null;});
+async function aisDlg(){if(!S.plan){toast('Abre primero un plano');return;}const p=S.plan,M=await dbByPlan(p.id),T=new Map();for(const m of M.filter(esTub))T.set(m.partida,q2((T.get(m.partida)||0)+m.cant));
+  if(!T.size){alert('En este plano no hay tubería medida en ml y con partida. Mídela antes.');return;}
+  const sinP=M.filter(m=>m.mod==='med'&&!m.hl&&m.kind==='tub'&&!m.partida&&m.cant!=null&&m.ud==='ml'),C=obraCtr().filter(o=>o.ud==='ml'&&!T.has(o.n)),es=o=>/aisl|coquilla|elastom/i.test(o.n)&&!/conducto/i.test(o.n),A=C.filter(es).sort((a,b)=>cmpN(a.n,b.n)),cf=new Map(M.filter(m=>m.ais).map(m=>[m.ais.partida,m.partida])),K=[...T.keys()].sort(cmpN);
+  // propuesta: la única partida de aislamiento con el mismo diámetro
+  const dn=t=>/(?:Ø|DN ?|D)(\d{2,3})\b/i.exec(t)?.[1],prop=k=>{const d=dn(k),L=d?A.filter(o=>dn(o.n)===d):[];return L.length===1?L[0].n:null;};
+  const d=win('🧣 Aislamiento a partir del tubo medido','plw'),ops=v=>`<option value="\u0002">No calcular</option><option value="" ${v===''?'selected':''}>Calcular, sin partida todavía</option>${[...new Set([...(v?[v]:[]),...A.map(o=>o.n)])].map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}<option value="\u0001">✏️ Otra partida…</option>`;
+  d.body.innerHTML=`<p class="meta">Los mismos metros que el tubo, repartidos por zonas. Lo ejecutado sale solo de las órdenes de la categoría «Aislamiento», según avancen en cada zona. Solo aislamientos que se midan en ml.</p>${A.length?'':'<p class="venc">En el contrato de esta obra no hay ninguna partida de aislamiento de tubería en ml. Puedes calcularlo sin partida: saldrá como «Sin asignar» y no se certificará hasta que la pongas.</p>'}
+    <table class="plt"><tr><th>Tubo medido</th><th class="n">Metros</th><th>Partida de su aislamiento</th></tr>${K.map((k,i)=>{const v=cf.has(k)?cf.get(k):prop(k),pr=!cf.has(k)&&v;return `<tr><td>${esc(k)}</td><td class="n">${fnum(T.get(k))} ml</td><td><select data-i="${i}">${ops(v)}</select>${pr?'<small>propuesta por el diámetro: compruébala</small>':''}</td></tr>`;}).join('')}</table>
+    ${sinP.length?`<p class="venc">${sinP.length} tramo(s) de tubo sin partida (${fnum(q2(sum(sinP.map(m=>m.cant))))} ml) no entran: ponles antes la suya.</p>`:''}${(p.regions||[]).length?'':'<p class="venc">Este plano no tiene zonas. Sin ellas no se puede saber qué aislamiento está hecho: dibújalas en Planificación.</p>'}`;
+  d.foot.innerHTML='<span style="flex:1"></span><button data-a="x">Cancelar</button><button class="pri" data-b="ok">Calcular</button>';
+  d.addEventListener('change',async e=>{const s=e.target.closest('[data-i]');if(!s||s.value!=='\u0001')return;const t=(await ask('Partida del aislamiento','Escríbela igual que en el contrato','')||'').trim();if(!t){s.value='\u0002';return;}s.insertAdjacentHTML('afterbegin',`<option>${esc(t)}</option>`);s.value=t;});
+  d.addEventListener('click',async e=>{const b=e.target.closest('[data-b=ok]');if(!b||b.disabled)return;const N=new Map();d.querySelectorAll('[data-i]').forEach(s=>{if(s.value!=='\u0002'&&s.value!=='\u0001')N.set(K[+s.dataset.i],s.value);});
+    if(!N.size&&!cf.size){toast('Elige al menos una partida');return;}const dup=[...new Set(M.filter(m=>m.mod==='med'&&!m.ais&&!m.hl&&m.partida&&[...N.values()].includes(m.partida)).map(m=>m.partida))];
+    if(dup.length&&!confirm(`Ya hay mediciones hechas a mano con: ${dup.join(', ')}.\n\nSi es el mismo aislamiento, se contaría dos veces. ¿Calcularlo igualmente?`))return;b.disabled=true;
+    try{const r=await aisOps(p,M,N);if(r.qui.length&&!confirm(`Se quitan ${r.qui.length} marca(s) de aislamiento calculadas antes. ¿Seguir?`))return;const X=new Map(M.filter(m=>m.ais&&!r.qui.includes(m)).map(m=>[m.id,m]));for(const m of r.ops)X.set(m.id,m);const E=await aisEj([...X.values()]);
+      US.g++;await dbBatch([...[...X.values()].map(m=>({s:'marks',v:{...aisEst(m,E),updated:Date.now()}})),...r.qui.map(m=>({s:'marks',del:m.id}))]);S.marks=await dbByPlan(p.id);updInfo();renderList();updMeas();drawMarks();d.close();
+      const L=[...X.values()],h=sum([...E.q.values()]);toast(`Aislamiento: ${fnum(q2(sum(L.map(m=>m.cant))))} ml en ${L.length} marca(s) · ejecutado ${fnum(q2(h))} ml`+(r.av.length?` · ⚠️ ${r.av[0]}`:''));}finally{b.disabled=false;}});
+  d.showModal();}
+/* ---------- Medidas de comisionado en tabla ---------- */
+async function cxTab(){if(!S.plan){toast('Abre primero un plano');return;}const con=()=>S.marks.filter(m=>m.mod==='cx'&&cxQ(m).length);if(!con().length){toast('En este plano no hay equipos con medidas');return;}
+  const d=win('📋 Medidas en tabla','plw'),E=new Map(),F={t:'',z:'',n:''},mal=new Set(),q=(m,j)=>(E.get(m.id)||cxQ(m))[j],U=(L,f)=>[...new Set(L.map(f))].sort(cmpN);
+  {const g={};for(const m of con())g[m.cat]=(g[m.cat]||0)+1;F.t=Object.entries(g).sort((a,b)=>b[1]-a[1])[0][0];const Z=U(con().filter(m=>m.cat===F.t),m=>m.zona||'');F.z=Z.length>1?Z[0]:'*';}
+  const filas=()=>con().filter(m=>m.cat===F.t&&(F.z==='*'||(m.zona||'')===F.z)&&(!F.n||m.name===F.n)).sort((a,b)=>cmpN(a.name||'~',b.name||'~')||a.n-b.n),cols=L=>U(L.flatMap(m=>cxQ(m).map((x,j)=>j+'\u0001'+x.n+'\u0001'+x.u)),x=>x).map(x=>{const [j,n,u]=x.split('\u0001');return {j:+j,n,u,id:x};}),val=v=>v==null||v===''?'':fnum(v,v%1?2:0),
+    dv=(m,x)=>{const v=qDev(x),t=cxTolOf(m);return v==null?'—':`<b style="color:${Math.abs(v)>t+1e-9?'#dc2626':'#16a34a'}">${v>0?'+':''}${fnum(v*100,1)} %</b>`;};
+  const body=()=>{const T=con(),L0=T.filter(m=>m.cat===F.t),Z=U(L0,m=>m.zona||'');if(F.z!=='*'&&!Z.includes(F.z))F.z='*';const N=U(L0.filter(m=>F.z==='*'||(m.zona||'')===F.z),m=>m.name||'').filter(Boolean);if(F.n&&!N.includes(F.n))F.n='';const L=filas(),C=cols(L),y=d.body.scrollTop;
+    d.body.innerHTML=`<div class="three">${lab('Tipo',sel('t',U(T,m=>m.cat).map(k=>[k,CXT[k]?.n||k]),F.t))}${lab('Zona',sel('z',[['*','Todas'],...Z.map(z=>[z,z||'(sin zona)'])],F.z))}${lab('Rótulo',sel('n',[['','Todos'],...N.map(n=>[n,n])],F.n))}</div>${lab('Quién mide',`<input data-x="who" value="${esc(d.who??(localStorage.getItem('cxWho')||''))}">`)}
+      <p class="meta">${L.length} equipo(s) · Intro pasa al de abajo · Con ⬇ el diseño se copia a los que lo tienen vacío: filtra antes por rótulo si no llevan todos el mismo.</p>
+      <div class="tw"><table class="plt"><tr><th>Nº</th><th>Equipo</th>${C.map(c=>`<th style="white-space:normal">Diseño<br>${esc(c.n)} (${esc(c.u)}) <button data-dw="${esc(c.id)}" title="Copiar el primer diseño escrito a los vacíos">⬇</button></th><th style="white-space:normal">Medido<br>${esc(c.n)}</th><th class="n">Desv.</th>`).join('')}</tr>${L.map(m=>`<tr data-m="${esc(m.id)}"><td>${m.n}</td><td style="white-space:nowrap">${esc(m.name||'(sin rótulo)')}${F.z==='*'?`<br><small>${esc(m.zona||'')}</small>`:''}</td>${C.map(c=>{const x=q(m,c.j);return !x||x.n!==c.n||x.u!==c.u?'<td></td><td></td><td></td>':x.na?'<td colspan="3" class="meta">N/A</td>':`<td><input data-c="${c.j}:d" inputmode="decimal" value="${val(x.d)}"></td><td><input data-c="${c.j}:m" inputmode="decimal" value="${val(x.m)}"></td><td class="n" data-v="${c.j}">${dv(m,x)}</td>`;}).join('')}</tr>`).join('')}</table></div>`;d.body.scrollTop=y;pie();};
+  const pie=()=>{const b=d.foot.querySelector('[data-b=ok]');b.textContent=E.size?`Guardar ${E.size} equipo(s)`:'Guardar';b.disabled=!E.size;},pon=(m,j,k,v)=>{if(!E.has(m.id))E.set(m.id,clone(cxQ(m)));const x=E.get(m.id)[j];if(v==null)delete x[k];else x[k]=v;if(JSON.stringify(E.get(m.id))===JSON.stringify(cxQ(m)))E.delete(m.id);};
+  d.foot.innerHTML='<span style="flex:1"></span><button data-a="x">Cerrar</button><button class="pri" data-b="ok" disabled>Guardar</button>';
+  const lee=i=>{const tr=i.closest('tr'),m=S.marks.find(x=>x.id===tr.dataset.m),[j,k]=i.dataset.c.split(':'),id=m.id+i.dataset.c,v=parseNum(i.value);if(Number.isNaN(v)||v<0){mal.add(id);i.style.borderColor='#dc2626';return;}mal.delete(id);i.style.borderColor='';if((q(m,+j)[k]??null)!==v)pon(m,+j,k,v);tr.querySelector(`[data-v="${j}"]`).innerHTML=dv(m,q(m,+j));pie();};
+  d.addEventListener('input',e=>{if(e.target.dataset.c)lee(e.target);else if(e.target.dataset.x==='who')d.who=e.target.value;});
+  d.addEventListener('change',e=>{const f=e.target.dataset.f;if(e.target.dataset.c)lee(e.target);else if(f){if(mal.size){alert('Hay una medida que no es un número válido. Corrígela antes de cambiar de filtro.');e.target.value=F[f];return;}F[f]=e.target.value;if(f==='t'){F.z='*';F.n='';}body();}});
+  d.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.c)return;e.preventDefault();const I=[...d.querySelectorAll(`[data-c="${e.target.dataset.c}"]`)],n=I[I.indexOf(e.target)+1];if(n){n.focus();n.select();}});
+  d.addEventListener('click',async e=>{const w=e.target.closest('[data-dw]');
+    if(w){const c=cols(filas()).find(c=>c.id===w.dataset.dw),L=filas().filter(m=>{const x=q(m,c.j);return x&&x.n===c.n&&x.u===c.u&&!x.na;}),o=L.find(m=>q(m,c.j).d>0);if(!o){toast('Escribe antes el diseño de un equipo');return;}const v=q(o,c.j).d,X=L.filter(m=>q(m,c.j).d==null),rt=U([o,...X],m=>m.name||'(sin rótulo)');if(!X.length){toast('Todos tienen ya su diseño');return;}
+      if(rt.length>1&&!confirm(`Hay equipos con rótulos distintos: ${rt.slice(0,6).join(', ')}${rt.length>6?'…':''}.\n\n¿Poner a los ${X.length} vacíos el mismo diseño, ${val(v)} ${c.u}?`))return;X.forEach(m=>pon(m,c.j,'d',v));body();toast(`Diseño ${val(v)} ${c.u} en ${X.length} equipo(s)`);return;}
+    const b=e.target.closest('[data-b=ok]');if(!b||b.disabled)return;if(mal.size){alert('Hay una medida que no es un número válido (usa coma para los decimales).');return;}b.disabled=true;const who=(d.who??(localStorage.getItem('cxWho')||'')).trim();
+    const N=[...E].map(([id,Q])=>{const an=S.marks.find(m=>m.id===id);if(!an)return null;const y=clone({...an,photos:[]});y.photos=an.photos;y.cx??={};y.cx.pru??={};y.cx.pru.q=Q;y.tol=cxTolOf(an);cxRastro(an,y,who);if(cxPhSt(y,'pru')==='ok'){y.cx.pru.d??=today();y.cx.pru.who=who;}else delete y.cx.pru.d;y.updated=Date.now();return y;}).filter(Boolean);
+    try{await dbBatch(N.map(v=>({s:'marks',v})));}catch(x){pie();throw x;}localStorage.setItem('cxWho',who);S.marks=await dbByPlan(S.plan.id);E.clear();updInfo();renderList();drawMarks();body();const nc=N.filter(m=>cxNC(m).length).length;toast(`${N.length} equipo(s) guardados${nc?` · ${nc} no conforme(s)`:''}`);});
+  d.vig(()=>E.size||mal.size?'x':'');body();d.showModal();}
+/* ---------- Mínimo por pieza de la obra ---------- */
+async function minSet(ob,nu){const f=fById(ob),old=pzMin(ob);if(old.m2===nu.m2&&old.ml===nu.ml){toast('Es el mínimo que ya había');return false;}
+  const ids=new Set(S.plans.filter(p=>ancestors(p.folderId).pop()?.id===ob).map(p=>p.id)),N=[],T={};let cer=0,man=0;
+  for(const m of await allMarks()){if(m.mod!=='med'||!m.pieza||!ids.has(m.planId))continue;const a=pzCalc(m.pieza,old),r=pzCalc(m.pieza,nu);if(a.err||r.err||a.total===r.total)continue;if(m.cant==null||Math.abs(m.cant-m.pieza.total)>.005){man++;continue;}if(certSum(m)){cer++;continue;}
+    const c=r.total,e=m.ejec==null?m.ejec:Math.abs(m.ejec-m.cant)<.005?c:q2(m.ejec*c/m.cant);T[r.ud]=(T[r.ud]||0)+c-m.cant;N.push({...m,cant:c,ejec:e,pieza:{...m.pieza,total:r.total,sp:r.sp},updated:Date.now(),ts:Date.now()});}
+  const tx=n=>`chapa ${n.m2?nf(n.m2)+' m²':'sin mínimo'}, circular ${n.ml?nf(n.ml)+' ml':'sin mínimo'}`;
+  if(!confirm(`Mínimo por pieza en «${f.name}»\nAhora: ${tx(old)}\nNuevo: ${tx(nu)}\n\n${N.length?`Cambian ${N.length} pieza(s) ya medidas: ${Object.entries(T).map(([u,v])=>(v>0?'+':'')+fnum(q2(v))+' '+u).join(' y ')}.`:'No cambia ninguna pieza ya medida.'}${cer?`\n${cer} pieza(s) ya certificadas NO se tocan.`:''}${man?`\n${man} con la cantidad corregida a mano NO se tocan.`:''}\n\nNo se puede deshacer con ↶. ¿Cambiarlo?`))return false;
+  f.min=nu;await fPut([['folders',{...f,ts:Date.now()}],...N.map(m=>['marks',m])]);for(const id of new Set(N.map(m=>m.planId))){touchData(id);if(US.pid===id){US.st=[];US.re=[];updUndo();}US.by.delete(id);}
+  if(S.plan&&ids.has(S.plan.id)){S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();}toast(`Mínimo cambiado · ${N.length} pieza(s) recalculadas`);return true;}
+const enPartes=(ids,f,cub)=>recs('ord').filter(o=>ids.has(o.planId)&&(!porPlano(o)||o.ud==='ml'&&esAis(o))&&o.est!=='can').sort((a,b)=>cmpN(a.cod,b.cod)).map(o=>[o,q2(sum([...qHasta(o,f).values()])-(cub?.get(o.id)||0))]).filter(x=>x[1]>(cub?.has(x[0].id)?.05:0)).map(([o,q])=>`${o.cod} ${o.des||cat(o.cat).n}: ${nf(q)} ${o.ud}`);
+window.PL={VER,obraDlg,aisDlg,aisSync,aisEj,cxTab,minSet,otAis:id=>{const o=R.get(id);return o?.k==='ord'&&esAis(o);},enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.cod} · ${o.des||cat(o.cat).n}`:'';},lay,setLay(k,v){lay[k]=v;layS();},down,move,up,draw,drawTop,drawSeg,tag,udOt:id=>{const o=R.get(id);return o?.k==='ord'?o.ud:'';},fillMark,readMark,beforeSave,changed,load,reload,daily,fresh,split:splitZ,uds:id=>UN.get(id),
   // cambia un plano por otro en todo lo de planificación (traspaso a una revisión nueva)
   mudar(a,b){const f=v=>{if(Array.isArray(v))return v.map(f);if(!v||typeof v!=='object')return v;const o={};for(const k in v)o[k]=(k==='p'||k==='planId')&&v[k]===a?b:f(v[k]);return o;},L=[];for(const r of R.values()){const n=f(r);if(JSON.stringify(n)!==JSON.stringify(r))L.push(n);}return L;},
   get pid(){return pid;},
@@ -1002,5 +1117,5 @@ window.PL={VER,obraDlg,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'
   // al quitar o mover hojas, los recorridos dibujados siguen a su página
   async pages(id,mv){const L=recs('rut').filter(t=>t.planId===id&&t.pts?.length&&mv(t.page)!==t.page);if(L.length)await put(...L.map(t=>{const n=mv(t.page);return n?{...t,page:n}:{...t,pts:[],page:1};}));},
   // para las pruebas
-  _t:{medZonas,medPide,autoEst,EST,porPlano,matDlg,matOk,matE,matF,retr,lab0,reprog,copyFrom,copyZ,copyPick,zMisma,descruza,startEdit,zU,irTab,recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,diaDlg,zsOf,SB,subL,subTot,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
+  _t:{ejesFit,medZonas,medPide,autoEst,EST,porPlano,matDlg,matOk,matE,matF,retr,lab0,reprog,copyFrom,copyZ,copyPick,zMisma,descruza,startEdit,zU,irTab,recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,diaDlg,zsOf,SB,subL,subTot,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
 })();
