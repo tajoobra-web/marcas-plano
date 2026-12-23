@@ -15,7 +15,7 @@
    SEGUIMIENTO: cada marca puede llevar ot (orden), ote (empresa) y otq (reparto de los ml por zona).
    ============================================================================ */
 (()=>{'use strict';
-const VER=63,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
+const VER=64,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
 let R=new Map(),MK=[],UN=new Map(),mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
 const recs=k=>[...R.values()].filter(r=>r.k===k);
 
@@ -384,7 +384,7 @@ async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R
     <div data-o="blo" style="${o.est==='blo'?'':'display:none'}" class="two">${lab('Por qué está parada',sel('bq.mot',motL(o.bq?.mot),o.bq?.mot))}${lab('Detalle',inp('bq.obs',o.bq?.obs))}</div>
     <fieldset><legend>Zonas y cantidades</legend>
       ${o.z.length?`<div class="tw"><table class="plt"><tr><th>Zona</th><th>Previsto (${esc(o.ud)})</th><th>Estado</th><th class="n">Ejecutado</th><th></th></tr>${o.z.map((z,i)=>{const c=t.z.get(zk(z))||{};return `<tr><td>${esc(zNm(z))}</td><td>${num(`z.${i}.q`,z.q)}</td><td>${sel(`z.${i}.est`,Object.entries(ZE).map(([k,v])=>[k,v[0]]),z.est)}</td><td class="n">${qt(c.q??null,o.ud)}</td><td><button data-b="zdel" data-i="${i}">✕</button></td></tr>`;}).join('')}</table></div>`:'<p class="meta">Todavía sin zonas.</p>'}
-      <div class="inrow" style="align-items:center"><button data-b="zadd">＋ Elegir zonas</button><label style="flex-direction:row;align-items:center;gap:6px">Unidad ${sel('ud',UDP.map(u=>[u,u]),o.ud)}</label></div><div class="meta" data-o="qt"></div>
+      <div class="inrow" style="align-items:center"><button data-b="zadd">＋ Elegir zonas</button><label style="flex-direction:row;align-items:center;gap:6px">Unidad ${sel('ud',UDP.map(u=>[u,u]),o.ud)}</label>${o.z.length&&o.ud!=='h'?'<button data-b="med0">📐 Traer de Medición</button>':''}</div>${o.qm?`<div class="meta" data-o="qm">Traído de Medición el ${fday(o.qm.f)}: ${esc(o.qm.des)}. Si la medición cambia, vuelve a traerlo.</div>`:''}<div class="meta" data-o="qt"></div>
       ${t.sin?`<div class="meta venc">${o.ud==='ud'?`${t.sin} avance(s) no tocan ninguna unidad contada: cuenta antes los equipos en Medición › Equipamiento y vuelve a pintarlos.`:`${t.sin} avance(s) sin medir: la página no está calibrada. No se cuentan como 0.`}</div>`:''}${t.otra?`<div class="meta venc">Hay ${fnum(t.otra)} registrados por ${porPlano(o)?'el parte diario':'el plano'}: no se suman, para no contar dos veces.</div>`:''}${(t.z.get('')?.q)?`<div class="meta">${qt(t.z.get('').q,o.ud)} no están repartidos entre las zonas de la orden (fuera de ellas o apuntados a toda la orden).</div>`:''}</fieldset>
     <fieldset><legend>Cuándo y quién</legend><div class="two">${lab('Inicio',dat('ini',o.ini))}${lab('Duración (días laborables)',num('dur',o.dur))}</div><div class="meta" data-o="wd"></div>
       ${o.asg.length?`<div class="tw"><table class="plt"><tr><th>Empresa</th><th>Operarios</th><th>Horas/día</th><th class="n">Horas</th><th></th></tr>${o.asg.map(asr).join('')}</table></div>`:''}
@@ -418,7 +418,8 @@ async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R
   d.addEventListener('change',e=>{const i=e.target,f=i.dataset.f;if(!f)return;err=null;read(i);if(err){nErr(err);return;}
     if(f==='ini'||f==='dur'){if(o.ini&&o.dur>0){o.fin=finOf(o.ini,o.dur);setI('fin',o.fin);}else if(f==='ini'&&o.ini&&o.fin){o.dur=wdays(o.ini,o.fin)||null;setI('dur',nf(o.dur));}}
     if(f==='fin'&&o.ini&&o.fin){if(o.fin<o.ini){alert('El fin no puede ser anterior al inicio.');o.fin=finOf(o.ini,o.dur||1);setI('fin',o.fin);}else{o.dur=wdays(o.ini,o.fin)||null;setI('dur',nf(o.dur));}}
-    if(f==='cod')hd();if(f==='ud'){o.mq=o.ud==='ml'?'plano':o.ud==='ud'?'cont':'parte';body();return;}   // si se puede pintar, cuenta lo pintado
+    if(o.qm&&/^z\.\d+\.q$/.test(f)){delete o.qm;O('qm')?.remove();}   // cambiada a mano: ya no es lo medido
+    if(f==='cod')hd();if(f==='ud'){delete o.qm;o.mq=o.ud==='ml'?'plano':o.ud==='ud'?'cont':'parte';body();return;}   // si se puede pintar, cuenta lo pintado
     if(/^z\.\d+\.est$/.test(f)){autoEst(o);setI('est',o.est);setI('rfin',o.rfin);if(o.z.some(z=>z.est!=='pen')&&!o.rini&&dates(o)){o.rini=today();setI('rini',o.rini);}}
     if(f==='est'&&o.est==='hec'&&o.z.some(z=>z.est!=='hec')){if(confirm('¿Marcar también todas sus zonas como terminadas?')){o.z.forEach(z=>z.est='hec');o.rfin=o.rfin||maxReal(o)||today();body();return;}autoEst(o);setI('est',o.est);}
     out();});
@@ -429,7 +430,8 @@ async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R
     const x=recs('ord').find(q=>q.id!==o.id&&fold(q.cod)===fold(o.cod)&&obraOf(q.planId)===obraOf(o.planId));if(x){verF('cod');alert(`El código ${o.cod} ya existe en esta obra (${x.des||cat(x.cat).n}).`);return false;}
     localStorage.setItem('plCat',o.cat);await saveOrd(o);return true;};
   d.addEventListener('click',async e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b,i=+b.dataset.i;err=null;d.querySelectorAll('[data-f]').forEach(read);
-    if(k==='zadd'){const L=await pickZ(o.z);if(L){const m=new Map(o.z.map(z=>[zk(z),z]));o.z=L.map(z=>m.get(zk(z))||{p:z.p,r:z.r,nm:zNm(z),q:null,h:null,est:'pen'});body();}}
+    if(k==='zadd'){const L=await pickZ(o.z);if(L){const m=new Map(o.z.map(z=>[zk(z),z]));o.z=L.map(z=>m.get(zk(z))||{p:z.p,r:z.r,nm:zNm(z),q:null,h:null,est:'pen'});delete o.qm;body();}}
+    if(k==='med0'&&await medPide(o))body();
     if(k==='zdel'){const c=t.z.get(zk(o.z[i]));if(c&&!confirm('Esta zona ya tiene horas o cantidades registradas. Siguen contando en la orden, pero sin zona a la vista. ¿Quitarla?'))return;o.z.splice(i,1);body();}
     if(k==='aadd'){let x=null;if(!recs('emp').length)x=await newEmp();o.asg.push({id:uid(),e:x?.id||'',n:null,h:cfg().cal.h,ini:'',fin:''});body();}
     if(k==='adel'){o.asg.splice(i,1);body();}
@@ -479,10 +481,37 @@ async function exec(o0){if(!o0)return;if(!dates(o0)||!o0.z.length){alert('Antes 
   const z=o.z.find(x=>zReg(x)&&x.p===S.plan?.id)||o.z.find(zReg);if(z&&(S.plan?.id!==z.p||S.home))await openPlan(z.p);setMod('seg');setAct(o.id);toast(`Ejecutando ${o.cod}: lo que marques queda en esta orden`);}
 const tag=mod=>{const o=mod==='seg'&&S.mod==='seg'&&act();return o&&aqui(o)?{ot:o.id,ote:o.asg?.[0]?.e||''}:{};};
 // reparte los ml de un avance entre las zonas de la orden por las que pasa; lo que cae fuera queda sin zona, no se pierde
-function split(m,o=R.get(m.ot),W=S.pw,H=S.ph){const segPt=(a,b)=>Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),L=(o?.z||[]).filter(z=>z.p===m.planId).map(z=>[z.r,zReg(z)]).filter(x=>x[1]?.page===m.page),A={};let T0=0;
+function split(m,o=R.get(m.ot),W=S.pw,H=S.ph){return splitZ(m,(o?.z||[]).filter(z=>z.p===m.planId).map(z=>[z.r,zReg(z)]).filter(x=>x[1]?.page===m.page),W,H);}
+// L: [[clave, zona del plano]] · reparte m.medido según los metros que caen en cada una
+function splitZ(m,L,W=S.pw,H=S.ph){const segPt=(a,b)=>Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),A={};let T0=0;
   // lo repintado (rp) no se reparte: ya está contado en el avance anterior
   for(const [si,s] of m.strokes.entries()){const LT=sum(s.slice(1).map((b,i)=>segPt(s[i],b))),rp=(m.rp||[]).filter(x=>x[0]===si);let u0=0;for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i],l=segPt(a,b);if(!l)continue;const n=Math.min(2000,Math.max(1,Math.ceil(l)));for(let k=0;k<n;k++){const t=(k+.5)/n,f=(u0+t*l)/LT;if(rp.some(x=>f>=x[1]&&f<=x[2]))continue;const x=a.x+t*(b.x-a.x),y=a.y+t*(b.y-a.y),z=L.find(q=>q[1].polys.some(P=>inPoly(P,x,y)))?.[0]||'';A[z]=(A[z]||0)+l/n;T0+=l/n;}u0+=l;}}
   const r=Object.entries(A).map(([k,v])=>({r:k,q:q2(v/T0*m.medido)})).filter(x=>x.q).sort((a,b)=>b.q-a.q);if(r.length)r[0].q=q2(r[0].q+m.medido-sum(r.map(x=>x.q)));return r;}
+/* Cantidades previstas desde Medición: por partida y zona de la orden, en la unidad de la orden.
+   En ml se toman los metros medidos en el plano (los mismos que cuenta el avance), aunque la partida se certifique en m² */
+async function medZonas(o){const g=new Map(),pdfs=new Map(),ps=new Set(o.z.map(z=>z.p));
+  for(const m of (await allMarks()).filter(m=>m.mod==='med'&&ps.has(m.planId))){const L=o.z.filter(z=>z.p===m.planId).map(z=>[zk(z),zReg(z)]).filter(x=>x[1]?.page===m.page);if(!L.length)continue;
+    const en=(x,y)=>L.find(q=>q[1].polys.some(P=>inPoly(P,x,y)))?.[0],ls=medUd(m)!=='ml'?null:m.strokes?.length?m.strokes:m.geom==='lin'&&m.pts?.length>1?[m.pts]:null,k=m.partida||'',c=()=>g.get(k)||g.set(k,{z:new Map(),n:0,sin:0,man:0}).get(k),ad=(z,v)=>{if(!z||!v)return;const x=c();x.z.set(z,(x.z.get(z)||0)+v);};
+    let q=null;if(o.ud==='ml')q=ls?m.medido??null:m.ud==='ml'?m.cant:m.pieza?null:undefined;else q=m.ud===o.ud?m.cant:undefined;if(q===undefined)continue;
+    if(m.cpts?.length&&o.ud==='ud'){let t=0;for(const p of m.cpts){const z=en(p.x,p.y);if(z){ad(z,1);t++;}}if(t){c().n++;if(m.cant!=null&&m.cant!==m.cpts.length)c().man++;}continue;}
+    // superficies: por la parte que cae en cada zona
+    const ps2=ls||m.geom==='cnt'?null:(m.strokes?.length?m.strokes:m.pts?.length?[m.pts]:[]).filter(P=>P.length>2);
+    if(ps2?.length){const B=bbox(ps2.flat()),A={};let T=0;for(let i=0;i<60;i++)for(let j=0;j<60;j++){const x=B[0]+(B[2]-B[0])*(i+.5)/60,y=B[1]+(B[3]-B[1])*(j+.5)/60;if(!ps2.some(P=>inPoly(P,x,y)))continue;T++;const z=en(x,y);if(z)A[z]=(A[z]||0)+1;}
+      if(T){if(Object.keys(A).length){c().n++;if(q==null)c().sin++;else for(const z in A)ad(z,q*A[z]/T);}continue;}}
+    if(!ls){const z=m.x!=null&&en(m.x,m.y);if(!z)continue;c().n++;if(q==null)c().sin++;else ad(z,q);continue;}
+    if(q==null){if(ls.some(s=>s.some(p=>en(p.x,p.y)))){c().n++;c().sin++;}continue;}
+    let W=S.pw,H=S.ph;if(S.plan?.id!==m.planId||S.page!==m.page)try{const w=m.planId+'|'+m.page;if(!pdfs.has(w)){let d=S.docs.get(m.planId),mio=false;if(!d){d=await loadPdf(await dbGet('plans',m.planId));mio=true;}const v=(await d.getPage(m.page)).getViewport({scale:1});pdfs.set(w,[v.width,v.height]);if(mio)d.destroy?.();}[W,H]=pdfs.get(w);}catch(e){console.warn('cantidades desde Medición',e);c().n++;c().sin++;continue;}
+    const r=splitZ({strokes:ls,medido:q},L,W,H).filter(x=>x.r);if(r.length)c().n++;for(const x of r)ad(x.r,x.q);}
+  return g;}
+async function medPide(o){if(!o.z.length){alert('Elige primero las zonas de la orden.');return false;}const g=await medZonas(o),t=x=>q2(sum([...x.z.values()])),L=[...g].filter(([,x])=>x.n).sort((a,b)=>cmpN(a[0],b[0]));
+  if(!L.length){alert(`En Medición no hay nada en ${o.ud} dentro de estas zonas. Mídelo o cuéntalo antes, o escribe la cantidad a mano.`);return false;}
+  const v=await pick(`Partidas de esta orden (${o.ud})`,[['Medido dentro de sus zonas',L.map(([k,x])=>[k||'(sin)',k||'Sin partida',`${x.z.size?`${nf(t(x))} ${o.ud} en ${x.z.size} zona(s)`:'sin cantidad'}${x.sin?` · ${x.sin} marca(s) sin cantidad: no se suman`:''}${x.man?` · ojo: ${x.man} conteo(s) con la cantidad cambiada a mano en su ficha; aquí se cuentan los puntos`:''}`])]],[],'Traer');if(!v?.length)return false;
+  const E=L.filter(([k])=>v.includes(k||'(sin)')),q=new Map();for(const [,x] of E)for(const [z,n] of x.z)q.set(z,(q.get(z)||0)+n);for(const [z,n] of q)q.set(z,q2(n));
+  if(!q.size){alert('Lo elegido no tiene ninguna cantidad en Medición. No se ha cambiado nada.');return false;}
+  const ch=o.z.filter(z=>z.q!=null&&q.has(zk(z))&&Math.abs(z.q-q.get(zk(z)))>.005);
+  if(ch.length&&!confirm(`Cambian las cantidades que ya había:\n\n${ch.map(z=>`· ${zNm(z)}: ${nf(z.q)} → ${nf(q.get(zk(z)))} ${o.ud}`).join('\n')}\n\n¿Cambiarlas?`))return false;
+  for(const z of o.z)if(q.has(zk(z)))z.q=q.get(zk(z));o.qm={des:E.map(([k])=>k||'Sin partida').join(' + '),f:today()};
+  const s=o.z.filter(z=>!q.has(zk(z))).length,sc=sum(E.map(([,x])=>x.sin));toast(`Traído de Medición: ${nf(q2(sum([...q.values()])))} ${o.ud}${s?` · ${s} zona(s) sin nada medido, no se tocan`:''}${sc?` · ${sc} marca(s) sin cantidad`:''}`);return true;}
 // si cambian las zonas de una orden o su contorno, lo ya pintado se vuelve a repartir (también en otras páginas y planos)
 async function reparte(L){const O=new Map(L.map(o=>[o.id,o])),ops=[],pdfs=new Map();
   for(const m of (await allMarks()).filter(m=>O.has(m.ot)&&m.hl&&m.medido!=null&&m.strokes?.length)){let W=S.pw,H=S.ph;
@@ -882,7 +911,10 @@ const HINT={'pl-mov':'Arrastra todas las zonas a la vez hasta que encajen con el
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mod==='pln'&&HOY!==today()&&!document.querySelector('dialog[open]'))view();});
 // lo hecho que solo consta en partes: no pasa por Medición, así que no se certifica solo
 const enPartes=(ids,f)=>recs('ord').filter(o=>ids.has(o.planId)&&!porPlano(o)&&o.est!=='can').sort((a,b)=>cmpN(a.cod,b.cod)).map(o=>[o,q2(sum(diasOf(o).filter(d=>d.q!=null&&d.f<=f).map(d=>d.q)))]).filter(x=>x[1]>0).map(([o,q])=>`${o.cod} ${o.des||cat(o.cat).n}: ${nf(q)} ${o.ud}`);
-window.PL={VER,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.cod} · ${o.des||cat(o.cat).n}`:'';},lay,setLay(k,v){lay[k]=v;layS();},down,move,up,draw,drawTop,drawSeg,tag,udOt:id=>{const o=R.get(id);return o?.k==='ord'?o.ud:'';},fillMark,readMark,beforeSave,changed,load,reload,daily,get pid(){return pid;},
+window.PL={VER,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.cod} · ${o.des||cat(o.cat).n}`:'';},lay,setLay(k,v){lay[k]=v;layS();},down,move,up,draw,drawTop,drawSeg,tag,udOt:id=>{const o=R.get(id);return o?.k==='ord'?o.ud:'';},fillMark,readMark,beforeSave,changed,load,reload,daily,fresh,split:splitZ,uds:id=>UN.get(id),
+  // cambia un plano por otro en todo lo de planificación (traspaso a una revisión nueva)
+  mudar(a,b){const f=v=>{if(Array.isArray(v))return v.map(f);if(!v||typeof v!=='object')return v;const o={};for(const k in v)o[k]=(k==='p'||k==='planId')&&v[k]===a?b:f(v[k]);return o;},L=[];for(const r of R.values()){const n=f(r);if(JSON.stringify(n)!==JSON.stringify(r))L.push(n);}return L;},
+  get pid(){return pid;},
   onMod(){clearT();selOn=false;SEL.clear();view();if(S.mod==='pln'||S.mod==='seg')fresh().then(()=>{view();if(S.plan)drawMarks();});},
   onMode(m){if(m.startsWith('pl-')&&VW.v==='sub'){VW.v='plano';view();}if(!m.startsWith('pl-'))clearT();else{if(m!=='pl-cut'&&m!=='pl-edi')clearT();T.v=null;$('#hint').textContent=HINT[m]+(S.pencil?' · dedos: mover y zoom':' · 2 dedos: mover y zoom');document.body.classList.add('drawing');}if(S.mod==='pln'){nav();bar();}},
   isZ:n=>!!n&&(S.plan?.regions||[]).some(r=>r.pl&&r.name===n),
@@ -893,5 +925,5 @@ window.PL={VER,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.co
   // al quitar o mover hojas, los recorridos dibujados siguen a su página
   async pages(id,mv){const L=recs('rut').filter(t=>t.planId===id&&t.pts?.length&&mv(t.page)!==t.page);if(L.length)await put(...L.map(t=>{const n=mv(t.page);return n?{...t,page:n}:{...t,pts:[],page:1};}));},
   // para las pruebas
-  _t:{autoEst,EST,porPlano,matDlg,matOk,matE,matF,retr,lab0,reprog,copyFrom,irTab,recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,diaDlg,zsOf,SB,subL,subTot,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
+  _t:{medZonas,medPide,autoEst,EST,porPlano,matDlg,matOk,matE,matF,retr,lab0,reprog,copyFrom,irTab,recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,diaDlg,zsOf,SB,subL,subTot,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
 })();
