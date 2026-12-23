@@ -345,7 +345,7 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
 
 <div id="pgPill"><button id="ppPrev" title="Página anterior">‹</button><button id="ppN" title="Ver todas las páginas"></button><button id="ppNext" title="Página siguiente">›</button><button id="ppAdd" title="Añadir una hoja igual al final">＋</button></div>
 <section id="home">
-  <div class="hh"><div id="hCrumbs"></div><input id="hSearch" placeholder="🔎 Buscar plano…" autocomplete="off"><button id="hNewF">+ Carpeta</button><button id="hNewNb">📓 Bloc</button><button id="hScan">📷 Escanear</button><button id="hExp">📤 Exportar</button><button id="hAdd" class="pri">+ Cargar plano</button></div>
+  <div class="hh"><div id="hCrumbs"></div><input id="hSearch" placeholder="🔎 Buscar plano…" autocomplete="off"><button id="hNewF">+ Carpeta</button><button id="hNewNb">📓 Bloc</button><button id="hScan">📷 Escanear</button><button id="hPil" title="Caso piloto simulado: importarlo, abrirlo o quitarlo">🧪 Importar piloto</button><button id="hExp">📤 Exportar</button><button id="hAdd" class="pri">+ Cargar plano</button></div>
   <div id="hClip"><span id="hClipT"></span><button id="hPaste" class="pri">📋 Pegar aquí</button><button id="hClipX">✕</button></div>
   <div id="hGrid"></div>
 </section>
@@ -735,7 +735,7 @@ function out(){
     <button id="mZonas" class="only-med">🗺 Zonas del plano: dibujar Norte, pasillos, aseos tipo…</button>
     <button id="mBackup">💾 Copia de seguridad de este plano</button>
     <button id="mRestore">♻️ Restaurar copia de seguridad</button>
-    <input type="file" id="fileRestore" multiple hidden><input type="file" id="fileRsDir" webkitdirectory multiple hidden><input type="file" id="fileMissing" accept="application/pdf,.pdf" multiple hidden>
+    <input type="file" id="fileRestore" multiple hidden><input type="file" id="filePil" multiple hidden><input type="file" id="fileRsDir" webkitdirectory multiple hidden><input type="file" id="fileMissing" accept="application/pdf,.pdf" multiple hidden>
     <button id="mRename">✏️ Editar plano actual (nombre, revisión, carpeta)</button>
     <button id="mPages">📑 Páginas: ver, añadir hoja en blanco o escanear</button>
     <button id="mRenum">🔢 Renumerar este plano desde 1</button>
@@ -1492,6 +1492,7 @@ async function renderHome(){
   const G=$('#hGrid'),q=fold($('#hSearch').value.trim());if(S.homeF&&!fById(S.homeF))S.homeF=null;
   const cnt=S.mod==='pln'&&window.PL?PL.cnt():{};(await allMarks()).forEach(m=>{if(m.mod===S.mod)cnt[m.planId]=(cnt[m.planId]||0)+1;});
   const crumbs=[`<a data-f="">🏠 Planos</a>`,...ancestors(S.homeF).reverse().map(f=>`<span class="sep">›</span><a data-f="${esc(f.id)}">${esc(f.name)}</a>`)];
+  $('#hPil').textContent=pilPlan()?'🧪 Piloto':'🧪 Importar piloto';
   $('#hCrumbs').innerHTML=q?'🔎 Resultados':crumbs.join('');
   const countAll=fid=>S.plans.filter(p=>p.folderId===fid).length+S.folders.filter(f=>f.parentId===fid).reduce((a,f)=>a+countAll(f.id),0);
   const open=new Set(S.tabs.map(t=>t.id));
@@ -5302,8 +5303,8 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
 // La copia puede venir como ZIP, como carpeta o como archivos sueltos (el iPad descomprime el ZIP al tocarlo):
 // se va juntando lo que se elija y cada archivo se reconoce por su nombre
 const bas=n=>String(n).split('/').pop(),restore=f=>impAdd([f]);
-async function impAdd(L,mas){
-  try{toast('Comprobando la copia…');if(!mas||!S.im)S.im={d:null,pool:new Map(),n:0};const I=S.im;
+async function impAdd(L,mas,pil){
+  try{toast('Comprobando la copia…');if(!mas||!S.im)S.im={d:null,pool:new Map(),n:0,pil:!!pil};const I=S.im;
     const json=async t=>{let d;try{d=JSON.parse(t);}catch{throw new Error('el contenido de la copia está dañado');}if(d?.app!=='marcasPlano'&&I.d)return;
       copyCheck(d);if(I.d&&I.d.date!==d.date)throw new Error('has elegido dos copias distintas. Elige los archivos de una sola');I.d=d;};
     for(const f of L){if(/^\._|^\.DS_Store$/.test(f.name))continue;const h=new Uint8Array(await f.slice(0,4).arrayBuffer());
@@ -5329,13 +5330,14 @@ function impShow(st){const {d}=S.im,r=(ok,t)=>`<p>${ok?'✅':'⬜'} ${t}</p>`;
       +(st.nf+st.ff.length?r(!st.ff.length,`<b>carpeta fotos</b>: ${st.nf} de ${st.nf+st.ff.length} foto(s)`):''):'')
     +(!d||st.fp.length||st.ff.length?`<p class="meta">Si tienes el archivo <b>.zip</b>, elígelo con «Añadir archivos» y ya está todo. Si está descomprimido: «Añadir carpeta» y elige la carpeta entera; o «Añadir archivos», entra en cada carpeta (<b>planos</b>, <b>fotos</b>) y elige todo lo que haya dentro. Puedes repetirlo las veces que haga falta.</p>${d?'<p class="meta">Si continúas sin ellos, los planos pedirán su PDF al abrirlos y las fotos que falten no se recuperan.</p>':''}`:'');
   $('#imGo').disabled=!d;$('#imGo').textContent=st.fp.length||st.ff.length?'Continuar sin lo que falta':'Continuar';$('#dlgMenu').close();if(!$('#dlgImp').open)$('#dlgImp').showModal();}
-async function impGo(){let R;const {d}=S.im;
+async function impGo(){let R;const {d,pil}=S.im;
+  if(pil)try{pilPrep(d);}catch(e){$('#dlgImp').close();S.im=null;alert('⚠️ '+e.message);return;}
   try{// un archivo del dispositivo que ya no se puede leer no cuenta como bueno: se recupera el de la copia
     const ids=new Set([...d.plans,...d.marks].map(x=>x.id));
     for(const s of ['plans','marks'])for(const v of await dbAll(s))if(ids.has(v.id)){const bs=[];fEach(s,v,(o,k)=>{if(isB(o[k])&&FK.has(o[k]))bs.push(o[k]);});
       for(const b of bs)try{await b.arrayBuffer();}catch(e){console.warn('ilegible',v.id,e);FB.delete(FK.get(b));}}
     R=await rsCompare(d,impSt().Z);}catch(e){console.error(e);alert('⚠️ No se puede restaurar: '+e.message+'.\n\nNo se ha cambiado nada.');return;}
-  $('#dlgImp').close();$('#dlgMenu').close();rsShow(R);}
+  $('#dlgImp').close();$('#dlgMenu').close();if(pil)await pilGo(R);else rsShow(R);}
 $('#imGo').onclick=impGo;$('#dlgImp').addEventListener('close',()=>{if(!$('#dlgRs').open)setTimeout(()=>{if(!$('#dlgRs').open)S.im=null;},60000);});
 function rsShow(R){const {d,Z,F,P,M,X,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(x.st)).length||'—',pl=id=>planLabel(R.lp.get(id)||P.find(x=>x.c.id===id)?.c);
   const row=(t,k,s)=>[F,P,M,X].some(L=>L.some(x=>k.includes(x.st)))?`<tr><td>${t}</td>${[F,P,M,...(X.length?[X]:[])].map(L=>`<td class="n">${n(L,...k)}</td>`).join('')}<td>${s}</td></tr>`:'';
@@ -5358,6 +5360,39 @@ function rsShow(R){const {d,Z,F,P,M,X,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(
   $('#rsNew').onclick=()=>go(false);$('#rsOld').onclick=()=>v(true);$('#rsBack').onclick=()=>v(false);$('#rsGo').onclick=()=>go(true);
   $('#rsBk').onclick=()=>backup(true,[...new Set([...P.filter(x=>x.o).map(x=>x.o.id),...M.filter(x=>x.o).map(x=>x.o.planId)])]);
   $('#dlgRs').showModal();}
+/* ---------- 🧪 Caso piloto: se importa en un paso desde su ZIP y se quita entero ----------
+   El ZIP no va dentro de la app: lleva un plano real y la web es pública. */
+const pilInfo=()=>{try{return JSON.parse(localStorage.getItem('piloto')||'null');}catch{return null;}};
+const pilPlan=()=>{const i=pilInfo();return i&&S.plans.find(p=>p.id===i.plan)||null;};
+function pilPrep(d){
+  if(d.plans.length!==1||!/PILOTO/i.test(d.plans[0].name||''))throw new Error('Esa copia no es la del caso piloto.\n\nPara recuperar una copia tuya usa «Restaurar copia de seguridad». No se ha cambiado nada.');
+  d.ls={};   // no toca tu lista de partidas ni tus colores
+  if(S.plans.some(p=>p.id!==d.plans[0].id))d.pln=(d.pln||[]).filter(r=>r.k!=='cfg');   // ni tu calendario
+  for(const r of d.pln||[])if(r.k==='emp'&&!/\(piloto\)$/.test(r.n))r.n+=' (piloto)';}   // sus empresas no se confunden con las tuyas
+async function pilGo(R){const d=R.d;S.im=null;toast('Importando el piloto…');
+  try{const r=await rsApply(R,false);
+    localStorage.setItem('piloto',JSON.stringify({plan:d.plans[0].id,pln:(d.pln||[]).filter(x=>x.k!=='cfg').map(x=>x.id),fol:d.folders.map(f=>f.id)}));
+    await rsAfter(r);if(S.home&&!r.missing.length)await openTab(d.plans[0].id);}
+  catch(e){console.error(e);alert('⚠️ No se ha importado: '+saveErr(e).message+'.\n\nNo se ha cambiado nada.');}}
+async function pilDel(){const i=pilInfo(),p=pilPlan();if(!p)return;
+  const ms=(await allMarks()).filter(m=>m.planId===p.id);
+  if(!confirm(`¿Quitar el caso piloto?\n\nSe borran su plano, sus ${ms.length} marcas y toda su planificación, también lo que hayas añadido tú en él. Tus otros planos no se tocan.`))return;
+  try{const pl=await dbAll('pln'),mio=new Set(i.pln),del=new Set(pl.filter(r=>r.k!=='emp'&&(mio.has(r.id)||r.planId===p.id)).map(r=>r.id));
+    const resto=JSON.stringify(pl.filter(r=>!del.has(r.id)&&r.k!=='emp'));
+    pl.filter(r=>r.k==='emp'&&mio.has(r.id)&&!resto.includes(r.id)).forEach(r=>del.add(r.id));   // si usas una de sus empresas en otro plano, se queda
+    // carpetas: solo si quedan vacías
+    const fol=new Set(i.fol);let n;do{n=fol.size;for(const f of [...fol])if(S.plans.some(q=>q.id!==p.id&&q.folderId===f)||S.folders.some(g=>g.parentId===f&&!fol.has(g.id)))fol.delete(f);}while(fol.size!==n);
+    const fs=S.folders.filter(f=>fol.has(f.id)).map(f=>f.id);
+    await dbBatch([...ms.map(m=>({s:'marks',del:m.id})),...[...del].map(id=>({s:'pln',del:id})),{s:'plans',del:p.id}]);
+    for(const f of fs)await dbDel('folders',f);
+    S.folders=S.folders.filter(f=>!fs.includes(f.id));if(fs.includes(S.homeF))S.homeF=null;}
+  catch(e){console.error(e);alert('⚠️ No se ha podido quitar: '+saveErr(e).message);return;}
+  localStorage.removeItem('piloto');if(S.clip?.p===p.id)S.clip=null;const tu=thumbURL.get(p.id);if(tu){URL.revokeObjectURL(tu);thumbURL.delete(p.id);}
+  if(S.plan?.id===p.id){localStorage.removeItem('lastPlan');S.plan=null;}
+  await window.PL?.reload();await refreshPlans(S.plan?.id);renderList();if(S.home)renderHome();toast('Piloto quitado');}
+$('#hPil').onclick=()=>{const p=pilPlan();if(!p){$('#filePil').click();toast('Elige el ZIP del piloto');return;}
+  actMenu('Caso piloto (simulación)',[{t:'📂 Abrir el piloto',fn:()=>openTab(p.id)},{t:'🗑 Quitar el piloto',dan:true,fn:pilDel}]);};
+$('#filePil').onchange=e=>{const L=[...e.target.files];e.target.value='';if(L.length)impAdd(L,false,true);};
 async function rsAfter(r){
   S.docs.forEach(x=>{try{x.destroy?.();}catch(_){}});S.docs.clear();bmpCache.clear();rKey='';S.pdf=null;thumbURL.forEach(u=>URL.revokeObjectURL(u));thumbURL.clear();await refreshPlans();
   await migrateSeg();await migrateCx();renderList();
@@ -5593,6 +5628,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=60"></script>
+<script src="planificacion.js?v=61"></script>
 </body>
 </html>
