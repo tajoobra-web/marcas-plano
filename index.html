@@ -891,6 +891,11 @@ function out(){
   <div class="df" id="bkQf" style="display:none"><button id="bkNo">No, volver</button><span style="flex:1"></span><button id="bkSi" class="pri">Sí, está guardada</button></div>
   <div class="df" id="bkFt"><button id="bkDown">⬇ Descargar</button><span style="flex:1"></span><button id="bkShare" class="pri">💾 Guardar en Archivos / iCloud</button></div>
 </dialog>
+<dialog id="dlgRd">
+  <div class="dh"><span>✅ Copia restaurada</span></div>
+  <div class="db"><div id="rdInfo"></div><div class="menu" id="rdList"></div></div>
+  <div class="df"><button id="rdNo">Seguir aquí</button><button id="rdGo" class="pri">Abrir</button></div>
+</dialog>
 <dialog id="dlgRs">
   <div class="dh"><span>♻️ Restaurar copia</span><button onclick="dlgRs.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db"><div id="rsInfo"></div></div>
@@ -5299,7 +5304,7 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
   for(const x of P){const v=ops.find(o=>o[0]==='plans'&&o[1].id===x.c.id)[1];if((x.c.pdf||x.c.pdfFile)&&v.blob)pdfCop(v.id,v.blob.size);}
   new Set([...P.filter(x=>x.o).map(x=>x.c.id),...M.map(x=>x.c.planId).filter(id=>R.lp.has(id))]).forEach(touchData);
   US.st=[];US.re=[];US.by.clear();updUndo();await window.PL?.reload();
-  return {pln:X.length,missing,sinFoto,marcas:M.length,planos:P.length,pids:[...new Set([...P.map(x=>x.c.id),...M.map(x=>x.c.planId)])],carpetas:F.length,tocados:new Set(M.map(x=>x.c.planId))};}
+  return {pln:X.length,missing,sinFoto,marcas:M.length,planos:P.length,pids:[...new Set([...P.map(x=>x.c.id),...M.map(x=>x.c.planId)])],carpetas:F.length,tocados:new Set(M.map(x=>x.c.planId)),nuevos:new Set(P.filter(x=>!x.o).map(x=>x.c.id)),por:M.reduce((a,x)=>(a[x.c.planId]=(a[x.c.planId]||0)+1,a),{})};}
 // La copia puede venir como ZIP, como carpeta o como archivos sueltos (el iPad descomprime el ZIP al tocarlo):
 // se va juntando lo que se elija y cada archivo se reconoce por su nombre
 const bas=n=>String(n).split('/').pop(),restore=f=>impAdd([f]);
@@ -5344,7 +5349,11 @@ function rsShow(R){const {d,Z,F,P,M,X,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(
   const nom=x=>x.s==='marks'?`${lbl(x.o)} ${x.o.partida||x.o.name||''} (${pl(x.o.planId)})`:x.s==='plans'?`plano «${planLabel(x.o)}»`:x.s==='pln'?`planificación: ${x.o.cod||(typeof x.o.n==='string'?x.o.n:'')||{cfg:'ajustes',dia:'parte del '+fday(x.o.f)}[x.o.k]||x.o.k}`:`carpeta «${x.o.name}»`;
   const lst=(t,L)=>L.length?`<details><summary><b>${t}</b> (${L.length})</summary><div class="meta">${L.slice(0,60).map(x=>'· '+esc(nom(x))).join('<br>')}${L.length>60?`<br>… y ${L.length-60} más`:''}</div></details>`:'';
   const all=[...F,...P,...M,...X],disp=all.filter(x=>x.st==='disp'),sf=all.filter(x=>x.st==='sf'),H=P.filter(x=>x.st==='hojas'),blq=H.filter(x=>!hoj.get(x.c.id)),chg=all.filter(x=>['nuevo','copia','pdf'].includes(x.st)).length+P.filter(x=>x.falta&&!['nuevo','copia','pdf'].includes(x.st)).length;
-  const base=`<p><b>Copia del ${d.date?fdate(d.date):'(sin fecha)'}</b>${Z&&!d.full?' · ligera, sin los PDF de los planos':''}</p>
+  // dónde va a quedar lo restaurado respecto al plano que se tiene delante
+  const ab=S.plan&&!S.home?S.plan.id:null,mv=x=>['nuevo','copia','pdf'].includes(x.st)||x.falta,np=P.filter(x=>x.st==='nuevo').length;
+  const toca=ab&&(P.some(x=>x.c.id===ab&&mv(x))||[...M,...X].some(x=>x.c.planId===ab&&mv(x))),donde=[np?`${np===1?'El plano de la copia se añade':`${np} planos de la copia se añaden`} <b>aparte</b>, en ${np===1?'su carpeta':'sus carpetas'}.`:'',
+    ab?toca?`<b>El plano que tienes abierto («${esc(planLabel(S.plan))}») está en la copia y se actualizará.</b>`:`El plano que tienes abierto («${esc(planLabel(S.plan))}») no cambia.`:''].filter(Boolean).join(' ');
+  const base=`<p><b>Copia del ${d.date?fdate(d.date):'(sin fecha)'}</b>${Z&&!d.full?' · ligera, sin los PDF de los planos':''}</p>${donde?`<p>📍 ${donde}</p>`:''}
     <table class="rsT"><tr><th>Situación</th><th class="n">Carpetas</th><th class="n">Planos</th><th class="n">Marcas</th>${X.length?'<th class="n">Planificación</th>':''}<th>Conservando lo más reciente</th></tr>
     ${row('Solo en la copia',['nuevo'],'Se añade')}${row('Iguales',['igual'],'No se toca')}${row('Falta el PDF en el dispositivo',['pdf'],'Se recupera')}${row('Más nuevo en la copia',['copia'],'Se actualiza')}${row('<b>Más nuevo en el dispositivo</b>',['disp'],'<b>Se conserva</b>')}${row('Distinto, sin fecha para comparar',['sf'],'Se conserva')}${row('Plano con hojas añadidas o quitadas',['hojas'],'No se toca')}</table>
     ${lst('Más nuevo en el dispositivo',disp)}${lst('Sin fecha para comparar',sf)}${lst('Con otras hojas',H)}
@@ -5372,7 +5381,7 @@ function pilPrep(d){
 async function pilGo(R){const d=R.d;S.im=null;toast('Importando el piloto…');
   try{const r=await rsApply(R,false);
     localStorage.setItem('piloto',JSON.stringify({plan:d.plans[0].id,pln:(d.pln||[]).filter(x=>x.k!=='cfg').map(x=>x.id),fol:d.folders.map(f=>f.id)}));
-    await rsAfter(r);if(S.home&&!r.missing.length)await openTab(d.plans[0].id);}
+    r.pil=true;r.pids=[d.plans[0].id];await rsAfter(r);}
   catch(e){console.error(e);alert('⚠️ No se ha importado: '+saveErr(e).message+'.\n\nNo se ha cambiado nada.');}}
 async function pilDel(){const i=pilInfo(),p=pilPlan();if(!p)return;
   const ms=(await allMarks()).filter(m=>m.planId===p.id);
@@ -5400,11 +5409,23 @@ async function rsAfter(r){
   const seen=new Set(),dup=new Set();for(const m of (await allMarks()).filter(m=>r.tocados.has(m.planId))){const c=m.mod==='seg'?segCode(m):m.mod==='cx'?'equipo nº '+m.n:'M'+m.n;if(!c)continue;const k=m.planId+'|'+c;if(seen.has(k))dup.add(`${c} (${pn(m.planId)})`);seen.add(k);}
   const D=[...dup];toast(`Copia restaurada: ${r.marcas} marca(s), ${r.planos} plano(s), ${r.carpetas} carpeta(s)${r.pln?`, ${r.pln} de planificación`:''}`);
   if(D.length||r.sinFoto)alert([D.length?`Números repetidos tras restaurar: ${D.slice(0,10).join(', ')}${D.length>10?` y ${D.length-10} más`:''}. No se han cambiado.`:'',r.sinFoto?`${r.sinFoto} foto(s) no estaban en la copia y no se han podido recuperar.`:''].filter(Boolean).join('\n\n'));
-  if(r.missing.length)askMissing(r.missing);else if(r.pids.length===1&&(S.home||!S.plan))await openTab(r.pids[0]);}
+  if(r.missing.length&&askMissing(r.missing))return;
+  if(r.pil||r.pids.length===1&&(S.home||!S.plan)){if(!r.missing.length)await openTab(r.pids[0]);return;}
+  rdShow(r);}
+// Al terminar se dice dónde ha quedado cada cosa y se ofrece abrirla: nunca se cambia de plano sin avisar
+function rdShow(r){const ab=S.plan&&!S.home?S.plan.id:null,L=r.pids.map(id=>S.plans.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>cmpN(planLabel(a),planLabel(b))),ot=L.filter(p=>p.id!==ab);
+  const det=p=>`${r.nuevos.has(p.id)?'plano añadido':'plano actualizado'} · ${r.por[p.id]||0} marca(s) restaurada(s) · 📁 ${folderPath(p.folderId)||'Sin clasificar'}`;
+  $('#rdInfo').innerHTML=`<p><b>${r.marcas}</b> marca(s) · <b>${r.planos}</b> plano(s) · <b>${r.carpetas}</b> carpeta(s)${r.pln?` · <b>${r.pln}</b> de planificación`:''}</p>`
+    +(ab?`<p>${L.some(p=>p.id===ab)?`Se ha actualizado el plano que tienes abierto («${esc(planLabel(S.plan))}»): ${r.por[ab]||0} marca(s) restaurada(s).`:`El plano que tienes abierto («${esc(planLabel(S.plan))}») no ha cambiado.`}</p>`:'')
+    +(ot.length===1?`<p><b>${esc(planLabel(ot[0]))}</b><br><span class="meta">${esc(det(ot[0]))}</span></p>`:ot.length?'<p>Pulsa el plano que quieras abrir:</p>':'');
+  const abre=id=>{$('#dlgRd').close();openTab(id);},B=$('#rdList');B.innerHTML='';
+  if(ot.length>1)for(const p of ot){const b=document.createElement('button');b.innerHTML=`📂 <b>${esc(planLabel(p))}</b><br><small>${esc(det(p))}</small>`;b.onclick=()=>abre(p.id);B.appendChild(b);}
+  $('#rdGo').style.display=ot.length===1?'':'none';$('#rdGo').onclick=()=>abre(ot[0].id);
+  $('#rdNo').textContent=ab&&ot.length?'Seguir aquí':'Cerrar';$('#rdNo').onclick=()=>$('#dlgRd').close();$('#dlgRd').showModal();}
 // Planos de una copia ligera que no están en este dispositivo: se emparejan por tamaño o por nombre
 function askMissing(list){
-  if(!confirm(`Faltan los PDF de ${list.length} plano(s):\n${list.map(p=>'· '+planLabel(p)).join('\n')}\n\n¿Cargarlos ahora? (puedes elegir varios a la vez; también se pedirán al abrir cada plano)`))return;
-  S.missing=list;$('#fileMissing').click();}
+  if(!confirm(`Faltan los PDF de ${list.length} plano(s):\n${list.map(p=>'· '+planLabel(p)).join('\n')}\n\n¿Cargarlos ahora? (puedes elegir varios a la vez; también se pedirán al abrir cada plano)`))return false;
+  S.missing=list;$('#fileMissing').click();return true;}
 $('#fileMissing').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const list=S.missing||[];S.missing=null;let ok=0;
   const key=t=>fold(String(t).replace(/\.pdf$/i,'')).replace(/[\s_\-.]+/g,'');
   for(const f of fs){const p=list.find(p=>!p._done&&p.pdfSize&&p.pdfSize===f.size)||list.find(p=>!p._done&&(key(f.name).includes(key(p.name))||key(p.name).includes(key(f.name))))||(list.length===1&&fs.length===1?list[0]:null);
@@ -5628,6 +5649,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=61"></script>
+<script src="planificacion.js?v=62"></script>
 </body>
 </html>
