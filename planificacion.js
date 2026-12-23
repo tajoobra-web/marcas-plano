@@ -15,7 +15,7 @@
    SEGUIMIENTO: cada marca puede llevar ot (orden), ote (empresa) y otq (reparto de los ml por zona).
    ============================================================================ */
 (()=>{'use strict';
-const VER=64,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
+const VER=65,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
 let R=new Map(),MK=[],UN=new Map(),mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
 const recs=k=>[...R.values()].filter(r=>r.k===k);
 
@@ -81,13 +81,15 @@ const zsOf=d=>d.zs?.length?d.zs:d.z?[{...d.z,h:null}]:[];
 const hDe=(d,z)=>{const L=zsOf(d);return L.length===1?hR(d):z.h??null;};
 const zsNm=(d,n=3)=>{const L=zsOf(d);return L.length>n?`${L.slice(0,n).map(zNm).join(', ')} y ${L.length-n} más`:L.map(zNm).join(', ');};
 const porPlano=o=>o.ud==='ml'&&o.mq!=='parte'||o.ud==='ud'&&o.mq==='cont';   // de dónde sale lo ejecutado: UNA sola fuente por orden
+// zona de la orden donde está un equipo: por su sitio en el plano; si queda fuera de todas las zonas, la que tenga puesta su marca
+const zU=(L,p,pg,x,y,nm)=>{const D=L.filter(z=>z.p===p&&zReg(z)?.page===pg),i=D.find(z=>zReg(z).polys.some(P=>inPoly(P,x,y)));if(i||!nm||(planOf(p)?.regions||[]).some(r=>r.page===pg&&r.polys.some(P=>inPoly(P,x,y))))return i;return D.find(z=>zReg(z).name===nm);};
 function real(o){const z=new Map(),g=k=>{if(!z.has(k))z.set(k,{q:null,h:null});return z.get(k);},ad=(k,f,v)=>{const c=g(k);c[f]=(c[f]||0)+v;};
   const r={q:null,h:null,a:null,sin:0,otra:0,n:0,z};
   for(const d of diasOf(o)){const a=hA(d),h=hR(d);if(a!=null)r.a=(r.a||0)+a;if(h!=null){r.h=(r.h||0)+h;let k=h;for(const z of zsOf(d)){const v=hDe(d,z);if(v!=null){ad(zk(z),'h',v);k-=v;}}if(k>.005)ad('','h',q2(k));}
     if(d.q!=null){if(porPlano(o))r.otra+=d.q;else{r.q=(r.q||0)+d.q;ad(zsOf(d).length===1?zk(zsOf(d)[0]):'','q',d.q);}}}
   for(const m of MK)if(m.ot===o.id){r.n++;if(!m.hl||m.est!=='res')continue;
     // equipos: las unidades contadas en Medición que ha pintado este avance
-    if(o.ud==='ud'&&porPlano(o)){const L=UN.get(m.id);if(!L){r.sin++;continue;}for(const u of L){const z=o.z.find(z=>z.p===u.p&&(q=>q?.page===u.pg&&q.polys.some(P=>inPoly(P,u.x,u.y)))(zReg(z)));r.q=(r.q||0)+1;ad(z?zk(z):'','q',1);}continue;}
+    if(o.ud==='ud'&&porPlano(o)){const L=UN.get(m.id);if(!L){r.sin++;continue;}for(const u of L){const z=zU(o.z,u.p,u.pg,u.x,u.y,u.z);r.q=(r.q||0)+1;ad(z?zk(z):'','q',1);}continue;}
     if(!porPlano(o)){r.otra+=m.medido||0;continue;}if(m.medido==null){r.sin++;continue;}
     r.q=(r.q||0)+m.medido;for(const x of m.otq||[{r:'',q:m.medido}])ad(x.r?m.planId+'|'+x.r:'',"q",x.q);}
   for(const k of ['q','h','a'])if(r[k]!=null)r[k]=q2(r[k]);return r;}
@@ -248,36 +250,72 @@ async function zoneDlg(p,r){await fresh();const d=win(`📍 Zona ${esc(rNm(r))}`
 /* ---------- Dibujo sobre el plano: zonas, contorno, dividir, ruta ---------- */
 const T={pts:[],cur:null,r:null,h:null,H:[],rut:null};   // borrador en curso
 const Z_MIN=.0002;
+// punto donde se levanta el dedo
+const p2=e=>relPt(e);
 let pid=null,SEL=new Set(),selOn=false;
-const clearT=()=>{T.mv=null;T.pts=[];T.cur=null;T.r=null;T.h=null;T.H=[];T.rut=null;pid=null;};
+const clearT=()=>{T.mv=null;T.pts=[];T.cur=null;T.r=null;T.h=null;T.H=[];T.rut=null;T.nb={};T.v=null;T.ent=false;T.sue=false;pid=null;};
 const cl=v=>Math.min(1,Math.max(0,v)),near=(a,b,px)=>{const q=ov.getBoundingClientRect();return Math.hypot((a.x-b.x)*q.width,(a.y-b.y)*q.height)<px;};
-function startEdit(r){setMode('pl-edi');T.r=clone(r);T.H=[];bar();drawMarks();}
+function startEdit(r){setMode('pl-edi');T.r=clone(r);T.H=[];T.nb={};T.v=null;T.ent=false;bar();drawMarks();}
+/* Ajuste de contornos: las esquinas que dos zonas comparten se mueven juntas, las sueltas se pegan a la zona vecina y los lados nunca quedan cruzados */
+const foto=()=>JSON.stringify([T.r.polys,T.nb]),revive=s=>{const [p,n]=JSON.parse(s);T.r.polys=p;T.nb=n;};
+const vecinas=()=>(S.plan.regions||[]).filter(r=>r.page===S.page&&r.id!==T.r?.id).map(r=>({id:r.id,polys:T.nb?.[r.id]||r.polys}));
+const pxd=(a,b)=>{const q=ov.getBoundingClientRect();return Math.hypot((a.x-b.x)*q.width,(a.y-b.y)*q.height);};
+// se pega a la esquina o al lado más cercano de otra zona; si no hay, se alinea con las esquinas de al lado
+function iman(p,al=[],sin=new Set()){const q=ov.getBoundingClientRect(),W=q.width,H=q.height;let v=null,l=null;
+  for(const r of vecinas()){if(sin.has(r.id))continue;for(const P of r.polys)P.forEach((a,i)=>{const d=pxd(a,p);if(d<14&&(!v||d<v.d))v={x:a.x,y:a.y,d};
+    const c=P[(i+1)%P.length],dx=(c.x-a.x)*W,dy=(c.y-a.y)*H,t=Math.max(0,Math.min(1,((p.x-a.x)*W*dx+(p.y-a.y)*H*dy)/(dx*dx+dy*dy||1))),b={x:a.x+t*(c.x-a.x),y:a.y+t*(c.y-a.y)},e=pxd(b,p);if(e<9&&(!l||e<l.d))l={...b,d:e};});}
+  const s=v||l;if(s)return {x:s.x,y:s.y};const o={x:cl(p.x),y:cl(p.y)};let mx=6,my=6;for(const a of al){const dx=Math.abs(a.x-p.x)*W,dy=Math.abs(a.y-p.y)*H;if(dx<mx){mx=dx;o.x=a.x;}if(dy<my){my=dy;o.y=a.y;}}return o;}
+const alLado=(p,a,c)=>{const q=ov.getBoundingClientRect(),dx=(c.x-a.x)*q.width,dy=(c.y-a.y)*q.height,t=Math.max(0,Math.min(1,((p.x-a.x)*q.width*dx+(p.y-a.y)*q.height*dy)/(dx*dx+dy*dy||1)));return {x:a.x+t*(c.x-a.x),y:a.y+t*(c.y-a.y)};};
+const cruzan=(a,b,c,d)=>{const s=(p,q,r)=>Math.sign(((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x)).toFixed(12));return s(a,b,c)*s(a,b,d)<0&&s(c,d,a)*s(c,d,b)<0;};
+// deshace los cruces dándole la vuelta al tramo cruzado: el contorno conserva todas sus esquinas
+function descruza(P){const n=P.length;let k=0;for(let i=0;i<n&&k<300;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(cruzan(P[i],P[i+1],P[j],P[(j+1)%n])){P.splice(i+1,j-i,...P.slice(i+1,j+1).reverse());k++;i=-1;break;}}return k;}
+async function edSave(){const S0=S.plan,r=S0?.regions?.find(x=>x.id===T.r?.id);if(!r)return;T.H=[];T.r.polys.forEach(descruza);r.polys=T.r.polys;const ids=new Set([r.id]);
+  for(const [id,p] of Object.entries(T.nb||{})){const v=S0.regions.find(x=>x.id===id);if(v){v.polys=p;ids.add(id);}}
+  const rp=await reparte(recs('ord').filter(o=>o.z.some(z=>z.p===S0.id&&ids.has(z.r))));await savePlan(S0,rp);await marcasAlDia(rp);return ids.size-1;}
 const poly=()=>T.r?.polys;
-function hitV(p){let b=null;(poly()||[]).forEach((P,i)=>P.forEach((q,j)=>{const R0=ov.getBoundingClientRect(),d=Math.hypot((q.x-p.x)*R0.width,(q.y-p.y)*R0.height);if(d<22&&(!b||d<b.d))b={i,j,d};}));return b;}
+function hitV(p){let b=null;(poly()||[]).forEach((P,i)=>P.forEach((q,j)=>{const R0=ov.getBoundingClientRect(),d=Math.hypot((q.x-p.x)*R0.width,(q.y-p.y)*R0.height);if(d<24&&(!b||d<b.d))b={i,j,d};}));return b;}
 function hitE(p){const R0=ov.getBoundingClientRect(),W=R0.width,H=R0.height;let b=null;(poly()||[]).forEach((P,i)=>P.forEach((a,j)=>{const c=P[(j+1)%P.length],ax=a.x*W,ay=a.y*H,dx=c.x*W-ax,dy=c.y*H-ay,t=Math.max(0,Math.min(1,((p.x*W-ax)*dx+(p.y*H-ay)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(ax+t*dx-p.x*W,ay+t*dy-p.y*H);if(d<14&&(!b||d<b.d))b={i,j:j+1,d};}));return b;}
 function down(e,p){pid=e.pointerId;const m=S.mode;
   if(m==='pl-mov'){if(T.mv)T.h={s:p,dx:T.mv.dx,dy:T.mv.dy};return;}
-  if(m==='pl-edi'){const v=hitV(p);T.H.push(JSON.stringify(T.r.polys));if(v){T.h={...v,t:'v',s:p};return;}const k=hitE(p);if(k){T.r.polys[k.i].splice(k.j,0,{x:p.x,y:p.y});T.h={i:k.i,j:k.j,t:'v',s:p,on:true};drawMarks();return;}
-    if(T.r.polys.some(P=>inPoly(P,p.x,p.y))){T.h={t:'m',s:p,o:clone(T.r.polys)};return;}T.H.pop();T.h=null;return;}
+  if(m==='pl-edi'){T.tp=p;if(!T.r)return;const f=foto();
+    if(T.ent){if(T.r.polys.some(P=>inPoly(P,p.x,p.y))){T.H.push(f);T.h={t:'m',s:p,o:clone(T.r.polys)};}return;}
+    // vecinas que tocan esa esquina; si la tocan por un lado, se les crea ahí la esquina para que no quede hueco
+    const junto=(i,j)=>{const q=T.r.polys[i][j],co=[];if(T.sue)return co;for(const r of vecinas())r.polys.forEach((P,a)=>{let k=P.findIndex(c=>pxd(c,q)<1.5||Math.abs(c.x-q.x)<3e-4&&Math.abs(c.y-q.y)<3e-4);
+        if(k<0){k=P.findIndex((c,b)=>pxd(alLado(q,c,P[(b+1)%P.length]),q)<1.5);if(k<0)return;k++;(T.nb[r.id]??=clone(r.polys))[a].splice(k,0,{x:q.x,y:q.y});}co.push([r.id,a,k]);});return co;};
+    const v=hitV(p);if(v){const q=T.r.polys[v.i][v.j];T.H.push(f);T.h={...v,t:'v',s:p,o:{x:q.x,y:q.y},co:junto(v.i,v.j)};return;}
+    const k=hitE(p);if(k){T.H.push(f);const P=T.r.polys[k.i],q=alLado(p,P[k.j-1],P[k.j%P.length]);P.splice(k.j,0,q);T.h={i:k.i,j:k.j,t:'v',s:p,o:{x:q.x,y:q.y},co:junto(k.i,k.j),on:true};drawMarks();}return;}
+  if(m==='pl-pol'){let g=-1,b=20;T.pts.forEach((q,i)=>{const d=pxd(q,p);if(d<b){b=d;g=i;}});if(g>=0){T.h={t:'p',g,s:p,o:T.pts[g]};return;}}
   T.cur={a:p,b:p,pts:[p],sx:e.clientX,sy:e.clientY};}
 function move(e,p){const h=T.h;
   if(S.mode==='pl-mov'){if(h&&T.mv){T.mv.dx=h.dx+p.x-h.s.x;T.mv.dy=h.dy+p.y-h.s.y;redraw();}return;}
-  if(S.mode==='pl-edi'){if(!h)return;if(h.t==='v'){if(!h.on&&near(h.s,p,5))return;h.on=true;T.r.polys[h.i][h.j]={x:p.x,y:p.y};}
+  if(S.mode==='pl-pol'&&h?.t==='p'){if(!h.on&&near(h.s,p,6))return;h.on=true;const n=T.pts.length;T.pts[h.g]=iman({x:h.o.x+p.x-h.s.x,y:h.o.y+p.y-h.s.y},n>1?[T.pts[(h.g+1)%n],T.pts[(h.g+n-1)%n]]:[]);redraw();return;}
+  if(S.mode==='pl-edi'){if(!h)return;if(h.t==='v'){if(!h.on&&near(h.s,p,5))return;h.on=true;h.mv=true;const P=T.r.polys[h.i],n=P.length;   // se arrastra desde donde se cogió, sin saltar bajo el dedo
+      const q=iman({x:h.o.x+p.x-h.s.x,y:h.o.y+p.y-h.s.y},[P[(h.j+1)%n],P[(h.j+n-1)%n]],new Set(h.co.map(c=>c[0])));P[h.j]=q;
+      for(const [id,a,b] of h.co){const N=T.nb[id]??=clone(S.plan.regions.find(r=>r.id===id).polys);N[a][b]={x:q.x,y:q.y};}}
     else{const B=bbox(h.o.flat()),dx=Math.max(-B[0],Math.min(1-B[2],p.x-h.s.x)),dy=Math.max(-B[1],Math.min(1-B[3],p.y-h.s.y));h.on=h.on||!near(h.s,p,5);if(h.on)T.r.polys=h.o.map(P=>P.map(q=>({x:q.x+dx,y:q.y+dy})));}redraw();return;}
   if(!T.cur)return;T.cur.b=p;if(S.mode==='pl-rut')T.cur.pts.push(p);redraw();}
 async function up(e,cancel){const m=S.mode,c=T.cur,h=T.h;pid=null;T.cur=null;T.h=null;
   if(m==='pl-mov'){if(cancel&&h&&T.mv){T.mv.dx=h.dx;T.mv.dy=h.dy;redraw();}return;}
-  if(m==='pl-edi'){if(h&&(cancel||!h.on)){const o=T.H.pop();if(cancel&&o)T.r.polys=JSON.parse(o);
-      if(!cancel&&h.t==='v'){T.v={i:h.i,j:h.j};}}else if(h?.t==='v')T.v={i:h.i,j:h.j};bar();redraw();return;}
+  if(m==='pl-pol'&&h?.t==='p'){if(cancel){if(h.on)T.pts[h.g]=h.o;}else if(!h.on&&!h.g&&T.pts.length>2){await endPol();return;}bar();redraw();return;}
+  if(m==='pl-edi'){const tp=T.tp;T.tp=null;
+    if(!h){ // tocar otra zona pasa a ajustarla; lo hecho en esta se guarda
+      if(!cancel&&tp&&near(tp,p2(e),12)){const z=hitZ(tp);if(z&&z.id!==T.r?.id){if(T.H.length)await edSave();startEdit(z);}}return;}
+    if(cancel||!h.on){const o=T.H.pop();if(o)revive(o);}
+    if(!cancel&&h.t==='v'){T.v={i:h.i,j:h.j};
+      if(h.mv){const P=T.r.polys[h.i],n=P.length,q=P[h.j];
+        // soltarla encima de la de al lado las une en una
+        if(n>3&&!h.co.length&&[P[(h.j+1)%n],P[(h.j+n-1)%n]].some(a=>pxd(a,q)<8)){P.splice(h.j,1);T.v=null;toast('Esquinas unidas');}
+        let k=descruza(P);for(const id of new Set(h.co.map(c=>c[0])))(T.nb[id]||[]).forEach(N=>k+=descruza(N));if(k){const j=P.findIndex(a=>a.x===q.x&&a.y===q.y);T.v=j<0?null:{i:h.i,j};toast('Se cruzaban dos lados: los he ordenado · ↶ lo deshace');}}}
+    bar();redraw();return;}
   if(!c||cancel){redraw();return;}
   if(m==='pl-rec'){const x=Math.min(c.a.x,c.b.x),y=Math.min(c.a.y,c.b.y),w=Math.abs(c.a.x-c.b.x),k=Math.abs(c.a.y-c.b.y);redraw();if(w*k<Z_MIN*.05||near(c.a,c.b,12)){toast('Arrastra de esquina a esquina para dibujar la zona');return;}
     await newZone([[{x,y},{x:x+w,y},{x:x+w,y:y+k},{x,y:y+k}]]);return;}
-  if(m==='pl-pol'){const L=T.pts;if(L.length>2&&near(c.b,L[0],20)){await endPol();return;}T.pts.push(c.b);bar();redraw();return;}
+  if(m==='pl-pol'){const L=T.pts;T.pts.push(iman(c.b,L.length?[L[L.length-1],L[0]]:[]));bar();redraw();return;}
   if(m==='pl-cut'){redraw();if(near(c.a,c.b,20)){toast('Arrastra una línea que cruce la zona de lado a lado');return;}await cutZone(c.a,c.b);return;}
   if(m==='pl-rut'){const far=c.pts.some(q=>!near(q,c.a,14));const L=far?simplify(c.pts,3/S.scale):[c.b];T.H.push(T.pts.length);
     const at=q=>{const r=hitZ(q);return r&&(!T.pts.some(t=>t.r===r.id))?r.id:'';};
     L.forEach((q,i)=>T.pts.push({x:q.x,y:q.y,...(i===0||i===L.length-1?{r:at(q)}:{})}));bar();redraw();}}
-async function endPol(){if(T.pts.length<3){toast('Una zona necesita al menos 3 puntos');return;}const P=T.pts;T.pts=[];await newZone([P]);bar();}
+async function endPol(){if(T.pts.length<3){toast('Una zona necesita al menos 3 puntos');return;}const P=T.pts;T.pts=[];if(descruza(P))toast('Se cruzaban dos lados: los he ordenado');await newZone([P]);bar();}
 async function newZone(polys){const p=S.plan,n=await ask('Nombre de la zona','Ej.: Habitación 101, Pasillo norte. El código, la planta y lo demás se rellenan al tocar la zona','');
   if(n==null||!n.trim()){redraw();if(n!=null)toast('Sin nombre no se guarda');return;}
   const r={id:uid(),page:S.page,name:n.trim(),polys,pl:1,cod:'',planta:localStorage.getItem('plPlt_'+p.id)||'',esp:TIPOS.find(t=>fold(n).startsWith(fold(t).slice(0,6)))||'',enc:'',obs:'',est:''};
@@ -286,9 +324,19 @@ async function newZone(polys){const p=S.plan,n=await ask('Nombre de la zona','Ej
 function clip(P,a,b,s){const W=S.pw,H=S.ph,f=p=>s*((b.x-a.x)*W*(p.y-a.y)*H-(b.y-a.y)*H*(p.x-a.x)*W),out=[];
   P.forEach((p,i)=>{const q=P[(i+1)%P.length],u=f(p),v=f(q);if(u>=0)out.push({x:p.x,y:p.y});if(u>=0!==v>=0){const t=u/(u-v);out.push({x:p.x+t*(q.x-p.x),y:p.y+t*(q.y-p.y)});}});return out;}
 // zonas iguales en dos planos de la misma planta: se copian juntas y se arrastran hasta encajar, sin volver a dibujarlas
-async function copyZ(){if(!S.plan||S.home){toast('Abre primero el plano al que quieres llevar las zonas');return;}const L=obraPlans().filter(p=>p.id!==S.plan.id&&(planOf(p.id).regions||[]).length);if(!L.length){toast('No hay otros planos de esta obra con zonas');return;}
-  actMenu('Copiar las zonas de…',L.map(p=>({t:`${planLabel(p)} · ${planOf(p.id).regions.length} zona(s)`,fn:()=>copyFrom(planOf(p.id))})));}
-async function copyFrom(p){const ya=new Set((S.plan.regions||[]).filter(r=>r.page===S.page).map(r=>fold(r.name))),pg=p.regions.some(r=>r.page===S.page)?S.page:p.regions[0].page,L=p.regions.filter(r=>r.page===pg&&!ya.has(fold(r.name))).map(r=>{const n=clone(r);n.id=uid();n.page=S.page;n.pl=1;delete n.of;return n;});
+async function copyZ(){if(!S.plan||S.home){toast('Abre primero el plano al que quieres llevar las zonas');return;}let k=plantaDe(S.plan);
+  if(!k){k=(await ask('¿De qué planta es este plano?','Solo se ofrecen zonas de planos de la misma planta. Ej.: P00, S01, CUB','',''))?.trim();if(!k)return;k=plantaDe({planta:k});await dbPut('plans',{...S.plan,planta:k});S.plan.planta=k;S.plans=S.plans.map(p=>p.id===S.plan.id?{...p,planta:k}:p);}
+  const L=zMisma(),sin=conZonas().filter(p=>!plantaDe(p));
+  if(!L.length&&!sin.length){alert(`Ningún otro plano de ${k} tiene zonas en esta obra.\n\nSi hay uno y no sale, mira su planta en Inicio › ⋯ del plano › Editar.`);return;}
+  actMenu(`Zonas de otro plano de ${k}`,[...L,...sin].map(p=>({t:`${planLabel(p)} · ${planOf(p.id).regions.length} zona(s)${plantaDe(p)?'':' · sin planta indicada'}`,fn:()=>copyPick(planOf(p.id))})));}
+// planos de la misma obra y planta que ya tienen zonas: conductos y tubería de P00 las pueden compartir; S01 no las ve
+const conZonas=()=>obraPlans().filter(p=>p.id!==S.plan.id&&p.kind!=='nb'&&(planOf(p.id)?.regions||[]).length),zMisma=()=>{const k=plantaDe(S.plan);return k?conZonas().filter(p=>plantaDe(p)===k):[];};
+async function copyPick(p){const ya=new Set((S.plan.regions||[]).filter(r=>r.page===S.page).map(r=>fold(r.name))),hs=[...new Set(p.regions.map(r=>r.page))].sort((a,b)=>a-b),pg=hs.includes(S.page)?S.page:hs[0],L=p.regions.filter(r=>r.page===pg&&!ya.has(fold(r.name)));if(!L.length){toast('Este plano ya tiene todas esas zonas');return;}
+  const v=await pick('¿Qué zonas copias?',[[planLabel(p)+(hs.length>1?` · solo la hoja ${pg} (de ${hs.length} con zonas)`:''),L.map(r=>[r.id,rNm(r),r.esp||''])]],L.map(r=>r.id),'Copiar');if(v?.length)await copyFrom(p,new Set(v));}
+// al ir a dibujar la primera zona de un plano: aprovechar las de su planta o hacer otras
+function zPrimera(m){const L=!(S.plan.regions||[]).some(r=>r.page===S.page)&&!S.zNo?.has(S.plan.id)?zMisma():[];if(!L.length)return false;
+  actMenu(`Zonas de ${plantaDe(S.plan)}: ya las hay en otro plano`,[...L.map(p=>({t:`🗺 Aprovechar las de ${planLabel(p)} · ${planOf(p.id).regions.length} zona(s)`,fn:()=>copyPick(planOf(p.id))})),{t:'✏️ Dibujar otras para este plano',fn:()=>{(S.zNo??=new Set()).add(S.plan.id);setMode(m);}}]);return true;}
+async function copyFrom(p,ids){const ya=new Set((S.plan.regions||[]).filter(r=>r.page===S.page).map(r=>fold(r.name))),R0=ids?p.regions.filter(r=>ids.has(r.id)):p.regions,pg=R0.some(r=>r.page===S.page)?S.page:R0[0].page,L=R0.filter(r=>r.page===pg&&!ya.has(fold(r.name))).map(r=>{const n=clone(r);n.id=uid();n.page=S.page;n.pl=1;delete n.of;return n;});
   if(!L.length){toast('Este plano ya tiene todas esas zonas');return;}
   // misma escala en papel aunque la hoja tenga otro tamaño
   try{const d=await loadPdf(await dbGet('plans',p.id)),v=(await d.getPage(pg)).getViewport({scale:1}),c1=p.cal?.[pg]?.mpp,c2=S.plan.cal?.[S.page]?.mpp,k=c1&&c2?c1/c2:1;d.destroy?.();for(const r of L)for(const P of r.polys)for(const q of P){q.x=q.x*v.width*k/S.pw;q.y=q.y*v.height*k/S.ph;}}
@@ -307,17 +355,20 @@ async function cutZone(a,b){const p=S.plan,r=p.regions.find(x=>x.id===T.r?.id);i
 // barra inferior de la herramienta en uso
 function bar(){if(S.mod==='pln'&&VW.v==='sub'&&!S.home){subBar();return;}const b=$('#plBar'),m=S.mode,on=S.mod==='pln'&&(m.startsWith('pl-')||selOn);b.style.display=on&&!VW.over?'flex':'none';if(!on)return;const B=(k,t,c='')=>`<button data-t="${k}" class="${c}">${t}</button>`;
   b.innerHTML=selOn&&m==='ver'?`<b>${SEL.size} zona(s)</b>${B('ord','＋ Orden de trabajo','pri')}${B('uni','🔗 Agrupar')}${B('rut','🧭 Ruta')}${B('all','Todas')}${B('off','✕')}`
-    :m==='pl-edi'?`<b>${esc(T.r?.name||'')}</b>${B('undo','↶')}${B('delv','🗑 Quitar esquina')}${B('sav','Guardar contorno','pri')}${B('esc','✕')}`
+    :m==='pl-edi'?T.r?`<b>${esc(T.r.name)}</b>${B('undo','↶')}${B('delv','🗑 Quitar esquina')}${B('ent','✥ Mover entera',T.ent?'on':'')}${(S.plan.regions||[]).filter(r=>r.page===S.page).length>1?B('sue',T.sue?'⛓ Suelta':'🔗 Con vecinas',T.sue?'':'on'):''}${B('sav','Guardar contorno','pri')}${B('esc','✕')}`:`<b>Toca la zona que quieras ajustar</b>${B('esc','✕')}`
     :m==='pl-mov'?`<b>${T.mv?.L.length||0} zona(s): arrástralas hasta que encajen</b>${B('msv','Dejar aquí','pri')}${B('esc','✕')}`
     :m==='pl-pol'?`<b>${T.pts.length} punto(s)</b>${B('undo','↶')}${B('pol','Cerrar zona','pri')}${B('esc','✕')}`
     :m==='pl-rut'?`<b>${T.pts.length} punto(s) · ${T.pts.filter(p=>p.r).length} parada(s)</b>${B('undo','↶')}${B('rsv','Terminar ruta','pri')}${B('esc','✕')}`:`${m==='pl-cut'?`<b>Dividir ${esc(T.r?.name||'')}</b>`:'<b>Rectángulo</b>'}${B('esc','✕ Salir')}`;}
 async function barDo(k){if(k.startsWith('sb'))return subDo(k);const zs=()=>[...SEL].map(i=>({p:S.plan.id,r:i})).filter(zReg);
-  if(k==='esc'){setMode('ver');return;}
-  if(k==='undo'){if(S.mode==='pl-edi'){const o=T.H.pop();if(o)T.r.polys=JSON.parse(o);}else if(S.mode==='pl-rut')T.pts.length=T.H.length?T.H.pop():0;else T.pts.pop();bar();drawMarks();return;}
+  if(k==='esc'){if(S.mode==='pl-edi'&&T.H.length&&!confirm('Hay cambios en el contorno sin guardar. ¿Salir y perderlos?'))return;T.H=[];setMode('ver');return;}
+  if(k==='sue'){T.sue=!T.sue;bar();toast(T.sue?'Las esquinas se mueven solo en esta zona':'Las esquinas compartidas se mueven en las dos zonas');return;}
+  if(k==='ent'){T.ent=!T.ent;bar();toast(T.ent?'Arrastra la zona entera':'Arrastra las esquinas');return;}
+  if(k==='undo'){if(S.mode==='pl-edi'){const o=T.H.pop();if(o)revive(o);T.v=null;}else if(S.mode==='pl-rut')T.pts.length=T.H.length?T.H.pop():0;else T.pts.pop();bar();drawMarks();return;}
   if(k==='pol')return endPol();
   if(k==='msv')return movSave();
-  if(k==='delv'){const v=T.v;if(!v||!T.r.polys[v.i]?.[v.j]){toast('Toca antes la esquina que quieres quitar');return;}if(T.r.polys[v.i].length<4){toast('Una zona necesita al menos 3 esquinas');return;}T.H.push(JSON.stringify(T.r.polys));T.r.polys[v.i].splice(v.j,1);T.v=null;drawMarks();return;}
-  if(k==='sav'){const r=S.plan.regions.find(x=>x.id===T.r.id);if(r)r.polys=T.r.polys;const rp=r?await reparte(recs('ord').filter(o=>o.z.some(z=>z.p===S.plan.id&&z.r===r.id))):[];await savePlan(S.plan,rp);await marcasAlDia(rp);setMode('ver');toast('Contorno guardado');return;}
+  if(k==='delv'){const v=T.v;if(!v||!T.r.polys[v.i]?.[v.j]){toast('Toca antes la esquina que quieres quitar');return;}if(T.r.polys[v.i].length<4){toast('Una zona necesita al menos 3 esquinas');return;}T.H.push(foto());const q=T.r.polys[v.i][v.j];if(!T.sue)for(const r of vecinas())r.polys.forEach((P,a)=>{const k=P.findIndex(c=>pxd(c,q)<1.5);if(k>=0&&P.length>3){const N=T.nb[r.id]??=clone(r.polys);N[a].splice(k,1);descruza(N[a]);}});
+    T.r.polys[v.i].splice(v.j,1);descruza(T.r.polys[v.i]);T.v=null;drawMarks();return;}
+  if(k==='sav'){const n=await edSave();setMode('ver');toast('Contorno guardado'+(n?` · también ${n} zona(s) vecina(s)`:''));return;}
   if(k==='rsv'){if(T.pts.length<2){toast('Dibuja al menos el inicio y el final');return;}const p=T.pts.map(({x,y,r})=>({x:q5(x),y:q5(y),...(r?{r}:{})})),pg=S.page;setMode('ver');
     rutDlg({...newRut(),pts:p,page:pg,par:p.filter(x=>x.r).map(x=>parada({p:S.plan.id,r:x.r}))});return;}
   if(k==='off'){selOn=false;SEL.clear();bar();drawMarks();nav();return;}
@@ -340,9 +391,9 @@ function zInfo(r){const k=S.plan.id+'|'+r.id,L=recs('ord').filter(o=>o.est!=='ca
   return {L,c};}
 const label=(x,y,t,c,sz=13)=>{const e=el('text',{x,y,'text-anchor':'middle','font-size':sz,'font-weight':700,fill:c,stroke:'#fff','stroke-width':3.5,'paint-order':'stroke','pointer-events':'none'});e.textContent=t;return e;};
 function draw(W,H,A){if(!S.plan)return;if(VW.v==='sub')return drawSub(W,H,A);const mode=S.mode;
-  for(const r of (S.plan.regions||[])){if(r.page!==S.page||(mode==='pl-edi'&&r.id===T.r?.id))continue;const {L,c}=zInfo(r),s=SEL.has(r.id),g=el('g',{class:'mk plz'});
-    r.polys.forEach(P=>g.appendChild(el('polygon',{points:A(P),fill:s?'#facc15':c,'fill-opacity':s?.4:L.length||lay.col==='tip'?.24:.18,stroke:s?'#a16207':c,'stroke-width':s?4:2.5,...(L.length?{}:{'stroke-dasharray':'8 5'})})));
-    const P=r.polys[0],B=bbox(P),w=(B[2]-B[0])*W,h=(B[3]-B[1])*H,n=inner(P),tx=w>70?r.name:r.cod||r.name;
+  for(const r of (S.plan.regions||[])){if(r.page!==S.page||(mode==='pl-edi'&&r.id===T.r?.id))continue;const {L,c}=zInfo(r),s=SEL.has(r.id),g=el('g',{class:'mk plz'}),PS=mode==='pl-edi'&&T.nb?.[r.id]||r.polys;
+    PS.forEach(P=>g.appendChild(el('polygon',{points:A(P),fill:s?'#facc15':c,'fill-opacity':s?.4:L.length||lay.col==='tip'?.24:.18,stroke:s?'#a16207':c,'stroke-width':s?4:2.5,...(L.length?{}:{'stroke-dasharray':'8 5'})})));
+    const P=PS[0],B=bbox(P),w=(B[2]-B[0])*W,h=(B[3]-B[1])*H,n=inner(P),tx=w>70?r.name:r.cod||r.name;
     if(w>34&&h>14){const fit=t=>t.length*7>w*1.1?t.slice(0,Math.max(3,Math.floor(w*1.1/7)-1))+'…':t;let y=n.y*H+4;const ex=[];if(lay.act&&L.length&&h>34)ex.push(L.map(x=>cat(x[0].cat).cod).join(' · '));
       if(lay.rec&&h>50){const t=uniqL(L.filter(x=>vivo(x[0])).flatMap(([o])=>(o.asg||[]).map(a=>`${eNm(a.e)} ${nf(a.n)||'?'} op.`)));if(t.length)ex.push(t.join(' · '));}
       y-=ex.length*7;g.appendChild(label(n.x*W,y,fit(tx),'#0f172a'));ex.forEach((t,i)=>g.appendChild(label(n.x*W,y+14*(i+1),fit(t),c,11)));}
@@ -362,7 +413,7 @@ const rutDia=(t,s)=>!s||t.ini&&t.ini<=s&&s<=(t.fin||t.ini);
 function drawTop(W,H,A){const O='#ea580c',c=T.cur;if(VW.v==='sub')return;
   if(lay.rut&&!S.mode.startsWith('pl-'))for(const t of recs('rut'))if(rutDia(t,lay.day))drawRut(t,W,H,A);
   if(S.mode==='pl-mov'&&T.mv)for(const r of T.mv.L){const q=r.polys.map(P=>P.map(a=>({x:a.x+T.mv.dx,y:a.y+T.mv.dy})));q.forEach(P=>ov.appendChild(el('polygon',{points:A(P),fill:O,'fill-opacity':.15,stroke:O,'stroke-width':3})));const c=inner(q[0]);ov.appendChild(label(c.x*W,c.y*H,r.name,'#7c2d12'));}
-  if(S.mode==='pl-edi'&&T.r){T.r.polys.forEach((P,i)=>{ov.appendChild(el('polygon',{points:A(P),fill:O,'fill-opacity':.15,stroke:O,'stroke-width':3}));P.forEach((q,j)=>ov.appendChild(el('circle',{cx:q.x*W,cy:q.y*H,r:10,fill:T.v?.i===i&&T.v.j===j?'#facc15':'#fff',stroke:O,'stroke-width':4})));});}
+  if(S.mode==='pl-edi'&&T.r){T.r.polys.forEach((P,i)=>{ov.appendChild(el('polygon',{points:A(P),fill:O,'fill-opacity':.15,stroke:O,'stroke-width':3}));P.forEach((q,j)=>{const c=P[(j+1)%P.length];if(!T.ent&&Math.hypot((c.x-q.x)*W,(c.y-q.y)*H)>60)ov.appendChild(el('circle',{cx:(q.x+c.x)/2*W,cy:(q.y+c.y)/2*H,r:5,fill:O,'fill-opacity':.55,stroke:'#fff','stroke-width':1.5}));});if(!T.ent)P.forEach((q,j)=>ov.appendChild(el('circle',{cx:q.x*W,cy:q.y*H,r:10,fill:T.v?.i===i&&T.v.j===j?'#facc15':'#fff',stroke:O,'stroke-width':4})));});}
   if(S.mode==='pl-pol'){const L=[...T.pts,...(c?[c.b]:[])];if(L.length){ov.appendChild(el(L.length>2?'polygon':'polyline',{points:A(L),fill:O,'fill-opacity':.12,stroke:O,'stroke-width':3,'stroke-dasharray':'8 4'}));L.forEach((q,i)=>ov.appendChild(el('circle',{cx:q.x*W,cy:q.y*H,r:i?6:10,fill:'#fff',stroke:O,'stroke-width':3})));}}
   if(S.mode==='pl-rec'&&c){const x=Math.min(c.a.x,c.b.x),y=Math.min(c.a.y,c.b.y);ov.appendChild(el('rect',{x:x*W,y:y*H,width:Math.abs(c.a.x-c.b.x)*W,height:Math.abs(c.a.y-c.b.y)*H,fill:O,'fill-opacity':.15,stroke:O,'stroke-width':3}));}
   if(S.mode==='pl-cut'&&c)ov.appendChild(el('polyline',{points:A([c.a,c.b]),fill:'none',stroke:'#dc2626','stroke-width':3,'stroke-dasharray':'8 4'}));
@@ -493,7 +544,7 @@ async function medZonas(o){const g=new Map(),pdfs=new Map(),ps=new Set(o.z.map(z
   for(const m of (await allMarks()).filter(m=>m.mod==='med'&&ps.has(m.planId))){const L=o.z.filter(z=>z.p===m.planId).map(z=>[zk(z),zReg(z)]).filter(x=>x[1]?.page===m.page);if(!L.length)continue;
     const en=(x,y)=>L.find(q=>q[1].polys.some(P=>inPoly(P,x,y)))?.[0],ls=medUd(m)!=='ml'?null:m.strokes?.length?m.strokes:m.geom==='lin'&&m.pts?.length>1?[m.pts]:null,k=m.partida||'',c=()=>g.get(k)||g.set(k,{z:new Map(),n:0,sin:0,man:0}).get(k),ad=(z,v)=>{if(!z||!v)return;const x=c();x.z.set(z,(x.z.get(z)||0)+v);};
     let q=null;if(o.ud==='ml')q=ls?m.medido??null:m.ud==='ml'?m.cant:m.pieza?null:undefined;else q=m.ud===o.ud?m.cant:undefined;if(q===undefined)continue;
-    if(m.cpts?.length&&o.ud==='ud'){let t=0;for(const p of m.cpts){const z=en(p.x,p.y);if(z){ad(z,1);t++;}}if(t){c().n++;if(m.cant!=null&&m.cant!==m.cpts.length)c().man++;}continue;}
+    if(m.cpts?.length&&o.ud==='ud'){let t=0;for(const p of m.cpts){const z0=zU(o.z,m.planId,m.page,p.x,p.y,m.zona),z=z0&&zk(z0);if(z){ad(z,1);t++;}}if(t){c().n++;if(m.cant!=null&&m.cant!==m.cpts.length)c().man++;}continue;}
     // superficies: por la parte que cae en cada zona
     const ps2=ls||m.geom==='cnt'?null:(m.strokes?.length?m.strokes:m.pts?.length?[m.pts]:[]).filter(P=>P.length>2);
     if(ps2?.length){const B=bbox(ps2.flat()),A={};let T=0;for(let i=0;i<60;i++)for(let j=0;j<60;j++){const x=B[0]+(B[2]-B[0])*(i+.5)/60,y=B[1]+(B[3]-B[1])*(j+.5)/60;if(!ps2.some(P=>inPoly(P,x,y)))continue;T++;const z=en(x,y);if(z)A[z]=(A[z]||0)+1;}
@@ -683,6 +734,31 @@ function empDlg(e0){const e=clone(e0),d=win('🏗 Empresa');d.body.innerHTML=`${
   d.foot.innerHTML='<button class="dan" data-b="del">Eliminar</button><span style="flex:1"></span><button data-a="x">Cancelar</button><button class="pri" data-b="save">Guardar</button>';
   d.addEventListener('click',async ev=>{const b=ev.target.closest('[data-b]')?.dataset.b;if(!b)return;if(b==='del'){const n=recs('ord').filter(o=>(o.asg||[]).some(a=>a.e===e.id)).length+recs('dia').filter(x=>x.e===e.id).length+recs('rut').filter(x=>x.emp===e.id).length;if(n){alert(`No se puede eliminar: aparece en ${n} orden(es), parte(s) o ruta(s).`);return;}if(!confirm(`¿Eliminar «${e.n}»?`))return;await dbBatch([{s:'pln',del:e.id}]);d.close();view();return;}
     d.querySelectorAll('[data-f]').forEach(i=>e[i.dataset.f]=i.dataset.f==='cap'?parseNum(i.value):i.value.trim());if(!e.n){alert('Pon el nombre.');return;}if(Number.isNaN(e.cap)||e.cap<0)return nErr('Operarios disponibles');if(recs('emp').some(x=>x.id!==e.id&&fold(x.n)===fold(e.n))){alert('Ya hay una empresa con ese nombre.');return;}await put(e);d.close();view();drawMarks();});d.vig(()=>[...d.querySelectorAll('[data-f]')].map(i=>i.value.trim()).join('\n'));d.showModal();}
+/* Datos de la obra: lo que se define una vez y vale para todos sus planos. Las empresas y el calendario sirven también para otras obras; las partidas del contrato son de cada una */
+async function obraDlg(ob){await fresh();const f=fById(ob),d=win(`🏗 ${esc(f?.name||'Datos de la obra')}`);let ab='';
+  const obs=new Set([ob,...(f?descIds(ob):[])]),mias=()=>catGet().filter(c=>c.obr?.some(i=>obs.has(i))).sort((a,b)=>cmpN(a.n,b.n)),usa=new Set((await allMarks()).map(m=>m.partida).filter(Boolean));
+  const body=()=>{const E=recs('emp').sort((a,b)=>cmpN(a.n,b.n)),P=mias(),c=cfg(),t=d.body.scrollTop;
+    d.body.innerHTML=`<p class="meta">Se rellena una vez y sale en todos los planos, también en los que cargues más adelante.</p>
+    <fieldset><legend>Empresas (${E.length})</legend>${E.map(e=>`<button class="plo" data-e="${esc(e.id)}"><i style="background:${esc(e.c)}"></i><span><b>${esc(e.n)}</b><small>${esc(e.esp||'Sin especialidad')} · ${e.cap?nf(e.cap)+' operarios':'plantilla sin indicar'}</small></span></button>`).join('')||'<p class="meta">Aún no hay empresas.</p>'}
+      <div class="inrow"><button data-b="nemp">＋ Empresa</button><button data-b="pe">📋 Pegar varias desde Excel</button></div>${ab==='pe'?`<textarea data-x="pe" rows="4" placeholder="Empresa&#9;Especialidad&#9;Operarios"></textarea><button class="pri" data-b="peok">Añadir empresas</button>`:''}</fieldset>
+    ${f?`<fieldset><legend>Partidas del contrato (${P.length})</legend>${P.length?`<div style="max-height:240px;overflow:auto">${P.map(p=>`<div class="inrow"><span style="flex:1;align-self:center">${esc(p.n)} <small class="meta">${esc(p.ud||'sin unidad')}</small></span><button data-pq="${esc(p.n)}" title="Quitar">✕</button></div>`).join('')}</div>`:'<p class="meta">Pega aquí las del contrato: saldrán al medir en cualquier plano de esta obra.</p>'}
+      <div class="inrow"><button data-b="pp">📋 Pegar desde Excel</button></div>${ab==='pp'?`<p class="meta">En Excel, copia las columnas de código, descripción y unidad. Precios y cantidades no se guardan.</p><textarea data-x="pp" rows="5" placeholder="01.02.003&#9;Conducto de chapa galvanizada&#9;m²"></textarea><button class="pri" data-b="ppok">Añadir partidas</button>`:''}</fieldset>`:'<p class="meta">Crea la carpeta de la obra para cargar las partidas de su contrato.</p>'}
+    <fieldset><legend>Calendario</legend><div class="wd">${[[1,'L'],[2,'M'],[3,'X'],[4,'J'],[5,'V'],[6,'S'],[0,'D']].map(([k,x])=>`<button data-w="${k}" class="${c.cal.dias.includes(k)?'on':''}">${x}</button>`).join('')}</div>
+      <div><b>Festivos y cierres</b> <input type="date" data-x="fe" style="width:auto"> <button data-b="fe">＋ Añadir</button></div><div>${c.cal.fest.slice().sort().map(x=>`<button data-fq="${esc(x)}">${fday(x)} ✕</button>`).join(' ')||'<span class="meta">Ninguno: los festivos cuentan como laborables hasta que los añadas.</span>'}</div></fieldset>`;d.body.scrollTop=t;};
+  d.foot.innerHTML='<span style="flex:1"></span><button class="pri" data-a="x">Listo</button>';
+  d.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||b.dataset.a)return;const x=b.dataset,v=k=>d.querySelector(`[data-x=${k}]`)?.value||'',c=clone(cfg());
+    if(x.e||x.b==='nemp'){const e=x.e?R.get(x.e):await newEmp();if(!e)return body();empDlg(e);const w=[...document.querySelectorAll('dialog[open]')].pop();if(w!==d)w.addEventListener('close',body);return body();}
+    if(x.b==='pe'||x.b==='pp'){ab=ab===x.b?'':x.b;body();d.querySelector(`[data-x=${ab}]`)?.focus();return;}
+    if(x.b==='peok'){const ya=new Set(recs('emp').map(e=>fold(e.n))),L=[],mal=[];for(const l of v('pe').split(/\r?\n/)){const [n,esp='',cap='']=l.split(/\t|;/).map(s=>s.trim());if(!n||ya.has(fold(n)))continue;ya.add(fold(n));const k=parseNum(cap);if(Number.isNaN(k)||k<0)mal.push(n);
+        L.push({id:uid(),k:'emp',n:n.slice(0,80),esp:esp.slice(0,60),cap:k>0?k:null,c:PCOLORS[(recs('emp').length+L.length)%PCOLORS.length],obs:''});}
+      if(L.length){await dbBatch(L.map(v=>({s:'pln',v})));await load();}ab='';body();toast(`${L.length} empresa(s) añadidas`+(mal.length?` · operarios no válidos en ${mal.join(', ')}: quedan sin indicar`:''));return;}
+    if(x.b==='ppok'){const a=catGet(),n=partAdd(a,v('pp'),ob);catSet(a);ab='';body();toast((n?`${n} partida(s) añadidas a la obra`:'No hay partidas nuevas en lo pegado')+partDup());return;}
+    if(x.pq){if(usa.has(x.pq)&&!confirm(`«${x.pq}» está usada en marcas: la conservan, pero deja de estar entre las del contrato. ¿Quitarla?`))return;
+      catSet(catGet().map(o=>{if(o.n!==x.pq)return o;const q=o.obr.filter(i=>!obs.has(i));return q.length||usa.has(o.n)?{...o,obr:q}:null;}).filter(Boolean));body();return;}
+    if(x.w!=null){const k=+x.w,D=c.cal.dias;c.cal.dias=D.includes(k)?D.filter(i=>i!==k):[...D,k];if(!c.cal.dias.length){toast('Tiene que haber al menos un día laborable');return;}await put(c);body();return;}
+    if(x.b==='fe'){const s=v('fe');if(!s)return;c.cal.fest=[...new Set([...c.cal.fest,s])];await put(c);body();return;}
+    if(x.fq){c.cal.fest=c.cal.fest.filter(s=>s!==x.fq);await put(c);body();}});
+  d.vig(()=>[...d.querySelectorAll('textarea')].map(i=>i.value.trim()).join(''));body();d.showModal();}
 /* Resumen: previsto frente a real */
 // días de diferencia entre lo que prometió el proveedor y lo que pasó
 const matTab=L=>tabT(['Material','Orden','Proveedor','>Cantidad','Previsto','Recibido','Dónde está','Estado'],L.slice().sort((a,b)=>matOk(a[1])-matOk(b[1])||(a[1].prev||'9').localeCompare(b[1].prev||'9')).map(([o,m])=>`<tr class="tap" data-mat="${esc(o.id)}|${esc(m.id)}"><td><b>${esc(m.des)}</b></td><td>${esc(o.cod)}<br><small>empieza ${fc(o.rini||o.ini)}</small></td><td>${esc(m.prov||'—')}</td><td class="n">${matQ(m)}</td><td>${fday(m.prev)||'—'}${m.prev0?`<br><small>al principio ${fday(m.prev0)}</small>`:''}</td><td>${fday(m.rec)||'—'}${(p=>m.rec&&p&&m.rec>p?`<br><small class="venc">+${lab0(p,m.rec)} días</small>`:'')(m.prev0||m.prev)}</td><td>${esc(m.ubi||'—')}</td><td>${bad(matE(m))}</td></tr>`).join(''));
@@ -795,7 +871,7 @@ async function repSub(L){toast('Generando informe…');const t=subTot(L),dia=SB.
 /* ---------- Navegación del módulo ---------- */
 // tres pestañas; lo de uso ocasional, en «Más». Por dentro las vistas son las de siempre
 const TABS=[['plano','📍 Plano',['plano']],['tra','📋 Trabajos',['ord','cal','mat'],[['ord','Lista'],['cal','Calendario'],['mat','Materiales']]],['per','👷 Personal',['sub','rec'],[['sub','En el plano'],['rec','Día a día']]]];
-const MAS=[['res','📊 Resumen e informes'],['rut','🧭 Rutas'],['emp','🏗 Empresas'],['uni','🔗 Unidades (zonas agrupadas)'],['zcp','🗺 Copiar las zonas de otro plano'],['cfg','⚙️ Ajustes: calendario, categorías y colores']];
+const MAS=[['res','📊 Resumen e informes'],['rut','🧭 Rutas'],['emp','🏗 Empresas'],['uni','🔗 Unidades (zonas agrupadas)'],['zcp','🗺 Copiar las zonas de otro plano de esta planta'],['cfg','⚙️ Ajustes: calendario, categorías y colores']];
 const masK=()=>VW.v==='res'||VW.v==='rut'?VW.v:VW.v==='rec'&&VW.rec!=='dia'?VW.rec:'',tabK=()=>masK()?'mas':TABS.find(t=>t[2].includes(VW.v))[0];
 function irTab(k){if(k==='mas')return actMenu('Más',MAS.map(([q,t])=>({t:(q===masK()?'● ':'')+t,fn:()=>irTab(q)})));
   if(k==='zcp')return copyZ();
@@ -805,7 +881,7 @@ function irTab(k){if(k==='mas')return actMenu('Más',MAS.map(([q,t])=>({t:(q===m
   if(k==='sub'&&!S.plan){VW.rec='dia';k='rec';}return go(k);}
 function nav(){const n=$('#plNav'),p=S.mod==='pln',o=S.mod==='seg'&&act();n.style.display=p||o?'flex':'none';n.classList.toggle('ot',!p);
   const tk=tabK(),mk=masK(),sv=TABS.find(t=>t[0]===tk)?.[3];
-  if(p)n.innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${tk===k?'on':''}">${t}</button>`).join('')+`<button data-tab="mas" class="${mk?'on':''}">⋯ ${mk?MAS.find(x=>x[0]===mk)[1].split(/[:(]/)[0].trim():'Más'}</button>`+(sv?`<span class="sp"></span><span class="seg3">${sv.map(([k,t])=>`<button data-tab="${k}" class="${VW.v===k?'on':''}">${t}</button>`).join('')}</span>`:'')+(VW.v==='plano'?`<span class="sp"></span>${[['pl-rec','▭ Zona'],['pl-pol','⬠ Zona libre']].map(([m,t])=>`<button data-m="${m}" class="${S.mode===m?'on':''}">${t}</button>`).join('')}<button data-m="sel" class="${selOn?'on':''}">☑ Seleccionar</button><button data-m="lay">🎨 ${{cat:'Categoría',est:'Estado',emp:'Empresa',tip:'Tipo'}[lay.col]}${lay.day?' · '+fc(lay.day):''}</button>`:'');
+  if(p)n.innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${tk===k?'on':''}">${t}</button>`).join('')+`<button data-tab="mas" class="${mk?'on':''}">⋯ ${mk?MAS.find(x=>x[0]===mk)[1].split(/[:(]/)[0].trim():'Más'}</button>`+(sv?`<span class="sp"></span><span class="seg3">${sv.map(([k,t])=>`<button data-tab="${k}" class="${VW.v===k?'on':''}">${t}</button>`).join('')}</span>`:'')+(VW.v==='plano'?`<span class="sp"></span>${[['pl-rec','▭ Zona'],['pl-pol','⬠ Zona libre'],...((S.plan?.regions||[]).some(r=>r.page===S.page)?[['pl-edi','✏️ Ajustar']]:[])].map(([m,t])=>`<button data-m="${m}" class="${S.mode===m?'on':''}">${t}</button>`).join('')}<button data-m="sel" class="${selOn?'on':''}">☑ Seleccionar</button><button data-m="lay">🎨 ${{cat:'Categoría',est:'Estado',emp:'Empresa',tip:'Tipo'}[lay.col]}${lay.day?' · '+fc(lay.day):''}</button>`:'');
   else if(o){const t=real(o),q=qPrev(o);n.innerHTML=`<b>🗓 ${esc(o.cod)}</b><span class="ell">${esc(o.des||cat(o.cat).n)} · ${aqui(o)?`${o.z.length} zona(s)`:'<b class="venc">sin zonas en este plano: lo que marques no se vincula</b>'} · ${qt(t.q,o.ud)} de ${qt(q,o.ud)} · ${ht(t.h)} de ${ht(hPrev(o))}</span><button data-s="par">👷 Horas</button><button data-s="zon">✓ Zonas</button><button data-s="ord">Ver orden</button><button data-s="off">✕ Salir</button>`;}else n.innerHTML='';}
 // si la app se queda abierta de un día para otro, lo que estaba en «hoy» pasa al día nuevo
 let HOY=today();
@@ -820,7 +896,7 @@ async function load(){R=new Map((await dbAll('pln')).map(r=>[r.id,r]));for(const
 async function reload(){await load();await fresh();if(S.mod==='pln')view();else nav();}
 async function fresh(){if(!mkDirty)return;mkDirty=false;const A=await allMarks();MK=A.filter(m=>m.ot).map(({photos,...m})=>m);
   // cada unidad es del último avance que la dio por hecha
-  UN=new Map();for(const m of A)if(m.mod==='med'&&m.cpts&&m.cav){const w=[];for(const x of m.cav)for(const i of x.u)w[i]=x.s===2?x.src:null;w.forEach((s,i)=>{if(s&&m.cpts[i])(UN.get(s)||UN.set(s,[]).get(s)).push({p:m.planId,pg:m.page,x:m.cpts[i].x,y:m.cpts[i].y});});}}
+  UN=new Map();for(const m of A)if(m.mod==='med'&&m.cpts&&m.cav){const w=[];for(const x of m.cav)for(const i of x.u)w[i]=x.s===2?x.src:null;w.forEach((s,i)=>{if(s&&m.cpts[i])(UN.get(s)||UN.set(s,[]).get(s)).push({p:m.planId,pg:m.page,x:m.cpts[i].x,y:m.cpts[i].y,z:m.zona||''});});}}
 // después de cada guardado de la app: memoria al día sin volver a leerlo todo
 let nT=0;function changed(ops){let p=false,m=false;for(const o of ops){if(o.s==='pln'){p=true;o.v?R.set(o.v.id,clone(o.v)):R.delete(o.del);}if(o.s==='marks'&&(o.del||o.v.ot||o.v.cpts||MK.some(x=>x.id===o.v.id)))m=true;}if(m)mkDirty=true;if(p||m){clearTimeout(nT);nT=setTimeout(async()=>{await fresh();nav();},60);}}
 
@@ -830,7 +906,7 @@ body.mod-pln #bar{box-shadow:inset 0 3px #c2410c,0 1px 3px #0001}body.mod-pln #b
 #plNav{display:none;flex-wrap:wrap;gap:5px;align-items:center;padding:5px 8px;background:#fff7ed;border-bottom:1px solid #fdba74;overflow-x:auto;scrollbar-width:none;flex:none}#plNav button{min-height:40px;padding:6px 11px;flex:none;font-size:14px;font-weight:600}#plNav button.on{background:#c2410c;border-color:#c2410c}#plNav .sp{flex:1}#plNav .seg3{flex:none}#plNav .seg3 button{border:none;border-radius:0}#plNav.ot{background:#eff6ff;border-color:#93c5fd}#plNav .ell{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 body.home #plSub,body.rep #plSub,body.home #plNav,body.rep #plNav,body.home #plv,body.home #plBar{display:none!important}
 #plv{display:none;flex:1;overflow:auto;background:#f8fafc;padding:12px 16px 40px;-webkit-overflow-scrolling:touch}body.plv #plv{display:block}body.plv #viewer,body.plv #pgPill,body.plv #hint{display:none!important}
-#plBar{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 10px;border-radius:12px;gap:7px;align-items:center;z-index:6;box-shadow:0 4px 16px #0006;max-width:96vw;flex-wrap:wrap;justify-content:center}#plBar button{color:#0f172a;min-height:42px}#plBar button.pri{color:#fff;background:#c2410c;border-color:#c2410c}
+#plBar button.on{background:#fdba74}#plBar{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 10px;border-radius:12px;gap:7px;align-items:center;z-index:6;box-shadow:0 4px 16px #0006;max-width:96vw;flex-wrap:wrap;justify-content:center}#plBar button{color:#0f172a;min-height:42px}#plBar button.pri{color:#fff;background:#c2410c;border-color:#c2410c}
 body.mod-pln #toast{bottom:84px}body.mod-pln #mExport{display:none!important}
 #plSub{display:none;position:fixed;right:0;top:var(--barH,110px);bottom:0;width:350px;overflow:auto;background:#fff;border-left:1px solid #fdba74;padding:10px 12px 30px;z-index:4;-webkit-overflow-scrolling:touch}body.plsub #plSub{display:block}body.plsub #viewer{margin-right:350px}body.plsub #plBar{left:calc(50% - 175px);max-width:calc(100vw - 370px)}body.plsub #pgPill{right:372px}body.pldim #stage canvas{opacity:.38}
 #plSub h3{margin:8px 0;font-size:16px}#plSub h3:first-letter{text-transform:uppercase}#plSub .seg3{display:flex}#plSub .seg3 button{flex:1;min-height:40px}#plSub .seg3 button.on{background:#c2410c}#plSub .sbd{margin-top:8px}#plSub .sbd input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:5px;min-height:40px}#plSub .sbb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#plSub .sbb button{min-height:40px;flex:1 1 45%}#plSub button.pri{background:#c2410c;border-color:#c2410c;color:#fff}#plSub .plk>div{flex:1;min-width:84px;padding:6px 8px}#plSub h4{margin:12px 0 2px;font-size:14px}#plSub .plt{font-size:13px}
@@ -868,7 +944,7 @@ $('#plBar').onclick=e=>{const b=e.target.closest('[data-t]');if(b)barDo(b.datase
 $('#plNav').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const {tab,m,s}=b.dataset;if(tab){irTab(tab);return;}
   if(s){const o=act();if(!o)return;if(s==='off')setAct('');if(s==='par'){await fresh();partes({o:o.id});}if(s==='zon')zMenu(o);if(s==='ord')ordDlg(o);return;}
   if(!S.plan){toast('Abre primero un plano');return;}if(m==='lay'){layDlg();return;}
-  if(m==='sel'){if(S.mode!=='ver')setMode('ver');selOn=!selOn;SEL.clear();nav();bar();drawMarks();if(selOn)toast('Toca las zonas que van juntas');return;}selOn=false;SEL.clear();setMode(S.mode===m?'ver':m);};
+  if(m==='sel'){if(S.mode!=='ver')setMode('ver');selOn=!selOn;SEL.clear();nav();bar();drawMarks();if(selOn)toast('Toca las zonas que van juntas');return;}selOn=false;SEL.clear();if(/^pl-(rec|pol)$/.test(m)&&S.mode!==m&&zPrimera(m)){bar();nav();return;}if(m==='pl-edi'&&S.mode!==m)clearT();setMode(S.mode===m?'ver':m);};
 $('#plSub').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[data-sn],[data-sx],[data-sd],button[data-s1]');if(!b)return;const x=b.dataset;
   if(x.sp){SB.per=x.sp;SEL.clear();redrawAll();}if(x.sx)diaDlg(R.get(x.sx),redrawAll,true);if(x.sd){VW.d=x.sd;SB.per='d';redrawAll();}if(x.s1)subAct(x.s1);
   if(x.sn){const n=+x.sn;if(!n)VW.d=today();else if(SB.per==='m'){const d=D(VW.d.slice(0,8)+'01');d.setMonth(d.getMonth()+n);VW.d=iso(d);}else VW.d=addD(VW.d,SB.per==='s'?7*n:n);redrawAll();}});
@@ -907,16 +983,17 @@ V.addEventListener('pointerup',gEnd);V.addEventListener('pointercancel',gEnd);
 new MutationObserver(()=>{if(S.mod==='pln'&&VW.home!==S.home){VW.home=S.home;view();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 
 /* ---------- Lo que usa la app ---------- */
-const HINT={'pl-mov':'Arrastra todas las zonas a la vez hasta que encajen con el plano','pl-rec':'Arrastra de esquina a esquina para delimitar una zona','pl-pol':'Toca las esquinas de la zona · toca la primera para cerrar','pl-edi':'Arrastra una esquina · toca un lado para añadir otra · arrastra por dentro para mover la zona','pl-cut':'Arrastra una línea que cruce la zona de lado a lado','pl-rut':'Toca las paradas en orden, o dibuja el recorrido · dentro de una zona se crea parada'};
+const HINT={'pl-mov':'Arrastra todas las zonas a la vez hasta que encajen con el plano','pl-rec':'Arrastra de esquina a esquina para delimitar una zona','pl-pol':'Toca las esquinas de la zona · arrastra una para moverla · toca la primera para cerrar','pl-edi':'Arrastra una esquina: se pega a la zona vecina · toca un lado para añadir otra · toca otra zona para ajustarla','pl-cut':'Arrastra una línea que cruce la zona de lado a lado','pl-rut':'Toca las paradas en orden, o dibuja el recorrido · dentro de una zona se crea parada'};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mod==='pln'&&HOY!==today()&&!document.querySelector('dialog[open]'))view();});
 // lo hecho que solo consta en partes: no pasa por Medición, así que no se certifica solo
 const enPartes=(ids,f)=>recs('ord').filter(o=>ids.has(o.planId)&&!porPlano(o)&&o.est!=='can').sort((a,b)=>cmpN(a.cod,b.cod)).map(o=>[o,q2(sum(diasOf(o).filter(d=>d.q!=null&&d.f<=f).map(d=>d.q)))]).filter(x=>x[1]>0).map(([o,q])=>`${o.cod} ${o.des||cat(o.cat).n}: ${nf(q)} ${o.ud}`);
-window.PL={VER,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.cod} · ${o.des||cat(o.cat).n}`:'';},lay,setLay(k,v){lay[k]=v;layS();},down,move,up,draw,drawTop,drawSeg,tag,udOt:id=>{const o=R.get(id);return o?.k==='ord'?o.ud:'';},fillMark,readMark,beforeSave,changed,load,reload,daily,fresh,split:splitZ,uds:id=>UN.get(id),
+window.PL={VER,obraDlg,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.cod} · ${o.des||cat(o.cat).n}`:'';},lay,setLay(k,v){lay[k]=v;layS();},down,move,up,draw,drawTop,drawSeg,tag,udOt:id=>{const o=R.get(id);return o?.k==='ord'?o.ud:'';},fillMark,readMark,beforeSave,changed,load,reload,daily,fresh,split:splitZ,uds:id=>UN.get(id),
   // cambia un plano por otro en todo lo de planificación (traspaso a una revisión nueva)
   mudar(a,b){const f=v=>{if(Array.isArray(v))return v.map(f);if(!v||typeof v!=='object')return v;const o={};for(const k in v)o[k]=(k==='p'||k==='planId')&&v[k]===a?b:f(v[k]);return o;},L=[];for(const r of R.values()){const n=f(r);if(JSON.stringify(n)!==JSON.stringify(r))L.push(n);}return L;},
   get pid(){return pid;},
   onMod(){clearT();selOn=false;SEL.clear();view();if(S.mod==='pln'||S.mod==='seg')fresh().then(()=>{view();if(S.plan)drawMarks();});},
-  onMode(m){if(m.startsWith('pl-')&&VW.v==='sub'){VW.v='plano';view();}if(!m.startsWith('pl-'))clearT();else{if(m!=='pl-cut'&&m!=='pl-edi')clearT();T.v=null;$('#hint').textContent=HINT[m]+(S.pencil?' · dedos: mover y zoom':' · 2 dedos: mover y zoom');document.body.classList.add('drawing');}if(S.mod==='pln'){nav();bar();}},
+  onMode(m){if(m!=='pl-edi'&&T.r&&T.H.length&&T.h==null&&S.plan?.regions?.some(r=>r.id===T.r.id)){edSave().then(n=>{drawMarks();toast('Contorno guardado'+(n?` · también ${n} zona(s) vecina(s)`:''));});}   // salir por otro botón no pierde el ajuste
+    if(m.startsWith('pl-')&&VW.v==='sub'){VW.v='plano';view();}if(!m.startsWith('pl-'))clearT();else{if(m!=='pl-cut'&&m!=='pl-edi')clearT();T.v=null;$('#hint').textContent=HINT[m]+(S.pencil?' · dedos: mover y zoom':' · 2 dedos: mover y zoom');document.body.classList.add('drawing');}if(S.mod==='pln'){nav();bar();}},
   isZ:n=>!!n&&(S.plan?.regions||[]).some(r=>r.pl&&r.name===n),
   // una copia manipulada o de otra versión no debe traer estados desconocidos
   fix(r){if(r.k==='ord'){r.est=EST0[r.est]||r.est;if(!Object.hasOwn(EST,r.est))r.est='pla';r.z??=[];}for(const q of [...(r.k==='ord'?r.z:[]),...(r.par||[])])if(!Object.hasOwn(ZE,q.est))q.est='pen';if(r.k==='rut')r.par??=[];if(r.k==='uni')r.z??=[];},
@@ -925,5 +1002,5 @@ window.PL={VER,enPartes,otTxt:id=>{const o=R.get(id);return o?.k==='ord'?`${o.co
   // al quitar o mover hojas, los recorridos dibujados siguen a su página
   async pages(id,mv){const L=recs('rut').filter(t=>t.planId===id&&t.pts?.length&&mv(t.page)!==t.page);if(L.length)await put(...L.map(t=>{const n=mv(t.page);return n?{...t,page:n}:{...t,pts:[],page:1};}));},
   // para las pruebas
-  _t:{medZonas,medPide,autoEst,EST,porPlano,matDlg,matOk,matE,matF,retr,lab0,reprog,copyFrom,irTab,recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,diaDlg,zsOf,SB,subL,subTot,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
+  _t:{medZonas,medPide,autoEst,EST,porPlano,matDlg,matOk,matE,matF,retr,lab0,reprog,copyFrom,copyZ,copyPick,zMisma,descruza,startEdit,zU,irTab,recs,get:id=>R.get(id),real,hPrev,qPrev,finOf,wdays,avisos,ords,ordDlg,rutDlg,diaDlg,zsOf,SB,subL,subTot,exec,newOrd,newRut,parada,VW,PF,T,go,cfg,clip,SEL}};
 })();
