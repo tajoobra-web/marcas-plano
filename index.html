@@ -78,6 +78,11 @@ body.home #home{display:flex}body.home #bar,body.home #viewer,body.home #mbar,bo
 .hc .bd{display:inline-block;padding:0 6px;border-radius:8px;background:#e0e7ff;color:#3730a3;font-size:12px;margin-right:4px}
 .hc .bd.vg{background:#fef3c7;color:#92400e}.hc .bd.op{background:#dcfce7;color:#166534}
 .hc .more{position:absolute;right:6px;top:6px;background:#fffd;border:none;border-radius:8px;font-size:18px;padding:2px 8px}
+.hc .bd.av{background:#fef3c7;color:#92400e;white-space:normal}.hc.ob .th{background:#e0e7ff;height:96px}
+#hGrid .hs{grid-column:1/-1;margin:8px 0 -8px;font-size:17px;color:#0f172a;border-bottom:2px solid #cbd5e1;padding-bottom:4px}#hGrid .hs small{font-weight:400;color:#64748b;margin-left:6px;font-size:14px}#hGrid .hs.av small{color:#92400e}
+#hOb{display:none;gap:8px;flex-wrap:wrap;padding:2px 18px 8px;align-items:center}#hOb.on{display:flex}
+#hOb button{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:6px 12px;min-height:44px;text-align:left;font-size:15px}#hOb button small{display:block;color:#64748b;font-size:12px}#hOb button.av{border-color:#f59e0b;background:#fffbeb}#hOb button.av small{color:#92400e}
+#hOb .vw{margin-left:auto;display:flex}#hOb .vw button{border-radius:0}#hOb .vw button:first-child{border-radius:10px 0 0 10px}#hOb .vw button:last-child{border-radius:0 10px 10px 0;border-left:0}#hOb .vw button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
 .hc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hc .more{min-width:44px;min-height:40px;font-size:24px!important;line-height:1;font-weight:700;color:#0f172a;box-shadow:0 1px 4px #0003}
 .hc.cut{opacity:.45}.hc.drag{opacity:.35}.hc.drop,#hCrumbs a.drop{outline:4px solid #1d4ed8;outline-offset:2px;background:#dbeafe}
@@ -349,12 +354,13 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
 <section id="home">
   <div class="hh"><div id="hCrumbs"></div><input id="hSearch" placeholder="🔎 Buscar plano…" autocomplete="off"><button id="hObra" title="Empresas, partidas del contrato y calendario: comunes a todos los planos">🏗 Datos de la obra</button><button id="hNewF">+ Carpeta</button><button id="hNewNb">📓 Bloc</button><button id="hScan">📷 Escanear</button><button id="hPil" title="Caso piloto simulado: importarlo, abrirlo o quitarlo">🧪 Importar piloto</button><button id="hExp">📤 Exportar</button><button id="hAdd" class="pri">+ Cargar plano</button></div>
   <div id="hClip"><span id="hClipT"></span><button id="hPaste" class="pri">📋 Pegar aquí</button><button id="hClipX">✕</button></div>
+  <div id="hOb"></div>
   <div id="hGrid"></div>
 </section>
 <aside id="tree">
   <header>
     <div class="row"><b>Planos</b><button id="btnCloseTree">✕</button></div>
-    <div class="row"><button id="tNewRoot">+ Carpeta</button><button id="tAddPlan" class="pri">+ Cargar plano</button></div>
+    <div class="row"><button id="tNewRoot">+ Obra</button><button id="tAddPlan" class="pri">+ Cargar plano</button></div>
     <input id="tSearch" placeholder="Buscar plano…" style="padding:6px;border:1px solid #cbd5e1;border-radius:8px">
   </header>
   <div id="tList"></div>
@@ -829,9 +835,10 @@ function out(){
     <div class="meta" id="dpFile"></div>
     <label>Nombre del plano<input id="dpName"></label>
     <label>Revisión<input id="dpRev" placeholder="Ej.: R00, R01…"></label>
-    <label>Carpeta (ruta; las carpetas que no existan se crean)<input id="dpPath" list="dlPaths" placeholder="Obra / Planta / Instalación"><datalist id="dlPaths"></datalist></label>
-    <label>Planta (para compartir zonas con los planos de la misma planta)<select id="dpPlt"></select></label>
-    <div class="meta">Separa los niveles con « / ». Ej.: <i>HSD-EdificioB / S01 · Sótano 1 / Climatización · conductos</i>. Déjalo vacío para «Sin clasificar».</div>
+    <label>Obra<select id="dpOb"></select></label><input id="dpPath" type="hidden">
+    <label>Planta<select id="dpPlt"></select></label>
+    <label id="dpSubL">Carpeta dentro de la obra (opcional; si no existe, se crea)<input id="dpSub" list="dlPaths" placeholder="Ej.: Climatización · conductos"><datalist id="dlPaths"></datalist></label>
+    <div class="meta" id="dpObH"></div>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="dpVig" style="width:auto"> Revisión vigente de este plano</label>
     <div class="meta" id="dpRevs"></div>
   </div>
@@ -1179,7 +1186,7 @@ $('#modSw').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==S
 const planLabel=p=>p?p.name+(p.rev?' '+p.rev:''):'?';
 async function refreshPlans(selectId){
   S.plans=(await dbAll('plans')).sort((a,b)=>a.added-b.added);
-  S.folders=await dbAll('folders');
+  S.folders=await dbAll('folders');if(S.folders.some(f=>!f.parentId&&(!f.cal||!f.emps)))await window.PL?.fijaObras();
   S.tabs=S.tabs.filter(t=>S.plans.some(p=>p.id===t.id));saveTabs();
   for(const k of [...S.docs.keys()])if(!S.plans.some(p=>p.id===k)){try{S.docs.get(k).destroy?.();}catch(_){}S.docs.delete(k);}
   if(S.plan){const f=S.plans.find(x=>x.id===S.plan.id);if(f)for(const k of ['name','rev','folderId','group','vigente'])S.plan[k]=f[k];}
@@ -1191,7 +1198,7 @@ async function refreshPlans(selectId){
   else renderHome();
   updCur();renderTree();renderTabs();
 }
-function updCur(){$('#curPlan').textContent=S.plan?planLabel(S.plan):'Planos';$('#btnTree').title=S.plan?(folderPath(S.plan.folderId)||'Sin clasificar')+' / '+planLabel(S.plan):'Planos';}
+function updCur(){$('#curPlan').textContent=S.plan?planLabel(S.plan):'Planos';$('#btnTree').title=S.plan?(folderPath(S.plan.folderId)||'Sin obra')+' / '+planLabel(S.plan):'Planos';}
 
 /* ---------- Árbol de carpetas ---------- */
 const fById=id=>S.folders.find(f=>f.id===id);
@@ -1200,13 +1207,14 @@ function folderPath(id){const p=[];let f=fById(id),g=0;while(f&&g++<50){p.unshif
 function descIds(id){const out=[];const walk=x=>S.folders.filter(f=>f.parentId===x).forEach(f=>{out.push(f.id);walk(f.id);});walk(id);return out;}
 function ancestors(id){const out=[];let f=fById(id),g=0;while(f&&g++<50){out.push(f);f=fById(f.parentId);}return out;}
 function allPaths(){return S.folders.map(f=>folderPath(f.id)).sort(cmpN);}
-// Crea (si falta) cada nivel de la ruta "A / B / C" y devuelve el id de la última carpeta (null = Sin clasificar)
+// Crea (si falta) cada nivel de la ruta "A / B / C" y devuelve el id de la última carpeta (null = Sin obra)
+const obNueva=()=>({emps:[],cal:{dias:[1,2,3,4,5],h:8,fest:[]}});   // una obra nueva empieza sin empresas ni festivos
 async function ensurePath(path){
   const parts=String(path||'').split('/').map(s=>s.trim()).filter(Boolean);
   let parent=null;
   for(const name of parts){
     let f=S.folders.find(x=>(x.parentId||null)===parent&&x.name.toLowerCase()===name.toLowerCase());
-    if(!f){f={id:uid(),name,parentId:parent,created:Date.now()};await dbPut('folders',f);S.folders.push(f);}
+    if(!f){f={id:uid(),name,parentId:parent,created:Date.now(),...(parent?{}:obNueva())};await dbPut('folders',f);S.folders.push(f);}
     parent=f.id;
   }
   return parent;
@@ -1254,11 +1262,12 @@ async function setPlanta(id,t){const p=await dbGet('plans',id);if(!p)return;if(t
   for(const o of [S.plan,...S.plans])if(o?.id===id){if(t)o.planta=t;else delete o.planta;}}
 // lista para elegir la planta: la automática, las de la obra y la que ya tuviera puesta
 const pltOpts=(L,v,auto)=>{const M=v&&!L.includes(v)?[...L,v]:L;return `<option value="">${auto?`Automática: ${esc(auto)}`:'Sin planta: elígela'}</option>`+M.map(t=>`<option value="${esc(t)}" ${t===v?'selected':''}>${esc(t)}</option>`).join('');};
-function suggestPath(fileName){
+function suggestPath(fileName,ob){
   const up=fileName.toUpperCase();
   const roots=S.folders.filter(f=>!f.parentId).sort((a,b)=>cmpN(a.name,b.name));
-  const root=fById(localStorage.getItem('lastRoot'))||roots[0];
-  const parts=[root?root.name:'Obra'];
+  const root=ob||fById(obraAct())||roots.find(f=>f.id===localStorage.getItem('lastRoot'))||roots[0];
+  if(!root)return '';   // sin obras todavía: se elige o se crea en el diálogo
+  const parts=[root.name];
   const pl=detPl(fileName);
   const childOf=(parentName,parentId)=>S.folders.filter(f=>f.parentId===parentId);
   let parentId=root?root.id:undefined;
@@ -1277,9 +1286,20 @@ function openPlanDlg(o){
   $('#dpTitle').textContent=o.file?'Clasificar plano nuevo':'Editar plano';
   $('#dpFile').textContent=o.file?(o.extra?.dxfInfo?`Archivo: ${o.file.name} · ${o.extra.dxfInfo}`:`Archivo: ${o.file.name} (${(o.file.size/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})} MB)`):'';
   $('#dpName').value=o.name;$('#dpRev').value=o.rev;$('#dpPath').value=o.path;const pp=S.plans.find(p=>p.id===o.id);dpPltH(pp?.planta||'');$('#dpVig').checked=o.vigente;
-  $('#dlPaths').innerHTML=allPaths().map(p=>`<option value="${esc(p)}">`).join('');
-  updRevsHint();$('#dlgPlan').showModal();
+  dpObH();updRevsHint();$('#dlgPlan').showModal();
 }
+// el diálogo guarda la ruta entera en #dpPath; se elige con la obra (#dpOb) y la carpeta de dentro (#dpSub)
+const dpN=()=>$('#dpPath').value.split('/').map(t=>t.trim()).filter(Boolean),obras=()=>S.folders.filter(f=>!f.parentId).sort((a,b)=>cmpN(a.name,b.name));
+function dpObH(){const N=dpN(),R=obras(),r=N.length&&R.find(f=>fold(f.name)===fold(N[0]));if(r)N[0]=r.name;$('#dpPath').value=N.join(' / ');
+  $('#dpOb').innerHTML=R.map(f=>`<option value="${esc(f.id)}">🏗 ${esc(f.name)}</option>`).join('')+(N.length&&!r?`<option value="&#2;">🏗 ${esc(N[0])} (nueva)</option>`:'')+'<option value="">📥 Sin obra: la asigno después</option><option value="&#1;">＋ Obra nueva…</option>';
+  $('#dpOb').value=r?r.id:N.length?'\u0002':'';$('#dpSub').value=N.slice(1).join(' / ');$('#dpSubL').style.display=N.length?'':'none';
+  $('#dlPaths').innerHTML=r?descIds(r.id).map(i=>folderPath(i).slice(r.name.length+3)).sort(cmpN).map(p=>`<option value="${esc(p)}">`).join(''):'';
+  $('#dpObH').textContent=N.length?'':'Sin obra no tiene partidas, empresas ni calendario propios, y no comparte zonas con otros planos.';}
+$('#dpOb').onchange=async()=>{const v=$('#dpOb').value,sub=()=>DP?.file?suggestPath(DP.file.name,fById(v)).split(' / ').slice(1):[];let N=dpN();
+  if(v==='\u0001'){const n=(await ask('Nueva obra','Nombre de la obra. Sus plantas, empresas y partidas las rellenas después',''))?.trim().replace(/\//g,'-');if(n)N=[n,...N.slice(1)];}
+  else if(v==='')N=[];else if(v!=='\u0002')N=[fById(v).name,...sub()];
+  $('#dpPath').value=N.join(' / ');dpObH();dpPltH();};
+$('#dpSub').oninput=()=>{$('#dpPath').value=[dpN()[0],$('#dpSub').value].join(' / ');dpPltH();};
 const dpPltH=v=>{const s=$('#dpPlt'),N=$('#dpPath').value.split('/').map(t=>t.trim()).filter(Boolean),L=[];if(typeof v!=='string')v=s.value;let par=null;
   for(const n of N){const f=S.folders.find(f=>(f.parentId||null)===par&&fold(f.name)===fold(n));if(!f)break;L.push(...(f.plts||[]));par=f.id;}
   s.innerHTML=pltOpts(pltSort(L),v,pltCalc('',$('#dpName').value,N.slice(1).reverse(),L))+'<option value="&#1;">✎ Otra…</option>';s.dataset.v=v;};
@@ -1289,9 +1309,9 @@ function updRevsHint(){
   if(!DP)return;
   const key=groupKey({name:$('#dpName').value});
   const others=S.plans.filter(p=>p.id!==DP.id&&groupKey(p)===key);
-  $('#dpRevs').textContent=others.length?'Otras revisiones de este plano: '+others.map(p=>(p.rev||'(sin rev.)')+(p.vigente?' ★':'')+' en '+(folderPath(p.folderId)||'Sin clasificar')).join(' · '):'';
+  $('#dpRevs').textContent=others.length?'Otras revisiones de este plano: '+others.map(p=>(p.rev||'(sin rev.)')+(p.vigente?' ★':'')+' en '+(folderPath(p.folderId)||'Sin obra')).join(' · '):'';
 }
-$('#dpName').oninput=()=>{updRevsHint();dpPltH();};$('#dpPath').addEventListener('input',()=>dpPltH());
+$('#dpName').oninput=()=>{updRevsHint();dpPltH();};$('#dpPath').addEventListener('input',()=>{dpObH();dpPltH();});
 $('#dpCancel').onclick=$('#dpX').onclick=()=>{DP=null;$('#dlgPlan').close();};
 $('#dpSave').onclick=async()=>{
   const name=$('#dpName').value.trim();if(!name){alert('Pon un nombre al plano.');return;}
@@ -1308,7 +1328,8 @@ $('#dpSave').onclick=async()=>{
   const isNew=!!DP.file;DP=null;$('#dlgPlan').close();
   toast(isNew?'Plano cargado':'Plano actualizado');
   await refreshPlans(isNew||S.plan?.id===p.id?p.id:S.plan?.id);
-  if(isNew&&S.plan?.id===p.id)await revOffer();
+  if(!isNew)await window.PL?.empSigue(p.id);
+  if(isNew&&S.plan?.id===p.id&&!await revOffer())PL.zOffer();
 };
 /* ---------- Revisión nueva: traer lo de la anterior ----------
    Las marcas se TRASPASAN, no se copian: si estuvieran en las dos revisiones, se medirían y se certificarían dos veces */
@@ -1319,7 +1340,7 @@ async function revOffer(manual){const L=await revSrc(S.plan.id);if(!L.length){if
   const N=o=>`«${o.p.rev||planLabel(o.p)}»`,items=L.slice(0,3).flatMap(o=>[
     ...(o.n||o.k||o.i?[{t:`➡️ Traspasar todo de ${N(o)}: escala, ${o.z} zona(s), ${o.n} marca(s) y ${o.k} registro(s) de órdenes y horas${o.i?`, y ${o.i} trazo(s) de notas`:''}`,fn:()=>revTraer(o.p.id,true)}]:[]),
     {t:`🗺 Traer solo la escala y las zonas de ${N(o)}`,fn:()=>revTraer(o.p.id,false)}]);
-  actMenu(`Revisión ${S.plan.rev||'nueva'}: ¿qué traes de la anterior?`,[...items,{t:'📄 Empezar en blanco',fn:()=>toast('Puedes traerlo después: Inicio › ⋯ del plano')}]);}
+  actMenu(`Revisión ${S.plan.rev||'nueva'}: ¿qué traes de la anterior?`,[...items,{t:'📄 Empezar en blanco',fn:()=>toast('Puedes traerlo después: Inicio › ⋯ del plano')}]);return true;}
 async function revTraer(id,todo){const d=S.plan,o=await dbGet('plans',id);if(!o||!d||!S.pdf)return false;
   const M=todo?(await dbByPlan(id)):[],no=t=>{alert('No se ha traído nada. '+t);return false;};
   if(todo){if(S.marks.length||(d.regions||[]).length)return no('Este plano ya tiene marcas o zonas: mezclarlas duplicaría cantidades. Solo se puede traspasar todo a una revisión vacía.');
@@ -1384,17 +1405,18 @@ async function delPlan(id){
 }
 // Carpetas: crear, renombrar, mover, eliminar (solo vacías)
 async function newFolder(parentId){
-  const n=await ask(parentId?'Nueva subcarpeta':'Nueva carpeta',parentId?`Dentro de «${folderPath(parentId)}»`:'Por ejemplo, el nombre de la obra','');
+  const n=await ask(parentId?'Nueva subcarpeta':'Nueva obra',parentId?`Dentro de «${folderPath(parentId)}»`:'Nombre de la obra','');
   if(!n||!n.trim())return;
-  const f={id:uid(),name:n.trim(),parentId:parentId||null,created:Date.now()};await dbPut('folders',f);S.folders.push(f);
+  if(!parentId&&obras().some(f=>fold(f.name)===fold(n.trim()))){toast('Ya hay una obra con ese nombre');return;}
+  const f={id:uid(),name:n.trim(),parentId:parentId||null,created:Date.now(),...(parentId?{}:obNueva())};await dbPut('folders',f);S.folders.push(f);
   if(parentId)openTreeTo(parentId);renderTree();
 }
 async function renameFolder(id){const f=fById(id);const n=await ask('Cambiar el nombre','',f.name);if(!n||!n.trim())return;f.name=n.trim();await dbPut('folders',f);renderTree();updCur();}
 async function moveFolder(id){
   const f=fById(id),bad=new Set([id,...descIds(id)]);
   const opts=S.folders.filter(x=>!bad.has(x.id)).map(x=>({id:x.id,p:folderPath(x.id)})).sort((a,b)=>cmpN(a.p,b.p));
-  actMenu(`Mover "${f.name}" a…`,[{t:'(nivel superior)',fn:()=>doMove(null)},...opts.map(o=>({t:o.p,fn:()=>doMove(o.id)}))]);
-  async function doMove(pid){f.parentId=pid;await dbPut('folders',f);if(pid)openTreeTo(pid);renderTree();updCur();}
+  actMenu(`Mover "${f.name}" a…`,[{t:'🏗 Que sea una obra (nivel superior)',fn:()=>doMove(null)},...opts.map(o=>({t:o.p,fn:()=>doMove(o.id)}))]);
+  async function doMove(pid){if(await moveItem({f:id},pid)&&pid)openTreeTo(pid);}
 }
 async function delFolder(id){
   if(S.folders.some(f=>f.parentId===id)||S.plans.some(p=>p.folderId===id)){alert('La carpeta no está vacía. Mueve o elimina antes sus planos y subcarpetas.');return;}
@@ -1416,7 +1438,7 @@ async function renderTree(){
   const L=$('#tList'),q=$('#tSearch').value.trim().toLowerCase();L.innerHTML='';
   const planRow=(p,depth,old,showPath)=>{
     const d=document.createElement('div');d.className='tn'+(S.plan?.id===p.id?' cur':'')+(old?' old':'');d.style.paddingLeft=(8+depth*16)+'px';
-    d.innerHTML=`<span>${old?'↳':'📄'}</span><span class="nm">${esc(p.name)}${showPath?`<span class="pth">${esc(folderPath(p.folderId)||'Sin clasificar')}</span>`:''}</span>
+    d.innerHTML=`<span>${old?'↳':'📄'}</span><span class="nm">${esc(p.name)}${showPath?`<span class="pth">${esc(folderPath(p.folderId)||'Sin obra')}</span>`:''}</span>
       ${p.rev?`<span class="rv">${esc(p.rev)}</span>`:''}${p.vigente?'<span class="vg" title="Vigente">★</span>':''}
       ${markCount[p.id]?`<span class="ct" title="Marcas del modo actual">${markCount[p.id]}</span>`:''}<button class="more">⋯</button>`;
     d.onclick=e=>{if(e.target.closest('.more'))return;openPlan(p.id).then(()=>{updCur();renderTree();renderList();if(window.innerWidth<700)$('#tree').classList.remove('open');});};
@@ -1459,7 +1481,7 @@ async function renderTree(){
   };
   S.folders.filter(f=>!f.parentId).sort((a,b)=>cmpN(a.name,b.name)).forEach(f=>folderRow(f,0));
   const loose=plansIn(null);
-  if(loose.length){const h=document.createElement('div');h.className='tn fo';h.innerHTML='<span>📥</span><span class="nm">Sin clasificar</span>';L.appendChild(h);
+  if(loose.length){const h=document.createElement('div');h.className='tn fo';h.innerHTML='<span>📥</span><span class="nm">Sin obra</span>';L.appendChild(h);
     loose.forEach(g=>{planRow(g.main,1,false);g.old.forEach(o=>planRow(o,2,true));});}
   if(!S.folders.length&&!S.plans.length)L.innerHTML='<p class="meta" style="padding:12px">Sin planos. Pulsa «+ Cargar plano».</p>';
 }
@@ -1560,7 +1582,7 @@ function tabNm(p){const n=planLabel(p),L=(S.tabs||[]).filter(t=>t.id!==p.id).map
   const c=n.slice(0,k).search(/[-_ ·/][^-_ ·/]*$/);return c>=8?'…'+n.slice(c+1):n;}
 function renderTabs(){
   $('#tabList').innerHTML=S.tabs.map(t=>{const p=S.plans.find(x=>x.id===t.id);if(!p)return '';
-    return `<div class="tab${!S.home&&S.plan?.id===t.id?' on':''}" data-id="${esc(t.id)}" title="${esc((folderPath(p.folderId)||'Sin clasificar')+' / '+planLabel(p))}"><span class="nm">${esc(tabNm(p))}</span><button class="x" title="Cerrar pestaña">✕</button></div>`;}).join('');
+    return `<div class="tab${!S.home&&S.plan?.id===t.id?' on':''}" data-id="${esc(t.id)}" title="${esc((folderPath(p.folderId)||'Sin obra')+' / '+planLabel(p))}"><span class="nm">${esc(tabNm(p))}</span><button class="x" title="Cerrar pestaña">✕</button></div>`;}).join('');
   $('#tabHome').classList.toggle('on',S.home);
   $('#tabList .tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'});}
 async function openTab(id){
@@ -1597,22 +1619,31 @@ function thumbSrc(p){if(!p.thumb)return '';let u=thumbURL.get(p.id);if(!u){u=URL
 async function renderHome(){
   const G=$('#hGrid'),q=fold($('#hSearch').value.trim());if(S.homeF&&!fById(S.homeF))S.homeF=null;
   const cnt=S.mod==='pln'&&window.PL?PL.cnt():{};(await allMarks()).forEach(m=>{if(m.mod===S.mod)cnt[m.planId]=(cnt[m.planId]||0)+1;});
-  const crumbs=[`<a data-f="">🏠 Planos</a>`,...ancestors(S.homeF).reverse().map(f=>`<span class="sep">›</span><a data-f="${esc(f.id)}">${esc(f.name)}</a>`)];
+  const crumbs=[`<a data-f="">🏗 Obras</a>`,...ancestors(S.homeF).reverse().map(f=>`<span class="sep">›</span><a data-f="${esc(f.id)}">${esc(f.name)}</a>`)];
   $('#hPil').textContent=pilPlan()?'🧪 Piloto':'🧪 Importar piloto';
   $('#hCrumbs').innerHTML=q?'🔎 Resultados':crumbs.join('');
   const countAll=fid=>S.plans.filter(p=>p.folderId===fid).length+S.folders.filter(f=>f.parentId===fid).reduce((a,f)=>a+countAll(f.id),0);
   const open=new Set(S.tabs.map(t=>t.id));
   const planCard=(p,olds,path)=>`<div class="hc pl${S.clip?.op==='cut'&&S.clip.p===p.id?' cut':''}" data-p="${esc(p.id)}"><div class="th" ${p.thumb?`style="background-image:url('${thumbSrc(p)}')"`:''}>${p.thumb?'':p.kind==='nb'?'📓':'📄'}</div><button class="more" data-pm="${esc(p.id)}">⋯</button>
     <div class="tx"><b>${esc(p.name)}</b>${p.rev?`<span class="bd">${esc(p.rev)}</span>`:''}${p.vigente?'<span class="bd vg">★ vigente</span>':''}${open.has(p.id)?'<span class="bd op">abierto</span>':''}
-    <br><small>${p.kind==='nb'?`📓 ${+p.np||1} hoja${p.np>1?'s':''} · `:''}${S.mod==='pln'?(cnt[p.id]?cnt[p.id]+' orden'+(cnt[p.id]>1?'es':''):'sin órdenes'):cnt[p.id]?cnt[p.id]+' marca'+(cnt[p.id]>1?'s':''):'sin marcas'}${olds?` · ${olds} rev. anterior${olds>1?'es':''}`:''}${path?' · '+esc(folderPath(p.folderId)||'Sin clasificar'):''}</small></div></div>`;
-  let h='',shown=[];
+    <br><small>${p.kind==='nb'?`📓 ${+p.np||1} hoja${p.np>1?'s':''} · `:''}${S.mod==='pln'?(cnt[p.id]?cnt[p.id]+' orden'+(cnt[p.id]>1?'es':''):'sin órdenes'):cnt[p.id]?cnt[p.id]+' marca'+(cnt[p.id]>1?'s':''):'sin marcas'}${olds?` · ${olds} rev. anterior${olds>1?'es':''}`:''}${path?' · '+esc(folderPath(p.folderId)||'Sin obra'):porP&&p.folderId!==ob?' · 📁 '+esc(folderPath(p.folderId).slice(fById(ob).name.length+3)):''}</small></div></div>`;
+  let h='',shown=[];const ob=!q&&S.homeF&&!fById(S.homeF).parentId?S.homeF:'',porP=ob&&localStorage.getItem('homeV')!=='car';
+  $('#hNewF').textContent=S.homeF?'+ Carpeta':'+ Obra';$('#hNewF').classList.toggle('pri',!S.homeF&&!S.folders.length);$('#hObra').style.display=ob?'none':'';obBar(ob,porP);
+  const tarj=ps=>{const groups={};let t='';ps.forEach(p=>(groups[(p.folderId||'')+'|'+groupKey(p)]??=[]).push(p));
+    for(const g of Object.values(groups).sort((a,b)=>cmpN(a[0].name,b[0].name))){g.sort((a,b)=>cmpN(b.rev||'',a.rev||''));const main=g.find(p=>p.vigente)||g[0];shown.push(main);t+=planCard(main,g.length-1);}return t;};
   if(q){shown=S.plans.filter(p=>fold(planLabel(p)+' '+folderPath(p.folderId)).includes(q)).sort((a,b)=>cmpN(planLabel(a),planLabel(b)));h=shown.map(p=>planCard(p,0,true)).join('');
     if(!shown.length)h='<div id="hEmpty" style="grid-column:1/-1">Ningún plano coincide.</div>';}
+  else if(porP){const L=S.plans.filter(p=>ancestors(p.folderId).some(f=>f.id===ob)),T=PL.obDatos(ob).plts,G2=new Map();
+    for(const p of L){const k=p.kind==='nb'?'\u0001':plantaDe(p),c=k&&k!=='\u0001'?T.find(t=>pltEs(k,t))||k:k;if(!G2.has(c))G2.set(c,[]);G2.get(c).push(p);}
+    const or=k=>k===''?1e6:k==='\u0001'?1e7:pltN(k),z=ps=>ps.filter(p=>p.regions?.length).length;
+    for(const [k,ps] of [...G2].sort((a,b)=>or(a[0])-or(b[0])||cmpN(a[0],b[0])))h+=k==='\u0001'?`<h3 class="hs">Blocs y escaneos</h3>${tarj(ps)}`:k===''?`<h3 class="hs av">Sin planta<small>Elígela en 🏢 Plantas › Planta de cada plano, para que compartan zonas</small></h3>${tarj(ps)}`:`<h3 class="hs">${esc(k)}<small>${ps.length} plano${ps.length>1?'s':''} · ${z(ps)?`zonas dibujadas en ${z(ps)}`:'sin zonas dibujadas'}</small></h3>${tarj(ps)}`;
+    if(!h)h='<div id="hEmpty" style="grid-column:1/-1">Esta obra aún no tiene planos.<br><br><button class="pri" id="hAdd2" style="padding:10px 16px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:16px">+ Cargar plano PDF</button></div>';}
   else{
-    h+=S.folders.filter(f=>(f.parentId||null)===S.homeF).sort((a,b)=>cmpN(a.name,b.name)).map(f=>`<div class="hc fo${S.clip?.op==='cut'&&S.clip.f===f.id?' cut':''}" data-f="${esc(f.id)}"><div class="th">📁</div><button class="more" data-fm="${esc(f.id)}">⋯</button><div class="tx"><b>${esc(f.name)}</b><small>${countAll(f.id)} plano(s)</small></div></div>`).join('');
-    const ps=S.plans.filter(p=>(p.folderId||null)===S.homeF),groups={};ps.forEach(p=>(groups[groupKey(p)]??=[]).push(p));
-    for(const g of Object.values(groups).sort((a,b)=>cmpN(a[0].name,b[0].name))){g.sort((a,b)=>cmpN(b.rev||'',a.rev||''));const main=g.find(p=>p.vigente)||g[0];shown.push(main);h+=planCard(main,g.length-1);}
-    if(!h)h=`<div id="hEmpty" style="grid-column:1/-1">${S.plans.length?'Carpeta vacía.':'Aún no hay planos en este dispositivo.'}<br><br><button class="pri" id="hAdd2" style="padding:10px 16px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:16px">+ Cargar plano PDF</button>${S.plans.length?'':' <button id="hRest" style="padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:16px">📥 Restaurar copia de seguridad</button>'}</div>`;}
+    if(!S.homeF)h+=obras().map(f=>{const F=PL.obFalta(f.id),n=countAll(f.id);return `<div class="hc fo ob${S.clip?.op==='cut'&&S.clip.f===f.id?' cut':''}" data-f="${esc(f.id)}"><div class="th">🏗</div><button class="more" data-fm="${esc(f.id)}">⋯</button><div class="tx"><b>${esc(f.name)}</b><small>${n} plano${n===1?'':'s'}</small>${F.length?`<br><span class="bd av">Faltan: ${F.join(', ')}</span>`:''}</div></div>`;}).join('');
+    else h+=S.folders.filter(f=>(f.parentId||null)===S.homeF).sort((a,b)=>cmpN(a.name,b.name)).map(f=>`<div class="hc fo${S.clip?.op==='cut'&&S.clip.f===f.id?' cut':''}" data-f="${esc(f.id)}"><div class="th">📁</div><button class="more" data-fm="${esc(f.id)}">⋯</button><div class="tx"><b>${esc(f.name)}</b><small>${countAll(f.id)} plano(s)</small></div></div>`).join('');
+    const ps=S.plans.filter(p=>(p.folderId||null)===S.homeF),sueltos=!S.homeF&&ps.some(p=>p.kind!=='nb');
+    if(sueltos)h+=`<h3 class="hs av">Sin obra<small>No usan las partidas, empresas ni calendario de ninguna. Arrástralos a su obra o usa ⋯ › Mover a…</small></h3>`;h+=tarj(ps);
+    if(!h)h=`<div id="hEmpty" style="grid-column:1/-1">${S.homeF?'Carpeta vacía.':'Aún no hay obras ni planos en este dispositivo. Empieza con «+ Obra».'}<br><br><button class="pri" id="hAdd2" style="padding:10px 16px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:16px">+ Cargar plano PDF</button>${S.plans.length?'':' <button id="hRest" style="padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:16px">📥 Restaurar copia de seguridad</button>'}</div>`;}
   G.innerHTML=h;
   clipBar();
   $('#hAdd2')?.addEventListener('click',()=>{S.loadInto=S.homeF;$('#filePlan').click();});
@@ -1625,9 +1656,16 @@ $('#hCrumbs').onclick=e=>{const a=e.target.closest('a');if(!a)return;S.homeF=a.d
 $('#hSearch').oninput=()=>renderHome();
 $('#hAdd').onclick=()=>{S.loadInto=S.homeF;$('#filePlan').click();};
 // carpeta de obra = la de nivel superior. Al crearla se ofrece rellenar lo común a todos sus planos
-$('#hNewF').onclick=async()=>{const a=new Set(S.folders.map(f=>f.id)),raiz=!S.homeF;await newFolder(S.homeF);renderHome();const n=S.folders.find(f=>!a.has(f.id));if(raiz&&n)PL.obraDlg(n.id);};
+$('#hNewF').onclick=async()=>{const a=new Set(S.folders.map(f=>f.id)),raiz=!S.homeF;await newFolder(S.homeF);const n=S.folders.find(f=>!a.has(f.id));if(raiz&&n)S.homeF=n.id;else if(n)localStorage.setItem('homeV','car');localStorage.setItem('homeF',S.homeF||'');renderHome();if(raiz&&n)PL.obraDlg(n.id);};
+// ficha de la obra: sus datos comunes, encima de los planos
+function obBar(ob,porP){const B=$('#hOb');B.classList.toggle('on',!!ob);if(!ob){B.innerHTML='';return;}const d=PL.obDatos(ob),c=d.cal,ds=[1,2,3,4,5,6,0].filter(k=>c.dias.includes(k)).map(k=>'DLMXJVS'[k]).join(' ');
+  const b=(s,t,v,mal)=>`<button data-s="${s}" class="${mal?'av':''}">${t}<small>${v}</small></button>`;
+  B.innerHTML=b('Plantas','🏢 Plantas',esc(d.plts.slice(0,5).join(', ')+(d.plts.length>5?'…':''))||'sin poner',!d.plts.length)+b('Empresas','👷 Empresas',d.emps||'sin poner',!d.emps)+b('Partidas','📋 Partidas del contrato',d.part||'sin poner',!d.part)
+    +b('Calendario','📅 Calendario',`${ds} · ${String(c.h).replace('.',',')} h · ${c.fest.length?c.fest.length+' festivo'+(c.fest.length>1?'s':''):'sin festivos'}`,!c.fest.length)+b('Mínimo','📏 Mínimo por pieza',`${String(d.min.m2).replace('.',',')} m² · ${String(d.min.ml).replace('.',',')} ml`)
+    +`<span class="vw"><button data-v="" class="${porP?'on':''}">Por planta</button><button data-v="car" class="${porP?'':'on'}">Por carpetas</button></span>`;}
+$('#hOb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('v'in b.dataset){localStorage.setItem('homeV',b.dataset.v);renderHome();}else PL.obraDlg(S.homeF,b.dataset.s);};
 $('#hObra').onclick=()=>{const o=obraAct(),R=S.folders.filter(f=>!f.parentId).sort((a,b)=>cmpN(a.name,b.name));if(o||R.length<2)return PL.obraDlg(o||R[0]?.id||'');
-  actMenu('¿De qué obra?',R.map(f=>({t:'📁 '+f.name,fn:()=>PL.obraDlg(f.id)})));};
+  actMenu('¿De qué obra?',R.map(f=>({t:'🏗 '+f.name,fn:()=>PL.obraDlg(f.id)})));};
 const obraAct=()=>ancestors(S.home?S.homeF:S.plan?.folderId).pop()?.id||'';
 $('#hGrid').onclick=e=>{
   const pm=e.target.closest('[data-pm]'),fm=e.target.closest('[data-fm]');
@@ -1645,25 +1683,33 @@ $('#hGrid').onclick=e=>{
   if(fm){const f=fById(fm.dataset.fm);if(!f)return;actMenu(f.name,[
       {t:'📄 Cargar plano aquí',fn:()=>{S.loadInto=f.id;$('#filePlan').click();}},
       ...(f.parentId?[]:[{t:'🏗 Datos de la obra: plantas, empresas, partidas',fn:()=>PL.obraDlg(f.id)}]),
-      {t:'📁 Nueva subcarpeta',fn:async()=>{await newFolder(f.id);renderHome();}},
+      {t:'📁 Nueva subcarpeta',fn:async()=>{const n=S.folders.length;await newFolder(f.id);if(S.folders.length>n){S.homeF=f.id;localStorage.setItem('homeV','car');}renderHome();}},
       {t:'✏️ Renombrar',fn:async()=>{await renameFolder(f.id);renderHome();}},
-      {t:'📤 Exportar la carpeta…',fn:()=>expMenu(plansIn(f.id).map(p=>p.id),f.name,f.id)},
+      {t:f.parentId?'📤 Exportar la carpeta…':'📤 Exportar la obra…',fn:()=>expMenu(plansIn(f.id).map(p=>p.id),f.name,f.id)},
       {t:'↔️ Mover a…',fn:()=>pickFolder(`Mover la carpeta «${f.name}» a…`,f.id,fid=>moveItem({f:f.id},fid))},
       {t:'✂️ Cortar',fn:()=>setClip({op:'cut',f:f.id})},
-      {t:'🗑 Eliminar carpeta (solo si está vacía)',dan:true,fn:async()=>{await delFolder(f.id);renderHome();}}]);return;}
+      {t:f.parentId?'🗑 Eliminar carpeta (solo si está vacía)':'🗑 Eliminar obra (solo si está vacía)',dan:true,fn:async()=>{await delFolder(f.id);renderHome();}}]);return;}
   const c=e.target.closest('.hc');if(!c||Date.now()-(S.dragEnd||0)<350)return;
   if(c.dataset.f){S.homeF=c.dataset.f;localStorage.setItem('homeF',S.homeF);$('#hSearch').value='';renderHome();}
   else if(c.dataset.p)openTab(c.dataset.p);};
 /* ---------- Inicio: mover, cortar, copiar y pegar ---------- */
 function pickFolder(title,moving,fn){const bad=new Set(moving?[moving,...descIds(moving)]:[]);
-  actMenu(title,[{t:'🏠 Planos (nivel superior)',fn:()=>fn(null)},...S.folders.filter(x=>!bad.has(x.id)).map(x=>({id:x.id,p:folderPath(x.id)})).sort((a,b)=>cmpN(a.p,b.p)).map(o=>({t:'📁 '+o.p,fn:()=>fn(o.id)}))]);}
+  actMenu(title,[{t:moving?'🏗 Que sea una obra (nivel superior)':'📥 Sin obra',fn:()=>fn(null)},...S.folders.filter(x=>!bad.has(x.id)).map(x=>({id:x.id,p:folderPath(x.id)})).sort((a,b)=>cmpN(a.p,b.p)).map(o=>({t:'📁 '+o.p,fn:()=>fn(o.id)}))]);}
 async function moveItem(it,fid){fid=fid||null;
   if(it.f){const f=await dbGet('folders',it.f);if(!f)return false;if(fid===it.f||descIds(it.f).includes(fid)){toast('No se puede meter una carpeta dentro de sí misma');return false;}
-    if((f.parentId||null)===fid){toast('Ya está en esa carpeta');return false;}f.parentId=fid;await dbPut('folders',f);}
+    if((f.parentId||null)===fid){toast('Ya está en esa carpeta');return false;}
+    const de=ancestors(it.f).pop(),a=fid?ancestors(fid).pop():null,ops=[];
+    // deja de ser obra, o pasa a serlo: el calendario y las empresas son de la obra
+    if(!f.parentId){if(!confirm(`«${f.name}» es una obra. Dentro de «${a.name}» pasa a ser una carpeta suya: usará su calendario y su mínimo por pieza. Sus empresas, plantas y partidas se suman a las de «${a.name}».\n\n¿Moverla?`))return false;
+      ops.push(['folders',{...a,emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
+    else if(!fid){if(!confirm(`«${f.name}» pasa a ser una obra aparte, con el calendario y las empresas de «${de.name}».${PL.obDatos(de.id).part?` Las partidas del contrato se quedan en «${de.name}»: pégalas también en la nueva.`:''}\n\n¿Moverla?`))return false;
+      for(const k of ['emps','cal','min'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
+    else if(de.id!==a.id)ops.push(['folders',{...a,emps:[...new Set([...(a.emps||[]),...(de.emps||[])])]}]);
+    f.parentId=fid;await fPut([...ops,['folders',f]]);}
   else{const p=S.plans.find(x=>x.id===it.p);if(!p)return false;if((p.folderId||null)===fid){toast('Ya está en esa carpeta');return false;}
     // las revisiones que se ven agrupadas en la misma tarjeta van juntas
     for(const o of S.plans.filter(o=>o.id===p.id||(groupKey(o)===groupKey(p)&&(o.folderId||null)===(p.folderId||null)))){const full=await dbGet('plans',o.id);if(full){full.folderId=fid;await dbPut('plans',full);}}}
-  await refreshPlans(S.plan?.id);toast('Movido a '+(fid?folderPath(fid):'Planos (nivel superior)'));return true;}
+  await refreshPlans(S.plan?.id);if(it.p)await PL.empSigue(it.p);toast(fid?'Movido a '+folderPath(fid):it.f?'Ahora es una obra':'Movido a «Sin obra»');return true;}
 async function copyPlan(id,fid){const p=await dbGet('plans',id);if(!p)return false;
   const names=new Set(S.plans.map(x=>x.name));let n=p.name+' (copia)',i=2;while(names.has(n))n=`${p.name} (copia ${i++})`;
   const q={...p,id:uid(),name:n,added:Date.now(),folderId:fid||null,vigente:false,group:''};q.group=groupKey(q);
@@ -5383,7 +5429,7 @@ async function exportLegend(doc,PL,p,ms,o){
   let y=800;const T=(t,x,sz=10,b=false,col)=>pg.drawText(pdfTxt(t),{x,y,size:sz,font:b?B:F,color:col||PL.rgb(0,0,0)});
   const nl=(d=15)=>{y-=d;if(y<50){pg=doc.addPage([595.28,841.89]);y=800;}};
   T('Plano marcado - leyenda y totales',40,16,true);nl(22);
-  for(const t of [`Plano: ${planLabel(p)}`,`Carpeta: ${folderPath(p.folderId)||'Sin clasificar'}`]){T(t.length>92?t.slice(0,90)+'...':t,40);nl();}T(`Fecha: ${fdate(Date.now())}`,40);nl();
+  for(const t of [`Plano: ${planLabel(p)}`,`Carpeta: ${folderPath(p.folderId)||'Sin obra'}`]){T(t.length>92?t.slice(0,90)+'...':t,40);nl();}T(`Fecha: ${fdate(Date.now())}`,40);nl();
   T(`Incluye: ${[o.med&&'medición',o.av&&'avance',o.seg&&'seguimiento',o.cx&&'comisionado',o.ink&&'notas a mano'].filter(Boolean).join(', ')}${o.filt?' (con el filtro actual)':''}`,40);nl(24);
   const med=ms.filter(m=>m.mod==='med'&&!m.hl);
   if(med.length){T('Medición por partida',40,12,true);nl(18);const g={};
@@ -5564,6 +5610,9 @@ function copyCheck(d){
   for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca'],[d.pln??=[],'planificación']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
   const lista=(o,k,w)=>{if(o[k]!=null&&!Array.isArray(o[k]))bad(w,k);};
   for(const f of d.folders){if(typeof f.name!=='string')f.name=String(f.name??'Carpeta');if(f.plts!=null){lista(f,'plts','carpeta');f.plts=f.plts.filter(t=>typeof t==='string'&&t.trim()).map(t=>t.slice(0,40));}
+    if(f.emps!=null){lista(f,'emps','carpeta');f.emps=f.emps.filter(t=>typeof t==='string'&&/^[\w.:-]{1,80}$/.test(t));}
+    if(f.cal!=null){const c=f.cal;if(typeof c!=='object'||Array.isArray(c))bad('carpeta','cal');num(c,'h','carpeta');const D=[...new Set((Array.isArray(c.dias)?c.dias:[]).filter(k=>Number.isInteger(k)&&k>=0&&k<7))];
+      f.cal={dias:D.length?D:[1,2,3,4,5],h:c.h>0&&c.h<=24?c.h:8,fest:(Array.isArray(c.fest)?c.fest:[]).filter(t=>/^\d{4}-\d\d-\d\d$/.test(t))};}
     if(f.min!=null){if(typeof f.min!=='object'||Array.isArray(f.min))bad('carpeta','min');for(const k of ['m2','ml']){num(f.min,k,'carpeta');if(f.min[k]!=null&&!(f.min[k]>=0&&f.min[k]<=100))bad('carpeta',k);}}}
   for(const p of d.plans){for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
     if(p.kind&&!['nb','dxf'].includes(p.kind))bad('plano','kind');}
@@ -5595,7 +5644,9 @@ async function rsCompare(d,Z){
   const when=(s,r)=>s==='marks'?Math.max(r.ts||0,r.updated||0,r.created||0)||null:r.ts||null;
   const cmp=(s,c,o)=>{const a=when(s,c),b=when(s,o);return b&&d.date&&b>d.date?'disp':!a||!b||a===b?'sf':a>b?'copia':'disp';};
   const by=async s=>new Map((await dbAll(s)).map(r=>[r.id,r])),lp=await by('plans'),lf=await by('folders'),lm=await by('marks'),lx=await by('pln'),uniq=L=>[...new Map(L.map(r=>[r.id,r])).values()];
-  const F=uniq(d.folders).map(c=>{const o=lf.get(c.id);return {s:'folders',c,o,st:!o?'nuevo':cpSig(c)===cpSig(o)?'igual':cmp('folders',c,o)};});
+  // copias de antes de la V67: la obra no llevaba su calendario ni sus empresas
+  const c0=(d.pln||[]).find(r=>r.k==='cfg')?.cal,e0=(d.pln||[]).filter(r=>r.k==='emp').map(r=>r.id).sort(),v0=c=>({cal:c.cal||{dias:[1,2,3,4,5],h:8,fest:[],...c0},emps:c.emps||e0});
+  const F=uniq(d.folders).map(c=>{const o=lf.get(c.id),sin=!c.parentId&&(!c.cal||!c.emps)&&v0(c);if(sin&&o){const x={...c,...sin,...(o.cal?{cal:c.cal||o.cal}:{}),...(o.emps?{emps:c.emps||o.emps}:{})};return {s:'folders',c:x,o,v0:sin,st:cpSig(x)===cpSig(o)?'igual':cmp('folders',x,o)};}if(sin)c={...c,...sin};return {s:'folders',c,o,st:!o?'nuevo':cpSig(c)===cpSig(o)?'igual':cmp('folders',c,o)};});
   const cm=uniq(d.marks),ids=new Set(cm.map(m=>m.id)),solo=new Set([...lm.values()].filter(m=>!ids.has(m.id)).map(m=>m.planId)),hoj=new Map();
   const P=uniq(d.plans).map(c=>{const o=lp.get(c.id),cb=c.pdf?b64n(c.pdf):zs(c.pdfFile),n=cb??c.pdfSize;if(!o)return {s:'plans',c,o,st:'nuevo'};
     // al plano se le han puesto o quitado hojas en uno de los dos lados: mezclarlo movería las marcas de página
@@ -5611,11 +5662,13 @@ async function rsCompare(d,Z){
 // Escribe todo en una sola operación: o entra entero o no cambia nada
 async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia'||x.st==='pdf'||old&&(x.st==='disp'||x.st==='sf'||x.st==='hojas'&&R.hoj.get(x.c.planId||x.c.id));
   const file=async(n,ty)=>n&&Z?.[n]?new Blob([await Z[n].get()],{type:ty}):null,ops=[];
-  const F=R.F.filter(put),par=new Map([...R.lf.values()].map(f=>[f.id,f.parentId||null]));F.forEach(x=>par.set(x.c.id,x.c.parentId||null));
+  if(old)for(const x of R.F)if(x.v0)Object.assign(x.c,x.v0);
+  const F=R.F.filter(x=>put(x)||old&&x.v0),par=new Map([...R.lf.values()].map(f=>[f.id,f.parentId||null]));F.forEach(x=>par.set(x.c.id,x.c.parentId||null));
   for(const x of F){const v={...x.c};let k=v.parentId||null,seen=new Set([v.id]);
     if(k&&!par.has(k))v.parentId=null;else while(k){if(seen.has(k)){v.parentId=null;break;}seen.add(k);k=par.get(k)||null;}
     par.set(v.id,v.parentId||null);ops.push(['folders',v]);}
-  // plantas de la obra: al mezclar se suman las que falten
+  // plantas y empresas de la obra: al mezclar se suman las que falten
+  for(const x of R.F)if(!old&&x.o&&x.c.emps?.length&&!x.c.parentId){const v=ops.find(o=>o[1].id===x.o.id)?.[1]||{...x.o},L=[...new Set([...(x.o.emps||[]),...x.c.emps])];if(L.length>(v.emps?.length||0)){v.emps=L;if(!ops.some(o=>o[1]===v))ops.push(['folders',v]);}}
   for(const x of R.F)if(!old&&x.o&&x.c.plts?.length){const v=ops.find(o=>o[1].id===x.o.id)?.[1]||{...x.o},L=pltSort([...x.c.plts,...(x.o.plts||[])]);if(L.length>(v.plts?.length||0)){v.plts=L;if(!ops.some(o=>o[1]===v))ops.push(['folders',v]);}}
   const P=R.P.filter(x=>put(x)||x.falta),pw=new Set(P.map(x=>x.c.id)),vg=new Set([...R.lp.values()].filter(p=>p.vigente&&!pw.has(p.id)).map(groupKey)),missing=[];
   for(const x of P){const {pdf,pdfFile,...c}=x.c,o=x.o,blob=(pdf?await u2b(pdf):await file(pdfFile,/\.pdf$/.test(pdfFile||'')?'application/pdf':'application/octet-stream'))||o?.blob||null;
@@ -5711,7 +5764,8 @@ const pilIds=()=>{const i=pilInfo();return i?i.plans||[i.plan]:[];},pilPls=()=>{
 function pilPrep(d){
   if(!d.plans.length||d.plans.some(p=>!/PILOTO/i.test(p.name||'')))throw new Error('Esa copia no es la del caso piloto.\n\nPara recuperar una copia tuya usa «Restaurar copia de seguridad». No se ha cambiado nada.');
   d.ls={};   // no toca tu lista de partidas ni tus colores
-  const su=new Set([...pilIds(),...d.plans.map(p=>p.id)]);if(S.plans.some(p=>!su.has(p.id)))d.pln=(d.pln||[]).filter(r=>r.k!=='cfg');   // ni tu calendario
+  const pc=(d.pln||[]).find(r=>r.k==='cfg')?.cal;for(const f of d.folders)if(!f.parentId&&!f.cal&&pc)f.cal=structuredClone(pc);   // su calendario se queda en su obra
+  const su=new Set([...pilIds(),...d.plans.map(p=>p.id)]);if(S.plans.some(p=>!su.has(p.id)))d.pln=(d.pln||[]).filter(r=>r.k!=='cfg');   // ni tus categorías
   for(const r of d.pln||[])if(r.k==='emp'&&!/\(piloto\)$/.test(r.n))r.n+=' (piloto)';}   // sus empresas no se confunden con las tuyas
 async function pilGo(R){const d=R.d;S.im=null;toast('Importando el piloto…');
   try{const r=await rsApply(R,false);
@@ -5751,7 +5805,7 @@ async function rsAfter(r){
   rdShow(r);}
 // Al terminar se dice dónde ha quedado cada cosa y se ofrece abrirla: nunca se cambia de plano sin avisar
 function rdShow(r){const ab=S.plan&&!S.home?S.plan.id:null,L=r.pids.map(id=>S.plans.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>cmpN(planLabel(a),planLabel(b))),ot=L.filter(p=>p.id!==ab);
-  const det=p=>`${r.nuevos.has(p.id)?'plano añadido':'plano actualizado'} · ${r.por[p.id]||0} marca(s) restaurada(s) · 📁 ${folderPath(p.folderId)||'Sin clasificar'}`;
+  const det=p=>`${r.nuevos.has(p.id)?'plano añadido':'plano actualizado'} · ${r.por[p.id]||0} marca(s) restaurada(s) · 📁 ${folderPath(p.folderId)||'Sin obra'}`;
   $('#rdInfo').innerHTML=`<p><b>${r.marcas}</b> marca(s) · <b>${r.planos}</b> plano(s) · <b>${r.carpetas}</b> carpeta(s)${r.pln?` · <b>${r.pln}</b> de planificación`:''}</p>`
     +(ab?`<p>${L.some(p=>p.id===ab)?`Se ha actualizado el plano que tienes abierto («${esc(planLabel(S.plan))}»): ${r.por[ab]||0} marca(s) restaurada(s).`:`El plano que tienes abierto («${esc(planLabel(S.plan))}») no ha cambiado.`}</p>`:'')
     +(ot.length===1?`<p><b>${esc(planLabel(ot[0]))}</b><br><span class="meta">${esc(det(ot[0]))}</span></p>`:ot.length?'<p>Pulsa el plano que quieras abrir:</p>':'');
@@ -5987,6 +6041,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=66"></script>
+<script src="planificacion.js?v=67"></script>
 </body>
 </html>
