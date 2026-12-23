@@ -16,7 +16,7 @@
    SEGUIMIENTO: cada marca puede llevar ot (orden), ote (empresa) y otq (reparto de los ml por zona).
    ============================================================================ */
 (()=>{'use strict';
-const VER=69,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
+const VER=70,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
 let R=new Map(),MK=[],UN=new Map(),mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
 const recs=k=>[...R.values()].filter(r=>r.k===k);
 
