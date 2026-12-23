@@ -445,7 +445,7 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
     <fieldset class="only-med">
       <legend>Medición</legend>
       <div class="three">
-        <label>Partida<span class="inrow"><input id="mkPartida" list="dlPartidas" placeholder="Ej.: Conducto chapa"><button type="button" id="mkPartPick">Elegir</button></span><datalist id="dlPartidas"></datalist></label>
+        <label style="grid-column:1/-1">Partida<span class="inrow"><input id="mkPartida" list="dlPartidas" placeholder="Ej.: Conducto chapa"><button type="button" id="mkPartPick">Elegir</button></span><datalist id="dlPartidas"></datalist></label>
         <label>Cantidad<input id="mkCant" inputmode="decimal" placeholder="0,00"></label>
         <label>Unidad<select id="mkUd"></select></label>
       </div>
@@ -820,7 +820,7 @@ function out(){
 <dialog id="dlgPart">
   <div class="dh"><span>Elegir partida</span><button onclick="dlgPart.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db">
-    <input id="ppQ" placeholder="Buscar, o escribir una nueva" autocomplete="off">
+    <input id="ppQ" placeholder="Buscar por nombre o código, o escribir una nueva" autocomplete="off">
     <button type="button" id="ppCon">+ Elemento nuevo que no está en el contrato<small>Contradictoria: con su código, descripción y unidad</small></button>
     <div id="ppList"></div>
     <details><summary>Pegar lista desde Excel</summary>
@@ -2259,7 +2259,7 @@ function editRegion(r){
   S.rgEd=r;$('#rgName').value=r.name;
   const ms=marksIn(r),cp=(S.plan.regions||[]).filter(x=>x.of===r.id).length,src=r.of&&(S.plan.regions||[]).find(x=>x.id===r.of);
   $('#rgInfo').innerHTML=(src?`Copia del grupo «${esc(src.name)}». `:'')+(cp?`<b>Grupo tipo repetido ${cp} vez/veces</b> (copias independientes). `:'')
-    +(ms.length?`Dentro hay ${ms.length} marca(s) de medición: `+ms.map(m=>`${lbl(m)} ${esc(m.partida||'sin partida')} ${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):''}`).join(' · ')
+    +(ms.length?`Dentro hay ${ms.length} marca(s) de medición: `+ms.map(m=>`${lbl(m)} ${esc(pD(m.partida)||'sin partida')} ${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):''}`).join(' · ')
       :'No hay marcas de medición dentro.');
   $('#rgRep').disabled=!ms.length;fillLists();$('#dlgReg').showModal();
 }
@@ -2315,6 +2315,18 @@ const hideGet=()=>JSON.parse(localStorage.getItem('catHide')||'[]'),hideSet=a=>l
 const catGet=()=>JSON.parse(localStorage.getItem('catPart')||'[]'),catSet=a=>localStorage.setItem('catPart',JSON.stringify(a));
 /* Contradictorias: partidas de elementos nuevos que no estaban en el proyecto. c.con = obras en las que lo son (siempre dentro de c.obr) */
 let CONm=['',null];const conMap=()=>{const t=localStorage.getItem('catPart')||'[]';if(CONm[0]!==t)CONm=[t,new Map(JSON.parse(t).map(c=>[c.n,c]))];return CONm[1];};
+/* La marca guarda la partida entera («código · nombre»), que es su clave. Al trabajar se ve solo el nombre: el código sale en la ficha de la obra y en los documentos.
+   pD: nombre a la vista; con código solo si en la misma obra hay otra que se llama igual. pDL: lo mismo dentro de una lista que puede mezclar obras. pK: de lo escrito a la clave */
+let PDm=[null,null,-1,null];
+const pNms=()=>{const t=localStorage.getItem('catPart')||'[]',M=S.marks||[];if(PDm[0]!==t||PDm[1]!==M||PDm[2]!==M.length){const G=new Map(),ad=(n,obr,aq)=>{if(!n)return;const k=fold(pN(n)),L=G.get(k)||G.set(k,[]).get(k),o=L.find(o=>o.n===n);if(o)o.aq=o.aq||aq;else L.push({n,obr:obr||[],aq});};
+  for(const c of conMap().values())ad(c.n,c.obr);for(const m of M)ad(m.partida,null,true);PDm=[t,M,M.length,G];}return PDm[3];};
+const pFull=k=>{const [c,n]=pCN(k);return c?`${n} (${c})`:n;};
+const pD=k=>{if(!k)return '';const L=pNms().get(fold(pN(k)))||[],yo=L.find(o=>o.n===k)?.obr||[];return L.some(o=>o.n!==k&&(!yo.length||!o.obr.length||o.obr.some(i=>yo.includes(i))))?pFull(k):pN(k);};
+const pDL=K=>{const V=new Map();for(const k of new Set(K)){const n=pD(k);V.set(n,(V.get(n)||0)+1);}return k=>V.get(pD(k))>1?pFull(k):pD(k);};
+const pK=(t,k,cod)=>{t=(t||'').trim();if(!t||k&&t===pD(k))return t&&k;const A=ancestors(S.plan?.folderId).map(f=>f.id),L=[...pNms().values()].flat();if(L.some(o=>o.n===t))return t;
+  const mio=L.filter(o=>o.aq||!o.obr.length||o.obr.some(i=>A.includes(i))),f=fold(t),uno=q=>{const R=mio.filter(q);return R.length===1?R[0].n:'';};
+  return uno(o=>pD(o.n)===t)||uno(o=>fold(pD(o.n))===f)||cod&&uno(o=>fold(pCN(o.n)[0])===f)||t;};
+const mkP=k=>{const i=$('#mkPartida');i.value=pD(k);i.dataset.k=k||'';};
 // 0 del contrato · 1 contradictoria · 2 ni una cosa ni la otra
 const partCl=(n,fid)=>{const c=n&&conMap().get(n);if(!c)return 2;const A=ancestors(fid).map(f=>f.id);return A.some(i=>c.con?.includes(i))?1:A.some(i=>c.obr?.includes(i))?0:2;};
 const mCl=m=>partCl(m.partida,S.plans.find(p=>p.id===m.planId)?.folderId),conT=m=>mCl(m)===1?` <span class="con">Contradictoria · ${esc(conDe(m.planId)?.get(m.partida)||'')}</span>`:'';
@@ -2355,8 +2367,8 @@ async function openPart(target){
 function renderPart(){
   const q=$('#ppQ').value.trim(),f=fold(q),L=S.ppAll.filter(o=>!f||fold(o.n).includes(f)).slice(0,200);
   const defUd=S.ppT==='act'?(S.tool==='cnt'?'ud':'ml'):($('#mkUd').value||'');
-  $('#ppList').innerHTML=(q&&!S.ppAll.some(o=>fold(o.n)===f)?`<button class="new" data-new="1">+ Nueva partida: «${esc(q)}»<i>${esc(defUd||'sin unidad')}</i></button>`:'')
-    +L.map((o,i)=>`<div class="pr"><button data-i="${i}">${pH(o.n)}${partCl(o.n,S.home?S.homeF:S.plan?.folderId)===1?' <span class="con">Contradictoria</span>':''}<i>${esc(o.ud||'—')}</i></button><button class="x" data-x="${i}" title="Quitar de la lista">✕</button></div>`).join('')
+  $('#ppList').innerHTML=(q&&!S.ppAll.some(o=>[o.n,pD(o.n),pN(o.n),pCN(o.n)[0]].some(t=>fold(t)===f))?`<button class="new" data-new="1">+ Nueva partida: «${esc(q)}»<i>${esc(defUd||'sin unidad')}</i></button>`:'')
+    +L.map((o,i)=>`<div class="pr"><button data-i="${i}">${esc(pD(o.n))}${f&&pCN(o.n)[0]&&!fold(pD(o.n)).includes(f)?` <small class="cd">${esc(pCN(o.n)[0])}</small>`:''}${partCl(o.n,S.home?S.homeF:S.plan?.folderId)===1?' <span class="con">Contradictoria</span>':''}<i>${esc(o.ud||'—')}</i></button><button class="x" data-x="${i}" title="Quitar de la lista">✕</button></div>`).join('')
     +(!L.length&&!q?'<p class="meta">Aún no hay partidas: escribe una arriba o pega la lista desde Excel.</p>':'');
   S.ppL=L;S.ppDef=defUd;
 }
@@ -2373,7 +2385,7 @@ $('#ppCon').onclick=async()=>{const ob=obraAct();if(!ob){alert('Este plano no es
 // quitar partidas de la lista: las marcas que ya las usan no se tocan
 async function delPart(list){
   const used=new Set((await allMarks()).map(m=>m.partida).filter(Boolean)),nu=list.filter(o=>used.has(o.n)).length;
-  const msg=list.length===1?`¿Quitar «${list[0].n}» de la lista de partidas?`:`¿Quitar las ${list.length} partidas de la lista?`;
+  const msg=list.length===1?`¿Quitar «${pD(list[0].n)}» de la lista de partidas?`:`¿Quitar las ${list.length} partidas de la lista?`;
   if(!confirm(msg+(nu?`\n\n${nu===1&&list.length===1?'Está':nu+' están'} usada${nu>1?'s':''} en marcas: las marcas la conservan; solo deja de salir en la lista.`:'')))return;
   const N=new Set(list.map(o=>o.n));catSet(catGet().filter(o=>!N.has(o.n)));hideSet([...new Set([...hideGet(),...list.filter(o=>used.has(o.n)).map(o=>o.n)])]);
   if(N.has(actP())){$('#actP').value='';localStorage.removeItem('actP');updActBtn();}
@@ -2382,8 +2394,8 @@ async function delPart(list){
 $('#ppClear').onclick=()=>{if(!S.ppAll.length){toast('La lista ya está vacía');return;}delPart(S.ppAll.slice());};
 function pickPart(o){
   catTouch(o.n,o.ud);$('#dlgPart').close();
-  if(S.ppT==='act'){$('#actP').value=o.n;localStorage.setItem('actP',o.n);updActBtn();toast(`Partida activa: ${o.n}${o.ud?' ('+o.ud+')':''}`);}
-  else{$('#mkPartida').value=o.n;if(o.ud&&!$('#mkUd').value)$('#mkUd').value=o.ud;}
+  if(S.ppT==='act'){$('#actP').value=o.n;localStorage.setItem('actP',o.n);updActBtn();toast(`Partida activa: ${pD(o.n)}${o.ud?' ('+o.ud+')':''}`);}
+  else{mkP(o.n);if(o.ud&&!$('#mkUd').value)$('#mkUd').value=o.ud;}
 }
 $('#ppNone').onclick=()=>{$('#actP').value='';localStorage.removeItem('actP');updActBtn();$('#dlgPart').close();toast('Sin partida activa: al terminar se abre la ficha');};
 $('#ppPasteGo').onclick=()=>{
@@ -2459,7 +2471,7 @@ function partAdd(a,txt,ob,aqui,FX,con){const PV=/^[\d.,\s]*\d\s*((€|eur(os?)?)
   if(F.length){const N=new Set(F.flatMap(x=>[x.name,x.sinC]));hideSet(hideGet().filter(x=>!N.has(x)));}   // lo pegado vuelve a verse aunque se hubiera quitado
   return n;}
 const partDup=()=>(partAdd.enC?` · ${partAdd.enC} ya están en el contrato: no son contradictorias`:'')+(partAdd.pasa?` · ${partAdd.pasa} dejan de ser contradictorias: ahora están en el contrato`:'')+(partAdd.cap?` · ${partAdd.cap} título(s) de capítulo no se añaden`:'')+(partAdd.dup?` · ${partAdd.dup} con la misma descripción que otra sin código que ya usabas: revisa a cuál va lo medido`:'');
-function updActBtn(){const p=actP();$('#actPB').textContent=p?''+pN(p):'Partida…';$('#actPB').classList.toggle('set',!!p);refreshAct();}
+function updActBtn(){const p=actP();$('#actPB').textContent=p?(t=>t.length>30?t.slice(0,13).trim()+'…'+t.slice(-14).trim():t)(pD(p)):'Partida…';$('#actPB').title=p?pD(p):'';$('#actPB').classList.toggle('set',!!p);refreshAct();}
 /* ---------- Contador en vivo de la partida activa ---------- */
 async function refreshAct(){if(typeof db==="undefined"||!db)return;const p=actP();
   if(!p){S.actSt=null;renderAct();return;}
@@ -2477,7 +2489,7 @@ function renderAct(){const box=$('#actCnt'),st=S.actSt;
   if(!st||isSeg()||S.tool==='rot'&&avT()||!['rot','cnt'].includes(S.tool)||S.sk.t==='area'&&S.tool==='rot'||S.editId){box.style.display='none';return;}
   const parts=Object.entries(st.by).map(([u,o])=>`total ${fnum(o.tot)} ${u}`+(st.z?` · ${st.z} ${fnum(o.zona)}`:'')+` · hoy +${fnum(o.hoy)}`);
   const ses=sessQty();
-  box.textContent=`${st.p}: `+(parts.join(' | ')||'aún nada medido')+(ses?` · midiendo +${ses}`:'')+(st.sin?` · ${st.sin} sin cantidad`:'');
+  box.textContent=`${pD(st.p)}: `+(parts.join(' | ')||'aún nada medido')+(ses?` · midiendo +${ses}`:'')+(st.sin?` · ${st.sin} sin cantidad`:'');
   box.style.display='';}
 $('#actPB').onclick=()=>openPart('act');$('#mkPartPick').onclick=()=>openPart('ficha');
 // partida activa: lo que se termina se guarda directamente con ella, sin abrir la ficha
@@ -2495,7 +2507,7 @@ async function quickSave(list){
   // sigue en la misma herramienta, lista para la siguiente
   const tool=S.tool;S.avH=[];S.vs=null;S.sk.pend=[];S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=tool;$('#cThrBox').style.display='none';
   updMeas();if(S.mode==='cnt')setCHint();drawMarks();
-  toast('Guardado · '+out.map(m=>`${lbl(m)} ${m.partida||'(sin partida)'}: ${fnum(m.cant)} ${m.ud}`).join(' · ')+' — toca la marca para completar la ficha');
+  toast('Guardado · '+out.map(m=>`${lbl(m)} ${pD(m.partida)||'(sin partida)'}: ${fnum(m.cant)} ${m.ud}`).join(' · ')+' — toca la marca para completar la ficha');
   refreshAct();return out;
 }
 /* Partida del contrato que corresponde a un rótulo: «RCC-05» → la que dice RCC-05; «FCU-13.d» → FC-13.
@@ -2516,7 +2528,7 @@ function openCntSum(groups,cerca){
   const zs=v=>`<select class="csz" data-v="${esc(v||'')}">${['',...(v&&!ZN.includes(v)?[v]:[]),...ZN].map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n||'Sin asignar')}</option>`).join('')}<option value="\u0001">✎ Otra…</option></select>`;
   $('#csList').innerHTML=`<table class="cs"><tr><th></th><th>Elemento</th><th>Zona</th><th>Cantidad</th><th>Partida</th></tr>`+groups.map(([k,L],i)=>{const [tag,z]=k.split('\u0001');
     const cp=tag?ctrPart(tag,CT,CM):null;
-    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" list="dlPartidas" value="${esc(cp?cp.n:tag||actP())}" data-v="${esc(cp?cp.n:tag||actP())}" placeholder="Sin asignar">${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(o.n)}">${esc(o.n.replace(/^\S+ · /,'').slice(0,34))}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
+    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" list="dlPartidas" value="${esc(cp?pD(cp.n):tag||pD(actP()))}" data-v="${esc(cp?pD(cp.n):tag||pD(actP()))}" placeholder="Sin asignar">${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(pD(o.n))}">${esc(pD(o.n).slice(0,34))}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
     +`<tr><td></td><td><b>Total</b></td><td></td><td><b id="csTot"></b></td><td></td></tr></table>`;
   S.csW=(cerca?`${cerca} equipo(s) junto al borde de una zona, por fuera: se han puesto en la más cercana, compruébalo. `:'')+'Se guarda una marca por elemento y zona del plano: si pones la misma zona en dos filas del mismo elemento, se juntan. Las casillas vacías quedan «Sin asignar» y salen así en el informe.';csPie();
   fillLists();$('#dlgCnt').showModal();
@@ -2534,7 +2546,7 @@ $('#csGo').onclick=async()=>{
   const P=[...document.querySelectorAll('#csList .csp')],Z=[...document.querySelectorAll('#csList .csz')];
   const K=[...document.querySelectorAll('#csList .csk')],N=P.map(p=>p.closest('tr').querySelector('.csn'));
   const Q=csQs();if(Q.some((q,i)=>K[i].checked&&!(q>=0))){alert('Hay una cantidad que no es un número.');return;}
-  const list0=S.csGroups.map(([k,L],i)=>K[i]&&!K[i].checked?null:({x:L[0].x,y:L[0].y,cpts:L.map(p=>({x:p.x,y:p.y})),geom:'cnt',medido:L.length,cant:Q[i],ud:'ud',name:N[i]?N[i].value.trim():k.split('\u0001')[0]||'',partida:P[i].value.trim(),zona:Z[i].value.trim(),...(S.csAv?{com:'Contado desde el avance ejecutado de Seguimiento',cst:L.map(()=>2),ejec:Math.min(L.length,Q[i])}:{})})).filter(Boolean),list=[];
+  const list0=S.csGroups.map(([k,L],i)=>K[i]&&!K[i].checked?null:({x:L[0].x,y:L[0].y,cpts:L.map(p=>({x:p.x,y:p.y})),geom:'cnt',medido:L.length,cant:Q[i],ud:'ud',name:N[i]?N[i].value.trim():k.split('\u0001')[0]||'',partida:pK(P[i].value,actP()),zona:Z[i].value.trim(),...(S.csAv?{com:'Contado desde el avance ejecutado de Seguimiento',cst:L.map(()=>2),ejec:Math.min(L.length,Q[i])}:{})})).filter(Boolean),list=[];
   // mismo elemento, partida y zona: una sola marca
   for(const g of list0){const a=list.find(a=>a.name===g.name&&a.partida===g.partida&&a.zona===g.zona);if(!a){list.push(g);continue;}a.cpts=a.cpts.concat(g.cpts);if(g.cst)a.cst=a.cst.concat(g.cst);for(const k of ['medido','cant','ejec'])if(g[k]!=null)a[k]=r2(a[k]+g[k]);}
   for(const g of list)if(g.cant!==g.cpts.length)g.com=[g.com,`Cantidad corregida a mano: ${fnum(g.cant)} ud, con ${g.cpts.length} punto(s) en el plano`].filter(Boolean).join('. ');
@@ -2752,7 +2764,7 @@ async function finishMeas(){
   if(actP()){geo.partida=actP();if(geo.name==null)geo.name='';
     // partida en otra unidad (p. ej. conducto en m² medido como trazado): se abre la ficha para la pieza
     const cu=await catUd(actP());
-    if(cu&&geo.ud&&cu!==geo.ud){geo.cat='med';clearSess();setMode('ver');newMark(geo);toast(geo.kind==='tub'?`«${actP()}» va en ${cu}: completa la cantidad en la ficha`:`«${actP()}» va en ${cu}: completa la cantidad en la ficha (pieza de conducto)`);return;}
+    if(cu&&geo.ud&&cu!==geo.ud){geo.cat='med';clearSess();setMode('ver');newMark(geo);toast(geo.kind==='tub'?`«${pD(actP())}» va en ${cu}: completa la cantidad en la ficha`:`«${pD(actP())}» va en ${cu}: completa la cantidad en la ficha (pieza de conducto)`);return;}
     await quickSave([geo]);return;}
   geo.cat='med';clearSess();setMode('ver');newMark(geo);
 }
@@ -2831,7 +2843,7 @@ $('#csList').addEventListener('click',e=>{const b=e.target.closest('[data-csp]')
 $('#csList').addEventListener('change',async e=>{const s=e.target;if(!s.matches('.csz')||s.value!=='\u0001'){if(s.matches('.csz'))s.dataset.v=s.value;return;}
   s.value=s.dataset.v||'';const n=(await ask('Zona','Escribe la zona o estancia',''))?.trim();if(!n)return;if(![...s.options].some(o=>o.value===n))s.add(new Option(n,n),1);s.value=s.dataset.v=n;});
 $('#csList').addEventListener('change',e=>{if(!e.target.classList.contains('csn'))return;const R=[...document.querySelectorAll('#csList .csp')].map(p=>p.closest('tr')),v0=e.target.defaultValue,v=e.target.value.trim(),nm=r=>{const n=r.querySelector('.csn'),p=r.querySelector('.csp'),c=v?ctrPart(v):null;
-    if(p&&p.value===(n.dataset.p??v0))p.value=p.dataset.v=n.dataset.p=c?c.n:v;if(v)r.querySelector('.csk').checked=true;n.value=n.defaultValue=v;};
+    if(p&&p.value===(n.dataset.p??v0))p.value=p.dataset.v=n.dataset.p=c?pD(c.n):v;if(v)r.querySelector('.csk').checked=true;n.value=n.defaultValue=v;};
   const r0=e.target.closest('tr');nm(r0);if(!v0&&v&&!S.csAv)for(const r of R)if(r!==r0&&r.querySelector('.csn')&&!r.querySelector('.csn').value)nm(r);});   // lo tocado sin rótulo suele ser el mismo equipo en todas las zonas
 $('#dlgCnt').addEventListener('close',()=>{S.csAv=false;});
 
@@ -4080,8 +4092,8 @@ function avCalc(m){
 // Prepara los cambios en Medición al borrar un avance (fn → null) o cambiarle el estado. null: no se puede, por lo ya certificado
 async function avSigue(M,fn,lista){const ops=[],msg=[],mal=[];
   for(const o of lista||await dbByPlan(M.planId)){if(o.mod!=='med'||o.page!==M.page)continue;const m={...o},e0=ejecOf(o);let ch=false;if(avCambia(m,M,x=>{const y=fn(x);if(y!==x)ch=true;return y;})<0||!ch)continue;avCalc(m);
-    const e=ejecOf(m),cs=certSum(m);if(cs&&(e==null||e<cs-.001)&&!(e0!=null&&e!=null&&e>=e0)){mal.push(`${lbl(m)} ${m.partida||''}: certificado ${fnum(cs)} ${m.ud||''} y quedaría en ${e==null?'sin registrar':fnum(e)}`);continue;}
-    m.updated=Date.now();ops.push({s:'marks',v:m});if(e!==e0)msg.push(`${lbl(m)} ${m.partida||''}: ${e0==null?'—':fnum(e0)} → ${e==null?'sin registrar':fnum(e)} ${m.ud||''}`);}
+    const e=ejecOf(m),cs=certSum(m);if(cs&&(e==null||e<cs-.001)&&!(e0!=null&&e!=null&&e>=e0)){mal.push(`${lbl(m)} ${pD(m.partida)}: certificado ${fnum(cs)} ${m.ud||''} y quedaría en ${e==null?'sin registrar':fnum(e)}`);continue;}
+    m.updated=Date.now();ops.push({s:'marks',v:m});if(e!==e0)msg.push(`${lbl(m)} ${pD(m.partida)}: ${e0==null?'—':fnum(e0)} → ${e==null?'sin registrar':fnum(e)} ${m.ud||''}`);}
   if(mal.length){alert('No se puede: la medición quedaría por debajo de lo ya certificado.\n'+mal.join('\n')+'\n\nNo se ha cambiado nada.');return null;}
   return {ops,msg:msg.length?' · Medición: '+msg.join(' · '):''};}
 // Avance pintado en Seguimiento → ejecución de las unidades medidas que quedan debajo
@@ -4091,7 +4103,7 @@ async function applyAvance(list,viejo,ot){
   const uO=window.PL?.udOt(ot)||'',aisO=!!window.PL?.otAis(ot),ajena=m=>['ml','m²','ud'].includes(uO)&&(uO==='ud')!==((m.ud||medUd(m))==='ud'),nu=list.map(()=>0);
   const rU=9/S.scale,changed=[],blocked=[],pi=list.map(()=>[]),plan=new Map(),hechas=new Map(),extra=[];
   const tr=S.marks.filter(m=>m.mod==='med'&&m.page===S.page&&!isCnt(m)&&linePolys(m)&&!ajena(m)).flatMap(m=>linePolys(m).map((P,k)=>({m,k,P,A:arcs(P)}))).filter(t=>t.A[t.A.length-1]>0);
-  const nom=m=>`${lbl(m)} ${m.partida||m.name||'(sin partida)'}${m.zona?' · '+m.zona:''}`;
+  const nom=m=>`${lbl(m)} ${pD(m.partida)||m.name||'(sin partida)'}${m.zona?' · '+m.zona:''}`;
   for(let i=0,n0=list.length;i<n0;i++)for(const R of avAssign(list[i].pts,tr,list[i].tol)){let U=[R];
     const ids=new Set([R,...R.alt].map(x=>tr[x.t].m.id));
     if(ids.size>1||R.lejos){const key=[...ids].sort().join()+(ids.size>1?'':'|'+R.lejos);let v=hechas.get(key);
@@ -4112,7 +4124,7 @@ async function applyAvance(list,viejo,ot){
     const sin=list.map((l,i)=>i).filter(i=>list[i].st===2&&!toca(list[i])),lib=U.filter(u=>u.m.cst?.[u.i]!==2&&!list.some(l=>dPoly(u.q,l.pts)<=l.tol+rU));
     for(const i of sin)for(const u of lib){const d=dPoly(u.q,list[i].pts);if(d<=lim)PR.push({i,u,d});}
     PR.sort((a,b)=>a.d-b.d);const us=new Set();for(const p of PR)if(!junto.has(p.i)&&!us.has(p.u)){junto.set(p.i,p.u);us.add(p.u);}
-    if(junto.size){const g={};for(const u of junto.values()){const k=(u.m.name||u.m.partida||'sin rótulo')+(u.m.zona?' · '+u.m.zona:'');g[k]=(g[k]||0)+1;}const T=Object.entries(g).map(([k,n])=>`${n} ${k}`);
+    if(junto.size){const g={};for(const u of junto.values()){const k=(u.m.name||pD(u.m.partida)||'sin rótulo')+(u.m.zona?' · '+u.m.zona:'');g[k]=(g[k]||0)+1;}const T=Object.entries(g).map(([k,n])=>`${n} ${k}`);
       const v=await avPick(`${junto.size===1?'Un trazo no toca':junto.size+' trazos no tocan'} ningún equipo contado. Los círculos de puntos están en el rótulo de cada equipo, no siempre encima del aparato. ¿Cuento ${junto.size===1?'el más cercano':'los más cercanos'}?`,[[`Sí: ${T.slice(0,6).join(', ')}${T.length>6?` y ${T.length-6} más`:''}`,'si'],['No: guardar el avance sin contar esos',[]]]);
       if(!v)return null;if(v!=='si')junto.clear();}}
   for(const o of S.marks){
@@ -4143,7 +4155,7 @@ async function applyAvance(list,viejo,ot){
     m.updated=Date.now();changed.push(m);
   }
   if(viejo&&blocked.length){alert('No se puede dejar por debajo de lo ya certificado:\n'+blocked.join('\n')+'\n\nNo se ha cambiado nada.');return null;}
-  const msg=changed.map(m=>`${lbl(m)} ${m.partida||''}: ${ejecOf(m)==null?'—':fnum(ejecOf(m))} de ${m.cant!=null?fnum(m.cant):'—'} ${m.ud||''}`);
+  const msg=changed.map(m=>`${lbl(m)} ${pD(m.partida)}: ${ejecOf(m)==null?'—':fnum(ejecOf(m))} de ${m.cant!=null?fnum(m.cant):'—'} ${m.ud||''}`);
   if(blocked.length)alert('No se puede dejar por debajo de lo ya certificado:\n'+blocked.join('\n'));
   // un trazo de una orden en ud que no da con ningún equipo se dice: si no, parece contado
   if(uO==='ud'){const E=S.marks.filter(m=>m.mod==='med'&&m.page===S.page&&!ajena(m)),n=list.filter((l,i)=>l.st===2&&!nu[i]&&!E.some(m=>isCnt(m)?m.cpts.some(q=>dPoly(q,l.pts)<=l.tol+rU):!linePolys(m)&&dPoly(m,l.pts)<=l.tol+16/S.scale)).length;
@@ -4209,21 +4221,21 @@ async function renderCert(){
   const rows=marks.map(m=>{const x=AI?.q.has(m.id)?{e:AI.q.get(m.id),sd:false}:ejecAl(m,fc,D),e=x.e,p=e==null?null:Math.max(0,r2(e-certSum(m))),cm=certSum(m,c=>c.mes===mes);if(x.sd&&p>.004)sd++;if((ejecOf(m)||0)>(e||0)+.004)tras++;
     return {m,e,p,cm,ok:p!=null&&p>.004}}).filter(r=>r.ok||r.cm);
   const sinEj=marks.filter(m=>ejecOf(m)==null),av=sinMed(marks.length||S.f.scope!=='p'?await filterSource():S.marks);
-  $('#ctList').innerHTML=rows.length?`<table class="ct"><tr><th>${rows.some(r=>r.p>.004)?'<input type="checkbox" id="ctAll" checked title="Marcar o desmarcar todo">':''}</th><th>Nº</th><th>Código</th><th>Partida · zona</th><th>Ejecutado</th><th>Cert. antes</th><th>Cert. ${esc(fmes(mes))}</th><th>A certificar</th></tr>`
-    +rows.map(({m,e,p,cm},i)=>`<tr${m.partida?'':' style="background:#fff7e6" title="Sin partida"'}><td>${p>.004?`<input type="checkbox" data-i="${i}" ${m.partida?'checked':''}>`:''}</td><td>${esc(lbl(m))}</td><td class="cd">${esc(pCN(m.partida)[0]||'—')}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pN(m.partida)||NOP)}${conT(m)} · ${esc(m.zona||'sin zona')}</td>
+  $('#ctList').innerHTML=rows.length?`<table class="ct"><tr><th>${rows.some(r=>r.p>.004)?'<input type="checkbox" id="ctAll" checked title="Marcar o desmarcar todo">':''}</th><th>Nº</th><th>Partida · zona</th><th>Ejecutado</th><th>Cert. antes</th><th>Cert. ${esc(fmes(mes))}</th><th>A certificar</th></tr>`
+    +rows.map(({m,e,p,cm},i)=>`<tr${m.partida?'':' style="background:#fff7e6" title="Sin partida"'}><td>${p>.004?`<input type="checkbox" data-i="${i}" ${m.partida?'checked':''}>`:''}</td><td>${esc(lbl(m))}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pD(m.partida)||NOP)}${conT(m)} · ${esc(m.zona||'sin zona')}</td>
       <td class="n">${fnum(e)} ${esc(m.ud)}</td><td class="n">${fnum(certSum(m,c=>c.mes<mes))}</td><td class="n">${fnum(cm)}</td><td class="n"><b>${p>.004?fnum(p):'—'}</b></td></tr>`).join('')+'</table>'
     :'<p class="meta">No hay nada ejecutado pendiente de certificar con el filtro actual.</p>';
   const sp={};for(const m of sinEj){const k=m.partida||NOP;(sp[k]=sp[k]||[]).push(lbl(m));}
   $('#ctWarn').innerHTML=`<p style="margin:4px 0">Cuenta lo hecho hasta el <b>${fday(fc)}</b>.${tras?` En ${tras} marca(s) hay avance posterior que queda para el mes siguiente.`:''}${sd?` <b>${sd} marca(s) tienen la ejecución escrita a mano, sin día:</b> entran enteras.`:''}</p>`+(L=>L.length?`<p class="venc" style="margin:4px 0">Hecho según los partes y fuera de esta certificación, porque no sale de Medición: ${L.map(esc).join('; ')}. Mídelo o certifícalo aparte.</p>`:'')(window.PL?.enPartes?.(new Set(S.f.scope!=='p'?src.map(m=>m.planId):[S.plan?.id]),fc,AI?.cub)||[])+(L=>L.length?`<p class="venc" style="margin:4px 0">${L.length} marca(s) sin partida: salen sin marcar. Ponles su partida antes de certificarlas (${esc(L.slice(0,12).map(r=>lbl(r.m)).join(', '))}${L.length>12?'…':''}).</p>`:'')(rows.filter(r=>!r.m.partida&&r.p>.004))+(av.n?`<p class="venc" style="margin:4px 0">Avance pintado sin medición debajo: ${av.n} trazo(s)${av.ml?`, ${fnum(av.ml)} ml`:''} en ${esc(av.z.join(', '))}. No entra en la certificación hasta que se mida.</p>`:'')
-    +(sinEj.length?`<details><summary><b>Sin ejecución registrada: ${sinEj.length}</b> (no se certifican ni se asume 0)</summary>${Object.entries(sp).map(([k,L])=>`${esc(k)}: ${L.slice(0,12).map(esc).join(', ')}${L.length>12?` y ${L.length-12} más`:''}`).join('<br>')}</details>`:'');
+    +(sinEj.length?`<details><summary><b>Sin ejecución registrada: ${sinEj.length}</b> (no se certifican ni se asume 0)</summary>${Object.entries(sp).map(([k,L])=>`${esc(k===NOP?k:pD(k))}: ${L.slice(0,12).map(esc).join(', ')}${L.length>12?` y ${L.length-12} más`:''}`).join('<br>')}</details>`:'');
   $('#ctList').dataset.rows='';S.ctRows=rows;ctSuma();
   $('#ctUndo').textContent=`Anular la certificación de ${fmes(mes)}`;
 }
 // totales por partida de lo que está marcado
 const ctSel=()=>[...document.querySelectorAll('#ctList input[data-i]:checked')].map(x=>S.ctRows[+x.dataset.i]);
 function ctTot(sel){const T=new Map();for(const r of sel){const c=mCl(r.m),k=(r.m.partida||NOP)+'\u0001'+(r.m.ud||'')+c,t=T.get(k)||T.set(k,{c,p:r.m.partida||NOP,ud:r.m.ud||'',n:0,q:0}).get(k);t.n++;t.q=r2(t.q+r.p);}return [...T.values()].sort((a,b)=>a.c-b.c||a.p.localeCompare(b.p,'es',{numeric:true}));}
-function ctSuma(){const T=ctTot(ctSel()),ca=$('#ctAll');if(ca){const n=document.querySelectorAll('#ctList input[data-i]').length,k=ctSel().length;ca.checked=k===n;ca.indeterminate=k>0&&k<n;}
-  $('#ctSum').innerHTML=T.length?`<table class="ct"><tr><th style="text-align:left">Código</th><th style="text-align:left">Total por partida</th><th>Marcas</th><th>A certificar</th></tr>${T.map((t,i)=>`${T.some(x=>x.c===1)&&t.c!==T[i-1]?.c?`<tr class="cl"><td colspan="4">${PCL[t.c]}</td></tr>`:''}<tr>${pTd(t.p)}<td class="n">${t.n}</td><td class="n"><b>${fnum(t.q)} ${esc(t.ud)}</b></td></tr>`).join('')}</table>`:'';}
+function ctSuma(){const T=ctTot(ctSel()),nm=pDL(T.map(t=>t.p)),ca=$('#ctAll');if(ca){const n=document.querySelectorAll('#ctList input[data-i]').length,k=ctSel().length;ca.checked=k===n;ca.indeterminate=k>0&&k<n;}
+  $('#ctSum').innerHTML=T.length?`<table class="ct"><tr><th style="text-align:left">Total por partida</th><th>Marcas</th><th>A certificar</th></tr>${T.map((t,i)=>`${T.some(x=>x.c===1)&&t.c!==T[i-1]?.c?`<tr class="cl"><td colspan="3">${PCL[t.c]}</td></tr>`:''}<tr><td>${esc(nm(t.p))}</td><td class="n">${t.n}</td><td class="n"><b>${fnum(t.q)} ${esc(t.ud)}</b></td></tr>`).join('')}</table>`:'';}
 $('#ctList').addEventListener('change',e=>{if(e.target.id==='ctAll')for(const x of document.querySelectorAll('#ctList input[data-i]'))x.checked=e.target.checked;ctSuma();});
 // avance de metros pintado donde no había nada medido: es obra hecha que no se certificaría
 // lo dudoso se ve en color de aviso: sin partida, sin cantidad, «por confirmar» o «ambiguo» en el comentario, y avance pintado sin medición debajo
@@ -4240,7 +4252,7 @@ $('#ctGo').onclick=async()=>{
   const sel=ctSel();
   if(!sel.length){toast('No hay nada marcado');return;}
   const T=ctTot(sel);
-  if(!confirm(`¿Certificar en ${fmes(mes)} ${sel.length} marca(s)?\n`+T.slice(0,25).map(t=>`· ${t.p}: ${fnum(t.q)} ${t.ud}`).join('\n')+(T.length>25?`\n… y ${T.length-25} partidas más`:'')))return;
+  if(!confirm(`¿Certificar en ${fmes(mes)} ${sel.length} marca(s)?\n`+T.slice(0,25).map(t=>`· ${pDL(T.map(x=>x.p))(t.p)}: ${fnum(t.q)} ${t.ud}`).join('\n')+(T.length>25?`\n… y ${T.length-25} partidas más`:'')))return;
   const ops=sel.map(r=>{const m={...r.m,certs:(r.m.certs||[]).map(c=>({...c}))};const c=m.certs.find(c=>c.mes===mes);if(c){c.q=r2(c.q+r.p);c.date=Date.now();}else m.certs.push({mes,q:r.p,date:Date.now()});
     m.certs.sort((a,b)=>a.mes.localeCompare(b.mes));m.updated=Date.now();return {s:'marks',v:m};});
   await dbBatch(ops);
@@ -4311,7 +4323,7 @@ function wrapTxt(ctx,t,w){const out=[];for(const par of String(t||'').split('\n'
 const shareText=m=>{const pl=S.plans.find(p=>p.id===m.planId);
   return [`${QIE[m.cat]||'•'} ${m.mod==='med'?'Medición':CATS[m.cat]?.n||''} nº ${lbl(m)}${m.name?' — '+m.name:''}`,
     `Plano: ${pl?planLabel(pl):''}${m.page>1?' · pág. '+m.page:''}`,m.zona?`Zona: ${m.zona}`:'',
-    m.mod==='seg'?`Estado: ${ESTS[m.est]?.n||''}${m.gremio?' · Responsable: '+m.gremio:''}`:`Partida: ${m.partida||'sin asignar'}${m.cant!=null?' · '+fnum(m.cant)+' '+m.ud:''}`,
+    m.mod==='seg'?`Estado: ${ESTS[m.est]?.n||''}${m.gremio?' · Responsable: '+m.gremio:''}`:`Partida: ${pD(m.partida)||'sin asignar'}${m.cant!=null?' · '+fnum(m.cant)+' '+m.ud:''}`,
     `Fecha: ${fdate(m.created)}`,m.com||''].filter(Boolean).join('\n');};
 async function buildCard(m,photos){
   const W=1080,pad=32,col=mcolor(m),plan=m.planId===S.plan?.id&&S.pdf;
@@ -4379,7 +4391,7 @@ function fillDlg(){
   $('#mkEditAv').style.display=!m._new&&m.hl&&m.strokes?.length?'':'none';
   $('#mkEditTr').style.display=!m._new&&m.mod==='med'&&(m.geom==='stroke'||(m.geom==='lin'&&m.pts))?'':'none';
   m._cat0=m._new?null:m.cat;$('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
-  $('#mkCierre').value=m.cierre||'';$('#mkPlazo').value=m.plazo||'';$('#mkPartida').value=m.partida;$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
+  $('#mkCierre').value=m.cierre||'';$('#mkPlazo').value=m.plazo||'';mkP(m.partida);$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
   $('#mkUd').value=m.ud||'';$('#mkCom').value=m.com;
   if(m.mod==='med')ejFill(m);S.ejAll=false;window.PL?.fillMark(m);
   $('#dlgMark').classList.toggle('pz',m.mod==='med'&&m.kind==='cond');
@@ -4394,7 +4406,7 @@ async function fillLists(){
   const uniq=k=>[...new Set([...(k==='zona'?(S.plan?.regions||[]).map(r=>r.name):[]),...all.map(m=>m[k])].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));   // también las zonas dibujadas que aún no tienen ninguna marca
   const opts=a=>a.map(v=>`<option value="${esc(v)}">`).join('');
   $('#dlZonas').innerHTML=opts(uniq('zona'));
-  $('#dlPartidas').innerHTML=opts(uniq('partida'));
+  $('#dlPartidas').innerHTML=opts([...new Set((await partList()).map(o=>pD(o.n)))].sort((a,b)=>a.localeCompare(b,'es')));
   $('#dlGremios').innerHTML=opts([...new Set([...GREMIOS,...uniq('gremio')])]);
 }
 function drawThumbs(){
@@ -4435,7 +4447,7 @@ async function saveMark(){
   if(m.pieza){localStorage.setItem('pzTipo',m.pieza.tipo);if(m.pieza.ut)localStorage.setItem('pzUT',m.pieza.ut);localStorage.setItem('pzE',m.pieza.e>0?String(m.pieza.e):'');localStorage.setItem('pzEU',m.pieza.eu?'1':'0');}
   const est=$('#mkEst').value;
   Object.assign(m,{cat:m.mod==='med'?'med':$('#mkCat').value,est,name:$('#mkName').value.trim(),zona:$('#mkZona').value.trim(),gremio:$('#mkGremio').value.trim(),
-    cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:$('#mkPartida').value.trim(),cant,ud:cant==null?'':ud,
+    cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:pK($('#mkPartida').value,$('#mkPartida').dataset.k,true),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
   if(RV.on&&RV.id===m.id&&m.partida&&m.cant!=null&&dudosa(m))m.com=rvTx(m.com);
   window.PL?.readMark(m);
@@ -4602,7 +4614,7 @@ async function renderList(){
   const ps=uniq('partida');if(src.some(m=>!m.partida))ps.push(NOP);
   const ms=[...new Set(src.flatMap(m=>(m.certs||[]).map(c=>c.mes)))].sort().reverse();if(src.some(m=>!(m.certs||[]).length))ms.push(NOM);
   fillSel('#fGremio','Gremio',gs,NOG,S.f.gremio);
-  fillSel('#fPartida','Partida',ps,NOP,S.f.partida);
+  fillSel('#fPartida','Partida',ps,NOP,S.f.partida,pDL(ps));
   fillSel('#fMes','Mes certificado',ms,NOM,S.f.mes,fmes);
   const rows=src.filter(pass).sort(byPlanN);
   $('#fCount').textContent=`${rows.length} de ${src.length} marca(s)`;
@@ -4616,7 +4628,7 @@ async function renderList(){
     if(m.mod==='med'){
       d.className='it';
       d.innerHTML=`<div class="dot" style="background:${mcolor(m)}">${esc(lbl(m))}</div><div class="tx"><div class="t">${esc(m.name||pN(m.partida)||'(sin título)')}</div>
-        <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${pH(m.partida,NOP)}</div>
+        <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${esc(pD(m.partida)||NOP)}</div>
         <div class="s">${esc(m.zona||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
         <div class="s">${where}</div></div>${img}`;
     }else if(m.mod==='cx'){const st=cxSt(m),t=CXT[m.cat]||CXT.otr;
@@ -4658,7 +4670,7 @@ async function rvVa(d){if(!RV.on)return;const n=RV.L.length,X=new Map(S.marks.ma
   let i=RV.i+d;for(let k=0;k<=n;k++){i=(i+n)%n;if(du(i))break;i+=d<0?-1:1;}
   RV.i=i;const m=du(i);RV.id=m.id;const vale=m.partida&&m.cant!=null;
   $('#rvBar').innerHTML=`<div><b>${esc(lbl(m))} · ${esc(m.name||m.seccion||pN(m.partida)||'(sin título)')}</b> · ${m.cant!=null?`<b>${fnum(m.cant)} ${esc(m.ud)}</b>`:m.medido!=null?`${fnum(m.medido)} ${medUd(m)} en plano`:'sin cantidad'} <span style="float:right" class="meta">quedan ${q}</span></div>
-    <div class="meta">${pH(m.partida,'Sin partida')}${m.zona?' · '+esc(m.zona):''}</div><div class="venc">${esc([!m.partida&&'Falta la partida',m.cant==null&&'Falta la cantidad'].filter(Boolean).join(' · ')||m.com)}</div>
+    <div class="meta">${esc(pD(m.partida)||'Sin partida')}${m.zona?' · '+esc(m.zona):''}</div><div class="venc">${esc([!m.partida&&'Falta la partida',m.cant==null&&'Falta la cantidad'].filter(Boolean).join(' · ')||m.com)}</div>
     <div class="r"><button data-r="ant" title="Anterior">◀</button>${vale?'<button class="ok" data-r="ok">✓ Vale</button>':''}<button class="ca" data-r="ed">${vale?'Cambiar':'Completar'}</button><button data-r="sig" title="Dejarlo para luego">▶</button><button data-r="fin" title="Terminar el repaso">✕</button></div>`;
   $('#rvBar').style.display='';await goMark(m);}
 $('#rvBar').onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r;if(!r||RV.bs)return;const m=S.marks.find(x=>x.id===RV.id);
@@ -4927,7 +4939,7 @@ async function buildDaily(day,per,sc){
     if(ks.length)h+=`<h2>Actividad día a día</h2>`+sumTable(ks.map(k=>{const o=days[k],wd=new Date(k+'T00:00').toLocaleDateString('es-ES',{weekday:'short'});
       return `<tr><td>${wd} ${fday(k)}</td><td class="n">${o.med||''}</td><td class="n">${o.ok?o.ok+(o.okml?' · '+fnum(o.okml)+' ml':'')+(o.okud?' · '+fnum(o.okud)+' ud':''):''}</td><td class="n">${o.wip||''}</td><td class="n">${o.inc||''}</td><td class="n">${o.res||''}</td><td class="n">${o.fot||''}</td></tr>`;}).join(''),
       ['Día','Mediciones','Avance ejecutado','Avance en curso','Incid. nuevas','Incid. resueltas','Fotos']);}
-  if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
+  if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(pD(m.partida)||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
     h+=`<h2>Medido ${one?'hoy':'en el periodo'}</h2>`+sumTable(Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const[p,z,u]=k.split('\u0000');return `<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k])} ${esc(u)}</td></tr>`;}).join(''),['Partida','Zona / UTA','Cantidad']);
     const sc2=medD.filter(m=>m.cant==null);if(sc2.length)h+=`<p><b>Sin cantidad:</b> ${sc2.map(m=>esc(lbl(m))).join(', ')} — no se suman (no se asume 0).</p>`;}
   if(avD.length){const g={},Z=await avZonas(avD);let cr=0;for(const m of avD){const L=Z.get(m.id);if(L.length>1)cr++;for(const {z,q} of L){const k=(m.est==='res'?'Ejecutado':'En curso')+'\u0000'+(z||'Sin asignar (sin zona)');(g[k]??={n:0,ml:0,ud:0,sin:0});g[k].n++;if(q==null)g[k].sin++;else if(m.nu!=null)g[k].ud+=q;else g[k].ml+=q;}}
@@ -4983,7 +4995,7 @@ async function runFind(){
   const multi=S.plans.length>1,pg=n=>S.pdf.numPages>1?` · pág. ${n}`:'';
   let h='';
   if(tx.length)h+=`<h4>En el plano (${tx.length}${tx.length===60?'+':''})</h4>`+tx.map((t,i)=>`<button data-k="tx" data-i="${i}">${esc(t.str.slice(0,60))}<small>${pg(t.pg)}</small></button>`).join('');
-  if(mk.length)h+=`<h4>Marcas (${mk.length})</h4>`+mk.map((m,i)=>`<button data-k="mk" data-i="${i}"><svg class="ic"><use href="#i-${m.mod==='med'?'med':QIE[m.cat]||'punto'}"/></svg> ${esc(lbl(m))} ${esc(m.name||m.partida||'')}${m.zona?' · '+esc(m.zona):''}<small>${multi?esc(pn(m.planId)):''}${pg(m.page)}</small></button>`).join('');
+  if(mk.length)h+=`<h4>Marcas (${mk.length})</h4>`+mk.map((m,i)=>`<button data-k="mk" data-i="${i}"><svg class="ic"><use href="#i-${m.mod==='med'?'med':QIE[m.cat]||'punto'}"/></svg> ${esc(lbl(m))} ${esc(m.name||pD(m.partida))}${m.zona?' · '+esc(m.zona):''}<small>${multi?esc(pn(m.planId)):''}${pg(m.page)}</small></button>`).join('');
   if(rg.length)h+=`<h4>Zonas del plano (${rg.length})</h4>`+rg.map(({p,r},i)=>`<button data-k="rg" data-i="${i}">${esc(r.name)}<small>${multi?esc(planLabel(p)):''}</small></button>`).join('');
   if(mk.length)h=`<button id="fdFilt" class="pri" style="width:100%">☰ Ver estas marcas en la lista (filtrar por «${esc(q)}»)</button>`+h;
   $('#fdList').innerHTML=h;
@@ -5019,7 +5031,7 @@ async function applyUndo(g){
     const cur=(await rq(st.get(o.key)))??null;inv.ops.unshift({s:o.s,key:o.key,prev:cur});
     if(o.prev)st.put({...o.prev,ts:Date.now()});else st.delete(o.key);
     const m=o.prev||cur;
-    if(o.s==='marks')what.push(`${!cur?'recupera':!o.prev?'quita':'vuelve atrás'} ${lbl(m)}${m.partida?' '+m.partida:m.name?' '+m.name:''}`);
+    if(o.s==='marks')what.push(`${!cur?'recupera':!o.prev?'quita':'vuelve atrás'} ${lbl(m)}${m.partida?' '+pD(m.partida):m.name?' '+m.name:''}`);
     else if(o.s==='plans')what.push(`plano «${planLabel(m)}» (zonas, calibración…)`);
     else if(o.s==='pln')what.push('planificación'+(m?.cod?' '+m.cod:m?.n&&typeof m.n==='string'?' «'+m.n+'»':''));
     else what.push('carpeta');}
@@ -5873,7 +5885,7 @@ async function impGo(){let R;const {d}=S.im;if(esPil(d))pilPrep(d);
 $('#imGo').onclick=impGo;$('#dlgImp').addEventListener('close',()=>{if(!$('#dlgRs').open)setTimeout(()=>{if(!$('#dlgRs').open)S.im=null;},60000);});
 function rsShow(R){const {d,Z,F,P,M,X,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(x.st)).length||'—',pl=id=>planLabel(R.lp.get(id)||P.find(x=>x.c.id===id)?.c);
   const row=(t,k,s)=>[F,P,M,X].some(L=>L.some(x=>k.includes(x.st)))?`<tr><td>${t}</td>${[F,P,M,...(X.length?[X]:[])].map(L=>`<td class="n">${n(L,...k)}</td>`).join('')}<td>${s}</td></tr>`:'';
-  const nom=x=>x.s==='marks'?`${lbl(x.o)} ${x.o.partida||x.o.name||''} (${pl(x.o.planId)})`:x.s==='plans'?`plano «${planLabel(x.o)}»`:x.s==='pln'?`planificación: ${x.o.cod||(typeof x.o.n==='string'?x.o.n:'')||{cfg:'ajustes',dia:'parte del '+fday(x.o.f)}[x.o.k]||x.o.k}`:`carpeta «${x.o.name}»`;
+  const nom=x=>x.s==='marks'?`${lbl(x.o)} ${pD(x.o.partida)||x.o.name||''} (${pl(x.o.planId)})`:x.s==='plans'?`plano «${planLabel(x.o)}»`:x.s==='pln'?`planificación: ${x.o.cod||(typeof x.o.n==='string'?x.o.n:'')||{cfg:'ajustes',dia:'parte del '+fday(x.o.f)}[x.o.k]||x.o.k}`:`carpeta «${x.o.name}»`;
   const lst=(t,L)=>L.length?`<details><summary><b>${t}</b> (${L.length})</summary><div class="meta">${L.slice(0,60).map(x=>'· '+esc(nom(x))).join('<br>')}${L.length>60?`<br>… y ${L.length-60} más`:''}</div></details>`:'';
   const all=[...F,...P,...M,...X],disp=all.filter(x=>x.st==='disp'),sf=all.filter(x=>x.st==='sf'),H=P.filter(x=>x.st==='hojas'),blq=H.filter(x=>!hoj.get(x.c.id)),chg=all.filter(x=>['nuevo','copia','pdf'].includes(x.st)).length+P.filter(x=>x.falta&&!['nuevo','copia','pdf'].includes(x.st)).length;
   // dónde va a quedar lo restaurado respecto al plano que se tiene delante
@@ -6177,6 +6189,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=68"></script>
+<script src="planificacion.js?v=69"></script>
 </body>
 </html>
