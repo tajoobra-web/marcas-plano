@@ -196,6 +196,7 @@ textarea{min-height:70px;resize:vertical}
 .th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in}
 .th button{position:absolute;top:3px;right:3px;padding:1px 7px;background:#000a;color:#fff;border:none;border-radius:10px}
 .menu button{width:100%;text-align:left;padding:10px;white-space:normal}
+#dlgInf h4{margin:14px 0 6px}#dlgInf summary{padding:12px 2px;cursor:pointer;font-weight:700}.inf{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0}.inf span{flex:1;min-width:0}.inf small{display:block;color:#475569;font-size:12px}#dlgInf .inf button{width:auto;min-width:58px;text-align:center;flex:none}#mFilt button{width:auto;padding:6px 10px;margin-left:6px}
 #dlgExport label{flex-direction:row;align-items:center;gap:9px;min-height:32px}#dlgExport label input[type=checkbox]{width:20px;height:20px;flex:none;padding:0}
 #viewImg{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:30}
 #viewImg img{max-width:100%;max-height:100%}
@@ -207,6 +208,7 @@ body:has(#plBar[style*="flex"]) #toast{bottom:150px} /* encima de la barra de la
 body.rep #report{display:block}
 body.ios .noios{display:none}
 #bkBar{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:40;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0004;max-width:96vw;flex-wrap:wrap;font-size:14px}#bkBar.tar{width:max-content;top:calc(var(--barH,96px) + 6px);padding:4px 6px 4px 12px;z-index:3;background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+#dfBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:41;background:#fff;border:2px solid #0f172a;border-radius:14px;padding:8px 10px;box-shadow:0 4px 16px #0005;width:min(560px,96vw);font-size:14px}#dfBar .r{display:flex;gap:6px;margin-top:6px}#dfBar button{min-height:40px;padding:6px 14px}#dfBar .ca{flex:1}
 #rvBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:41;background:#fff;border:2px solid #f59e0b;border-radius:14px;padding:8px 10px;box-shadow:0 4px 16px #0005;width:min(560px,96vw);font-size:14px}#rvBar .r{display:flex;gap:6px;align-items:center;margin-top:6px}#rvBar button{min-height:44px;min-width:44px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;padding:4px 10px}#rvBar .ok{background:#16a34a;border-color:#16a34a;color:#fff;flex:1;font-weight:700}#rvBar .ca{flex:1}
 .rep-bar input{font-size:15px}
 #fdList{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:58vh;overflow:auto}
@@ -282,7 +284,7 @@ body.offline #offBadge{display:inline}
 .tn .vg{color:#ca8a04}
 .tn .ct{font-size:11px;color:#fff;background:#64748b;border-radius:8px;padding:0 6px}
 .tn .pth{display:block;font-size:11px;color:#64748b;font-weight:400}
-body.mod-med .only-seg,body.mod-seg .only-med{display:none!important}
+body.mod-med .not-med,body.mod-seg .not-seg,body.mod-pln .only-inf,body.mod-med .only-seg,body.mod-seg .only-med{display:none!important}
 body.mod-cx .only-med,body.mod-cx .only-seg,body.mod-cx .not-cx{display:none!important}body:not(.mod-cx) .only-cx{display:none!important}
 body.mod-pln .only-med,body.mod-pln .only-seg,body.mod-pln .not-cx,body.mod-pln #btnList{display:none!important}body:not(.mod-pln) .only-pln{display:none!important}
 #dlgCx{width:min(720px,96vw)}#dlgCx .cxh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -306,7 +308,8 @@ body.metro #actBox{display:none}
 #actCnt{flex-basis:100%;text-align:center;font-size:13px;color:#ddd6fe;padding:2px 4px}
 #ppQ{width:100%;font-size:16px;padding:10px}#ppList{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:52vh;overflow:auto}
 #ppList button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:12px;font-size:15px}#ppList button i{font-style:normal;font-size:12px;background:#e2e8f0;color:#334155;border-radius:6px;padding:2px 6px;white-space:nowrap}
-#ppList .pr{display:flex;gap:6px}#ppList .pr button[data-i]{flex:1}#ppList button.x{padding:0 14px;color:#b91c1c;justify-content:center}
+#ppList .psh{margin:6px 0 0;font-weight:600}#ppList .pr{display:flex;gap:6px}.psug{position:fixed;z-index:50;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #94a3b8;border-radius:8px;box-shadow:0 8px 28px #0004}.psug p{margin:0;padding:8px 12px 4px;font-size:13px;font-weight:600;color:#5b6675}.psug button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:0;border-bottom:1px solid #eef1f5;background:none;color:#1c2530;text-align:left;font-size:15px;font-weight:400;white-space:normal}.psug button.on,.psug button:hover{background:#e8eef7}.psug i{font-style:normal;font-size:12px;color:#5b6675}
+#ppList .pr{gap:6px}#ppList .pr button[data-i]{flex:1}#ppList button.x{padding:0 14px;color:#b91c1c;justify-content:center}
 #ppList button.new{background:#ede9fe;border-color:#a78bfa}#ppPaste{width:100%}#actBox input:not(:placeholder-shown){border-color:#a78bfa;background:#312e81}
 table.cs{width:100%;border-collapse:collapse}table.cs td,table.cs th{padding:4px;border-bottom:1px solid #e2e8f0;text-align:left}table.cs input{width:100%}#dlgCnt{width:min(860px,96vw);max-width:96vw}#dlgCnt .csp{min-width:200px}@media (max-width:700px){#dlgCnt .csp{min-width:150px}}
 #mVal{min-width:90px;text-align:center;font-size:17px}
@@ -376,6 +379,7 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
   <span class="grp" id="mType"><button data-t="lin" class="on">Longitud</button><button data-t="area">Área</button></span>
   <span class="grp" id="cType"><button data-c="tap" class="on">Tocar / tachar</button><button data-c="find">Buscar iguales</button><button data-c="tag">Etiqueta</button><button data-c="rot" title="Lee todos los rótulos del plano y cuenta los que elijas">Todos los rótulos</button><button id="cAv" title="Opcional: contar los equipos pintados como ejecutados en Seguimiento (avance verde)">Desde avance</button><button data-c="blk" id="cBlk" style="display:none">Bloques (DXF)</button></span>
   <button id="cAll" style="display:none">Toda la página</button>
+  <label id="cTagB" style="display:none;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:#fff" title="Nombre que se pone a cada elemento que añadas tocando">Al tocar<select id="cTag" style="width:auto;max-width:190px;padding:6px"></select></label>
   <span id="actBox" class="only-med"><input id="actP" type="hidden"><button type="button" id="actPB"></button><input id="actZ" list="dlZonas" placeholder="Zona/UTA" autocomplete="off"></span>
   <b id="mVal">–</b>
   <div id="actCnt" class="only-med" style="display:none"></div>
@@ -446,14 +450,14 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
     <fieldset class="only-med">
       <legend>Medición</legend>
       <div class="three">
-        <label style="grid-column:1/-1">Partida<span class="inrow"><input id="mkPartida" list="dlPartidas" placeholder="Ej.: Conducto chapa"><button type="button" id="mkPartPick">Elegir</button></span><datalist id="dlPartidas"></datalist></label>
+        <label style="grid-column:1/-1">Partida<span class="inrow"><input id="mkPartida" autocomplete="off" placeholder="Ej.: Conducto chapa"><button type="button" id="mkPartPick">Elegir</button></span></label>
         <label>Cantidad<input id="mkCant" inputmode="decimal" placeholder="0,00"></label>
         <label>Unidad<select id="mkUd"></select></label>
       </div>
       <details id="pzBox"><summary>Pieza de conducto · cálculo plantilla v17</summary>
         <div class="two"><label>Tipo de pieza<select id="pzTipo"></select></label><label>Nº de piezas<input id="pzN" inputmode="numeric" value="1"></label></div>
         <div id="pzHelp" class="meta"></div>
-        <div id="pzSec" class="inrow" style="flex-wrap:wrap;align-items:center"></div>
+        <div id="pzSec" class="inrow" style="flex-wrap:wrap;align-items:center"></div><div id="pzDib" class="pzErr"></div>
         <div id="pzCotas"><label>A<input id="pz_A" inputmode="decimal" placeholder="mm"></label><label>B<input id="pz_B" inputmode="decimal" placeholder="mm"></label><label>L1<input id="pz_L1" inputmode="decimal" placeholder="mm"></label><label>D<input id="pz_D" inputmode="decimal" placeholder="mm"></label><label>A2<input id="pz_A2" inputmode="decimal" placeholder="mm"></label><label>B2<input id="pz_B2" inputmode="decimal" placeholder="mm"></label><label>L2<input id="pz_L2" inputmode="decimal" placeholder="mm"></label><label>A3<input id="pz_A3" inputmode="decimal" placeholder="mm"></label><label>B3<input id="pz_B3" inputmode="decimal" placeholder="mm"></label><label>L3<input id="pz_L3" inputmode="decimal" placeholder="mm"></label><label>A4<input id="pz_A4" inputmode="decimal" placeholder="mm"></label><label>B4<input id="pz_B4" inputmode="decimal" placeholder="mm"></label><label>L4<input id="pz_L4" inputmode="decimal" placeholder="mm"></label><label>O<input id="pz_O" inputmode="decimal" placeholder="mm"></label></div>
         <div class="two" id="pzUTrow"><label>Unión transversal (UT)<select id="pzUT"></select></label><label id="pzUTmL">UT manual (mm)<input id="pzUTm" inputmode="decimal"></label></div>
         <div class="two"><label>Aislamiento (mm)<input id="pzE" inputmode="decimal" placeholder="sin aislar"></label><label>UT del aislamiento<select id="pzEU"><option value="">Sin UT</option><option value="1">UT de la red</option></select></label></div>
@@ -756,21 +760,28 @@ function out(){
 </dialog>
 <dialog id="dlgInf">
   <div class="dh"><span>Informes</span><button onclick="dlgInf.close()" style="background:none;color:#fff;border:none">✕</button></div>
-  <div class="db menu"><div class="meta" id="mFilt"></div>
-    <button id="mCxRep" class="only-cx">Informe de comisionado (resumen, pruebas, no conformidades y protocolos)</button>
-    <button id="mCxHoja" class="only-cx">Hoja resumen por sistema, para firmar</button>
-    <button id="mCxCsv" class="only-cx">Excel de pruebas: diseño frente a medido (CSV)</button>
-    <button id="mExport">Exportar este plano marcado (PDF para imprimir o enviar)</button>
-    <button id="mDaily" class="not-cx">Parte: día · semana · mes · total (medido, avance e incidencias)</button>
+  <div class="db menu"><div class="two only-inf"><label>Qué incluye<select id="infSc"></select></label><label class="only-med">Mes de certificación<select id="infMes"></select></label></div>
+    <div class="meta" id="mFilt"></div>
+    <h4 class="only-inf">Informes</h4>
+    <div class="inf only-med"><span><b>Informe de medición</b><small>Lo medido y lo ejecutado, por partida y zona, con plano y detalle</small></span><button id="mRepM">Ver</button><button class="pri" data-pdf="mRepM">PDF</button></div>
+    <div class="inf only-med"><span><b>Informe de certificación</b><small>Anterior, del mes, a origen y pendiente, con lo certificado en el plano</small></span><button id="mRepC">Ver</button><button class="pri" data-pdf="mRepC">PDF</button></div>
+    <div class="inf only-med"><span><b>Informe de medición y certificación</b><small>Todo junto en un solo documento</small></span><button id="mReport">Ver</button><button class="pri" data-pdf="mReport">PDF</button></div>
+    <div class="inf not-cx not-med"><span><b>Parte</b><small>Día, semana, mes o total: medido, avance e incidencias</small></span><button id="mDaily">Ver</button><button class="pri" data-pdf="mDaily">PDF</button></div>
+    <div class="inf only-seg"><span><b>Acta de visita</b><small>Pendientes por responsable, con fotos</small></span><button id="mActa">Ver</button><button class="pri" data-pdf="mActa">PDF</button></div>
+    <div class="inf only-seg"><span><b>Informe de seguimiento</b><small>Incidencias y avances, con plano y fotos</small></span><button id="mRepS">Ver</button><button class="pri" data-pdf="mRepS">PDF</button></div>
+    <div class="inf only-cx"><span><b>Informe de comisionado</b><small>Resumen, pruebas, no conformidades y ficha de cada equipo</small></span><button id="mCxRep">Ver</button><button class="pri" data-pdf="mCxRep">PDF</button></div>
+    <div class="inf only-cx"><span><b>Hoja por sistema, para firmar</b><small>Qué está hecho y qué falta en cada sistema</small></span><button id="mCxHoja">Ver</button><button class="pri" data-pdf="mCxHoja">PDF</button></div>
+    <h4 class="only-inf">Plano y Excel</h4>
+    <button id="mExport">Plano marcado en PDF (el plano abierto)</button>
+    <button id="mCsv" class="not-cx">Datos a Excel (CSV)</button>
+    <button id="mCxCsv" class="only-cx">Pruebas a Excel: diseño frente a medido (CSV)</button>
     <button id="mCert" class="only-med">Certificar el mes (lo ejecutado pendiente)</button>
-    <button id="mCxTab" class="only-cx">Medidas en tabla: diseño y medido de muchos equipos a la vez</button>
+    <details class="only-inf not-seg"><summary>Herramientas</summary>
     <button id="mRev" class="only-med">Repasar lo dudoso, uno tras otro <b id="mRevN"></b></button>
     <button id="mAis" class="only-med">Aislamiento a partir del tubo medido</button>
     <button id="mCxEq" class="only-cx">Sistemas, tipos de equipo y equipamiento de la obra</button>
     <button id="mCxTr" class="only-cx">Traer los equipos contados en Medición</button>
-    <button id="mActa" class="only-seg">Acta de visita: pendientes por responsable (PDF)</button>
-    <button id="mReport" class="not-cx">Informe con el filtro actual (imprimir / guardar PDF)</button>
-    <button id="mCsv" class="not-cx">Exportar a Excel (CSV) con el filtro actual</button></div>
+    <button id="mCxTab" class="only-cx">Medidas en tabla: diseño y medido de muchos equipos a la vez</button></details></div>
 </dialog>
 <dialog id="dlgMenu">
   <div class="dh"><span>Opciones</span><button onclick="dlgMenu.close()" style="background:none;color:#fff;border:none">✕</button></div>
@@ -943,7 +954,7 @@ function out(){
     <span class="sep"></span><button data-er="8" title="Goma pequeña"><i class="gd" style="width:8px;height:8px"></i></button><button data-er="16" title="Goma mediana"><i class="gd" style="width:14px;height:14px"></i></button><button data-er="30" title="Goma grande"><i class="gd" style="width:22px;height:22px"></i></button></div>
   <div class="ig end"><button id="inkUndo" title="Deshacer el último trazo"><svg class="ic"><use href="#i-undo"/></svg></button><button id="inkDone" class="ok"><svg class="ic"><use href="#i-listo"/></svg><span>Listo</span></button></div>
 </div>
-<div id="rvBar" style="display:none"></div>
+<div id="rvBar" style="display:none"></div><div id="dfBar" style="display:none"></div>
 <div id="bkBar" style="display:none"><span id="bkTxt"></span><button id="bkGo" class="pri">Hacer copia</button><button id="bkLater">Mañana</button></div>
 <dialog id="dlgBk">
   <div class="dh"><span id="bkTitle">Copia de seguridad</span><button onclick="dlgBk.close()" style="background:none;color:#fff;border:none">✕</button></div>
@@ -1021,7 +1032,7 @@ const pcAv=(a,b)=>{const v=Math.round(a/b*100);return v>=100&&a<b-.005?99:v;};
 const fmes=s=>{if(!s)return'';const[y,m]=s.split('-');const t=new Date(+y,+m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const thisMonth=()=>today().slice(0,7);
-const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN;};
+const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if(/,.*\./.test(s))return NaN;if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN;};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200);}
 // Completa campos que no existían en marcas antiguas (v1)
 // y asigna el modo a las marcas anteriores a la v4: medición si tenía cantidad, recorrido o era "Avance / medición"
@@ -1357,6 +1368,9 @@ const dpPltH=v=>{const s=$('#dpPlt'),N=$('#dpPath').value.split('/').map(t=>t.tr
   s.innerHTML=pltOpts(pltSort(L,rz),v,pltCalc('',$('#dpName').value,N.slice(1).reverse(),L))+'<option value="&#1;">✎ Otra…</option>';s.dataset.v=v;};
 $('#dpPlt').onchange=async()=>{const s=$('#dpPlt');if(s.value!=='\u0001'){s.dataset.v=s.value;return;}s.value=s.dataset.v||'';
   const t=(await ask('Planta nueva','Se añade a las de la obra. Ej.: P00, S01, CUB, Entreplanta',''))?.trim().slice(0,40);if(!t)return;const o=[...s.options].find(o=>o.value&&o.value!=='\u0001'&&pltK(o.value)===pltK(t));dpPltH(o?o.value:t);};
+// «PLANTA 3» en el cajetín y P02 en el nombre: uno de los dos está mal
+async function pltAviso(p){if(!S.pdf||S.pdf.dxf)return;const k=/([PS])0*(\d{1,2})$/.exec(pltK(plantaDe(p)));if(!k)return;try{const s=(await(await S.pdf.getPage(1)).getTextContent()).items.map(i=>i.str).join('\n'),L=new Set([...s.matchAll(/\b(PLANTA|S[OÓ]TANO)[ \t]+(-?)0*(\d{1,2})\b/gi)].map(m=>(/^S/i.test(m[1])||m[2]?'S':'P')+m[3]));
+  if(L.size===1&&!L.has(k[1]+k[2])&&S.plan?.id===p.id){const q=[...L][0];alert(`Este plano se ha guardado en ${plantaDe(p)}, pero dentro pone ${q[0]==='S'?'SÓTANO':'PLANTA'} ${q.slice(1)}. Comprueba que es el plano correcto. La planta se cambia en Inicio › ⋯ del plano.`);}}catch(e){console.warn('planta del cajetín',e);}}
 function updRevsHint(){
   if(!DP)return;
   const key=groupKey({name:$('#dpName').value});
@@ -1365,7 +1379,7 @@ function updRevsHint(){
 }
 $('#dpName').oninput=()=>{updRevsHint();dpPltH();};$('#dpPath').addEventListener('input',()=>{dpObH();dpPltH();});
 $('#dpCancel').onclick=$('#dpX').onclick=()=>{DP=null;$('#dlgPlan').close();};
-$('#dpSave').onclick=async()=>{
+$('#dpSave').onclick=unaVez(async()=>{
   const name=$('#dpName').value.trim();if(!name){alert('Pon un nombre al plano.');return;}
   const rev=$('#dpRev').value.trim().toUpperCase();
   const folderId=await ensurePath($('#dpPath').value);
@@ -1381,8 +1395,9 @@ $('#dpSave').onclick=async()=>{
   toast(isNew?'Plano cargado':'Plano actualizado');
   await refreshPlans(isNew||S.plan?.id===p.id?p.id:S.plan?.id);
   if(!isNew)await window.PL?.empSigue(p.id);
+  if(isNew&&S.plan?.id===p.id)await pltAviso(p);
   if(isNew&&S.plan?.id===p.id&&!await revOffer())PL.zOffer();
-};
+});
 /* ---------- Revisión nueva: traer lo de la anterior ----------
    Las marcas se TRASPASAN, no se copian: si estuvieran en las dos revisiones, se medirían y se certificarían dos veces */
 async function revSrc(id){const p=S.plans.find(x=>x.id===id);if(!p||p.kind==='nb')return [];const C={},ob=q=>ancestors(q.folderId).pop()?.id||'';for(const m of await allMarks())C[m.planId]=(C[m.planId]||0)+1;
@@ -1393,30 +1408,143 @@ async function revOffer(manual){const L=await revSrc(S.plan.id);if(!L.length){if
     ...(o.n||o.k||o.i?[{t:`Traspasar todo de ${N(o)}: escala, ${o.z} zona(s), ${o.n} marca(s) y ${o.k} registro(s) de órdenes y horas${o.i?`, y ${o.i} trazo(s) de notas`:''}`,fn:()=>revTraer(o.p.id,true)}]:[]),
     {t:`Traer solo la escala y las zonas de ${N(o)}`,fn:()=>revTraer(o.p.id,false)}]);
   actMenu(`Revisión ${S.plan.rev||'nueva'}: ¿qué traes de la anterior?`,[...items,{t:'Empezar en blanco',fn:()=>toast('Puedes traerlo después: Inicio › ⋯ del plano')}]);return true;}
-async function revTraer(id,todo){const d=S.plan,o=await dbGet('plans',id);if(!o||!d||!S.pdf)return false;
+/* ---------- Qué ha cambiado entre dos revisiones: compara los dos dibujos ----------
+   rojo = estaba y ya no está · verde = nuevo. No mide nada: dice dónde mirar */
+const DFW=3000,DFC=8,DFT=60;
+async function difInk(doc,pg){const p=await doc.getPage(pg),v1=p.getViewport({scale:1}),vp=p.getViewport({scale:DFW/v1.width}),c=document.createElement('canvas');c.width=DFW;c.height=Math.round(vp.height);
+  const x=c.getContext('2d',{willReadFrequently:true}),H=c.height;x.fillStyle='#fff';x.fillRect(0,0,DFW,H);
+  // el texto se compara aparte, leído: un rótulo que cambia de letra no es un cambio de dibujo
+  x.fillText=x.strokeText=()=>{};await p.render({canvasContext:x,viewport:vp}).promise;
+  const d=x.getImageData(0,0,DFW,H).data,M=new Uint8Array(DFW*H);for(let i=0,j=0;i<M.length;i++,j+=4)M[i]=Math.min(d[j],d[j+1],d[j+2])<205?1:0;c.width=c.height=0;
+  const T=(await p.getTextContent()).items.filter(t=>t.str?.trim()).map(t=>{const [a,b,,,e,f]=t.transform,l=Math.hypot(a,b)||1,[X,Y]=vp.convertToViewportPoint(e+a/l*t.width/2,f+b/l*t.width/2);return {s:t.str.trim(),x:X,y:Y};});
+  return {M,H,T,w1:v1.width};}
+function difEng(M,W,H,r){const A=new Uint8Array(M.length),B=new Uint8Array(M.length);
+  for(let y=0;y<H;y++){let k=-1e9;const o=y*W;for(let x=0;x<W;x++){if(M[o+x])k=x;if(x-k<=r)A[o+x]=1;}k=1e9;for(let x=W-1;x>=0;x--){if(M[o+x])k=x;if(k-x<=r)A[o+x]=1;}}
+  for(let x=0;x<W;x++){let k=-1e9;for(let y=0;y<H;y++){if(A[y*W+x])k=y;if(y-k<=r)B[y*W+x]=1;}k=1e9;for(let y=H-1;y>=0;y--){if(A[y*W+x])k=y;if(k-y<=r)B[y*W+x]=1;}}
+  return B;}
+/* Cuánto se ha movido el dibujo dentro de la hoja. Primero, por los rótulos que se repiten en las dos: gana el
+   movimiento que comparten más partes de la hoja (el cajetín, que no se mueve, ocupa pocas). Sin rótulos, por la tinta */
+function difMov(a,b,W,H,Bb){const V=new Map(),by=new Map();for(const t of b.T){if(!by.has(t.s))by.set(t.s,[]);by.get(t.s).push(t);}
+  for(const t of a.T)for(const u of by.get(t.s)||[]){const x=u.x-t.x,y=u.y-t.y;if(Math.abs(x)>W*.2||Math.abs(y)>W*.2)continue;const k=Math.round(x/4)+','+Math.round(y/4);if(!V.has(k))V.set(k,{L:[],Z:new Set()});const v=V.get(k);v.L.push([x,y]);v.Z.add((t.x/100|0)+','+(t.y/100|0));}
+  const md=L=>{L=[...L].sort((p,q)=>p-q);return L[L.length>>1];},O=[...V.values()].sort((p,q)=>q.Z.size-p.Z.size),v=O[0];
+  if(v&&v.Z.size>=8){const x0=md(v.L.map(p=>p[0])),y0=md(v.L.map(p=>p[1])),Q=[];for(const q of O)for(const p of q.L)if(Math.hypot(p[0]-x0,p[1]-y0)<5)Q.push(p);const x=md(Q.map(p=>p[0])),y=md(Q.map(p=>p[1]));return Math.hypot(x,y)<1?[0,0]:[x,y];}
+  const P=[];for(let i=0;i<W*H;i++)if(a.M[i])P.push(i);const st=Math.max(1,Math.floor(P.length/12000)),Q=P.filter((_,i)=>!(i%st)),da2=(dx,dy)=>{let n=0;for(const i of Q){const x=i%W+dx,y=(i/W|0)+dy;if(x>=0&&x<W&&y>=0&&y<H&&Bb[y*W+x])n++;}return n;};
+  const h0=da2(0,0);let s=[0,0],hb=h0;if(h0<Q.length*.9){for(let y=-60;y<=60;y+=4)for(let x=-60;x<=60;x+=4){const h=da2(x,y);if(h>hb){hb=h;s=[x,y];}}const [cx,cy]=s;for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++){const h=da2(x,y);if(h>hb){hb=h;s=[x,y];}}if(hb<h0*1.15||Math.hypot(...s)<4)s=[0,0];}return s;}
+// ¿es la misma escala? Con los rótulos que salen una sola vez en cada hoja: cuánto crece la distancia entre ellos
+function difEsc(a,b){const u=L=>{const m=new Map();for(const t of L)m.set(t.s,m.has(t.s)?null:t);return m;},A=u(a.T),B=u(b.T),P=[];for(const [s,t] of A)if(t&&B.get(s))P.push([t,B.get(s)]);if(P.length<8)return 1;
+  const r=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length&&j<i+40;j++){const d=Math.hypot(P[i][0].x-P[j][0].x,P[i][0].y-P[j][0].y);if(d>300)r.push(Math.hypot(P[i][1].x-P[j][1].x,P[i][1].y-P[j][1].y)/d);}
+  if(r.length<20)return 1;r.sort((p,q)=>p-q);const m=r[r.length>>1];return Math.abs(m-1)>.02&&r.filter(v=>Math.abs(v/m-1)<.02).length>r.length*.4?m:1;}
+const difSec=s0=>{const s=/^[O\d]{2,4}\s*[x×]\s*[O\d]{2,4}$/i.test(s0)&&/\d/.test(s0)?s0.replace(/o/gi,'0'):s0;return /^(?:Ø\s*)?\d{2,4}(\s*[x×]\s*\d{2,4})?$/i.test(s)&&/[x×Ø]/i.test(s)?s.replace(/\s+/g,'').replace('×','x').toLowerCase():null;};
+// 9.10 m y 9100 son la misma cota
+const difCota=s=>{let m;if((m=/^(\d+)[.,](\d+)\s*m$/.exec(s)))return Math.round(+(m[1]+'.'+m[2])*100);if(/^\d{3,6}$/.test(s))return Math.round(+s/10);return null;};
+// cuántos puntos se ha corrido de lado un tramo: se busca dónde caen ahora sus bordes
+function difCorr(A,B,W,H,L,o,sx,sy){let p,q,l=0;for(const s of L)for(let i=1;i<s.length;i++){const d=Math.hypot((s[i].x-s[i-1].x)*W,(s[i].y-s[i-1].y)*H);if(d>l){l=d;p=s[i-1];q=s[i];}}if(l<20)return 0;
+  const x0=p.x*W,y0=p.y*H,ux=(q.x*W-x0)/l,uy=(q.y*H-y0)/l,R=14,V=Math.ceil(o)+4,pr=(M,r,ox,oy)=>{const a=[];for(let u=-r;u<=r;u++){let k=0,n=0;for(let d=l*.05;d<l*.95;d+=1.5){const X=Math.round(x0+ux*d-uy*u+ox),Y=Math.round(y0+uy*d+ux*u+oy);n++;if(X>=0&&X<W&&Y>=0&&Y<H&&M[Y*W+X])k++;}a.push(k/n);}return a;};
+  const a=pr(A,V,-sx,-sy),b=pr(B,V+R+1,0,0),v=d=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*Math.max(b[i+R+d]||0,b[i+R+1+d]||0,b[i+R+2+d]||0);return s;},v0=v(0);let m=v0,k=0;for(let d=-R;d<=R;d++){const w=v(d);if(w>m){m=w;k=d;}}
+  return Math.max(...a)>.5&&m>v0*1.25&&m>a.reduce((s,z)=>s+z*z,0)*.6?Math.abs(k):0;}
+async function difPag(da,db,pg,ms=[],mpp=0,mover=false){const a=await difInk(da,pg),b=await difInk(db,pg),W=DFW,H=Math.min(a.H,b.H),aire=()=>new Promise(r=>setTimeout(r));await aire();
+  const Ab=difEng(a.M,W,H,2),Bb=difEng(b.M,W,H,2);await aire();
+  const [sx,sy]=difMov(a,b,W,H,Bb),dx=Math.round(sx),dy=Math.round(sy);await aire();
+  const eA=(x,y)=>{x-=dx;y-=dy;return x>=0&&x<W&&y>=0&&y<H?Ab[y*W+x]:0;},cw=Math.ceil(W/DFC),ch=Math.ceil(H/DFC),R=new Uint16Array(cw*ch),A=new Uint16Array(cw*ch);
+  // el cajetín y el marco no se mueven con el dibujo: cada cuadro de la hoja se compara como mejor encaje
+  const tw=Math.ceil(W/DFT),Q=new Int32Array(tw*Math.ceil(H/DFT)),mv=dx||dy;
+  if(mv)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,t=(y/DFT|0)*tw+(x/DFT|0);if(b.M[i])Q[t]+=eA(x,y)-Ab[i];const X=x-dx,Y=y-dy;if(X>=0&&X<W&&Y>=0&&Y<H&&a.M[Y*W+X])Q[t]+=Bb[i];if(a.M[i])Q[t]-=Bb[i];}
+  const im=document.createElement('canvas');im.width=W;im.height=H;const ix=im.getContext('2d'),D=ix.createImageData(W,H),pon=(i,r,g,l)=>{for(const k of [i,i+1,i+W,i+W+1]){const j=k*4;if(j+3<D.data.length){D.data[j]=r;D.data[j+1]=g;D.data[j+2]=l;D.data[j+3]=255;}}};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,c=(y/DFC|0)*cw+(x/DFC|0),fijo=mv&&Q[(y/DFT|0)*tw+(x/DFT|0)]<0;
+    if(b.M[i]&&!(fijo?Ab[i]:eA(x,y))){A[c]++;pon(i,22,163,74);}
+    const X=fijo?x:x-dx,Y=fijo?y:y-dy;if(X>=0&&X<W&&Y>=0&&Y<H&&a.M[Y*W+X]&&!Bb[i]){R[c]++;pon(i,220,38,38);}}
+  await aire();
+  // rótulos: los que no están en la otra, y cuál ha ocupado su sitio
+  const ig=(s,t)=>s===t||difCota(s)!=null&&difCota(s)===difCota(t),ya=(L,t,s)=>L.some(q=>ig(q.s,t.s)&&(Math.hypot(q.x-t.x-s*sx,q.y-t.y-s*sy)<14||Math.hypot(q.x-t.x,q.y-t.y)<3));
+  const Ta=a.T.filter(t=>!ya(b.T,t,1)).map(t=>({s:t.s,x:t.x+sx,y:t.y+sy})),Tb=b.T.filter(t=>!ya(a.T,t,-1)).map(t=>({...t})),PA=[],rep=new Map();
+  for(const t of Ta){let q=null,m=70;for(const u of Tb)if(!u.p&&ig(u.s,t.s)){const h=Math.hypot(u.x-t.x,u.y-t.y);if(h<m){m=h;q=u;}}if(q){q.p=1;t.p=1;}}
+  for(const t of Ta)if(!t.p){let q=null,m=26;for(const u of Tb)if(!u.p){const h=Math.hypot(u.x-t.x,u.y-t.y);if(h<m){m=h;q=u;}}if(q){q.p=1;t.b=q.s;}PA.push(t);const k=t.s+' → '+(q?q.s:'—');if(q)rep.set(k,(rep.get(k)||0)+1);}
+  await aire();
+  // casillas con cambio, y grupos de casillas vecinas
+  const C=new Uint8Array(cw*ch),vis=new Uint8Array(cw*ch),bx=[];for(let i=0;i<C.length;i++)C[i]=R[i]+A[i]>=4?1:0;
+  const TX=(cw/8|0)||1,caja=I=>{let x0=1e9,y0=1e9,x1=0,y1=0,r=0,n=0;for(const k of I){const x=k%cw,y=k/cw|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);r+=R[k];n+=A[k];}return {x0,y0,x1,y1,r,n};};
+  const mete=({x0,y0,x1,y1,r,n})=>{if(r+n<60||Math.max(x1-x0,y1-y0)<2)return;bx.push({pg,x:x0*DFC/W,y:y0*DFC/H,w:(x1-x0+1)*DFC/W,h:(y1-y0+1)*DFC/H,k:n<r*.15?'-':r<n*.15?'+':'~',a:[],d:[],t:r+n});};
+  for(let i=0;i<C.length;i++)if(C[i]&&!vis[i]){const L=[i],I=[];vis[i]=1;while(L.length){const k=L.pop(),x=k%cw,y=k/cw|0;I.push(k);
+      for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){const X=x+u,Y=y+v,q=Y*cw+X;if(X>=0&&X<cw&&Y>=0&&Y<ch&&C[q]&&!vis[q]){vis[q]=1;L.push(q);}}}
+    const B=caja(I);if(B.x1-B.x0<TX*1.5&&B.y1-B.y0<TX*1.5||Math.min(B.x1-B.x0,B.y1-B.y0)<TX/3){mete(B);continue;}
+    // una mancha que coge media hoja no dice nada: se parte en cuadros
+    const G=new Map();for(const k of I){const g=(k%cw/TX|0)+','+((k/cw|0)/TX|0);if(!G.has(g))G.set(g,[]);G.get(g).push(k);}for(const J of G.values())mete(caja(J));}
+  const en=(X,Y)=>bx.find(q=>X/W>q.x-.004&&X/W<q.x+q.w+.004&&Y/H>q.y-.006&&Y/H<q.y+q.h+.006);
+  const sol=(t,k,l)=>{const q=en(t.x,t.y);if(q)q[l].push(t.s);else if((difSec(t.s)||t.b&&difSec(t.b))&&!(t.b&&rep.get(t.s+' → '+t.b)>=5))bx.push({pg,x:t.x/W-.008,y:t.y/H-.008,w:.016,h:.016,k,a:l==='a'?[t.s]:[],d:t.b?[t.b]:l==='d'?[t.s]:[],t:30});};
+  for(const t of PA)if(!(t.b&&rep.get(t.s+' → '+t.b)>=5)){sol(t,t.b?'~':'-','a');if(t.b)en(t.x,t.y)?.d.push(t.b);}for(const t of Tb)if(!t.p)sol(t,'+','d');
+  await aire();
+  // qué mediciones quedan tocadas, y por qué. Las marcas ya vienen en el sitio de la hoja nueva
+  const ps=mpp?mpp*b.w1/W:0,lt=s=>fold(s).replace(/[^a-z0-9]/g,''),hay=(E,x,y)=>x>=0&&x<W&&y>=0&&y<H&&E[(y|0)*W+(x|0)],enA=(x,y)=>hay(Ab,x-sx,y-sy),enB=(x,y)=>hay(Bb,x,y),res=new Map(),af=[],toca1=(x,y)=>af.push([x/W,y/H]);
+  const cerca=(E,x,y,nx,ny,o)=>{for(let k=o-3;k<=o+3;k++)if(E(x+nx*k,y+ny*k))return true;return false;},tx=(x,y,r,f)=>PA.find(t=>Math.hypot(t.x-x,t.y-y)<r&&f(t));
+  for(const m0 of ms){if(m0.page!==pg)continue;const m=mover?difMueve({x:m0.x,y:m0.y,strokes:m0.strokes,pts:m0.pts,cpts:m0.cpts,seccion:m0.seccion,pieza:m0.pieza,name:m0.name,id:m0.id},sx/W,sy/H):m0;const L=[...(m.strokes||[]),...(m.pts?[m.pts]:[])].filter(s=>s.length>1),P=[];
+    for(const s of L)for(let i=1;i<s.length;i++){const p=s[i-1],q=s[i],x0=p.x*W,y0=p.y*H,l=Math.hypot(q.x*W-x0,q.y*H-y0);if(l<4)continue;const ux=(q.x*W-x0)/l,uy=(q.y*H-y0)/l;for(let d=2;d<l;d+=6)P.push([x0+ux*d,y0+uy*d,-uy,ux]);}
+    const sc=(/(\d{2,4})(?:\s*[x×]\s*(\d{2,4}))?/.exec(m.seccion||m.pieza?.lect||'')||[]).slice(1).filter(Boolean).map(Number);let y='';
+    if(P.length>3){// un conducto tiene sus dos bordes dibujados; un tubo, su línea
+      let best=null;for(const w of ps&&sc.length?[...new Set(sc)]:[0]){const o=w/2000/(ps||1),T=(E,[x,y,nx,ny])=>o<4?cerca(E,x,y,nx,ny,0):cerca(E,x,y,nx,ny,o)&&cerca(E,x,y,nx,ny,-o),I=P.filter(p=>T(enA,p)),n=I.length,k=I.filter(p=>!T(enB,p)).length;if(!best||n>best.n)best={n,k,o,F:I.filter(p=>!T(enB,p))};}
+      if(best.n>=P.length*.35?best.k>=Math.max(3,best.n*.15):P.filter(([x,y])=>{const q=(y/DFC|0)*cw+(x/DFC|0);return C[q]||C[q+1]||C[q-1]||C[q+cw]||C[q-cw];}).length>P.length*.3)y='Ha cambiado el dibujo';
+      const mi=difSec(String(m.seccion||'').match(/\d{2,4}x\d{2,4}/)?.[0]||''),r=best.o+34,t=mi&&PA.find(t=>difSec(t.s)===mi&&t.b&&difSec(t.b)&&P.some(([x,y])=>Math.hypot(x-t.x,y-t.y)<r));if(t)y=`Rótulo ${t.s} → ${t.b}`;
+      const co=ps&&!y?difCorr(a.M,b.M,W,H,L,best.o,sx,sy)*ps:0;if(co>=.3)y=`Se ha corrido ${Math.round(co*100)} cm`;
+      if(y)for(const p of best.F.length&&!t&&!co?best.F:P)toca1(p[0],p[1]);}
+    else{const pt=m.cpts?.length?m.cpts:[{x:m.x,y:m.y}],H1=new Map(),nm=lt(m.name||''),mio=t=>{const k=lt(t.s);return k.length>1&&nm&&(nm.startsWith(k)||k.startsWith(nm));};
+      // una unidad cuenta como tocada si cambia su rótulo o su medida, o si ya no está lo que había dibujado debajo
+      for(const p of pt){const X=p.x*W,Y=p.y*H,V=new Set(),t=tx(X,Y,18,mio),z=tx(X,Y,26,t=>difSec(t.s)&&t.b&&difSec(t.b));if(t)V.add(t.b?`Rótulo ${t.s} → ${t.b}`:`Ya no está el rótulo ${t.s}`);if(z)V.add(`Rótulo ${z.s} → ${z.b}`);const mas=q=>!q||q.b&&rep.get(q.s+' → '+q.b)>=5;if(V.size&&!(mas(t)&&mas(z)))toca1(X,Y);
+        if(!V.size){let n=0,k=0;for(let v=-13;v<=13;v++)for(let u=-13;u<=13;u++)if(hay(a.M,X+u-sx,Y+v-sy)){n++;if(!enB(X+u,Y+v))k++;}if(n>=20&&k>n*.6){V.add('Ha cambiado el dibujo');toca1(X,Y);}}
+        for(const k of V)H1.set(k,(H1.get(k)||0)+1);}
+      if(H1.size)y=[...H1].map(([k,n])=>n>1?`${k} (${n})`:k).slice(0,3).join(' · ');}
+    if(y)res.set(m.id,y);}
+  ix.putImageData(D,0,0);const url=im.toDataURL('image/png');im.width=im.height=0;
+  for(const q of bx)q.m=af.some(([X,Y])=>X>q.x-.006&&X<q.x+q.w+.006&&Y>q.y-.008&&Y<q.y+q.h+.008);
+  return {bx,es:difEsc(a,b),cw,ch,W,H,url,w1:b.w1,fx:sx/W,fy:sy/H,rep:[...rep].filter(([,n])=>n>=5).sort((p,q)=>q[1]-p[1]),res,mm:Math.hypot(sx,sy)*b.w1/W*25.4/72};}
+// lleva a su sitio en la hoja nueva todo lo que tiene posición (las fotos tienen la suya propia)
+function difMueve(o,dx,dy){if(!dx&&!dy||!o||typeof o!=='object'||o instanceof Blob||o instanceof ArrayBuffer)return o;if(Array.isArray(o))return o.map(v=>difMueve(v,dx,dy));
+  const r={};for(const k in o)r[k]=k==='photos'?o[k]:difMueve(o[k],dx,dy);if(typeof r.x==='number'&&typeof r.y==='number'){r.x+=dx;r.y+=dy;}return r;}
+async function difCalc(o,d,da,db,pgs,ms=[],mover=false){const N={},sin=pgs.slice(6);for(const n of pgs.slice(0,6))if(n<=db.numPages&&n<=da.numPages)N[n]=await difPag(da,db,n,ms,(d.cal?.[n]||o.cal?.[n])?.mpp||0,mover);
+  // lo de fuera de las zonas (cajetín, tablas o algo nuevo sin zona) va al final, y se dice
+  const zs=(o.regions?.length?o:d).regions||[],bx=Object.values(N).flatMap(f=>f.bx);bx.forEach(b=>{const Z=zs.filter(r=>r.page===b.pg);b.f=Z.length&&!Z.some(r=>r.polys.some(P=>[[.5,.5],[0,0],[1,0],[0,1],[1,1]].some(([u,v])=>inPoly(P,b.x+b.w*u,b.y+b.h*v))));});
+  // primero lo que toca algo medido; lo demás, de arriba abajo; lo de fuera de las zonas, al final
+  bx.sort((a,b)=>!!b.m-!!a.m||!!a.f-!!b.f||a.pg-b.pg||Math.round(a.y*12)-Math.round(b.y*12)||a.x-b.x);
+  const es=Object.entries(N).filter(([,f])=>f.es!==1).map(([n])=>n);
+  return {pid:d.id,o:o.id,es,ra:o.rev||planLabel(o),rb:d.rev||'nueva',N,sin,bx,i:0,mm:Math.max(0,...Object.values(N).map(f=>f.mm)),rep:Object.values(N).flatMap(f=>f.rep),toca:m=>N[m.page]?.res.get(m.id)||''};}
+const difAv=D=>`${D.es.length?`\n\nOJO: en la(s) hoja(s) ${D.es.join(', ')} el dibujo parece estar a otra escala. No traspases encima: calibra la revisión nueva y mide una cota conocida.`:''}${D.sin.length?`\n\nOJO: solo se comparan 6 hojas. Sin comparar ni recolocar: ${D.sin.join(', ')}.`:''}`;
+const difRep=D=>D.rep.slice(0,4).map(([k,n])=>`${k} (${n})`).join(' · ');
+function difFin(){S.dif=null;$('#dfBar').style.display='none';drawMarks();}
+async function difVa(d){const D=S.dif;if(!D)return;await window.PL?.verPlano?.();const n=D.bx.length,q=S.marks.filter(m=>m.mod==='med'&&!m.hl&&(m.rv||!D.ya?.has(m.id)&&D.toca(m))).length;D.i=n?(D.i+d+n)%n:0;const b=D.bx[D.i];
+  $('#dfBar').innerHTML=`<div><b>Cambios de ${esc(D.ra)} a ${esc(D.rb)}</b><span class="meta" style="float:right">${n?`${D.i+1} de ${n}`:''}</span></div><div><b style="color:#dc2626">— estaba</b> &nbsp; <b style="color:#16a34a">— nuevo</b>${D.mm?` &nbsp; <b class="venc">${D.mov?'Dibujo movido':'Dibujo desplazado'} ${fnum(D.mm,1)} mm en la hoja${D.mov?': tus marcas ya van con él':''}</b>`:''}</div>${b?`<div>${{'-':'Desaparece','+':'Aparece','~':'Cambia'}[b.k]}${b.m?' <b>(toca algo medido)</b>':b.f?' <span class="venc">(fuera de tus zonas)</span>':''}${b.a.length||b.d.length?': '+esc([[...new Set(b.a)].slice(0,4).join(', '),[...new Set(b.d)].slice(0,4).join(', ')].map(x=>x||'—').join(' → ')):''}</div>`:'<div>No se ve ningún cambio en el dibujo.</div>'}${D.rep.length?`<div class="meta">Rótulos que cambian en todo el plano: ${esc(difRep(D))}</div>`:''}
+    <div class="r">${n?'<button data-r="ant" title="Anterior">◀</button><button data-r="sig" title="Siguiente">▶</button>':''}${q?`<button class="ca" data-r="rep">Repasar ${q} medición(es)</button>`:''}<button data-r="fin" title="Cerrar">✕</button></div>`;
+  $('#dfBar').style.display='';if(b){if(S.scale<.8||S.scale>2.5)await zoomAt(1.3/S.scale);await goMark({planId:D.pid,page:b.pg,x:b.x+b.w/2,y:b.y+b.h/2,id:''});}else drawMarks();}
+$('#dfBar').onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r;if(!r||!S.dif)return;if(r==='fin')return difFin();if(r!=='rep')return difVa(r==='ant'?-1:1);
+  const D=S.dif,L=S.marks.filter(m=>m.mod==='med'&&!m.hl&&!m.rv&&!D.ya?.has(m.id)&&D.toca(m));D.ya=new Set([...(D.ya||[]),...L.map(m=>m.id)]);if(L.length){await dbBatch(L.map(m=>({s:'marks',v:{...m,rv:`${D.toca(m)} en ${D.rb}`,updated:Date.now()}})));S.marks=await dbByPlan(S.plan.id);}
+  $('#dfBar').style.display='none';setMod('med');await rvIni();if(!RV.on)$('#dfBar').style.display='';};
+async function difVer(){const p=S.plan,L=S.plans.filter(o=>o.id!==p.id&&o.kind!=='nb'&&groupKey(o)===groupKey(p)&&ancestors(o.folderId).pop()?.id===ancestors(p.folderId).pop()?.id);if(!L.length){toast('No hay otra revisión de este plano en esta obra');return;}
+  const va=async o=>{if(o.kind==='dxf'||S.plan.kind==='dxf'){alert('Los DXF no se comparan: solo PDF con PDF.');return;}toast('Comparando los dos dibujos…');let da=S.docs.get(o.id),mio=false;try{const r=await dbGet('plans',o.id);if(!da){da=await loadPdf(r);mio=true;}S.dif=await difCalc(r,S.plan,da,S.pdf,Array.from({length:S.pdf.numPages},(_,i)=>i+1),S.marks.filter(m=>m.mod==='med'&&!m.hl));{const t=difAv(S.dif).replace('No traspases encima: calibra','Calibra').replace('comparar ni recolocar','comparar').trim();if(t)alert(t);}S.dif.i=0;await difVa(0);}catch(e){console.error(e);alert('No se han podido comparar los dos planos: '+e.message);}finally{if(mio)da?.destroy?.();}};
+  if(L.length===1)return va(L[0]);actMenu('¿Con cuál lo comparo?',L.map(o=>({t:o.rev||planLabel(o),fn:()=>va(o)})));}
+async function revTraer(id,todo){if(!window.PL){alert('La planificación no se ha cargado y las órdenes se quedarían en el plano anterior. No se ha traído nada: cierra la app, ábrela otra vez y repítelo desde Inicio › ⋯ del plano.');return;}const d=S.plan,o=await dbGet('plans',id);if(!o||!d||!S.pdf)return false;
   const M=todo?(await dbByPlan(id)):[],no=t=>{alert('No se ha traído nada. '+t);return false;};
   if(todo){if(S.marks.length||(d.regions||[]).length)return no('Este plano ya tiene marcas o zonas: mezclarlas duplicaría cantidades. Solo se puede traspasar todo a una revisión vacía.');
     if(o.own?.length||d.own?.length)return no('Uno de los dos planos tiene hojas añadidas en la app y no se corresponden una a una.');}
   // solo si la hoja tiene la misma forma: las marcas van en proporción a la hoja
   const pgs=[...new Set([...M.map(m=>m.page),...(o.regions||[]).map(r=>r.page),...Object.keys(o.cal||{}).map(Number)])].filter(Boolean),K={};
-  let doc=S.docs.get(id),mio=false;try{if(!doc){doc=await loadPdf(o);mio=true;}
+  let doc=S.docs.get(id),mio=false,DF=null,np=0;try{if(!doc){doc=await loadPdf(o);mio=true;}np=doc.numPages;
     for(const n of pgs){if(n>S.pdf.numPages)return no(`La revisión nueva no tiene la página ${n}.`);const a=(await doc.getPage(n)).getViewport({scale:1}),b=(await S.pdf.getPage(n)).getViewport({scale:1});
       if(Math.abs(a.width/a.height/(b.width/b.height)-1)>.005)return no(`La hoja ${n} no tiene la misma forma que la anterior y nada caería en su sitio.\n\nCalibra este plano y copia las zonas con Planificación › ⋯ Más › Copiar las zonas de otro plano, que deja encajarlas a mano.`);
-      const c=o.cal?.[n]?.mpp?o.cal[n].mpp*a.width/b.width:null,y=d.cal?.[n]?.mpp;if(c&&y&&Math.abs(c/y-1)>.01)return no(`La escala de la hoja ${n} no es la misma en las dos revisiones.`);if(c&&!y)K[n]={...o.cal[n],mpp:c};}}
+      const c=o.cal?.[n]?.mpp?o.cal[n].mpp*a.width/b.width:null,y=d.cal?.[n]?.mpp;if(c&&y&&Math.abs(c/y-1)>.01)return no(`La escala de la hoja ${n} no es la misma en las dos revisiones.`);if(c&&!y)K[n]={...o.cal[n],mpp:c};}
+    if((M.length||o.regions?.length||todo&&o.ink?.length)&&o.kind!=='dxf'&&d.kind!=='dxf')try{toast('Comparando los dos dibujos…');DF=await difCalc(o,{...d,cal:{...(d.cal||{}),...K}},doc,S.pdf,[...new Set([...M.map(m=>m.page),...(o.regions||[]).map(r=>r.page),...(o.ink||[]).map(k=>k.page),...Array.from({length:Math.min(doc.numPages,S.pdf.numPages)},(_,i)=>i+1)])],M.filter(m=>m.mod==='med'&&!m.hl),true);DF.mov=true;}catch(e){console.warn('comparar revisiones',e);}}
   catch(e){console.error(e);return no('No se puede leer el PDF de la revisión anterior.');}finally{if(mio)doc?.destroy?.();}
-  if(todo&&!confirm(`Se traspasan a «${planLabel(d)}» ${M.length} marca(s), ${(o.regions||[]).length} zona(s)${o.ink?.length?`, ${o.ink.length} trazo(s) de notas`:''} y sus órdenes, horas y certificaciones.\n\n«${planLabel(o)}» (${folderPath(o.folderId)||'sin carpeta'}) se queda solo con su PDF, para no contar nada dos veces. Si necesitas conservarla como estaba, cancela y exporta antes su PDF marcado.\n\n¿Seguir?`))return false;
+  const RVm=new Set(DF?M.filter(m=>m.mod==='med'&&!m.hl&&DF.toca(m)).map(m=>m.id):[]),dfT=!DF?(todo&&M.length?`\n\nOJO: no se han podido comparar los dos dibujos${o.kind==='dxf'||d.kind==='dxf'?' (en DXF no se comparan)':''}. Repasa tú qué ha cambiado.`:''):`\n\nCambios en el dibujo: ${DF.bx.length} sitio(s)${(n=>n?`, ${n} donde hay algo medido`:'')(DF.bx.filter(b=>b.m).length)}${(n=>n?`, ${n} fuera de tus zonas`:'')(DF.bx.filter(b=>b.f).length)}. ${RVm.size?`${RVm.size} medición(es) caen ahí y quedan en ámbar para repasarlas.`:'Ninguna medición cae en ellos.'}${DF.mm?`\n\nEl dibujo se ha movido ${fnum(DF.mm,1)} mm en la hoja: las marcas y las zonas se mueven con él.`:''}${difAv(DF)}${np>S.pdf.numPages?`\n\nOJO: la revisión anterior tenía ${np} hojas y esta tiene ${S.pdf.numPages}.`:''}${DF.rep.length?`\n\nRótulos que cambian en todo el plano: ${difRep(DF)}.`:''}`,mvG=(v,n)=>{const f=DF?.N[n];return f?difMueve(v,f.fx,f.fy):v;};
+  if(todo&&!confirm(`Se traspasan a «${planLabel(d)}» ${M.length} marca(s), ${(o.regions||[]).length} zona(s)${o.ink?.length?`, ${o.ink.length} trazo(s) de notas`:''} y sus órdenes, horas y certificaciones.\n\n«${planLabel(o)}» (${folderPath(o.folderId)||'sin carpeta'}) se queda solo con su PDF, para no contar nada dos veces. Si necesitas conservarla como estaba, cancela y exporta antes su PDF marcado.${dfT}\n\n¿Seguir?`))return false;
   const nd={...d,cal:{...(d.cal||{}),...K}},ops=[],ya=new Set((d.regions||[]).map(r=>r.page+'|'+fold(r.name)));let nz=0;
   if(o.planta&&!nd.planta)nd.planta=o.planta;
-  if(todo){nd.regions=o.regions||[];nd.ink=[...(d.ink||[]),...(o.ink||[])];const od={...o,regions:[],ink:[]};
-    ops.push({s:'plans',v:nd},{s:'plans',v:od},...M.map(m=>({s:'marks',v:{...m,planId:d.id},rep:true})),...(window.PL?.mudar(id,d.id)||[]).map(v=>({s:'pln',v})));nz=nd.regions.length;}
-  else{const L=(o.regions||[]).filter(r=>!ya.has(r.page+'|'+fold(r.name))).map(r=>{const n=JSON.parse(JSON.stringify(r));n.id=uid();delete n.of;return n;});nd.regions=[...(d.regions||[]),...L];nz=L.length;ops.push({s:'plans',v:nd});}
+  if(todo){nd.regions=(o.regions||[]).map(r=>mvG(r,r.page));nd.ink=[...(d.ink||[]),...(o.ink||[]).map(k=>mvG(k,k.page))];for(const n in K)nd.cal[n]=mvG(K[n],n);const od={...o,regions:[],ink:[]};
+    ops.push({s:'plans',v:nd},{s:'plans',v:od},...M.map(m=>({s:'marks',v:{...mvG(m,m.page),planId:d.id,...(RVm.has(m.id)?{rv:`${DF.toca(m)} en ${d.rev||'la revisión nueva'}`}:{})},rep:true})),...(window.PL?.mudar(id,d.id)||[]).map(v=>({s:'pln',v:v.k==='rut'&&v.pts?.length?{...v,pts:mvG(v.pts,v.page)}:v})));nz=nd.regions.length;}
+  else{const L=(o.regions||[]).filter(r=>!ya.has(r.page+'|'+fold(r.name))).map(r=>{const n=mvG(JSON.parse(JSON.stringify(r)),r.page);n.id=uid();delete n.of;return n;});for(const n in K)nd.cal[n]=mvG(K[n],n);nd.regions=[...(d.regions||[]),...L];nz=L.length;ops.push({s:'plans',v:nd});}
   US.uno=true;try{await dbBatch(ops);}finally{US.uno=false;}
   // los pasos guardados de los demás planos ya no valen: deshacerlos borraría o devolvería marcas y órdenes traspasadas
   if(todo){US.by.clear();const g=US.st.at(-1);if(g)g.tr=await trFoto(g);}
   for(const k of ['plPlt','cxSis','lastZona','actZ']){const v=localStorage.getItem(k+'_'+id);if(v!=null&&localStorage.getItem(k+'_'+d.id)==null)localStorage.setItem(k+'_'+d.id,v);}
   Object.assign(d,nd);S.plans=(await dbAll('plans')).sort((a,b)=>a.added-b.added);S.marks=await dbByPlan(d.id);await window.PL?.reload();
   updInfo();renderTree();renderList();drawMarks();
-  alert(todo?`Traspasado: ${M.length} marca(s) y ${nz} zona(s).\n\nLa app no compara los dibujos: mira que todo cae en su sitio y corrige lo que haya cambiado en esta revisión. Si no encaja, pulsa ↶ Deshacer y vuelve a como estaba.`:`Traído: escala y ${nz} zona(s). Mira que las zonas caen en su sitio; si no, pulsa ↶ Deshacer.`);
+  alert(todo?`Traspasado: ${M.length} marca(s) y ${nz} zona(s).\n\n${DF?`${DF.bx.length} sitio(s) con cambios: se recorren con la barra de abajo. Rojo, lo que estaba; verde, lo nuevo. Lo nuevo no está medido.`:'No se han podido comparar los dibujos: revísalo entero.'} Si no encaja, pulsa ↶ Deshacer y vuelve a como estaba.`:`Traído: escala y ${nz} zona(s).${DF?.mm?` El dibujo se ha movido ${fnum(DF.mm,1)} mm en la hoja: las zonas se mueven con él.`:''} Mira que las zonas caen en su sitio y mide una cota conocida; si no, pulsa ↶ Deshacer.${DF?difAv(DF).replace('No traspases encima: calibra','Calibra'):`\n\nOJO: no se han podido comparar los dos dibujos${o.kind==='dxf'||d.kind==='dxf'?' (en DXF no se comparan)':''}: las zonas se quedan en la misma posición de la hoja.`}`);
+  if(DF&&todo){S.dif=DF;DF.i=0;DF.ya=RVm;await difVa(0);}
   return true;}
 async function addPlanFile(file){
   if(!file)return;
@@ -1428,6 +1556,10 @@ async function addPlanFile(file){
     extra={kind:'dxf',cal:{1:{mpp:H.s*H.mUnit,how:'DXF en '+(UNAME[H.units]||'mm'),dxf:true}},dxfOff:H.layers.filter(l=>l.off).map(l=>l.n),
       dxfInfo:`DXF: ${H.layers.filter(l=>l.used).length} capas, ${H.inserts.filter(i=>!i[4]).length} bloques insertados, ${H.texts.length} textos · ${(file.size/1048576).toLocaleString('es-ES',{maximumFractionDigits:0})} MB → ${(d.xy.byteLength/1048576+d.st.byteLength/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})} MB`};
     file=new File([dxfPack(d)],file.name,{type:DXF_T});}
+  else{const no=t=>{S.loadInto=null;alert(`«${file.name}» no se ha cargado: ${t}`);};
+    if(!file.size)return no('el archivo está vacío. Si viene de la nube, espera a que termine de descargarse.');
+    if(!new TextDecoder('latin1').decode(await file.slice(0,1024).arrayBuffer()).includes('%PDF'))return no('no es un PDF.');
+    try{const d=await loadPdf({blob:file});const n=d.numPages;d.destroy?.();if(!n)throw 0;}catch(e){return no(e?.name==='PasswordException'?'tiene contraseña. Guárdalo sin ella y vuelve a cargarlo.':'el PDF está dañado o incompleto. Vuelve a descargarlo.');}}
   const base=file.name.replace(/\.(pdf|dxf)$/i,''),rev=detectRev(base);
   const key=groupKey({name:base});
   const prev=S.plans.filter(p=>groupKey(p)===key);
@@ -1728,7 +1860,7 @@ $('#hGrid').onclick=e=>{
       {t:'Copiar',fn:()=>setClip({op:'copy',p:p.id})},
       {t:'Cambiar nombre, revisión o carpeta',fn:()=>editPlan(p.id)},
       ...S.plans.filter(o=>o.id!==p.id&&groupKey(o)===groupKey(p)).map(o=>({t:`Abrir revisión ${o.rev||'(sin rev.)'}`,fn:()=>openTab(o.id)})),
-      ...(p.kind!=='nb'&&S.plans.some(o=>o.id!==p.id&&groupKey(o)===groupKey(p))?[{t:'Traer los datos de otra revisión',fn:async()=>{await openTab(p.id);if(S.plan?.id===p.id)await revOffer(true);}}]:[]),
+      ...(p.kind!=='nb'&&S.plans.some(o=>o.id!==p.id&&groupKey(o)===groupKey(p))?[{t:'Traer los datos de otra revisión',fn:async()=>{await openTab(p.id);if(S.plan?.id===p.id)await revOffer(true);}},{t:'Ver qué ha cambiado respecto a otra revisión',fn:async()=>{await openTab(p.id);if(S.plan?.id===p.id)await difVer();}}]:[]),
       ...(p.vigente||p.kind==='nb'?[]:[{t:'Marcar como revisión vigente',fn:()=>setVigente(p.id)}]),
       {t:p.kind==='nb'?'Eliminar documento':'Eliminar plano y sus marcas',dan:true,fn:()=>delPlan(p.id)}]);return;}
   if(fm){const f=fById(fm.dataset.fm);if(!f)return;actMenu(f.name,[
@@ -2011,7 +2143,7 @@ async function openPlan(id){
   S.page=Math.min(+(localStorage.getItem('page_'+id)||1),S.pdf.numPages);
   S.marks=await dbByPlan(id);
   $('#empty').style.display='none';$('#stage').style.display='inline-block';
-  if(!await tabRestore(id))await fit();renderTabs();
+  if(!await tabRestore(id))await fit();renderTabs();await window.PL?.otroPlano?.();
   if(!p.thumb)setTimeout(()=>{if(S.plan?.id===id)makeThumb(id);},2500);
 }
 
@@ -2265,10 +2397,15 @@ function zonaCorta(strokes,page=S.page){if(!(S.plan?.regions||[]).some(r=>r.page
 // las partes suman exactamente la cantidad de la que salen
 function partes(tot,W){const s=W.reduce((a,b)=>a+b,0),R=W.map(w=>r2(tot*w/s));R[0]=r2(R[0]+tot-R.reduce((a,b)=>a+b,0));return R;}
 const regColor=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return `hsl(${h%360} 70% 40%)`;};
+// el mismo nombre escrito de otra manera partiría la zona en dos: se ofrece el que ya hay. null = no seguir
+function zonaNom(n,yo){const k=t=>fold(t).replace(/[\s.\-_]+/g,''),R=(S.plan.regions||[]).filter(r=>r!==yo&&r.id!==yo?.id),v=R.find(r=>r.name===n),c=!v&&R.find(r=>k(r.name)===k(n));
+  if(c)return confirm(`Ya hay una zona «${c.name}» y has escrito «${n}». Aceptar: es la misma, usar «${c.name}». Cancelar: son dos zonas distintas.`)?c.name:n;
+  if(v&&!confirm(`Ya hay una zona «${n}» en este plano. ¿Es otra parte de la misma zona? Aceptar: sus mediciones se sumarán juntas.`))return null;return n;}
 async function saveRegion(polys){
   const name=await ask('Nombre de la zona del plano','P. ej. Norte, Pasillo P1, Aseos tipo',actZ()||'','dlZonas');
   if(name==null)return false;if(!name.trim()){toast('Sin nombre no se guarda');return false;}
-  const r={id:uid(),page:S.page,name:name.trim(),polys};S.plan.regions=[...(S.plan.regions||[]),r];await dbPut('plans',S.plan);
+  const nom=zonaNom(name.trim());if(nom==null){toast('La zona no se ha guardado');return false;}
+  const r={id:uid(),page:S.page,name:nom,polys};S.plan.regions=[...(S.plan.regions||[]),r];await dbPut('plans',S.plan);
   const sin=S.marks.filter(m=>m.page===S.page&&!m.zona&&r.polys.some(P=>inPoly(P,m.x,m.y)));
   if(sin.length&&confirm(`${sin.length} marca(s) sin zona caen dentro de «${r.name}». ¿Asignarles esa zona?`)){
     await dbBatch(sin.map(m=>({s:'marks',v:{...m,zona:r.name,updated:Date.now()}})));S.marks=await dbByPlan(S.plan.id);renderList();}
@@ -2283,11 +2420,11 @@ function editRegion(r){
       :'No hay marcas de medición dentro.');
   $('#rgRep').disabled=!ms.length;fillLists();$('#dlgReg').showModal();
 }
-$('#rgSave').onclick=async()=>{const r=S.rgEd,n=$('#rgName').value.trim();if(!n){alert('Pon un nombre (o usa «Borrar zona»).');return;}
-  const old=r.name;r.name=n;const ms=S.marks.filter(m=>m.zona===old),ops=[{s:'plans',v:S.plan}];
+$('#rgSave').onclick=async()=>{const r=S.rgEd;let n=$('#rgName').value.trim();if(!n){alert('Pon un nombre (o usa «Borrar zona»).');return;}
+  const old=r.name;if(n!==old){n=zonaNom(n,r);if(n==null)return;}r.name=n;const ms=S.marks.filter(m=>m.zona===old),ops=[{s:'plans',v:S.plan}];
   if(ms.length&&old!==n&&confirm(`¿Cambiar también «${old}» → «${n}» en ${ms.length} marca(s) de este plano?`))ops.push(...ms.map(m=>({s:'marks',v:{...m,zona:n,updated:Date.now()}})));
   await dbBatch(ops);if(ops.length>1){S.marks=await dbByPlan(S.plan.id);renderList();}$('#dlgReg').close();drawMarks();};
-$('#rgDel').onclick=async()=>{const r=S.rgEd;if(!confirm(`¿Borrar la zona del plano «${r.name}»? Las marcas no se tocan.`))return;
+$('#rgDel').onclick=async()=>{const r=S.rgEd;const O=(await dbAll('pln')).filter(o=>o.k==='ord'&&o.z?.some(z=>z.r===r.id)).map(o=>o.cod||o.des||'sin código');if(!confirm(`¿Borrar la zona del plano «${r.name}»? Las marcas no se tocan.${O.length?`\n\nOJO: está en ${O.length} orden(es) de trabajo: ${O.slice(0,6).join(', ')}${O.length>6?'…':''}. Se quedarán con una zona que ya no está en el plano.`:''}`))return;
   S.plan.regions=S.plan.regions.filter(x=>x.id!==r.id);await dbPut('plans',S.plan);$('#dlgReg').close();drawMarks();};
 /* ---------- Repetir grupo: copia la zona y sus marcas en cada sitio donde se repite ---------- */
 $('#rgRep').onclick=()=>{const r=S.rgEd;$('#dlgReg').close();setMode('rep');if(S.mode!=='rep')return;
@@ -2380,20 +2517,20 @@ async function partList(ob){
 const catUd=async n=>(await partList()).find(o=>o.n===n)?.ud||'';
 function catTouch(n,ud){const h=hideGet();if(h.includes(n))hideSet(h.filter(x=>x!==n));const a=catGet();const o=a.find(x=>x.n===n);if(o){o.t=Date.now();if(ud&&!o.ud)o.ud=ud;}else a.push({n,ud:ud||'',t:Date.now()});catSet(a);}
 async function openPart(target){
-  S.ppT=target;$('#ppQ').value='';$('#ppPaste').value='';
+  S.ppT=target;$('#ppQ').value='';S.ppTag=target==='act'?(S.mode==='cnt'&&S.lastTag||''):$('#mkName').value.trim();if(!tagKey(S.ppTag)&&!SIGLA[normTag(S.ppTag)])S.ppTag='';$('#ppPaste').value='';
   $('#ppNone').style.display=target==='act'?'':'none';
   S.ppAll=await partList();renderPart();$('#dlgPart').showModal();if(!matchMedia('(pointer:coarse)').matches)$('#ppQ').focus();
 }
 function renderPart(){
-  const q=$('#ppQ').value.trim(),f=fold(q),L=S.ppAll.filter(o=>!f||fold(o.n).includes(f)).slice(0,200);
+  const q=$('#ppQ').value.trim(),f=fold(q),B=q||S.ppTag?partBus(q||S.ppTag,S.ppAll):null,G=B&&new Map(B.map(([o,g])=>[o,g])),pa=q?0:B?.length||0,L=(q?B.map(x=>x[0]):B?[...B.map(x=>x[0]),...S.ppAll.filter(o=>!G.has(o))]:S.ppAll).slice(0,200);
   const defUd=S.ppT==='act'?(S.tool==='cnt'?'ud':'ml'):($('#mkUd').value||'');
   $('#ppList').innerHTML=(q&&!S.ppAll.some(o=>[o.n,pD(o.n),pN(o.n),pCN(o.n)[0]].some(t=>fold(t)===f))?`<button class="new" data-new="1">+ Nueva partida: «${esc(q)}»<i>${esc(defUd||'sin unidad')}</i></button>`:'')
-    +L.map((o,i)=>`<div class="pr"><button data-i="${i}">${esc(pD(o.n))}${f&&pCN(o.n)[0]&&!fold(pD(o.n)).includes(f)?` <small class="cd">${esc(pCN(o.n)[0])}</small>`:''}${partCl(o.n,S.home?S.homeF:S.plan?.folderId)===1?' <span class="con">Contradictoria</span>':''}<i>${esc(o.ud||'—')}</i></button><button class="x" data-x="${i}" title="Quitar de la lista">✕</button></div>`).join('')
-    +(!L.length&&!q?'<p class="meta">Aún no hay partidas: escribe una arriba o pega la lista desde Excel.</p>':'');
+    +L.map((o,i)=>`${pa&&i===0?`<p class="meta psh">Parecidas a «${esc(S.ppTag)}»</p>`:pa&&i===pa?'<p class="meta psh">Las demás</p>':''}<div class="pr"><button data-i="${i}">${esc(pD(o.n))}${f&&pCN(o.n)[0]&&!fold(pD(o.n)).includes(f)?` <small class="cd">${esc(pCN(o.n)[0])}</small>`:''}${partCl(o.n,S.home?S.homeF:S.plan?.folderId)===1?' <span class="con">Contradictoria</span>':''}${BUS_T[G?.get(o)]?` <small class="venc">${BUS_T[G.get(o)]}</small>`:''}<i>${esc(o.ud||'—')}</i></button><button class="x" data-x="${i}" title="Quitar de la lista">✕</button></div>`).join('')
+    +(!L.length&&q?'<p class="meta">No hay ninguna parecida.</p>':!L.length?'<p class="meta">Aún no hay partidas: escribe una arriba o pega la lista desde Excel.</p>':'');
   S.ppL=L;S.ppDef=defUd;
 }
 $('#ppQ').oninput=renderPart;
-$('#ppQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#ppList button')?.click();}};
+$('#ppQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const q=$('#ppQ').value.trim();if(!q)return;const g=partBus(q,S.ppAll)[0]?.[1];(g<3?$('#ppList .pr button'):$('#ppList .new'))?.click();}};
 $('#ppList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.x!=null){delPart([S.ppL[+b.dataset.x]]);return;}
   const o=b.dataset.new?{n:$('#ppQ').value.trim(),ud:S.ppDef}:S.ppL[+b.dataset.i];
@@ -2538,11 +2675,31 @@ const ALIAS={FCU:'FC',FAN:'FC'},SIGLA={CCF:/CORTAFUEGO/};
 const tagKey=t=>{const m=String(t||'').toUpperCase().replace(/[–—]/g,'-').match(/^([A-Z]{1,5})[-. ]?0*(\d{1,3})(.*)$/);return m?{b:(ALIAS[m[1]]||m[1])+'-'+m[2],x:m[3].replace(/^[.\-](?=[A-Z])/,'')}:null;};
 const obraCtr=()=>{const A=new Set(ancestors(S.plan?.folderId).map(f=>f.id));return catGet().filter(o=>(o.obr||[]).some(i=>A.has(i)));};
 const tagMem=()=>{try{return JSON.parse(localStorage.getItem('tagPart_'+(obraAct()||'')))||{};}catch{return {};}};
+// rótulos que nombra una partida: «… FC-34» → FC-34 · «VA-01/02» → VA-01 y VA-02
+const CTG=new Map();function ctrTags(n){let r=CTG.get(n);if(!r){if(CTG.size>5000)CTG.clear();const o={n};r=[...o.n.replace(/^\S+ · /,'').toUpperCase().replace(/([A-Z]{1,5}-)(\d{1,3})((?:\s?\/\s?\d{1,3})+)(?![A-Z0-9])/g,(_,p,a,r)=>p+a+r.split('/').slice(1).map(x=>' / '+p+x.trim()).join('')).matchAll(/(?:^|[^A-Z0-9])([A-Z]{1,5}-\d{1,3}[A-Z]?)(?![A-Z0-9])/g)].map(m=>tagKey(m[1]));CTG.set(n,r);}return r;}
+const unaLetra=(a,b)=>a.length>b.length?unaLetra(b,a):a.length>1&&b.length===a.length+1&&[...b].some((_,i)=>b.slice(0,i)+b.slice(i+1)===a);
+/* Buscar una partida por parecido: «FCU-34.d» encuentra «UNIDAD TERMINAL FC-34». Devuelve [partida, grado] de más a menos parecida:
+   0 mismo rótulo (o la que se eligió antes para él) · 1 mismo número con otra letra · 2 contiene lo escrito · 3 siglas casi iguales o una errata · 4 misma familia, otro número */
+function partBus(q,C,M=tagMem()){
+  const t=normTag(q),k=tagKey(String(q||'').trim()),W=fold(q).split(/\s+/).filter(Boolean),sin=s=>s.replace(/[\s.\-_/]/g,''),nw=W.map(w=>sin(w)),[f,num]=k?k.b.split('-'):[];if(!W.length)return C.map(o=>[o,2]);
+  const al=W.map(w=>{const m=/^([a-z]{2,5})[-.]?(\d*)$/.exec(w),a=m&&ALIAS[m[1].toUpperCase()];return a?a.toLowerCase()+'-'+m[2]:'';}),R=[];
+  const errata=(w,F)=>w.length>4&&/^[a-zñ]+$/.test(w)&&F.some(x=>{if(Math.abs(x.length-w.length)>1)x=x.slice(0,w.length);if(unaLetra(x,w))return true;if(x.length!==w.length)return false;let d=0,y=[];for(let i=0;i<w.length;i++)if(x[i]!==w[i]){d++;y.push(i);}return d===1||d===2&&y[1]===y[0]+1&&x[y[0]]===w[y[1]]&&x[y[1]]===w[y[0]];});
+  C.forEach((o,i)=>{const F=fold(o.n),S0=sin(F),T=k?ctrTags(o.n):[];let g=9,d=0;
+    if(t&&M[t]===o.n)g=0,d=-1;
+    else if(k&&T.some(x=>x.b===k.b))g=T.some(x=>x.b===k.b&&(x.x===k.x||/^([DI]|[HV]|IZQ|DER|DCHA)?$/.test(k.x)&&!x.x))?0:1;
+    else if(!k&&SIGLA[t]?.test(o.n.toUpperCase()))g=0;
+    else if(W.every((w,j)=>F.includes(w)||nw[j].length>2&&S0.includes(nw[j])||al[j]&&F.includes(al[j])))g=2,d=W.filter(w=>/^\d+$/.test(w)&&!new RegExp('(^|\\D)0*'+w+'(\\D|$)').test(F)).length;
+    else if(k&&T.some(x=>{const [a,m]=x.b.split('-');return m===num&&unaLetra(a,f);}))g=3;
+    else if(!k&&W.every((w,j)=>F.includes(w)||al[j]&&F.includes(al[j])||errata(w,F.split(/[^a-zñ]+/))))g=3;
+    else if(k){const D=T.filter(x=>x.b.split('-')[0]===f).map(x=>Math.abs(x.b.split('-')[1]-num));if(D.length){g=4;d=Math.min(...D);}}
+    if(g<9)R.push([o,g,d+(o.ud&&o.ud!=='ud'&&k?.5:0),i]);});
+  let fam=0;return R.sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[3]-b[3]).filter(x=>x[1]<4||++fam<9);}
+const BUS_T=['','≈ otra letra: revísala','','≈ escrita casi igual: revísala','≈ misma familia, otro número'];
 function ctrPart(tag,C=obraCtr(),M=tagMem()){if(!C.length)return null;const t=normTag(tag);if(!t)return {n:'',st:'no'};if(M[t]&&C.some(o=>o.n===M[t]))return {n:M[t],st:'ok'};
   const k=tagKey(tag);if(!k){const L=C.filter(o=>(!o.ud||o.ud==='ud')&&(SIGLA[t]||new RegExp('(^|[^A-Z0-9])'+t.replace(/[^A-Z0-9]/g,'\\$&')+'([^A-Z0-9]|$)')).test(normTag(o.n.replace(/ /g,'|'))));return L.length===1?{n:L[0].n,st:'rev'}:{n:'',st:L.length?'var':'no',L};}
-  const T=o=>[...o.n.replace(/^\S+ · /,'').toUpperCase().replace(/([A-Z]{1,5}-)(\d{1,3})((?:\s?\/\s?\d{1,3})+)(?![A-Z0-9])/g,(_,p,a,r)=>p+a+r.split('/').slice(1).map(x=>' / '+p+x.trim()).join('')).matchAll(/(?:^|[^A-Z0-9])([A-Z]{1,5}-\d{1,3}[A-Z]?)(?![A-Z0-9])/g)].map(m=>tagKey(m[1])),L=C.filter(o=>(!o.ud||o.ud==='ud')&&T(o).some(q=>q.b===k.b)),E=L.filter(o=>T(o).some(q=>q.b===k.b&&q.x===k.x));
+  const T=o=>ctrTags(o.n),L=C.filter(o=>(!o.ud||o.ud==='ud')&&T(o).some(q=>q.b===k.b)),E=L.filter(o=>T(o).some(q=>q.b===k.b&&q.x===k.x));
   // mismo número y una letra de más o de menos en las siglas (CRM-01 y CR-01, AA-01 y AAA-01): se enseña, pero no se pone sola
-  if(!L.length){const [p,n]=k.b.split('-'),una=(a,b)=>a.length>b.length?una(b,a):a.length>1&&b.length===a.length+1&&[...b].some((_,i)=>b.slice(0,i)+b.slice(i+1)===a),V=C.filter(o=>(!o.ud||o.ud==='ud')&&T(o).some(q=>{const [a,m]=q.b.split('-');return m===n&&una(a,p);}));return {n:'',st:V.length===1?'cer':V.length?'var':'no',L:V};}
+  if(!L.length){const [p,n]=k.b.split('-'),V=C.filter(o=>(!o.ud||o.ud==='ud')&&T(o).some(q=>{const [a,m]=q.b.split('-');return m===n&&unaLetra(a,p);}));return {n:'',st:V.length===1?'cer':V.length?'var':'no',L:V};}
   // izquierda/derecha y vertical/horizontal no cambian de partida; otra letra puede ser otro modelo
   const lado=/^([DI]|[HV]|IZQ|DER|DCHA)?$/.test(k.x),R=E.length?E:L;return R.length===1?{n:R[0].n,st:E.length||lado?'ok':'rev'}:{n:'',st:R.length?'var':'no',L:R};}
 const CTR_T={ok:'',rev:'≈ parecida: revísala',var:'hay varias: elige',cer:'una con siglas parecidas: elige si es esta',no:'no está en el contrato'};
@@ -2552,7 +2709,7 @@ function openCntSum(groups,cerca){
   const zs=v=>`<select class="csz" data-v="${esc(v||'')}">${['',...(v&&!ZN.includes(v)?[v]:[]),...ZN].map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n||'Sin asignar')}</option>`).join('')}<option value="\u0001">✎ Otra…</option></select>`;
   $('#csList').innerHTML=`<table class="cs"><tr><th></th><th>Elemento</th><th>Zona</th><th>Cantidad</th><th>Partida</th></tr>`+groups.map(([k,L],i)=>{const [tag,z]=k.split('\u0001');
     const cp=tag?ctrPart(tag,CT,CM):null;
-    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" list="dlPartidas" value="${esc(cp?pD(cp.n):tag||pD(actP()))}" data-v="${esc(cp?pD(cp.n):tag||pD(actP()))}" placeholder="Sin asignar">${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(pD(o.n))}">${pH(o.n)}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
+    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" autocomplete="off" value="${esc(cp?pD(cp.n):tag||pD(actP()))}" data-v="${esc(cp?pD(cp.n):tag||pD(actP()))}" placeholder="Sin asignar">${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(pD(o.n))}">${pH(o.n)}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
     +`<tr><td></td><td><b>Total</b></td><td></td><td><b id="csTot"></b></td><td></td></tr></table>`;
   S.csW=(cerca?`${cerca} equipo(s) junto al borde de una zona, por fuera: se han puesto en la más cercana, compruébalo. `:'')+'Se guarda una marca por elemento y zona del plano: si pones la misma zona en dos filas del mismo elemento, se juntan. Las casillas vacías quedan «Sin asignar» y salen así en el informe.';csPie();
   fillLists();$('#dlgCnt').showModal();
@@ -2585,6 +2742,11 @@ function cntHit(p){const R=ov.getBoundingClientRect(),hit=q=>Math.hypot((q.x-p.x
   const fd=S.found.find(q=>!q.rm&&(q.ok||q.score>=S.thr)&&hit(q));if(fd){fd.rm=true;updMeas();redraw();return true;}
   const du=dudPts().find(hit);if(du){du.ok=true;updMeas();redraw();return true;}
   return false;}
+// con varios rótulos contados, se elige cuál se añade al tocar; al lado, los que faltan según la tabla del plano
+function cTagUI(P){const g=new Map();for(const p of P)if(p.tag)g.set(p.tag,(g.get(p.tag)||0)+1);const on=S.csub!=='find'&&S.csub!=='blk'&&g.size+(S.lastTag?1:0)>0,D=S.dice?.k===S.plan?.id+'|'+S.page?S.dice.m:new Map();$('#cTagB').style.display=on?'flex':'none';if(!on)return;
+  const L=[...new Set([...g.keys(),...(S.lastTag?[S.lastTag]:[])])].sort(cmpN),f=t=>(D.get(t)||0)-(g.get(t)||0);
+  $('#cTag').innerHTML=`<option value="">sin nombre</option>`+L.map(t=>`<option value="${esc(t)}" ${t===S.lastTag?'selected':''}>${esc(t)}${f(t)>0?` · ${f(t)>1?'faltan':'falta'} ${f(t)}`:''}</option>`).join('');}
+$('#cTag').onchange=e=>{S.lastTag=e.target.value;S.csub='tap';S.cf=null;document.querySelectorAll('#cType button').forEach(x=>x.classList.toggle('on',x.dataset.c==='tap'));setCHint();updMeas();if(S.lastTag)toast(`Toca cada ${S.lastTag} que falte por contar`);};
 const cntPts=()=>[...S.cnt,...S.found.filter(f=>!f.rm&&(f.ok||f.score>=S.thr))];
 const dudPts=()=>S.found.filter(f=>!f.rm&&!f.ok&&f.score<S.thr&&f.score>=S.thr-DUD);
 const hasSess=()=>S.meas.pts.length+S.sk.strokes.length+S.sk.pend.length+S.cnt.length+S.found.length>0;
@@ -2642,7 +2804,7 @@ function vtDel(){const v=S.vs;if(!v)return;S.vs=null;const s=S.sk.strokes[v.si];
   updMeas();drawMarks();}
 function updMeas(){
   const tool=S.tool,cal=curCal();
-  $('#mType').style.display=tool==='cnt'?'none':'';$('#cType').style.display=tool==='cnt'?'':'none';
+  $('#mType').style.display=tool==='cnt'?'none':'';$('#cType').style.display=tool==='cnt'?'':'none';if(tool!=='cnt')$('#cTagB').style.display='none';
   if(tool!=='cnt')$('#cAll').style.display='none';
   if(tool==='rot'&&!avT()){const io=inpOf();
     const opts=S.sk.t==='area'?[['rect','▭ Rectángulo'],['pts','Vértices'],['mano','A mano'],['adj','✥ Ajustar']]:[['mano','A mano'],['pts','Por puntos'],['adj','✥ Ajustar puntos'],...(S.vs&&io==='adj'?[['delv','Quitar punto']]:[]),['mag',S.mag?'Imán: sí':'Imán: no']];
@@ -2673,7 +2835,7 @@ function updMeas(){
     if(!cal)txt='Sin calibrar';
     else if(S.mt.t==='d')txt=P.length<2?(P.length?'Toca el siguiente punto':'Toca 2 puntos'):`Σ ${fnum(measValue('lin',P,cal.mpp))} m`+(P.length>2?` · último ${fnum(measValue('lin',P.slice(-2),cal.mpp))} m`:'')+visTx(P[0]);
     else txt=P.length<3?'Toca 3+ vértices':`${fnum(measValue('area',P,cal.mpp))} m² · perímetro ${fnum(measValue('lin',[...P,P[0]],cal.mpp))} m`;}
-  else if(tool==='cnt'){const P=cntPts();
+  else if(tool==='cnt'){const P=cntPts();cTagUI(P);
     if(!P.length)txt=S.csub==='rot'?'Nada contado':S.csub==='find'?'Rodea una muestra':'Toca cada elemento';
     else{const g={};P.forEach(p=>g[p.tag||'']=(g[p.tag||'']||0)+1);const ks=Object.keys(g);
       txt=`${P.length} ud`+(ks.length>1||ks[0]?' · '+ks.map(k=>`${k||'sin nombre'} ${g[k]}`).join(' · '):'');}}
@@ -2862,8 +3024,31 @@ let i=0;const raw=[];
   S.csW=['Desmarca lo que no sea equipo.',cerca?`${cerca} junto al borde de una zona, por fuera: se han puesto en la más cercana, compruébalo.`:'',ocr?'Rótulos leídos de la imagen: comprueba cada nombre.':'',near?`${near} por cercanía (el trazo no tapa el rótulo): revísalos.`:'',nd.some(q=>!q.tag)?`${nd.filter(q=>!q.tag).length} trazo(s) sin rótulo legible, sin marcar: si son equipos, ponles nombre y márcalos.`:'',nDup?`${nDup} ya contados, no se repiten.`:''].filter(Boolean).join(' ');csPie();}
 
 $('#csList').addEventListener('input',e=>{if(e.target.matches('.csq,.csk'))csPie();});
+/* Desplegable de partidas: al tocar la casilla salen las parecidas al rótulo de ese equipo; al escribir, las parecidas a lo escrito */
+const PS={d:null,i:null,L:[],k:-1,esc:false};
+const psTag=i=>{const t=i.id==='mkPartida'?$('#mkName').value.trim():(i.closest('tr').querySelector('.csn')?.value??S.csGroups[[...document.querySelectorAll('#csList .csp')].indexOf(i)]?.[0].split('\u0001')[0]??'').trim();return tagKey(t)||SIGLA[normTag(t)]?t:'';};
+function psCierra(){PS.d?.remove();PS.d=PS.i=null;PS.k=-1;}
+function psPon(){const d=PS.d,i=PS.i;if(!d)return;const r=i.getBoundingClientRect(),v=window.visualViewport,H=v?v.offsetTop+v.height:innerHeight,T=v?v.offsetTop:0,w=Math.min(innerWidth-16,Math.max(r.width,380)),ab=H-r.bottom-12,ar=r.top-T-12,up=ab<220&&ar>ab;
+  d.style.width=w+'px';d.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';d.style.maxHeight=Math.max(120,Math.min(340,up?ar:ab))+'px';d.style.top=(up?r.top-4-Math.min(d.scrollHeight+2,Math.max(120,Math.min(340,ar))):r.bottom+4)+'px';}
+function psPinta(){const i=PS.i,v=i.value.trim(),tag=psTag(i),q=PS.esc?v:'',C=S.psAll||[];const B=q?partBus(q,C):tag?partBus(tag,C):[],G=new Map(B.map(x=>[x[0],x[1]])),re=q?[]:C.filter(o=>!G.has(o)),n=B.length;
+  PS.L=[...B.map(x=>x[0]),...re].slice(0,150);PS.k=q&&n&&B[0][1]<3?0:-1;
+  PS.d.innerHTML=(q?n?'':'<p>No hay ninguna parecida. Se guardará como la escribas.</p>':tag?`<p>${n?'Parecidas a':'Ninguna parecida a'} «${esc(tag)}»</p>`:'')+PS.L.map((o,j)=>`${!q&&tag&&j===n?'<p>Las demás</p>':''}<button type="button" tabindex="-1" data-j="${j}"${j===PS.k?' class="on"':''}><span>${pH(o.n)}${BUS_T[G.get(o)]?` <small class="venc">${BUS_T[G.get(o)]}</small>`:''}</span><i>${esc(o.ud||'—')}</i></button>`).join('')||'<p>Aún no hay partidas cargadas.</p>';PS.d.scrollTop=0;psPon();}
+async function psAbre(i){if(PS.i===i)return;psCierra();PS.i=i;PS.esc=false;const d=PS.d=document.createElement('div');d.className='psug';d.onmousedown=e=>e.preventDefault();
+  d.onclick=e=>{const b=e.target.closest('[data-j]');if(b)psElige(PS.L[+b.dataset.j]);};i.closest('dialog').append(d);if(!S.psAll)S.psAll=await partList();if(PS.d===d)psPinta();}
+function psElige(o){const i=PS.i;psCierra();if(i.id==='mkPartida'){mkP(o.n);if(o.ud&&!$('#mkUd').value)$('#mkUd').value=o.ud;}else i.value=pD(o.n);i.dispatchEvent(new Event('change',{bubbles:true}));}
+const psEs=e=>e.target.matches?.('#mkPartida,#csList .csp');
+document.addEventListener('focusin',e=>{if(psEs(e))psAbre(e.target);else if(PS.d&&!PS.d.contains(e.target))psCierra();});
+document.addEventListener('focusout',e=>{if(psEs(e))psCierra();});
+document.addEventListener('click',e=>{if(psEs(e)&&!PS.d)psAbre(e.target);});
+document.addEventListener('input',async e=>{if(!psEs(e))return;if(!PS.d)await psAbre(e.target);if(PS.i===e.target){PS.esc=true;psPinta();}});
+document.addEventListener('keydown',e=>{if(!PS.d||!psEs(e))return;const n=PS.L.length;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();psCierra();}
+  else if(e.key==='Enter'){e.preventDefault();if(PS.k>=0&&PS.L[PS.k])psElige(PS.L[PS.k]);else psCierra();}
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&n){e.preventDefault();PS.k=(PS.k+(e.key==='ArrowDown'?1:PS.k<0?0:-1)+n)%n;PS.d.querySelectorAll('[data-j]').forEach((b,j)=>{b.classList.toggle('on',j===PS.k);if(j===PS.k)b.scrollIntoView({block:'nearest'});});}},true);
+document.addEventListener('scroll',e=>{if(PS.d&&e.target!==PS.d)psPon();},true);window.visualViewport?.addEventListener('resize',psPon);
 // la partida elegida vale para el mismo elemento en las demás zonas que tuvieran la misma
-$('#csList').addEventListener('change',e=>{const s=e.target;if(!s.matches('.csp'))return;const P=[...document.querySelectorAll('#csList .csp')],i=P.indexOf(s),t=S.csGroups[i]?.[0].split('\u0001')[0],v0=s.dataset.v,v=s.value.trim();s.dataset.v=v;let n=0;
+$('#csList').addEventListener('change',e=>{const s=e.target;if(!s.matches('.csp'))return;const P=[...document.querySelectorAll('#csList .csp')],i=P.indexOf(s),t=S.csGroups[i]?.[0].split('\u0001')[0],v0=s.dataset.v,v=s.value.trim();s.dataset.v=v;let n=0;if(v===v0)return;
+  const nu=v&&!(S.psAll||[]).some(o=>[o.n,pD(o.n),pFull(o.n)].some(t=>fold(t)===fold(v))||fold(pCN(o.n)[0])===fold(v));queueMicrotask(()=>{s.parentNode.querySelector('small.nu')?.remove();if(nu)s.insertAdjacentHTML('afterend','<small class="venc nu">partida nueva: no está en tu lista</small>');});
   if(t)P.forEach((p,j)=>{if(j!==i&&S.csGroups[j][0].split('\u0001')[0]===t&&p.value===v0){p.value=p.dataset.v=v;p.parentNode.querySelector('small')?.remove();n++;}});s.parentNode.querySelector('small')?.remove();if(n)toast(`${t}: también en ${n} zona(s) más`);});
 $('#csList').addEventListener('click',e=>{const b=e.target.closest('[data-csp]');if(!b)return;const p=b.closest('td').querySelector('.csp');p.value=b.dataset.csp;p.dispatchEvent(new Event('change',{bubbles:true}));
   // el mismo elemento en otras zonas, si aún no tiene partida, lleva la misma
@@ -3360,6 +3545,8 @@ async function doCal(){
   else{const d=parseNum(s);if(!d||d<=0||Number.isNaN(d)){alert('Valor no válido.');setMode('ver');return;}
     if(dpt<1){alert('Los dos puntos están demasiado juntos.');setMode('ver');return;}
     mpp=d/dpt;how=`Cota conocida: ${fnum(d)} m`;}
+  if(!e&&!VV&&!S.pdf?.dxf){const E=[...new Set(calEsc(await (await S.pdf.getPage(S.page)).getTextContent().catch(()=>({items:[]}))).map(r=>r.e))],x=mpp/PT_M;
+    if(E.length===1&&Math.abs(x/E[0]-1)>.03&&!confirm(`Con esa cota el plano sale a 1:${Math.round(x)}, pero dentro pone 1:${E[0]}.\n\nPuede estar mal la cota, la escala escrita, o la hoja estar reducida. Comprueba con otra cota antes de medir.\n\n¿Usar la cota igualmente?`)){setMode('ver');return;}}
   S.plan.cal={...(S.plan.cal||{}),[S.page]:{mpp,how,date:Date.now(),...calCon(VV,mpp,a)}};
   await dbPut('plans',S.plan);
   setMode('ver');updInfo();
@@ -3402,10 +3589,12 @@ $('#btnLin').onclick=()=>{const v=lnG()==='g'?(localStorage.getItem('lnF')==='m'
 $('#capLin').onclick=e=>{const b=e.target.closest('[data-ln]');if(b)lnSet(b.dataset.ln);};
 function drawMarks(){
   if(RV.on&&(S.plan?.id!==RV.p||S.mod!=='med'||S.home))setTimeout(()=>{if(RV.on)rvFin();});
+  if(S.dif&&(S.plan?.id!==S.dif.pid||S.home))setTimeout(()=>{if(S.dif&&(S.plan?.id!==S.dif.pid||S.home))difFin();});
   const mZ=parseFloat(cv.style.width)<3200&&muchas(S.marks.filter(m=>m.mod===S.mod&&m.page===S.page))?.62:1;
   const W=parseFloat(cv.style.width)||0,H=parseFloat(cv.style.height)||0;
   ov.setAttribute('width',W);ov.setAttribute('height',H);ov.innerHTML='';LK=lnK(W,H);
   const ptsAttr=pts=>pts.map(p=>`${p.x*W},${p.y*H}`).join(' ');
+  if(S.dif?.pid===S.plan?.id&&S.dif?.N[S.page]){ov.appendChild(el('image',{href:S.dif.N[S.page].url,x:0,y:0,width:W,height:H,preserveAspectRatio:'none','pointer-events':'none'}));for(const b of S.dif.bx)if(b.pg===S.page)ov.appendChild(el('rect',{x:b.x*W-5,y:b.y*H-5,width:b.w*W+10,height:b.h*H+10,rx:5,fill:'none',stroke:'#ea580c','stroke-width':b===S.dif.bx[S.dif.i]?4:1.5,'stroke-dasharray':b===S.dif.bx[S.dif.i]?'':'6 4','pointer-events':'none'}));}
   if(S.mod==='pln')window.PL?.draw(W,H,ptsAttr);else window.PL?.drawSeg(W,H,ptsAttr);
   if(S.showReg&&S.mod!=='pln')for(const r of regs()){if(r.pl)continue;const c=regColor(r.name),g=el('g',{class:'mk reg'});
     r.polys.forEach(P=>g.appendChild(el('polygon',{points:ptsAttr(P),fill:c,'fill-opacity':.06,stroke:c,'stroke-opacity':.7,'stroke-width':2,'stroke-dasharray':'10 6'})));
@@ -3727,26 +3916,65 @@ $('#mUndo').onclick=()=>{
 // Rótulos escritos en una tabla del plano (leyenda, recuento) o en el cajetín: no son equipos. Una tabla = tres filas seguidas de texto, o una fila con fecha (revisiones)
 function rotTabla(A,T){const hz=w=>Math.abs(w.a[1]-w.b[1])<.3*w.h,H=A.filter(hz),B=new Map();for(const w of H){const k=Math.round(w.y/8);for(const i of [k-1,k,k+1]){if(!B.has(i))B.set(i,[]);B.get(i).push(w);}}
   const fila=(y,x0,x1,h)=>{const L=(B.get(Math.round(y/8))||[]).filter(w=>Math.abs(w.y-y)<.45*h&&w.h>.5*h&&w.h<2*h).sort((a,b)=>a.x-b.x),R=[];let ch=true;while(ch){ch=false;for(const w of L)if(!R.includes(w)&&w.x-w.w/2<x1+9*h&&w.x+w.w/2>x0-9*h){R.push(w);x0=Math.min(x0,w.x-w.w/2);x1=Math.max(x1,w.x+w.w/2);ch=true;}}return {R:R.sort((a,b)=>a.x-b.x),x0,x1};};
-  const letras=R=>R.filter(w=>!looksTag(w.t)).reduce((a,w)=>a+w.t.replace(/[^a-zà-ÿ0-9]/gi,'').length,0),out=new Map();
-  for(const w of T){if(!hz(w))continue;const f=fila(w.y,w.x-w.w/2,w.x+w.w/2,w.h);if(letras(f.R)<7)continue;
-    let n=1;for(const s of [-1,1]){let y=w.y;for(let g=0;g<60;g++){const q=H.filter(o=>o.x+o.w/2>f.x0&&o.x-o.w/2<f.x1&&o.h>.5*w.h&&o.h<2*w.h&&(o.y-y)*s>.6*w.h&&(o.y-y)*s<2.6*w.h).sort((a,b)=>(a.y-b.y)*s)[0];if(!q)break;const F=fila(q.y,Math.max(f.x0,q.x-q.w/2),Math.min(f.x1,q.x+q.w/2),w.h);if(letras(F.R)<7)break;n++;y=q.y;}}
+  const letras=R=>R.filter(w=>!looksTag(w.t)).reduce((a,w)=>a+w.t.replace(/[^a-zà-ÿ0-9]/gi,'').length,0),out=new Map(),
+    // secciones, alturas y cotas también van apiladas en el dibujo («CCF / 850x500x305 / H: 3220mm»): sin más texto, solo es tabla si las filas van en columnas
+    esMed=t=>/^[ø\dx×.,:+=\/-]+(mm|cm|m)?$/i.test(t)||t.replace(/\W/g,'').length<2,tab=(R,G)=>letras(R.filter(w=>!esMed(w.t)))>=7||letras(R)>=7&&R.filter(w=>G.some(o=>o!==w&&[-1,0,1].some(s=>Math.abs(o.x+s*o.w/2-w.x-s*w.w/2)<.35*w.h))).length>1;
+  for(const w of T){if(!hz(w))continue;const f=fila(w.y,w.x-w.w/2,w.x+w.w/2,w.h);if(letras(f.R)<7)continue;let ant=f.R,ok0=letras(f.R.filter(o=>!esMed(o.t)))>=7;
+    let n=1;for(const s of [-1,1]){let y=w.y;ant=f.R;for(let g=0;g<60;g++){const Q=H.filter(o=>o.x+o.w/2>f.x0&&o.x-o.w/2<f.x1&&o.h>.5*w.h&&o.h<2*w.h&&(o.y-y)*s>.6*w.h&&(o.y-y)*s<2.6*w.h).sort((a,b)=>(a.y-b.y)*s);
+      // un texto suelto del dibujo puede colarse entre dos filas: se prueba con los siguientes
+      let F=null,q=null,k=0,v=null;for(const o of Q){if(v!=null&&Math.abs(o.y-v)<.5)continue;if(++k>5)break;v=o.y;const G=fila(o.y,Math.max(f.x0,o.x-o.w/2),Math.min(f.x1,o.x+o.w/2),w.h);if(tab(G.R,ant)&&(ok0||tab(ant,G.R))){F=G;q=o;break;}}
+      if(!F)break;ant=F.R;n++;y=q.y;}}
     if(n<3&&!f.R.some(o=>/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(o.t)))continue;
     // cantidad que dice la tabla: el número de su fila que está bajo «Recuento»
-    const u=H.find(o=>/^\d{1,4}$/.test(o.t)&&o.x>w.x&&o.x-w.x<60*w.h&&Math.abs(o.y-w.y)<.45*w.h&&H.some(c=>/^(recuento|cantidad|count|uds?\.?|unidades)$/i.test(c.t)&&Math.abs(c.x-o.x)<4*w.h&&c.y<o.y&&o.y-c.y<100*w.h));out.set(w,u?+u.t:null);}
+    // (la más cercana al rótulo: a la misma altura puede haber otra tabla al lado)
+    const u=H.filter(o=>/^\d{1,4}([.,]0)?$/.test(o.t)&&o.x>w.x&&o.x-w.x<60*w.h&&Math.abs(o.y-w.y)<.45*w.h).sort((a,b)=>a.x-b.x).find(o=>H.some(c=>/^(recuento|cantidad|count|uds?\.?|unidades|total)$/i.test(c.t)&&Math.abs(c.x-o.x)<4*w.h&&c.y<o.y&&o.y-c.y<100*w.h));out.set(w,u?+u.t.replace(',','.'):null);}
   return out;}
-async function rotTodos(){const pg=S.page,pid=S.plan.id,Z=regs().length,PLT=plantaDe(S.plan).replace(/^B\d+(?=.)/,''),A=await pageWords(pid,pg),W=A.filter(w=>(looksTag(w.t)||/^[A-Z]{3,4}$/.test(w.t))&&!/^m[23l]$/i.test(w.t)&&!(PLT&&/^[SP]-?\d{1,2}$/i.test(w.t)&&pltK(w.t)===PLT)),by=new Map(),TB=rotTabla(A,W),tb=new Map(),dice=new Map();let fu=0;if(S.plan?.id!==pid||S.page!==pg)return;
-  for(const [w,n] of TB){tb.set(w.t,(tb.get(w.t)||0)+1);if(n!=null)dice.set(w.t,(dice.get(w.t)||0)+n);}
-  const ref=t=>{const L=W.filter(w=>w.t===t&&!TB.has(w));return L.length>0&&L.every(w=>w.pr);};   // «IMP-CC1 (GB-10)»: entre paréntesis se cita, el equipo está en otro sitio
-  for(const w of W){if(TB.has(w))continue;if(Z&&!regionCerca(pg,w.x/S.pw,w.y/S.ph).z){fu++;continue;}by.set(w.t,(by.get(w.t)||0)+1);}
+// planta dibujada en varias vistas, «P03 (1 de 2)» y «P03 (2 de 2)»: lo que hay junto al eje de corte sale en las dos
+function vistasPart(A){const N=new Map();A.forEach((w,i)=>{const m=w.pr&&(w.t+' '+(A[i+1]?.t||'')+' '+(A[i+2]?.t||'')).match(/^(\d)\s?(?:de|of|\/)\s?(\d)(?!\d)/i);if(m&&+m[2]>1&&+m[1]<=+m[2])N.set(m[2],(N.get(m[2])||new Set()).add(m[1]));});return Math.max(0,...[...N.values()].map(s=>s.size>1?s.size:0));}
+// desplazamiento entre las dos vistas: una fila de ejes da el horizontal y la otra el vertical; vale si lo confirman los rótulos que se repiten
+const gemelo=(L,w,D,s=1)=>L.find(o=>o!==w&&o.t===w.t&&Math.hypot(o.x-w.x-s*D.x,o.y-w.y-s*D.y)<.8*w.h);
+// el mismo punto de la planta en la otra vista: el rótulo puede estar algo corrido; se empareja con el más cercano y una sola vez
+const gemelos=(L,D)=>{const P=[];for(const w of L)for(const o of L)if(o!==w&&o.t===w.t){const d=Math.hypot(o.x-w.x-D.x,o.y-w.y-D.y);if(d<2*w.h)P.push([d,w,o]);}const V=new Set();return P.sort((a,b)=>a[0]-b[0]).filter(([,w,o])=>!V.has(w)&&!V.has(o)&&V.add(w)&&V.add(o)).map(([,w,o])=>[w,o]);};
+function vistasDesp(A){const M=new Map();for(const w of A)if(/^([A-Z]{1,2}\d{0,2}|\d{1,2})$/.test(w.t)){if(!M.has(w.t))M.set(w.t,[]);M.get(w.t).push(w);}
+  const P=[...M.values()].filter(L=>L.length===2).slice(0,60).map(([a,b])=>a.x<b.x||a.x===b.x&&a.y<b.y?{x:b.x-a.x,y:b.y-a.y}:{x:a.x-b.x,y:a.y-b.y}),R=A.filter(w=>w.t.length>3&&/\d/.test(w.t)),V=new Set();let m=null;
+  for(const a of P)for(const c of P){const k=Math.round(a.x)+'|'+Math.round(c.y);if(a===c||V.has(k))continue;V.add(k);const D={x:a.x,y:c.y};if(Math.hypot(D.x,D.y)<100)continue;const G=R.filter(w=>gemelo(R,w,D));D.n=G.length;if(D.n<3||m&&D.n<=m.n)continue;
+    // en la franja repetida coincide la mayoría (cada vista omite alguno); en habitaciones iguales, solo unos pocos
+    const [x0,x1,y0,y1]=[Math.min(...G.map(w=>w.x)),Math.max(...G.map(w=>w.x)),Math.min(...G.map(w=>w.y)),Math.max(...G.map(w=>w.y))].map((v,i)=>v+(i%2?1:-1)),en=(a,b)=>R.filter(w=>w.x>=x0+a&&w.x<=x1+a&&w.y>=y0+b&&w.y<=y1+b).length;
+    if(D.n>=.55*Math.max(en(0,0),en(D.x,D.y)))m=D;}
+  return m;}
+/* El mismo código escrito de varias maneras es un solo elemento: «RCC-05», «RCC05», «rcc-05», «RCC 05» y «RCC-O5» (letra O).
+   Un código como «C3» puede ser un eje: solo se junta con «C-3» si está en el contrato */
+const rotCero=t=>t.replace(/^([A-Z]{1,5}[-.])([O\d]{1,3})(?![A-Z\d])/i,(m,a,d)=>/\d/.test(d)?a+d.replace(/o/gi,'0'):m),
+  rotK=t=>{const m=/^([A-Z]{1,5})([-.]?)0*(\d{1,3})(.*)$/i.exec(rotCero(t));return !m||/^[A-Z]{1,2}[1-9]\d?$/i.test(t)&&!ctrPart(t)?.n?t:(m[1]+'-'+m[3]+'|'+m[4]).toUpperCase();};
+const rotJun=(a,b)=>Math.abs(a.h-b.h)<.15*a.h&&Math.hypot(b.x-a.x,b.y-a.y)<(a.w+b.w)/2+.75*a.h&&Math.hypot(b.a[0]-a.b[0],b.a[1]-a.b[1])<2*a.h;
+// «RCC 05» llega en dos palabras: se une si ese código existe en el plano o en el contrato. «E-01 A E-03» agrupa varios: no es un equipo
+function rotUne(A){const K=new Set(A.filter(w=>looksTag(w.t)).map(w=>rotK(w.t))),R=[],G=[];for(let i=0;i<A.length;i++){const w=A[i],n=A[i+1],u=A[i+2];
+    if(n&&/^[A-Z]{2,5}$/i.test(w.t)&&/^\d{2,3}[A-Z]?$/i.test(n.t)&&rotJun(w,n)){const t=w.t+'-'+n.t;if(K.has(rotK(t))||ctrPart(t)?.st==='ok'){R.push({...w,t,o:w.t+' '+n.t,x:(w.a[0]+n.b[0])/2,y:(w.a[1]+n.b[1])/2,b:n.b,w:w.w+n.w+.3*w.h});i++;continue;}}
+    if(u&&looksTag(w.t)&&/^(a|al|hasta)$/i.test(n.t)&&looksTag(u.t)&&/^[A-Z]+/i.exec(w.t)[0]===/^[A-Z]+/i.exec(u.t)[0]&&rotJun(w,n)&&rotJun(n,u)){G.push(`${w.t} ${n.t} ${u.t}`);i+=2;continue;}
+    R.push(w);}
+  return {A:R,G};}
+async function rotTodos(){const pg=S.page,pid=S.plan.id,Z=regs().length,PLT=plantaDe(S.plan).replace(/^B\d+(?=.)/,''),{A,G:grp}=rotUne(await pageWords(pid,pg)),W=A.filter(w=>(looksTag(w.t)||/^[A-Z]{3,4}$/.test(w.t))&&!/^m[23l]$/i.test(w.t)&&!(PLT&&/^[SP]-?\d{1,2}$/i.test(w.t)&&pltK(w.t)===PLT)),by=new Map(),TB=rotTabla(A,W),tb=new Map(),dice=new Map(),VP=vistasPart(A),DV=VP?vistasDesp(A):null,rep=new Set();let fu=0;if(S.plan?.id!==pid||S.page!==pg)return;
+  // nombre de cada grupo: el que más se repite; a igualdad, el de la tabla
+  const gr=new Map(),nom=new Map();for(const w of W){const k=rotK(w.t);if(!gr.has(k))gr.set(k,new Map());const v=gr.get(k),q=w.o||w.t;v.set(q,(v.get(q)||0)+1+(TB.has(w)?.5:0));}
+  for(const [k,v] of gr)nom.set(k,[...v].sort((a,b)=>b[1]-a[1]||/\s/.test(a[0])-/\s/.test(b[0])||/-/.test(b[0])-/-/.test(a[0]))[0][0]);const N=w=>nom.get(rotK(w.t)),otros=t=>{const c=new Set(W.filter(w=>N(w)===t&&!TB.has(w)&&(w.o||w.t)!==t).map(w=>w.o||w.t));return c.size?` · también escrito ${[...c].slice(0,5).join(', ')}`:'';};
+  for(const [w,n] of TB){const t=N(w);tb.set(t,(tb.get(t)||0)+1);if(n!=null)dice.set(t,(dice.get(t)||0)+n);}
+  const ref=t=>{const L=W.filter(w=>N(w)===t&&!TB.has(w));return L.length>0&&L.every(w=>w.pr);};   // «IMP-CC1 (GB-10)»: entre paréntesis se cita, el equipo está en otro sitio
+  S.dice={k:pid+'|'+pg,m:dice};
+  if(DV){const en=w=>Z?(q=>q.z?q.cerca?1:2:0)(regionCerca(pg,w.x/S.pw,w.y/S.ph)):2;for(const [w,q] of gemelos(W.filter(w=>!TB.has(w)&&en(w)),DV))rep.add(en(w)<en(q)?w:q);}
+  for(const w of W){if(TB.has(w))continue;if(rep.has(w))continue;if(Z&&!regionCerca(pg,w.x/S.pw,w.y/S.ph).z){fu++;continue;}by.set(N(w),(by.get(N(w))||0)+1);}
   for(const [t,n] of by)if(!/\d/.test(t)&&n<4&&!ctrPart(t)?.n)by.delete(t);   // palabras sueltas; «CCF» se repite
   if(!by.size){toast(TB.size&&!fu?'Los rótulos de este plano están en tablas o en el cajetín: no hay equipos que contar':W.length?'Los rótulos del plano quedan fuera de las zonas dibujadas':'Este PDF no tiene los rótulos como texto: usa Etiqueta o Buscar iguales');return;}
-  const C=obraCtr(),M=tagMem(),P=new Map([...by.keys()].map(t=>[t,ctrPart(t,C,M)])),eje=t=>/^[A-Z]{1,2}\d{1,2}$/.test(t)&&!P.get(t)?.n,en=t=>P.get(t)&&P.get(t).st!=='no',L=[...by].filter(([t])=>!eje(t)).sort((a,b)=>!!en(b[0])-!!en(a[0])||cmpN(a[0],b[0])).map(([t,n])=>[t,n,(P.get(t)?.n?pN(P.get(t).n)+(P.get(t).st==='rev'?' · '+CTR_T.rev:''):CTR_T[P.get(t)?.st]||'')+(dice.has(t)?`${P.get(t)?' · ':''}${dice.get(t)===n?'coincide con la tabla del plano':`la tabla del plano dice ${dice.get(t)}`}`:'')+(ref(t)?' · entre paréntesis: es una referencia, no el equipo':'')]);
+  const C=obraCtr(),M=tagMem(),P=new Map([...by.keys()].map(t=>[t,ctrPart(t,C,M)])),eje=t=>/^[A-Z]{1,2}\d{1,2}$/.test(t)&&!P.get(t)?.n,en=t=>P.get(t)&&P.get(t).st!=='no',L=[...by].filter(([t])=>!eje(t)).sort((a,b)=>!!en(b[0])-!!en(a[0])||cmpN(a[0],b[0])).map(([t,n])=>[t,n,(P.get(t)?.n?pN(P.get(t).n)+(P.get(t).st==='rev'?' · '+CTR_T.rev:''):CTR_T[P.get(t)?.st]||'')+(dice.has(t)?`${P.get(t)?' · ':''}${dice.get(t)===n?'coincide con la tabla del plano':`la tabla del plano dice ${dice.get(t)}: ${n<dice.get(t)?`${dice.get(t)-n>1?'faltan':'falta'} ${dice.get(t)-n}, sin rótulo propio en el dibujo; se añaden con «Al tocar»`:`${n-dice.get(t)>1?'sobran':'sobra'} ${n-dice.get(t)}`}`}`:'')+otros(t)+(ref(t)?' · entre paréntesis: es una referencia, no el equipo':'')]);
   if(!L.length){toast('No hay rótulos de equipos: solo ejes');return;}
-  const faltan=Z?[]:[...dice].filter(([t])=>!by.has(t)&&!eje(t)&&/\d/.test(t)).map(([t,n])=>`${t} (${n})`).sort(cmpN);
-  const v=await blkPick(L,'Rótulos del plano',(C.length?'Marcados, los que tienen partida en el contrato. ':'')+'Desmarca lo que no quieras contar.'+(fu?` ${fu} fuera de las zonas (leyenda, cajetín) no se cuentan.`:'')+(TB.size?` ${TB.size} rótulo(s) escritos en tablas o en el cajetín no se cuentan.`:'')+(faltan.length?` En la tabla del plano pero sin rótulo en el dibujo: ${faltan.slice(0,8).join(', ')}.`:''),'Contar',L.filter(([t])=>!ref(t)&&(en(t)||!C.length&&/-/.test(t))).map(x=>x[0]));
+  const dib=new Set(W.filter(w=>!TB.has(w)).map(N)),faltan=[...dice].filter(([t,n])=>n>0&&!dib.has(t)&&!eje(t)&&/^(?!DN)[A-Z]{1,5}[-.]?\d{1,3}[A-Z]?$/i.test(t)&&(!C.length||ctrPart(t,C,M)?.n)).map(([t,n])=>`${t} (${n})`).sort(cmpN);
+  const v=await blkPick(L,'Rótulos del plano',(C.length?'Marcados, los que tienen partida en el contrato. ':'')+'Desmarca lo que no quieras contar.'+(fu?` ${fu} fuera de las zonas (leyenda, cajetín) no se cuentan.`:'')+(TB.size?` ${TB.size} rótulo(s) escritos en tablas o en el cajetín no se cuentan.`:'')+(VP?` La planta está partida en ${VP} vistas: ${DV?`${rep.size} rótulo(s) que salen en las dos se cuentan una sola vez.`:'lo que se repite junto al eje de corte puede contarse dos veces. Dibuja una zona por vista, acabando las dos en el mismo eje, y revísalo.'}`:'')+(faltan.length?` En la tabla del plano pero sin rótulo en el dibujo: ${faltan.slice(0,8).join(', ')}.`:'')+(grp.length?` ${[...new Set(grp)].slice(0,4).map(g=>`«${g}»`).join(', ')} ${grp.length>1?'agrupan':'agrupa'} varios equipos y no se cuenta: añádelos con «Al tocar».`:''),'Contar',L.filter(([t])=>!ref(t)&&(en(t)||!C.length&&/-/.test(t))).map(x=>x[0]));
   if(!v?.length||S.plan?.id!==pid)return;const n0=S.found.length,R=[];
-  for(const t of v){const a=S.found.length;S.ctag=t;await tagZone({x:0,y:0,w:1,h:1});S.found=S.found.filter((f,i)=>i<a||(!Z||regionCerca(pg,f.x,f.y).z)&&![...TB.keys()].some(w=>Math.hypot(f.x*S.pw-w.x,f.y*S.ph-w.y)<.6*w.h));R.push([t,S.found.length-a]);}
-  S.ctag=S.lastTag='';updMeas();drawMarks();const mal=R.filter(([t,n])=>n!==by.get(t));toast(`${S.found.length-n0} contados de ${v.length} rótulo(s) distintos`+(mal.length?` · con diferencia: ${mal.map(([t,n])=>`${t} ${n} de ${by.get(t)}`).slice(0,5).join(', ')} (repetidos, ya contados o muy juntos)`:'')+'. Pulsa Terminar para ver el resumen');}
+  // se cuentan justo los rótulos de la lista: buscándolos por el texto, un «RCC» suelto se llevaba todos los «RCC-05»
+  const batch=++S.cfBatch;for(const t of v){const all=cntPts(),add=[];for(const w of W){if(N(w)!==t||TB.has(w)||rep.has(w)||Z&&!regionCerca(pg,w.x/S.pw,w.y/S.ph).z)continue;const rr=Math.max(w.h,w.w)/2;
+      if(all.some(p=>Math.hypot(p.x*S.pw-w.x,p.y*S.ph-w.y)<(p.tag&&canonTag(p.tag)!==canonTag(t)?3:Math.max(rr*1.2,3))))continue;add.push({x:w.x/S.pw,y:w.y/S.ph,score:.99,tag:t,batch});}
+    yaMed(add);S.found.push(...add);R.push([t,add.length]);}
+  S.cHist.push('f'+batch);S.lastTag=v[v.length-1];
+  S.ctag=S.lastTag='';updMeas();drawMarks();const mal=R.filter(([t,n])=>n!==by.get(t));toast(`${S.found.length-n0} contados de ${v.length} rótulo(s) distintos`+(mal.length?` · con diferencia: ${mal.map(([t,n])=>`${t} ${n} de ${by.get(t)}`).slice(0,5).join(', ')} (ya estaban contados)`:'')+'. Pulsa Terminar para ver el resumen');}
 $('#cType').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cAv'){avToMed();return;}S.csub=b.dataset.c;S.cf=null;
   if(S.csub==='tag'){const t=await ask('Etiqueta a contar','P. ej. RCC-05, FC-03, VS-25',S.ctag||S.lastTag||'');S.ctag=(t||'').trim();}
   document.querySelectorAll('#cType button').forEach(x=>x.classList.toggle('on',x===b));setCHint();updMeas();drawMarks();if(S.csub==='rot')rotTodos();};
@@ -3931,7 +4159,7 @@ function pzForm(){
   $('#pzUTmL').style.display=PZ_UT[$('#pzUT').value]==='M'?'':'none';
   pzShow();
 }
-function pzShow(){
+function pzShow(){pzAncho();
   const r=pzCalc(pzRead()),o=$('#pzRes');
   if(r.err){o.innerHTML='<span class="pzErr">'+esc(r.err)+'</span>';$('#pzApply').disabled=true;return;}
   $('#pzApply').disabled=false;
@@ -3941,9 +4169,24 @@ function pzShow(){
     +(r.at!=null?`<br>Aislamiento ${fnum(pzRead().e,0)} mm: ${fnum(r.asp)} m² por pieza → <b>${fnum(r.at)} m²</b>`:r.aErr?`<br><span class="pzErr">Aislamiento sin calcular: ${esc(r.aErr)}</span>`:'');
 }
 // secciones escritas en el plano cerca de lo que se mide: se proponen, no se ponen solas (puede haber dos conductos juntos)
+/* Ancho del conducto en el dibujo (mm): los dos bordes más cercanos al trazo. Si no es ninguno de los lados puestos, o la sección o la escala están mal */
+async function pzMide(m){const mpp=S.plan?.cal?.[m.page]?.mpp,P=m.pts;if(!mpp||m.kind!=='cond'||P?.length!==2||m.page!==S.page||!S.pdf||S.pdf.dxf)return null;
+  const [p,q]=P.map(o=>[o.x*S.pw,o.y*S.ph]),l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l*mpp<.6)return null;const pad=.95/mpp,k=Math.min(mpp/.012,5,3200/(l+2*pad)),mm=mpp*1000/k;if(mm>40)return null;
+  const x0=Math.max(0,Math.min(p[0],q[0])-pad),y0=Math.max(0,Math.min(p[1],q[1])-pad),x1=Math.min(S.pw,Math.max(p[0],q[0])+pad),y1=Math.min(S.ph,Math.max(p[1],q[1])+pad),R=await renderRegion({x:x0/S.pw,y:y0/S.ph,w:(x1-x0)/S.pw,h:(y1-y0)/S.ph},k),d=R.ctx.getImageData(0,0,R.w,R.h).data;R.c.width=R.c.height=0;
+  const ux=(q[0]-p[0])/l,uy=(q[1]-p[1])/l,X=p[0]*k-R.X0,Y=p[1]*k-R.Y0,n=Math.floor(.9*pad*k),F=[],C=[];for(let u=-n;u<=n;u++){let a=0,t=0,e=0;for(let s=l*k*.08;s<l*k*.92;s+=2){const x=Math.round(X+ux*s-uy*u),y=Math.round(Y+uy*s+ux*u);t++;if(x<0||y<0||x>=R.w||y>=R.h)continue;const i=(y*R.w+x)*4;const q=Math.min(d[i],d[i+1],d[i+2]);if(q<205){a++;if(Math.max(d[i],d[i+1],d[i+2])-q>60)e++;}}F.push(a/t);C.push(e/t);}
+  // los bordes suelen ir en color y los ejes y textos que pasan por dentro, en gris o negro. En un plano sin color se guardan
+  // las tres primeras líneas de cada lado y basta con que un par cuadre
+  const lado=(G,s,N)=>{const L=[];for(let u=Math.max(1,Math.round(40/mm));u<n&&L.length<N;u++)if(G[n+s*u]>.55){let v=u;while(v<n&&G[n+s*v]>.55)v++;L.push((u+v-1)/2);u=v;}return L;};
+  let a=lado(C,-1,1),c=lado(C,1,1);if(!a.length||!c.length){a=lado(F,-1,3);c=lado(F,1,3);}return a.length&&c.length?a.flatMap(x=>c.map(y=>Math.round((x+y)*mm/10)*10)):null;}
+const pzCuadra=(W,L)=>W.some(w=>L.some(v=>Math.abs(v-w)<=Math.max(60,v*.2)));
+let pzDT=0;const pzDM=new Map();
+function pzAncho(){const m=S.edit,o=$('#pzDib');o.textContent='';clearTimeout(pzDT);if(!m)return;const p=pzRead(),L=[p.c.A,p.c.B,p.c.O].map(Number).filter(v=>v>0);if(!L.length||!['Tubo','Conducto circular'].includes(p.tipo))return;
+  pzDT=setTimeout(async()=>{try{const k=m.id+JSON.stringify(m.pts)+S.plan?.cal?.[m.page]?.mpp;if(!pzDM.has(k)){if(pzDM.size>40)pzDM.clear();pzDM.set(k,await pzMide(m));}const w=pzDM.get(k);if(S.edit!==m||!w)return;
+    o.textContent=pzCuadra(w,L)?'':`En el plano está dibujado con unos ${fnum(w[0],0)} mm de ancho, y ninguno de los lados que has puesto se le parece. Comprueba la sección y la escala del plano.`;}catch(e){console.warn('ancho dibujado',e);}},300);}
 async function pzSecs(m){const o=$('#pzSec');o.innerHTML='';if(!S.pdf||m.kind!=='cond')return;let W=[];try{W=await pageWords(S.plan.id,m.page);}catch{return;}if(S.edit!==m)return;
   const P=m.pts?.length>1?m.pts:[{x:m.x,y:m.y}],L=new Map();
-  for(const w of W){const r=/^(\d{2,4})[x×](\d{2,4})$/i.exec(w.t),c=/^(?:ø(\d{2,4})|(\d{2,4})ø)$/i.exec(w.t);if(!r&&!c)continue;
+  const V=[];W.forEach((w,i)=>{V.push(w);let q=w;for(let j=i+1;j<i+3&&W[j]&&rotJun(q,W[j]);j++){q={...q,t:q.t+W[j].t,x:(q.a[0]+W[j].b[0])/2,y:(q.a[1]+W[j].b[1])/2,b:W[j].b,w:q.w+W[j].w+.3*w.h};V.push(q);}});
+  for(const w0 of V){const w=/^[O\d]{2,4}[x×][O\d]{2,4}$/i.test(w0.t)&&/\d/.test(w0.t)?{...w0,t:w0.t.replace(/o/gi,'0')}:w0,r=/^(\d{2,4})[x×](\d{2,4})$/i.exec(w.t),c=/^(?:ø(\d{2,4})|(\d{2,4})ø)$/i.exec(w.t);if(!r&&!c)continue;
     const d=dPoly({x:w.x/S.pw,y:w.y/S.ph},P),k=r?r[1]+'x'+r[2]:'Ø'+(c[1]||c[2]);if(d<130&&!(L.get(k)<=d))L.set(k,d);}
   const T=[...L].sort((a,b)=>a[1]-b[1]).slice(0,6);if(T.length)o.innerHTML='<span class="meta">Escrito cerca en el plano:</span>'+T.map(([k])=>`<button type="button" data-sec="${esc(k)}">${esc(k)}</button>`).join('');}
 $('#pzSec').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec,q=s.split('x'),req=()=>(pzRow($('#pzTipo').value)||[])[3]||{};
@@ -3957,6 +4200,7 @@ function pzAuto(){const m=S.edit;if(!m)return;const p=pzRead(),r=pzCalc(p);
   if(r.err){if(m.pieza&&parseNum($('#mkCant').value)===m.pieza.total)$('#mkCant').value='';delete m.pieza;m.seccion='';}
   else{m.pieza={...p,total:r.total,ud:r.ud,lect:r.lect,sp:r.sp,fam:r.fam,...(r.esp?{esp:r.esp}:{}),...(r.dm?{dm:r.dm}:{}),...(r.at!=null?{at:r.at}:{})};
     m.seccion=`${r.tipo} ${r.lect}`;$('#mkCant').value=fnum(r.total);$('#mkUd').value=r.ud;}
+  if(S.zc?.length>1)$('#mkZR').style.display=zcVale(m)?'':'none';
   cantSync();pzBtn();}
 function pzBtn(){const r=pzCalc(pzRead()),b=$('#pzApply');if(b)b.style.display=r.err||parseNum($('#mkCant').value)===r.total?'none':'';}
 function pzFill(m){
@@ -4289,7 +4533,8 @@ async function renderCert(){
       <td class="n">${fnum(e)} ${esc(m.ud)}</td><td class="n">${fnum(certSum(m,c=>c.mes<mes))}</td><td class="n">${fnum(cm)}</td><td class="n"><b>${p>.004?fnum(p):'—'}</b></td></tr>`).join('')+'</table>'
     :'<p class="meta">No hay nada ejecutado pendiente de certificar con el filtro actual.</p>';
   const sp={};for(const m of sinEj){const k=m.partida||NOP;(sp[k]=sp[k]||[]).push(lbl(m));}
-  $('#ctWarn').innerHTML=`<p style="margin:4px 0">Cuenta lo hecho hasta el <b>${fday(fc)}</b>.${tras?` En ${tras} marca(s) hay avance posterior que queda para el mes siguiente.`:''}${sd?` <b>${sd} marca(s) tienen la ejecución escrita a mano, sin día:</b> entran enteras.`:''}</p>`+(L=>L.length?`<p class="venc" style="margin:4px 0">Hecho según los partes y fuera de esta certificación, porque no sale de Medición: ${L.map(esc).join('; ')}. Mídelo o certifícalo aparte.</p>`:'')(window.PL?.enPartes?.(new Set(S.f.scope!=='p'?src.map(m=>m.planId):[S.plan?.id]),fc,AI?.cub)||[])+(L=>L.length?`<p class="venc" style="margin:4px 0">${L.length} marca(s) sin partida: salen sin marcar. Ponles su partida antes de certificarlas (${esc(L.slice(0,12).map(r=>lbl(r.m)).join(', '))}${L.length>12?'…':''}).</p>`:'')(rows.filter(r=>!r.m.partida&&r.p>.004))+(av.n?`<p class="venc" style="margin:4px 0">Avance pintado sin medición debajo: ${av.n} trazo(s)${av.ml?`, ${fnum(av.ml)} ml`:''} en ${esc(av.z.join(', '))}. No entra en la certificación hasta que se mida.</p>`:'')
+  const nRv=rows.filter(r=>r.p>.004&&r.m.rv).length;
+  $('#ctWarn').innerHTML=`${nRv?`<p class="venc" style="margin:4px 0"><b>${nRv} medición(es) sin repasar tras el cambio de plano.</b> Repásalas antes: Informes › Herramientas › Repasar lo dudoso.</p>`:''}<p style="margin:4px 0">Cuenta lo hecho hasta el <b>${fday(fc)}</b>.${tras?` En ${tras} marca(s) hay avance posterior que queda para el mes siguiente.`:''}${sd?` <b>${sd} marca(s) tienen la ejecución escrita a mano, sin día:</b> entran enteras.`:''}</p>`+(L=>L.length?`<p class="venc" style="margin:4px 0">Hecho según los partes y fuera de esta certificación, porque no sale de Medición: ${L.map(esc).join('; ')}. Mídelo o certifícalo aparte.</p>`:'')(window.PL?.enPartes?.(new Set(S.f.scope!=='p'?src.map(m=>m.planId):[S.plan?.id]),fc,AI?.cub)||[])+(L=>L.length?`<p class="venc" style="margin:4px 0">${L.length} marca(s) sin partida: salen sin marcar. Ponles su partida antes de certificarlas (${esc(L.slice(0,12).map(r=>lbl(r.m)).join(', '))}${L.length>12?'…':''}).</p>`:'')(rows.filter(r=>!r.m.partida&&r.p>.004))+(av.n?`<p class="venc" style="margin:4px 0">Avance pintado sin medición debajo: ${av.n} trazo(s)${av.ml?`, ${fnum(av.ml)} ml`:''} en ${esc(av.z.join(', '))}. No entra en la certificación hasta que se mida.</p>`:'')
     +(sinEj.length?`<details><summary><b>Sin ejecución registrada: ${sinEj.length}</b> (no se certifican ni se asume 0)</summary>${Object.entries(sp).map(([k,L])=>`${esc(k===NOP?k:pD(k))}: ${L.slice(0,12).map(esc).join(', ')}${L.length>12?` y ${L.length-12} más`:''}`).join('<br>')}</details>`:'');
   $('#ctList').dataset.rows='';S.ctRows=rows;ctSuma();
   $('#ctUndo').textContent=`Anular la certificación de ${fmes(mes)}`;
@@ -4303,7 +4548,7 @@ $('#ctList').addEventListener('change',e=>{if(e.target.id==='ctAll')for(const x 
 // avance de metros pintado donde no había nada medido: es obra hecha que no se certificaría
 // lo dudoso se ve en color de aviso: sin partida, sin cantidad, «por confirmar» o «ambiguo» en el comentario, y avance pintado sin medición debajo
 const AVI='#f59e0b';
-const dudosa=m=>m.mod==='med'&&!m.hl&&(!m.partida||m.cant==null||/por confirmar|ambigu/i.test(m.com||''));
+const dudosa=m=>m.mod==='med'&&!m.hl&&(!!m.rv||!m.partida||m.cant==null||/por confirmar|ambigu/i.test(m.com||''));
 const sinDeb=m=>m.mod==='seg'&&m.hl&&m.est==='res'&&m.medido!=null&&m.strokes&&m.pi?m.strokes.filter((s,i)=>s.length>1&&m.pi[i]&&!m.pi[i].length):[];
 function sinMed(L){let n=0,ml=0;const z=new Set(),k=S.pw&&S.ph?S.ph/S.pw:.707,len=s=>s.reduce((a,p,i)=>i?a+Math.hypot(p.x-s[i-1].x,(p.y-s[i-1].y)*k):0,0);
   for(const m of L){if(m.mod!=='seg'||!m.hl||m.est!=='res'||m.medido==null||!m.strokes||!m.pi)continue;const v=m.strokes.filter((s,i)=>s.length>1&&m.pi[i]&&!m.pi[i].length);if(!v.length)continue;
@@ -4312,6 +4557,7 @@ function sinMed(L){let n=0,ml=0;const z=new Set(),k=S.pw&&S.ph?S.ph/S.pw:.707,le
 $('#ctMes').onchange=()=>{ctCorte();renderCert();};$('#ctHasta').onchange=renderCert;
 $('#ctGo').onclick=unaVez(async()=>{
   const mes=$('#ctMes').value;if(!mes){alert('Elige el mes');return;}
+  if(mes>thisMonth()&&!confirm(`${fmes(mes)} aún no ha llegado. ¿Certificar en ese mes igualmente?`))return;
   const sel=ctSel();
   if(!sel.length){toast('No hay nada marcado');return;}
   const T=ctTot(sel);
@@ -4377,7 +4623,7 @@ async function migrateSeg(){const all=(await allMarks()).filter(m=>m.mod==='seg'
     if(d){await fPut([['marks',m]]);ch++;}}
   if(ch&&S.plan){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}return ch;}
 async function pzUndo(){const id=S.pzIds.pop();if(!id){toast('Nada que deshacer');return;}
-  await dbDel('marks',id);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();refreshAct();toast('Última pieza quitada');}
+  await dbBatch([id].flat().map(x=>({s:'marks',del:x})));S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();refreshAct();toast('Última pieza quitada');}
 async function qiUndo(){const id=S.qi.ids.pop();if(!id){toast('Nada que deshacer');return;}
   S.qi.last=S.qi.ids.at(-1)||null;await dbDel('marks',id);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();toast('Última incidencia quitada');}
 /* ---------- Compartir: tarjeta (recorte del plano + foto + datos) para WhatsApp, correo… ---------- */
@@ -4451,7 +4697,7 @@ function fillDlg(){
     +(m.medido!=null?` · medido sobre plano: ${fnum(m.medido)} ${medUd(m)}`:'')+(m.bruto>m.medido?` (pintado ${fnum(m.bruto)}; ${fnum(m.bruto-m.medido)} ya estaban pintados antes)`:'')+(m.seccion?` · sección ${m.seccion} mm`:'')+(m.mod==='med'&&mCl(m)===1?` · CONTRADICTORIA ${conDe(m.planId)?.get(m.partida)||''}: no estaba en el proyecto`:'');
   pzFill(m);
   // trazado que cruza zonas: se reparte, salvo que se quite la marca
-  {S.zc=m.mod==='med'&&m.geom==='stroke'&&!m.pieza&&!m.hl&&!(certSum(m)>0)&&!m.av?.length&&m.planId===S.plan?.id?zonaCorta(m.strokes,m.page):[];const o=$('#mkZR'),n=S.zc.length>1;o.style.display=n?'':'none';
+  {S.zc=m.mod==='med'&&(m.geom==='stroke'||m.geom==='lin'&&m.pts?.length>1)&&!m.hl&&!(certSum(m)>0)&&!m.av?.length&&m.planId===S.plan?.id?zonaCorta(m.strokes||[m.pts],m.page):[];const o=$('#mkZR'),n=S.zc.length>1;o.style.display=n&&zcVale(m)?'':'none';
     o.innerHTML=n?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mkZC" style="width:auto" ${m._new&&!actZ()?'checked':''}><span><b>Pasa por ${S.zc.length} zonas</b>: guardar una marca en cada una (${S.zc.map(q=>`${esc(q[0]||'fuera de zona')} ${fnum(q[2])} ml`).join(' · ')})</span></label>`:'';}
   $('#mkShare').style.display=m._new?'none':'';
   $('#mkEditAv').style.display=!m._new&&m.hl&&m.strokes?.length?'':'none';
@@ -4472,7 +4718,7 @@ async function fillLists(){
   const uniq=k=>[...new Set([...(k==='zona'?(S.plan?.regions||[]).map(r=>r.name):[]),...all.map(m=>m[k])].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));   // también las zonas dibujadas que aún no tienen ninguna marca
   const opts=a=>a.map(v=>`<option value="${esc(v)}">`).join('');
   $('#dlZonas').innerHTML=opts(uniq('zona'));
-  $('#dlPartidas').innerHTML=opts([...new Set((await partList()).map(o=>pD(o.n)))].sort((a,b)=>a.localeCompare(b,'es')));
+  S.psAll=await partList();
   $('#dlGremios').innerHTML=opts([...new Set([...GREMIOS,...uniq('gremio')])]);
 }
 function drawThumbs(){
@@ -4492,12 +4738,20 @@ function mkCerrar(){const m=S.edit;if(!m){closeDlg();return;}stopDict();
   if((dib||mkFoto()!==S.mk0)&&!confirm(dib?(m.hl?'El avance pintado aún no se ha guardado. ¿Cerrar y perderlo?':'La medición aún no se ha guardado. ¿Cerrar y perderla?'):'Hay cambios sin guardar en esta ficha. ¿Cerrar y perderlos?'))return;
   closeDlg();}
 function closeDlg(){stopDict();S.photos.forEach(p=>URL.revokeObjectURL(p.url));S.photos=[];S.edit=null;S.avOps=null;S.avTx='';$('#dlgMark').close();drawMarks();}
+// una pieza de conducto solo se puede repartir por zonas si es un tramo recto
+const zcVale=m=>!m.pieza||m.pieza.n===1&&['Tubo','Conducto circular'].includes(m.pieza.tipo)&&m.pieza.c?.L1>0;
+// cada zona, con su longitud y calculada como un tramo; lo que no llegue al mínimo por pieza se queda con el trozo mayor
+function zcPiezas(m,Z){const tot=Z.reduce((a,q)=>a+q[2],0),L=Z.map(([z,T,w])=>[z,[...T],w]),calc=w=>{const p={...m.pieza,c:{...m.pieza.c,L1:Math.round(m.pieza.c.L1*w/tot)}},r=pzCalc(p),s=pzCalc(p,{m2:0,ml:0});return {p,r,bajo:r.err||r.total>s.total+.001};};
+  for(let i=L.length-1;i>0;i--)if(calc(L[i][2]).bajo){L[0][1].push(...L[i][1]);L[0][2]+=L[i][2];L.splice(i,1);}
+  return L.map(([z,T,w])=>{const {p,r}=calc(w);return [z,T,w,{pieza:{...p,total:r.total,ud:r.ud,lect:r.lect,sp:r.sp,fam:r.fam,...(r.esp?{esp:r.esp}:{}),...(r.dm?{dm:r.dm}:{}),...(r.at!=null?{at:r.at}:{})},seccion:`${r.tipo} ${r.lect}`,cant:r.total}];});}
 async function saveMark(){
   const m=S.edit;
   const cant=parseNum($('#mkCant').value);
   if(Number.isNaN(cant)){alert('La cantidad no es un número válido (usa coma para decimales, p. ej. 12,50).');return;}
   const ud=$('#mkUd').value;
   if(cant!=null&&!ud){alert('Indica la unidad de la cantidad (ml, m², ud…).');return;}
+  if(cant<0&&!(m.cant<0)&&!confirm(`La cantidad es negativa (${fnum(cant)} ${ud}) y restará en los totales. ¿Guardar igualmente?`))return;
+  {const v=$('#mkPartida').value.trim(),k=v&&pK(v,$('#mkPartida').dataset.k,true);if(m.mod==='med'&&k&&k!==m.partida&&obraCtr().length&&!(S.psAll||[]).some(o=>o.n===k)&&partBus(v,S.psAll||[]).some(x=>x[1]<4)&&!confirm(`«${v}» no está en tu lista de partidas. La más parecida es «${pD(partBus(v,S.psAll)[0][0].n)}».\n\nAceptar: crear «${v}» como partida nueva. Cancelar: volver y elegirla.`)){$('#mkPartida').focus();return;}}
   if(m.mod==='med'&&isCnt(m)){const e=ejecOf({...m,cant}),cs=certSum(m);if(cs>0&&e!=null&&e<cs-.001&&e<(ejecOf(m)??0)-.001){alert(`Con esa cantidad lo ejecutado quedaría por debajo de lo ya certificado (${fnum(cs)} ${ud}). No se guarda.`);return;}}
   // ejecutado a origen (Medición)
   if(m.mod==='med'&&!isCnt(m)){
@@ -4515,8 +4769,9 @@ async function saveMark(){
   Object.assign(m,{cat:m.mod==='med'?'med':$('#mkCat').value,est,name:$('#mkName').value.trim(),zona:$('#mkZona').value.trim(),gremio:$('#mkGremio').value.trim(),
     cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:pK($('#mkPartida').value,$('#mkPartida').dataset.k,true),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
-  if(RV.on&&RV.id===m.id&&m.partida&&m.cant!=null&&dudosa(m))m.com=rvTx(m.com);
-  const rz=S.zc?.length>1&&$('#mkZC')?.checked&&!m.pieza?S.zc:null,mas=[];
+  if(RV.on&&RV.id===m.id&&m.partida&&m.cant!=null&&dudosa(m)){m.com=rvTx(m.com);delete m.rv;}
+  let rz=S.zc?.length>1&&$('#mkZC')?.checked&&zcVale(m)?S.zc:null,mas=[];if(rz&&m.pieza&&Math.abs((cant??0)-m.pieza.total)>.005){alert('La cantidad está corregida a mano y no coincide con la pieza: no se puede repartir por zonas. Pulsa «Usar como cantidad» o quita el reparto.');return;}
+  if(rz&&m.pieza){const L=zcPiezas(m,rz);if(L.length<2)rz=null;else rz=L;}
   if(rz){if(cant==null){alert('Para repartir por zonas hace falta la cantidad.');return;}
     if(m.ejec>0&&Math.abs(m.ejec-cant)>.005){alert('Hay una parte ejecutada y no se sabe en qué zona está. Guarda sin ejecutado y píntalo después en Seguimiento, o quita el reparto por zonas.');return;}}
   window.PL?.readMark(m);
@@ -4526,11 +4781,11 @@ async function saveMark(){
   const pend=m._new&&S.avOps||[],q=m.hl?await avSigue(m,x=>x.s===avSt(m.est)?x:{...x,s:avSt(m.est)},m._new?pend.map(o=>o.v):null):{ops:[],msg:''};if(!q)return;
   const isNew=m._new,tx=q.msg||(S.avTx?' · '+S.avTx:''),{_cat0,_new,...v}=m;
   if(rz){const C=partes(cant,rz.map(q=>q[2])),D=partes(m.medido??cant,rz.map(q=>q[2])),n0=S.marks.filter(x=>x.mod===m.mod&&x.id!==m.id).reduce((a,x)=>Math.max(a,x.n),m.n),B=JSON.parse(JSON.stringify({...v,photos:[]}));
-    rz.forEach(([z,T],i)=>{const o={zona:z,strokes:T,x:T[0][0].x,y:T[0][0].y,medido:D[i],cant:C[i],...(m.ejec!=null?{ejec:m.ejec>0?C[i]:0}:{})};if(!i)Object.assign(v,o);else mas.push({s:'marks',v:{...B,...o,id:uid(),n:n0+i}});});}
+    rz.forEach(([z,T],i)=>{const X=rz[i][3]||{},c=X.cant??C[i],o={zona:z,...(m.geom==='lin'&&T.length===1?{pts:T[0]}:m.geom==='lin'?{geom:'stroke',strokes:T,pts:null}:{strokes:T}),x:T[0][0].x,y:T[0][0].y,medido:D[i],...X,cant:c,...(m.ejec!=null?{ejec:m.ejec>0?c:0}:{})};if(!i)Object.assign(v,o);else mas.push({s:'marks',v:{...B,...o,id:uid(),n:n0+i}});});}
   await dbBatch([...pend.filter(o=>!q.ops.some(x=>x.v.id===o.v.id)),...q.ops,{s:'marks',v},...mas]);
   if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);if(!window.PL?.isZ(m.zona))pSet('lastZona',m.zona);
   S.marks=await dbByPlan(S.plan.id);
-  const sigue=S.tool==='pieza';if(sigue&&isNew){S.pzIds.push(m.id);S.pzP=m.partida;}if(m.mod==='med'&&m.partida)catTouch(m.partida,m.ud);
+  const sigue=S.tool==='pieza';if(sigue&&isNew){S.pzIds.push([m.id,...mas.map(o=>o.v.id)]);S.pzP=m.partida;}if(m.mod==='med'&&m.partida)catTouch(m.partida,m.ud);
   closeDlg();setMode(sigue?'pieza':'ver');updInfo();renderList();if(m.mod==='med'||q.ops.length||pend.length)refreshAct();
   toast((rz?`Repartida en ${rz.length} zonas`:isNew?'Marca guardada':'Marca actualizada')+tx+(pass(m)?'':' (oculta por el filtro)'));if(RV.on)rvVa(0);
 }
@@ -4721,7 +4976,7 @@ async function goMark(m){
   if(m.page!==S.page){S.page=m.page;await render();}
   S.hl=m.id;drawMarks();
   const W=cv.clientWidth,H=cv.clientHeight;
-  viewer.scrollTo({left:m.x*W-viewer.clientWidth/2,top:m.y*H-viewer.clientHeight/2,behavior:RV.on?'auto':'smooth'});
+  viewer.scrollTo({left:m.x*W-viewer.clientWidth/2,top:m.y*H-viewer.clientHeight/2,behavior:RV.on||S.dif?'auto':'smooth'});
   if(window.innerWidth<700)$('#panel').classList.remove('open');
   setTimeout(()=>{if(RV.on)return;S.hl=null;drawMarks();},2500);
 }
@@ -4732,7 +4987,7 @@ const rvTx=c=>(c||'').replace(/por confirmar/gi,'confirmado').replace(/ambigu\S*
 function rvOrden(L){const g={},out=[];for(const m of L)(g[m.page+'|'+(m.zona||'~')]??=[]).push(m);
   for(const k of Object.keys(g).sort(cmpN)){const R=g[k];let q={x:0,y:0};while(R.length){let b=0,d=Infinity;R.forEach((m,i)=>{const e=Math.hypot((m.x-q.x)*S.pw,(m.y-q.y)*S.ph);if(e<d){d=e;b=i;}});out.push(q=R.splice(b,1)[0]);}}
   return out.map(m=>m.id);}
-function rvFin(t){RV.on=false;S.hl=null;$('#rvBar').style.display='none';drawMarks();if(t)toast(t);}
+function rvFin(t){RV.on=false;if(S.dif)setTimeout(()=>{if(S.dif)difVa(0);});S.hl=null;$('#rvBar').style.display='none';drawMarks();if(t)toast(t);}
 async function rvIni(){if(!S.plan){toast('Abre primero un plano');return;}const L=S.marks.filter(dudosa);if(!L.length){toast('No hay nada dudoso en este plano');return;}
   if(hasSess()){toast('Termina antes la medición que tienes a medias');return;}setMode('ver');$('#panel').classList.remove('open');Object.assign(RV,{on:true,L:rvOrden(L),i:0,p:S.plan.id});if(S.scale<1||S.scale>2.5)await zoomAt(1.5/S.scale);await rvVa(0);}
 // va al siguiente dudoso en el sentido d (0: este mismo o el siguiente que quede)
@@ -4741,12 +4996,12 @@ async function rvVa(d){if(!RV.on)return;const n=RV.L.length,X=new Map(S.marks.ma
   let i=RV.i+d;for(let k=0;k<=n;k++){i=(i+n)%n;if(du(i))break;i+=d<0?-1:1;}
   RV.i=i;const m=du(i);RV.id=m.id;const vale=m.partida&&m.cant!=null;
   $('#rvBar').innerHTML=`<div><b>${esc(lbl(m))} · ${esc(m.name||m.seccion||pN(m.partida)||'(sin título)')}</b> · ${m.cant!=null?`<b>${fnum(m.cant)} ${esc(m.ud)}</b>`:m.medido!=null?`${fnum(m.medido)} ${medUd(m)} en plano`:'sin cantidad'} <span style="float:right" class="meta">quedan ${q}</span></div>
-    <div class="meta">${esc(pD(m.partida)||'Sin partida')}${m.zona?' · '+esc(m.zona):''}</div><div class="venc">${esc([!m.partida&&'Falta la partida',m.cant==null&&'Falta la cantidad'].filter(Boolean).join(' · ')||m.com)}</div>
+    <div class="meta">${esc(pD(m.partida)||'Sin partida')}${m.zona?' · '+esc(m.zona):''}</div><div class="venc">${esc([!m.partida&&'Falta la partida',m.cant==null&&'Falta la cantidad',m.rv].filter(Boolean).join(' · ')||m.com)}</div>
     <div class="r"><button data-r="ant" title="Anterior">◀</button>${vale?'<button class="ok" data-r="ok">✓ Vale</button>':''}<button class="ca" data-r="ed">${vale?'Cambiar':'Completar'}</button><button data-r="sig" title="Dejarlo para luego">▶</button><button data-r="fin" title="Terminar el repaso">✕</button></div>`;
   $('#rvBar').style.display='';await goMark(m);}
 $('#rvBar').onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r;if(!r||RV.bs)return;const m=S.marks.find(x=>x.id===RV.id);
   if(r==='fin')return rvFin();if(r==='ed'){if(m)openMark(m);return;}RV.bs=true;
-  try{if(r==='ok'&&m){await dbPut('marks',{...m,com:rvTx(m.com),updated:Date.now()});S.marks=await dbByPlan(S.plan.id);renderList();await rvVa(1);}else await rvVa(r==='ant'?-1:1);}finally{RV.bs=false;}};
+  try{if(r==='ok'&&m){const y={...m,com:rvTx(m.com),updated:Date.now()};delete y.rv;await dbPut('marks',y);S.marks=await dbByPlan(S.plan.id);renderList();await rvVa(1);}else await rvVa(r==='ant'?-1:1);}finally{RV.bs=false;}};
 function resetFilters(){
   S.f.cats.clear();Object.keys(SEGCATS).forEach(k=>S.f.cats.add(k));S.f.est.clear();Object.keys(ESTS).forEach(k=>S.f.est.add(k));
   S.f.gremio='';S.f.partida='';S.f.mes='';S.f.q='';$('#txtSearch').value='';updFQ();
@@ -4788,12 +5043,16 @@ function paintMarks(ctx,W,H,marks){const k0=Math.max(W,H)/2000,kl=Math.max(W,H)/
 }
 function sumTable(rows,head){return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table>`;}
 // mes del informe: el del filtro «Mes certificado» o, si no hay, el actual
-const repMes=()=>S.f.mes&&S.f.mes!==NOM?S.f.mes:thisMonth();
-function quantities(marks){
+const mesF=()=>S.f.mes&&S.f.mes!==NOM?S.f.mes:'',repMes=()=>mesF()||S.repM||thisMonth();
+// meses que se pueden pedir: los certificados y el actual. De entrada, el actual si ya tiene algo; si no, el último certificado
+const mesesCert=L=>[...new Set(L.flatMap(m=>(m.certs||[]).map(c=>c.mes)).concat(thisMonth()))].sort().reverse();
+const mesDef=L=>{const M=new Set(L.flatMap(m=>(m.certs||[]).map(c=>c.mes))),t=thisMonth();return M.has(t)||!M.size?t:[...M].sort().at(-1);};
+// tp: 'm' medición · 'c' certificación · 'a' las dos
+function quantities(marks,tpI='a'){
   // Por partida + unidad y, dentro, por zona: medido · ejecutado a origen · certificado anterior · del mes · pendiente
-  const M=repMes(),withQ=marks.filter(m=>m.cant!=null);
+  const M=repMes(),withQ=marks.filter(m=>m.cant!=null&&(tpI!=='c'||ejecOf(m)>0||certSum(m)));
   let out='';
-  if(!withQ.length)out='<p>Ninguna marca del filtro tiene cantidad.</p>';
+  if(!withQ.length)out=tpI==='c'?'<p>No hay nada ejecutado ni certificado con este filtro.</p>':'<p>Ninguna marca del filtro tiene cantidad.</p>';
   else{
     const g={},z0=()=>({n:0,med:0,ej:0,ejNull:0,ant:0,mes:0,pend:0});
     for(const m of withQ){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+m.ud+'\u0000'+mCl(m),z=m.zona||'Sin asignar (sin zona)';const o=((g[k]??={})[z]??=z0());
@@ -4802,18 +5061,19 @@ function quantities(marks){
     const td=(v,u)=>`<td class="n">${fnum(v)} ${esc(u)}</td>`;
     // si no hay nada registrado, se dice: no es un cero
     const tj=(o,u)=>`<td class="n">${o.ejNull===o.n?'sin registrar':fnum(o.ej)+' '+esc(u)+(o.ejNull?` (+${o.ejNull} sin registrar)`:'')}</td>`,tp=(o,u)=>o.ejNull===o.n?'<td class="n">—</td>':td(o.pend,u);
+    const pct=o=>`<td class="n">${o.ejNull===o.n||!(o.med>0)?'—':pcAv(o.ej,o.med)+' %'}</td>`,cE=['Ejecutado a origen',tj],cA=['Cert. anterior',(o,u)=>td(o.ant,u)],cM=[`Cert. ${esc(fmes(M))}`,(o,u)=>td(o.mes,u)],cP=['Pendiente de certificar',tp],cX=['Medido',(o,u)=>td(o.med,u)],
+      C=({m:[cX,cE,['%',pct]],c:[cE,cA,cM,['Cert. a origen',(o,u)=>td(o.ant+o.mes,u)],cP]})[tpI]||[cX,cE,['%',pct,1],cA,cM,cP],Cz=C.filter(c=>!c[2]),ce=(L,o,u)=>L.map(c=>c[1](o,u)).join('');
     let r='',rs='',cl0='';const hayC=Object.keys(g).some(k=>k.endsWith('\u00001')),cl=k=>k.slice(-1);
     for(const k of Object.keys(g).sort((a,b)=>(hayC?cl(a)-cl(b):0)||a.localeCompare(b,'es',{numeric:true}))){const[p,u]=k.split('\u0000');const T=z0();
-      if(hayC&&cl(k)!==cl0){cl0=cl(k);const t=`<tr class="cl"><td colspan="8">${PCL[cl0]}</td></tr>`;r+=t;rs+=t;}
+      if(hayC&&cl(k)!==cl0){cl0=cl(k);const t=`<tr class="cl"><td colspan="${C.length+3}">${PCL[cl0]}</td></tr>`;r+=t;rs+=t;}
       for(const z of Object.keys(g[k]).sort((a,b)=>a.localeCompare(b,'es'))){const o=g[k][z];for(const q in T)T[q]+=o[q];
-        r+=`<tr>${pTd(p)}<td>${esc(z)}</td>${td(o.med,u)}${tj(o,u)}${td(o.ant,u)}${td(o.mes,u)}${tp(o,u)}</tr>`;}
-      r+=`<tr class="sub"><td class="cd">${esc(pCN(p)[0]||'—')}</td><td colspan="2">Total ${esc(pN(p))}</td>${td(T.med,u)}${tj(T,u)}${td(T.ant,u)}${td(T.mes,u)}${tp(T,u)}</tr>`;
+        r+=`<tr>${pTd(p)}<td>${esc(z)}</td>${ce(Cz,o,u)}</tr>`;}
+      r+=`<tr class="sub"><td class="cd">${esc(pCN(p)[0]||'—')}</td><td colspan="2">Total ${esc(pN(p))}</td>${ce(Cz,T,u)}</tr>`;
       const tg=cl(k)==='1'?conDe(withQ.find(m=>m.partida===p)?.planId)?.get(p):'';
-      rs+=`<tr>${tg?pTd(p).replace(/<\/td>$/,` <span class="con">${esc(tg)}</span></td>`):pTd(p)}${td(T.med,u)}${tj(T,u)}<td class="n">${T.ejNull===T.n||!(T.med>0)?'—':pcAv(T.ej,T.med)+' %'}</td>${td(T.ant,u)}${td(T.mes,u)}${tp(T,u)}</tr>`;}
-    const H=['Medido','Ejecutado a origen','Cert. anterior',`Cert. ${esc(fmes(M))}`,'Pendiente de certificar'];
-    out=(Object.keys(g).length>1?`<h3>Resumen por partida</h3>${sumTable(rs,['Código','Partida',...H.slice(0,2),'%',...H.slice(2)])}<h3>Por partida y zona</h3>`:'')+sumTable(r,['Código','Partida','Zona / UTA',...H]);
+      rs+=`<tr>${tg?pTd(p).replace(/<\/td>$/,` <span class="con">${esc(tg)}</span></td>`):pTd(p)}${ce(C,T,u)}</tr>`;}
+    out=(Object.keys(g).length>1?`<h3>Resumen por partida</h3>${sumTable(rs,['Código','Partida',...C.map(c=>c[0])])}<h3>Por partida y zona</h3>`:'')+sumTable(r,['Código','Partida','Zona / UTA',...Cz.map(c=>c[0])]);
   }
-  const sinCant=marks.filter(m=>m.cant==null),sinEj=withQ.filter(m=>ejecOf(m)==null);
+  const sinCant=marks.filter(m=>m.cant==null),sinEj=marks.filter(m=>m.cant!=null&&ejecOf(m)==null);
   if(sinCant.length)out+=`<p><b>Aviso:</b> ${sinCant.length} marca(s) sin cantidad (${sinCant.map(m=>esc(lbl(m))).join(', ')}): no se suman y no se asumen 0.</p>`;
   if(sinEj.length)out+=`<p><b>Sin ejecución registrada:</b> ${sinEj.length>40?sinEj.length+' marcas (se ven en el detalle)':sinEj.map(m=>esc(lbl(m))).join(', ')} — no entran en ejecutado ni en certificable (no se asumen 0).</p>`;
   return out;
@@ -4854,31 +5114,34 @@ const photosHtml=m=>{const seg=m.mod==='seg',ps=[...(m.photos||[])].sort((a,b)=>
   return ph?`<div class="ph">${ph}</div>`:'<div class="meta">Sin fotos</div>';};
 const comHtml=m=>m.com?`<div style="margin-top:4px;white-space:pre-wrap">${esc(m.com)}</div>`:'';
 const dates=m=>`Creada ${fdate(m.created)}${m.updated?' · Editada '+fdate(m.updated):''}`;
-async function buildReport(){
+async function buildReport(tp){
+  if(!'mca'.includes(tp)||tp.length!==1)tp='a';
   if(S.mod==='med')await window.PL?.aisSync();
   const marks=(await filterSource()).filter(pass).sort(byPlanN);
   if(!marks.length){toast('No hay marcas con este filtro');return;}
-  $('#dlgMenu').close();$('#panel').classList.remove('open');toast('Generando informe…');
+  $('#dlgInf').close();$('#dlgMenu').close();$('#panel').classList.remove('open');toast('Generando informe…');
+  if(S.mod==='med'&&tp!=='m'&&!S.repM)S.repM=mesDef(marks);
   const multi=new Set(marks.map(m=>m.planId)).size>1;
-  let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">Guardar PDF</button><button class="noios" onclick="print()">Imprimir</button><button onclick="closeReport()">Cerrar</button></div>`;
+  let h=`<div class="rep-bar"><button class="pri" onclick="repPdf()">Guardar PDF</button><button class="noios" onclick="print()">Imprimir</button>${S.mod==='med'&&tp!=='m'&&!mesF()?`<select id="repMs" title="Mes de certificación">${mesesCert(marks).map(x=>`<option value="${x}" ${x===repMes()?'selected':''}>${fmes(x)}</option>`).join('')}</select>`:''}<button onclick="closeReport()">Cerrar</button></div>`;
   const head=t=>`<h1>${t}</h1>
     <div><b>Planos:</b> ${[...new Set(marks.map(m=>pn(m.planId)))].map(esc).join(', ')}</div>
     <div><b>Filtro:</b> ${esc(filtText())}</div>
     <div><b>Fecha informe:</b> ${fdate(Date.now())} &nbsp; <b>Marcas:</b> ${marks.length} ud</div>`;
   if(S.mod==='med'){
-    h+=head('Justificación de medición — certificación '+fmes(repMes()));
+    const M=repMes(),delMes=marks.filter(m=>certSum(m,c=>c.mes===M)),L=tp==='c'?marks.filter(m=>certSum(m)||ejecOf(m)>0):marks,LP=tp==='c'?delMes:marks,el=m=>`<td>${m.pieza?`${esc(m.pieza.lect||m.pieza.tipo)}${m.pieza.n!==1?` · ${m.pieza.n} ud`:''}${m.pieza.at!=null?` · aisl. ${fnum(m.pieza.at)} m²`:''}`:[m.name,m.seccion,m.medido!=null&&m.medido!==m.cant?`en plano ${fnum(m.medido)} ${medUd(m)}`:''].filter(Boolean).map(esc).join(' · ')}</td>`;
+    h+=head({m:'Informe de medición',c:'Informe de certificación · '+fmes(M),a:'Informe de medición y certificación · '+fmes(M)}[tp]);
     const sm=sinMed(await filterSource());
-    h+=`<h2>Cantidades</h2>${quantities(marks)}${sm.n?`<p><b>Avance pintado sin medición debajo:</b> ${sm.n} trazo(s)${sm.ml?`, ${fnum(sm.ml)} ml`:''} en ${esc(sm.z.join(', '))}. Es obra marcada como hecha que no está en las cantidades de arriba.</p>`:''}${ductSums(marks)}`;
-    h+=await planImages(marks);
-    h+=`<h2 class="pg">Detalle de mediciones</h2>`+sumTable(marks.map(m=>`<tr><td><b>${esc(lbl(m))}</b></td><td class="cd">${esc(pCN(m.partida)[0]||'—')}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pN(m.partida)||'Sin partida')}${conT(m)}</td><td>${esc(m.zona||'—')}</td>
-      <td>${m.pieza?`${esc(m.pieza.lect||m.pieza.tipo)}${m.pieza.n!==1?` · ${m.pieza.n} ud`:''}${m.pieza.at!=null?` · aisl. ${fnum(m.pieza.at)} m²`:''}`:[m.name,m.seccion,m.medido!=null&&m.medido!==m.cant?`en plano ${fnum(m.medido)} ${medUd(m)}`:''].filter(Boolean).map(esc).join(' · ')}</td>
-      <td class="n">${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'<i>sin cantidad</i>'}</td><td class="n">${ejecOf(m)==null?'<i>sin registrar</i>':fnum(ejecOf(m))+' '+esc(m.ud||medUd(m)||'')}</td><td class="n">${(m.certs||[]).length?m.certs.map(c=>`${c.mes.split('-').reverse().join('/')}: ${fnum(c.q)}`).join('<br>'):'—'}</td><td>${esc(m.com||'')}</td></tr>`).join(''),['Nº','Código','Partida','Zona / UTA','Pieza o elemento','Medido','Ejecutado','Certificado','Observaciones']);
-    if(marks.some(m=>m.photos?.length))h+='<h2>Mediciones con foto</h2>';
-    for(const m of marks.filter(m=>m.photos?.length)){const c=mcolor(m);
+    h+=`<h2>Cantidades</h2>${quantities(marks,tp)}${sm.n?`<p><b>Avance pintado sin medición debajo:</b> ${sm.n} trazo(s)${sm.ml?`, ${fnum(sm.ml)} ml`:''} en ${esc(sm.z.join(', '))}. Es obra marcada como hecha que no está en las cantidades de arriba.</p>`:''}${tp==='c'?'':ductSums(marks)}`;
+    if(LP.length)h+=await planImages(LP);else h+=`<p><b>En ${fmes(M)} no hay nada certificado.</b></p>`;
+    h+=`<h2 class="pg">${tp==='c'?'Detalle de lo certificado y pendiente':'Detalle de mediciones'}</h2>`+sumTable(L.map(m=>`<tr><td><b>${esc(lbl(m))}</b></td><td class="cd">${esc(pCN(m.partida)[0]||'—')}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pN(m.partida)||'Sin partida')}${conT(m)}</td><td>${esc(m.zona||'—')}</td>
+      ${el(m)}
+      ${tp==='c'?'':`<td class="n">${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'<i>sin cantidad</i>'}</td>`}<td class="n">${ejecOf(m)==null?'<i>sin registrar</i>':fnum(ejecOf(m))+' '+esc(m.ud||medUd(m)||'')}</td>${tp==='m'?'':tp==='c'?`<td class="n">${fnum(certSum(m,c=>c.mes<M))}</td><td class="n">${fnum(certSum(m,c=>c.mes===M))}</td><td class="n">${fnum(certSum(m,c=>c.mes<=M))}</td><td class="n">${ejecOf(m)==null?'—':fnum(ejecOf(m)-certSum(m))}</td>`:`<td class="n">${(m.certs||[]).length?m.certs.map(c=>`${c.mes.split('-').reverse().join('/')}: ${fnum(c.q)}`).join('<br>'):'—'}</td>`}<td>${esc(m.com||'')}</td></tr>`).join(''),['Nº','Código','Partida','Zona / UTA','Pieza o elemento',...(tp==='c'?['Ejecutado','Cert. anterior',`Cert. ${esc(fmes(M))}`,'Cert. a origen','Pendiente']:tp==='m'?['Medido','Ejecutado']:['Medido','Ejecutado','Certificado']),'Observaciones']);
+    if(LP.some(m=>m.photos?.length))h+='<h2>Mediciones con foto</h2>';
+    for(const m of LP.filter(m=>m.photos?.length)){const c=mcolor(m);
       h+=`<div class="card"><b style="color:${c}">● ${esc(lbl(m))} — ${pH(m.partida,'Sin partida')}</b> &nbsp; <b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b>
         ${m.name?' &nbsp; '+esc(m.name):''}<br>
         ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)}${m.medido!=null?` (medido sobre plano: ${fnum(m.medido)} ${medUd(m)}${m.seccion&&!m.pieza?', sección '+esc(m.seccion)+' mm':''})`:''}${pzTxt(m)}
-        · Zona/UTA: ${esc(m.zona||'—')} · Ejecutado: ${ejecOf(m)==null?'sin registrar':fnum(ejecOf(m))+' '+esc(m.ud)} · Certificado: ${(m.certs||[]).length?m.certs.map(c=>fmes(c.mes)+' '+fnum(c.q)).join(', '):'—'} · ${dates(m)}
+        · Zona/UTA: ${esc(m.zona||'—')} · Ejecutado: ${ejecOf(m)==null?'sin registrar':fnum(ejecOf(m))+' '+esc(m.ud)}${tp==='m'?'':` · Certificado: ${(m.certs||[]).length?m.certs.map(c=>fmes(c.mes)+' '+fnum(c.q)).join(', '):'—'}`} · ${dates(m)}
         ${comHtml(m)}${photosHtml(m)}</div>`;}
   }else{
     // los avances pintados no son incidencias: cuentan en su tipo, pero no en estados ni gremios
@@ -4901,7 +5164,8 @@ async function buildReport(){
     if(av.length)h+=`<h2>Avances pintados</h2>`+sumTable(av.map(m=>`<tr><td>${esc(lbl(m))}</td><td>${fday(isoD(new Date(m.created)))}</td><td>${m.est==='res'?'Ejecutado':'En curso'}</td><td>${esc(window.PL?.otTxt(m.ot)||'sin orden')}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(m.zona||'—')}</td><td class="n">${m.nu!=null?fnum(m.nu)+' ud':m.medido!=null?fnum(m.medido)+' ml':'<i>sin medir</i>'}</td><td>${esc(m.com||'')}${(m.photos||[]).length?` ${m.photos.length}`:''}</td></tr>`).join(''),['Nº','Fecha','Estado','Orden de trabajo','Zona','Cantidad','Comentario'])
       +av.filter(m=>m.photos?.length).map(m=>`<div class="card"><b>● Avance nº ${esc(lbl(m))}</b>${photosHtml(m)}</div>`).join('');
   }
-  S.repN={mod:MODN[S.mod],ids:marks.map(m=>m.planId)};const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
+  S.repN={mod:S.mod==='med'&&tp!=='m'?{c:'Certificación',a:'Medición y certificación'}[tp]:MODN[S.mod],ids:marks.map(m=>m.planId)};const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
+  const ms=$('#repMs');if(ms)ms.onchange=()=>{S.repM=ms.value;buildReport(tp);};
 }
 /* ---------- Acta de visita / reunión de obra ---------- */
 async function buildActa(){
@@ -4943,7 +5207,6 @@ async function buildActa(){
   S.repN={mod:'Seguimiento-Acta',ids:all.map(m=>m.planId)};const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;
   localStorage.setItem('p'+aK,since);localStorage.setItem(aK,Date.now());
 }
-$('#mActa').onclick=()=>buildActa();
 $('#mExport').onclick=()=>{$('#dlgInf').close();openExport();};
 $('#exGo').onclick=()=>exportPlan();
 /* ---------- Parte del día ---------- */
@@ -5030,7 +5293,6 @@ async function buildDaily(day,per,sc){
   $('#pdSc').onchange=e=>buildDaily(day,per,e.target.value);
   $('#pdPer').onclick=e=>{const b=e.target.closest('[data-p]');if(b)buildDaily(day,b.dataset.p,sc);};
 }
-$('#mDaily').onclick=()=>buildDaily();
 /* ---------- Buscar en el plano: texto del PDF, marcas y zonas ---------- */
 S.txtIdx={};
 // índice del texto del PDF abierto (todas las páginas), una vez por plano
@@ -5311,7 +5573,9 @@ const cxNu=v=>v==null||v===''?'—':fnum(v,v%1?2:0);
 const cxTolOf=m=>m.tol??+(localStorage.getItem('cxTol')||.1);
 const cxQ=m=>m.cx?.pru?.q||T(m).q.map(([n,u])=>({n,u}));
 const qDev=q=>q.na||!(q.d>0)||q.m==null||q.m===''?null:(q.m-q.d)/q.d;
-function qSt(q,tol){if(q.na)return 'ok';const d=qDev(q);if(d!=null)return Math.abs(d)<=tol+1e-9?'ok':'no';return (q.d>0||(q.m!=null&&q.m!==''))?'wip':'none';}
+// en pérdida de carga, consumo o ruido el diseño es un máximo: quedarse por debajo está bien
+const qMax=q=>/^(perdidas? de carga|potencia (electrica|absorbida)|consumo|intensidad|nivel (sonoro|de ruido)|presion sonora|ruido)/.test(fold(q.n)),qFu=(q,tol)=>{const d=qDev(q);return d!=null&&(qMax(q)?d:Math.abs(d))>tol+1e-9;},qTo=(q,tol)=>`${qMax(q)?'máx. +':'±'}${fnum(tol*100,tol*1000%10>.01?1:0)} %`;
+function qSt(q,tol){if(q.na)return 'ok';const d=qDev(q);if(d!=null)return qFu(q,tol)?'no':'ok';return q.m!=null&&q.m!==''?'wip':'none';}/* el dato de diseño solo no es haber empezado */
 const qn=q=>q.n+(q.s?' · '+q.s:'');
 // un equipo puede estar en varios sistemas: en cada uno cuentan sus medidas y las comunes
 const cxSs=m=>(m.sis||'').split(' + ').map(s=>s.trim()).filter(Boolean),cxV=(m,k)=>cxSs(m).length<2?m:{...m,cx:{...m.cx,pru:{...m.cx?.pru,q:cxQ(m).filter(q=>!q.s||q.s===k)}}},cxBy=(ms,sin)=>{const by={};for(const m of ms)for(const k of cxSs(m).length?cxSs(m):[sin])(by[k]??=[]).push(cxV(m,k));return by;};
@@ -5322,7 +5586,7 @@ function cxPhSt(m,ph){const t=T(m)[ph]||[],v=m.cx?.[ph]?.i||{},tol=cxTolOf(m);
 const cxApl=m=>CXPH.filter(([k])=>(T(m)[k]||[]).length||(k==='pru'&&cxQ(m).length)),cxTot=m=>cxApl(m).length,cxDone=m=>cxApl(m).filter(([k])=>cxPhSt(m,k)==='ok').length;
 function cxSt(m){const st=cxApl(m).map(([k])=>cxPhSt(m,k));if(st.includes('no'))return 'no';if(st.length&&st.every(x=>x==='ok'))return 'ok';return st.some(x=>x!=='none')?'wip':'none';}
 function cxNC(m){const r=[],tol=cxTolOf(m);for(const [k,n] of CXPH){const v=m.cx?.[k]?.i||{};(T(m)[k]||[]).forEach((x,i)=>{if(v[i]==='no')r.push([n,x]);});
-  if(k==='pru')cxQ(m).forEach(q=>{const d=qDev(q);if(d!=null&&Math.abs(d)>tol+1e-9)r.push([n,`${qn(q)}: ${cxNu(q.m)} de ${cxNu(q.d)} ${q.u} (${d>0?'+':''}${fnum(d*100,1)} %)`]);});}return r;}
+  if(k==='pru')cxQ(m).forEach(q=>{const d=qDev(q);if(qFu(q,tol))r.push([n,`${qn(q)}: ${cxNu(q.m)} de ${cxNu(q.d)} ${q.u} (${d>0?'+':''}${fnum(d*100,1)} %)`]);});}return r;}
 function cxHit(p){const R=ov.getBoundingClientRect();return S.marks.filter(m=>m.mod==='cx'&&m.page===S.page).find(m=>Math.hypot((m.x-p.x)*R.width,(m.y-p.y)*R.height)<24);}
 async function cxNextN(pid){return (await dbByPlan(pid)).filter(m=>m.mod==='cx').reduce((a,m)=>Math.max(a,m.n||0),0)+1;}
 // equipos de la versión anterior (Instalado / Equilibrado / Recepción)
@@ -5368,7 +5632,7 @@ function cxDraw(fresh){const e=S.cxe,t=T(e),tol=cxTolOf(e),was=fresh?null:[...do
     h+=it.map((x,i)=>`<div class="cxi"><span>${esc(x)}</span>${['ok','no','na'].map(o=>`<button data-i="${i}" data-v="${o}" class="${v[i]===o?'on':''}">${o==='ok'?'✓':o==='no'?'✗':'N/A'}</button>`).join('')}</div>`).join('');
     const fal=it.filter((_,i)=>!v[i]).length;if(fal>1)h+=`<button class="cxadd" data-all="1">✓ Dar por buenas las ${fal} que faltan</button>`;
     if(k==='pru'){h+=`<div class="meta" style="margin-top:6px"><b>Diseño frente a medido</b> · tolerancia ±${fnum(tol*100,1)} %</div><table class="cxm"><tr><th>Medida</th><th>Diseño</th><th>Medido</th><th class="n">Desv.</th><th></th></tr>`+
-      e.cx.pru.q.map((q,j)=>{const dv=qDev(q),bad=dv!=null&&Math.abs(dv)>tol+1e-9;return `<tr style="${q.na?'opacity:.5':''}"><td>${esc(qn(q))} <span class="meta">${esc(q.u)}</span></td>
+      e.cx.pru.q.map((q,j)=>{const dv=qDev(q),bad=qFu(q,tol);return `<tr style="${q.na?'opacity:.5':''}"><td>${esc(qn(q))} <span class="meta">${esc(q.u)}</span></td>
         <td><input data-q="${j}:d" ${q.l?'readonly title="Viene de la lista de equipos: cámbialo en Editar datos"':''} inputmode="decimal" value="${q.d!=null?fnum(q.d,q.d%1?2:0):''}" ${q.na?'disabled':''}></td><td><input data-q="${j}:m" inputmode="decimal" value="${q.m!=null&&q.m!==''?fnum(q.m,q.m%1?2:0):''}" ${q.na?'disabled':''}></td>
         <td class="n"><b style="color:${dv==null?'#64748b':bad?'#dc2626':'#16a34a'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</b> ${dv==null?'':bad?'✗':'✓'}</td>
         <td><button data-qna="${j}" class="${q.na?'on':''}">N/A</button>${q.x?` <button data-qdel="${j}">✕</button>`:''}</td></tr>`;}).join('')+`</table><button class="cxadd" data-qadd="1">+ Añadir medida (presión, temperatura, consumo…)</button>`;}
@@ -5384,7 +5648,7 @@ $('#cxPh').onclick=async e=>{const b=e.target.closest('button');if(!b)return;con
   else return;cxStamp(ph);cxDraw();};
 $('#cxPh').onchange=e=>{const E=S.cxe;
   if(e.target.dataset.c){E.cx[e.target.dataset.c].c=e.target.value.trim();return;}
-  const q=e.target.dataset.q;if(!q)return;const [j,k]=q.split(':'),v=parseNum(e.target.value);E.cx.pru.q[+j][k]=v==null||Number.isNaN(v)?undefined:v;cxStamp('pru');cxDraw();};
+  const q=e.target.dataset.q;if(!q)return;const [j,k]=q.split(':'),v=parseNum(e.target.value);if(Number.isNaN(v)){alert(`«${e.target.value}» no es un número válido (usa coma para decimales, p. ej. 4,50). Se queda lo que había.`);cxDraw();return;}E.cx.pru.q[+j][k]=v==null||Number.isNaN(v)?undefined:v;cxStamp('pru');cxDraw();};
 // comprobaciones, medidas o comentarios ya anotados: cambiar el tipo los borraría
 const cxHay=E=>E.cx.pru.q.some(q=>q.d!=null||q.m!=null||q.x||q.na)||CXPH.some(([k])=>Object.keys(E.cx[k]?.i||{}).length);
 $('#cxTipo').onchange=e=>{const E=S.cxe,n=CXPH.reduce((a,[k])=>a+Object.keys(E.cx[k]?.i||{}).length,0);
@@ -5430,9 +5694,11 @@ async function buildCx(){
   h+=`<h2>Resumen por sistema</h2>`+sumTable(Object.keys(by).sort(cmpN).map(k=>{const L=by[k];
     return `<tr><td>${esc(k)}</td><td class="n">${L.length}</td>${CXPH.map(([p])=>{const A=L.filter(m=>cxApl(m).some(([x])=>x===p));return `<td class="n">${pct(A.filter(m=>cxPhSt(m,p)==='ok').length,A.length)}</td>`;}).join('')}<td class="n">${L.filter(m=>cxSt(m)==='ok').length}</td><td class="n" style="color:#dc2626">${L.filter(m=>cxSt(m)==='no').length||''}</td></tr>`;}).join(''),
     ['Sistema','Equipos','Precomisionado','Pruebas','Puesta en marcha','Conformes','No conformes'])+(dos?`<p>${dos} equipo(s) están en más de un sistema y cuentan en cada uno.</p>`:'');
-  const qr=[];ms.forEach(m=>cxQ(m).forEach(q=>{if(q.na||!(q.d>0||q.m!=null))return;const dv=qDev(q),ok=dv!=null&&Math.abs(dv)<=cxTolOf(m)+1e-9;
-    qr.push(`<tr><td><b>${nm(m)}</b></td><td>${esc(q.s||m.sis||'—')}</td><td>${esc(q.n)}</td><td class="n">${q.d!=null?fnum(q.d,q.d%1?2:0):'—'}</td><td class="n">${q.m!=null?fnum(q.m,q.m%1?2:0):'<i>pendiente</i>'}</td><td>${esc(q.u)}</td><td class="n" style="color:${dv==null?'#000':ok?'#16a34a':'#dc2626'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</td><td>±${fnum(cxTolOf(m)*100,cxTolOf(m)*1000%10?1:0)} %</td><td>${dv==null?'—':ok?'✓ Conforme':'✗ Fuera'}</td></tr>`);}));
+  const qr=[],qp={};ms.forEach(m=>cxQ(m).forEach(q=>{if(q.na||!(q.d>0||q.m!=null))return;if(q.m==null||q.m===''){(qp[(q.s||m.sis||'—')+'\u0000'+q.n]??=[]).push(`${m.n} ${m.name||'(sin rótulo)'}`);return;}const dv=qDev(q),ok=dv!=null&&!qFu(q,cxTolOf(m));
+    qr.push(`<tr><td><b>${nm(m)}</b></td><td>${esc(q.s||m.sis||'—')}</td><td>${esc(q.n)}</td><td class="n">${q.d!=null?fnum(q.d,q.d%1?2:0):'—'}</td><td class="n">${q.m!=null?fnum(q.m,q.m%1?2:0):'<i>pendiente</i>'}</td><td>${esc(q.u)}</td><td class="n" style="color:${dv==null?'#000':ok?'#16a34a':'#dc2626'}">${dv==null?'—':(dv>0?'+':'')+fnum(dv*100,1)+' %'}</td><td>${qTo(q,cxTolOf(m))}</td><td>${dv==null?'—':ok?'✓ Conforme':'✗ Fuera'}</td></tr>`);}));
+  const qpk=Object.keys(qp).sort(cmpN),qpn=qpk.reduce((a,k)=>a+qp[k].length,0);
   if(qr.length)h+=`<h2>Pruebas: diseño frente a medido</h2>`+sumTable(qr.join(''),['Equipo','Sistema','Medida','Diseño','Medido','Ud','Desviación','Tolerancia','Resultado']);
+  if(qpn)h+=`<h2>Pendiente de medir (${qpn} medidas)</h2>`+sumTable(qpk.map(k=>{const[s,n]=k.split('\u0000');return `<tr><td>${esc(s)}</td><td>${esc(n)}</td><td class="n">${qp[k].length}</td><td>${qp[k].map(x=>esc('nº '+x)).join(', ')}</td></tr>`;}).join(''),['Sistema','Medida','Nº','Equipos']);
   const nc=ms.flatMap(m=>cxNC(m).map(([p,x])=>`<tr><td><b>${nm(m)}</b></td><td>${esc(m.sis||'—')}</td><td>${p}</td><td>${esc(x)}</td></tr>`));
   h+=`<h2>No conformidades abiertas</h2>`+(nc.length?sumTable(nc.join(''),['Equipo','Sistema','Fase','Comprobación']):'<p>Ninguna.</p>');
   const hn=ms.flatMap(m=>(m.cx?.hnc||[]).map(x=>`<tr><td><b>${nm(m)}</b></td><td>${esc(m.sis||'—')}</td><td>${esc(x.t)}</td><td>${fday(x.d)}</td><td>${esc(x.who||'—')}</td></tr>`));if(hn.length)h+=`<h2>No conformidades corregidas</h2>`+sumTable(hn.join(''),['Equipo','Sistema','Qué era','Corregida','Quién']);
@@ -5440,14 +5706,16 @@ async function buildCx(){
   h+=`<h2 class="pg">Protocolos por equipo</h2>`;
   for(const m of ms){const t=T(m),st=cxSt(m);
     h+=`<div class="card"><b style="color:${CXST[st].c}">● ${nm(m)}</b> — ${t.n} &nbsp; <span class="est" style="background:${CXST[st].c}">${CXST[st].n}</span> · ${cxDone(m)}/${cxTot(m)} fases<br>
-      ${multi?esc(pn(m.planId))+' · ':''}Sistema: ${esc(m.sis||'—')} · Zona: ${esc(m.zona||'—')} · Tolerancia: ±${fnum(cxTolOf(m)*100,1)} %${(I=>I?`<br>${esc(I.tx)}${I.nom.length?`<br>Nominal: ${esc(I.nom.join(' · '))}`:''}`:'')(PL.eqInf(m,EC))}
-      ${sumTable(CXPH.flatMap(([k,n])=>{const d=m.cx?.[k]||{},v=d.i||{},who=`${d.d?fday(d.d):''}${d.who?' · '+esc(d.who):''}`;
-        const rows=(t[k]||[]).map((x,i)=>`<tr><td>${n}</td><td>${esc(x)}</td><td>${v[i]==='ok'?'✓':v[i]==='no'?'<b style="color:#dc2626">✗</b>':v[i]==='na'?'N/A':'—'}</td><td>${who}</td></tr>`);
-        if(k==='pru')cxQ(m).forEach(q=>{const dv=qDev(q);rows.push(`<tr><td>${n}</td><td>${esc(qn(q))} (${esc(q.u)})</td><td>${q.na?'N/A':`${q.d!=null?fnum(q.d,q.d%1?2:0):'—'} / ${q.m!=null?fnum(q.m,q.m%1?2:0):'—'}${dv!=null?` → <b style="color:${Math.abs(dv)<=cxTolOf(m)+1e-9?'#16a34a':'#dc2626'}">${dv>0?'+':''}${fnum(dv*100,1)} %</b>`:''}`}</td><td>${who}</td></tr>`);});
-        if(d.c)rows.push(`<tr><td>${n}</td><td colspan="3"><i>${esc(d.c)}</i></td></tr>`);return rows;}).join(''),['Fase','Comprobación','Resultado (diseño / medido)','Fecha · por'])}
+      ${multi?esc(pn(m.planId))+' · ':''}Sistema: ${esc(m.sis||'—')} · Zona: ${esc(m.zona||'—')} · Tolerancia: ±${fnum(cxTolOf(m)*100,1)} %${PL.eqTab(m,EC)}
+      ${sumTable(CXPH.flatMap(([k,n])=>{const d=m.cx?.[k]||{},v=d.i||{},Q=k==='pru'?cxQ(m):[],who=[d.d?fday(d.d):'',d.who?esc(d.who):''].filter(Boolean).join(' · '),nk=(t[k]||[]).length+Q.length;
+        if(!nk)return [];
+        if(!Object.keys(v).length&&!d.c&&!Q.some(q=>q.na||q.m!=null&&q.m!==''))return [`<tr><td><b>${n}</b></td><td>Sin empezar: ${nk} comprobación(es)</td></tr>`];
+        const rows=(t[k]||[]).map((x,i)=>`<tr><td>${esc(x)}</td><td>${v[i]==='ok'?'✓':v[i]==='no'?'<b style="color:#dc2626">✗</b>':v[i]==='na'?'N/A':'—'}</td></tr>`);
+        rows.unshift(`<tr class="sub"><td colspan="2">${n}${who?' · '+who:''}</td></tr>`);
+        if(k==='pru')cxQ(m).forEach(q=>{const dv=qDev(q);rows.push(`<tr><td>${esc(qn(q))} (${esc(q.u)})</td><td>${q.na?'N/A':`${q.d!=null?fnum(q.d,q.d%1?2:0):'—'} / ${q.m!=null?fnum(q.m,q.m%1?2:0):'—'}${dv!=null?` → <b style="color:${qFu(q,cxTolOf(m))?'#dc2626':'#16a34a'}">${dv>0?'+':''}${fnum(dv*100,1)} %</b>`:''}`}</td></tr>`);});
+        if(d.c)rows.push(`<tr><td colspan="2"><i>${esc(d.c)}</i></td></tr>`);return rows;}).join(''),['Comprobación','Resultado (diseño / medido)'])}
       ${m.com?`<div style="margin-top:4px">${esc(m.com)}</div>`:''}<div style="margin-top:10px">Firma: ______________________ &nbsp; Fecha: ____/____/______</div></div>`;}
   S.repN={mod:'Comisionado',ids:ms.map(m=>m.planId)};const R=$('#report');R.innerHTML=h;document.body.classList.add('rep');R.scrollTop=0;}
-$('#mCxRep').onclick=()=>buildCx();
 // Una hoja por sistema para firmar: qué está hecho, qué falta y las no conformidades abiertas
 async function buildCxHoja(){
   const ms=(await filterSource()).filter(m=>m.mod==='cx'&&pass(m));if(!ms.length){toast('No hay equipos de comisionado en este ámbito');return;}
@@ -5472,7 +5740,7 @@ $('#mCxCsv').onclick=async()=>{const ms=(await filterSource()).filter(m=>m.mod==
   const rows=[['Plano','Nº','Equipo','Tipo','Sistema','Zona','Estado','Fases completas','Medida','Unidad','Diseño','Medido','Desviación (%)','Tolerancia (%)','Resultado','Tipo de equipo','Marca','Serie','Modelo']],EC=new Map();
   for(const m of ms){const I=PL.eqInf(m,EC),fin=I?[I.tipo,I.marca,I.serie,I.mod]:['','','',''],base=[pn(m.planId),m.n,m.name,T(m).n,m.sis,m.zona,CXST[cxSt(m)].n,cxDone(m)+'/'+cxTot(m)],Q=cxQ(m).filter(q=>!q.na);
     if(!Q.length)rows.push([...base,'','','','','','','',...fin]);
-    for(const q of Q){const dv=qDev(q);rows.push([...base.slice(0,4),q.s||m.sis,...base.slice(5),q.n,q.u,nn(q.d),nn(q.m),dv==null?'':nn(Math.round(dv*1000)/10),nn(Math.round(cxTolOf(m)*1000)/10),dv==null?'Pendiente':Math.abs(dv)<=cxTolOf(m)+1e-9?'Conforme':'Fuera de tolerancia',...fin]);}}
+    for(const q of Q){const dv=qDev(q);rows.push([...base.slice(0,4),q.s||m.sis,...base.slice(5),q.n,q.u,nn(q.d),nn(q.m),dv==null?'':nn(Math.round(dv*1000)/10),nn(Math.round(cxTolOf(m)*1000)/10),dv==null?'Pendiente':!qFu(q,cxTolOf(m))?'Conforme':'Fuera de tolerancia',...fin]);}}
   const blob=new Blob(['﻿'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   $('#dlgInf').close();await shareFile(blob,fName('Comisionado',ms.map(m=>m.planId),'csv'),'text/csv');};
 
@@ -5482,8 +5750,11 @@ async function needLib(k){const [u,g]=LIBS[k];if(window[g])return window[g];
   await new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('Sin conexión: la primera vez hace falta internet para preparar los PDF'));document.head.appendChild(s);});
   return window[g];}
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// el iPad solo deja compartir justo después de un toque: si el archivo ha tardado, se pide otro toque
+const shareAsk=(f,name)=>new Promise(ok=>{const d=document.createElement('dialog');d.innerHTML=`<div class="dh"><span>Archivo listo</span></div><div class="db"><p>${esc(name)}</p></div><div class="df"><button data-x>Cancelar</button><button class="pri" data-s>Compartir o guardar</button></div>`;document.body.appendChild(d);
+  const fin=v=>{d.remove();ok(v);};d.oncancel=()=>fin(false);d.querySelector('[data-x]').onclick=()=>fin(false);d.querySelector('[data-s]').onclick=async()=>{try{await navigator.share({files:[f],title:name});fin(true);}catch(e){if(e.name==='AbortError')return;download(f,name);fin(true);}};d.showModal();});
 async function shareFile(blob,name,type){const f=new File([blob],name,{type});
-  if(isIOS()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true;}catch(e){if(e.name==='AbortError')return false;}}
+  if(isIOS()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true;}catch(e){if(e.name==='AbortError')return false;if(e.name==='NotAllowedError')return shareAsk(f,name);}}
   download(blob,name);return true;}
 // texto que admite la fuente estándar del PDF (sin emojis ni símbolos raros)
 const pdfTxt=t=>String(t??'').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/→/g,'->').replace(/[^\x20-\x7E\xA0-\xFF€]/g,'').trim();
@@ -5708,7 +5979,17 @@ $('#capAll').onclick=e=>{e.preventDefault();Object.keys(SEGCATS).forEach(k=>S.f.
 $('#capNone').onclick=e=>{e.preventDefault();S.f.cats.clear();capChips();chips('#chipsCat',SEGCATS,S.f.cats);filtChanged();};
 lnBtn();
 $('#btnCapas').onclick=()=>{lnBtn();capChips();capCfg();if($('#capQ'))$('#capQ').value='';$('#capDxf').innerHTML='';renderDxfLayers();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();showInkTxt();$('#dlgCapas').showModal();};
-$('#btnInf').onclick=()=>{$('#mFilt').textContent='Informe y Excel usan el filtro de ☰ Marcas: '+filtText();$('#dlgInf').showModal();};
+// Informes: «Ver» lo abre en pantalla y «PDF» lo genera y lo entrega de una vez
+const INFS={mRepM:()=>buildReport('m'),mRepC:()=>buildReport('c'),mReport:()=>buildReport('a'),mRepS:()=>buildReport(),mDaily:()=>buildDaily('','',S.f.scope),mActa:()=>buildActa(),mCxRep:()=>buildCx(),mCxHoja:()=>buildCxHoja()};
+for(const k in INFS)$('#'+k).onclick=INFS[k];
+$('#dlgInf').addEventListener('click',async e=>{const k=e.target.closest('[data-pdf]')?.dataset.pdf;if(!k)return;await INFS[k]();if(document.body.classList.contains('rep')){await repPdf();closeReport();}});
+async function infPon(){const act=filtActive();await renderList();$('#infSc').innerHTML=$('#fScope').innerHTML;$('#infSc').value=S.f.scope;
+  $('#mFilt').innerHTML=act?`<b class="venc">Hay un filtro puesto: solo sale lo filtrado.</b> ${esc(filtText())}<button id="infNo">Quitar filtro</button>`:'Sin filtro: sale todo lo del ámbito elegido.';
+  if(act)$('#infNo').onclick=async e=>{e.stopPropagation();const s=S.f.scope;resetFilters();S.f.scope=s;filtChanged();await infPon();};
+  if(S.mod==='med'){const L=(await filterSource()).filter(m=>m.mod==='med'),M=mesesCert(L);if(!M.includes(S.repM))S.repM=mesDef(L);const i=$('#infMes');i.innerHTML=[...new Set([repMes(),...M])].sort().reverse().map(x=>`<option value="${x}">${fmes(x)}</option>`).join('');i.value=repMes();i.disabled=!!mesF();
+    const n=L.filter(m=>m.planId===S.plan?.id&&dudosa(m)).length;$('#mRevN').textContent=n?`(${n})`:'';}}
+$('#infSc').onchange=async e=>{S.f.scope=e.target.value;S.repM='';filtChanged();await infPon();};$('#infMes').onchange=e=>{S.repM=e.target.value;};
+$('#btnInf').onclick=async()=>{S.repM='';if(S.mod==='pln')$('#mFilt').textContent='';else await infPon();if(!$('#dlgInf').open)$('#dlgInf').showModal();};
 $('#dlgInf').addEventListener('click',e=>{if(e.target.closest('.db button'))$('#dlgInf').close();});
 $('#btnJor').onclick=async()=>{if(!S.plan){toast('Abre primero un plano');return;}
   if(hasSess()&&!confirm('Hay una medición sin terminar. ¿Cerrar la jornada igualmente? (no se guarda)'))return;
@@ -5791,7 +6072,7 @@ async function backupDo(full,ids){
   const marks=(await allMarks()).filter(m=>!set||set.has(m.planId)).map(m=>({...m,photos:(m.photos||[]).map(p=>{const r={id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{})};
     if(p.blob){r.file=`fotos/${p.id}.jpg`;files.push([r.file,p.blob]);nf++;}if(p.orig){r.origFile=`fotos/${p.id}-orig.jpg`;files.push([r.origFile,p.orig]);}return r;})}));
   const pids=new Set(P.map(p=>p.id)),pln=(await dbAll('pln')).filter(r=>!set||!r.planId||pids.has(r.planId)||(r.z||[]).some?.(z=>pids.has(z.p)));
-  const meta={app:'marcasPlano',v:pln.length?5:4,...(pln.length?{pln}:{}),full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide','segCfg'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
+  const meta={app:'marcasPlano',v:pln.length?5:4,...(pln.length?{pln}:{}),full,date:Date.now(),folders,plans,marks,ls:Object.fromEntries(['catPart','catHide','segCfg',...folders.filter(f=>!f.parentId).map(f=>'tagPart_'+f.id)].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))};
   const blob=await zipMake([['copia.json',JSON.stringify(meta)],...files]);
   // se vuelve a leer entera antes de ofrecerla
   const chk=await zipRead(blob),re=JSON.parse(new TextDecoder().decode(await chk['copia.json'].get()));
@@ -5852,7 +6133,7 @@ function copyCheck(d){
     else if(['data','pdf','orig'].includes(k)){if(!/^data:[\w/+.-]*;base64,/.test(v))bad(w,k);}
     else if(!CP_TXT.has(k)&&/[<>"'`&]/.test(v))bad(w,k);};
   const walk=(o,w,pk,dep)=>{if(dep>12)bad(w,pk);
-    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
+    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!dep&&k==='cxe'&&w==='carpeta'){o.cxe=window.PL.eqSan(o.cxe);continue;}/* sus claves son nombres escritos por la persona */if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
       if(!arr&&CP_NUM.has(k))num(o,k,w);const v=o[k];
       if(typeof v==='string')str(v,kk,w);else if(v&&typeof v==='object'){if(!arr&&CP_ID.has(k))bad(w,k);walk(v,w,kk,dep+1);}}};
   for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca'],[d.pln??=[],'planificación']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
@@ -5862,7 +6143,7 @@ function copyCheck(d){
     if(f.emps!=null){lista(f,'emps','carpeta');f.emps=f.emps.filter(t=>typeof t==='string'&&/^[\w.:-]{1,80}$/.test(t));}
     if(f.cal!=null){const c=f.cal;if(typeof c!=='object'||Array.isArray(c))bad('carpeta','cal');num(c,'h','carpeta');const D=[...new Set((Array.isArray(c.dias)?c.dias:[]).filter(k=>Number.isInteger(k)&&k>=0&&k<7))];
       f.cal={dias:D.length?D:[1,2,3,4,5],h:c.h>0&&c.h<=24?c.h:8,fest:(Array.isArray(c.fest)?c.fest:[]).filter(t=>/^\d{4}-\d\d-\d\d$/.test(t))};}
-    if(f.cxe!=null)f.cxe=window.PL.eqSan(f.cxe);
+
     if(f.min!=null){if(typeof f.min!=='object'||Array.isArray(f.min))bad('carpeta','min');for(const k of ['m2','ml']){num(f.min,k,'carpeta');if(f.min[k]!=null&&!(f.min[k]>=0&&f.min[k]<=100))bad('carpeta',k);}}}
   for(const p of d.plans){for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
     if(p.kind&&!['nb','dxf'].includes(p.kind))bad('plano','kind');}
@@ -5881,6 +6162,7 @@ function copyCheck(d){
     for(const a of r.asg||[])for(const k of ['n','h'])num(a,k,'planificación');for(const a of r.zs||[])num(a,'h','planificación');if(Array.isArray(r.z))for(const a of r.z)for(const k of ['q','h'])num(a,k,'planificación');window.PL?.fix(r);}
   for(const k of ['catPart','catHide'])if(d.ls?.[k]!=null){let a;try{a=JSON.parse(d.ls[k]);}catch{}if(!Array.isArray(a))bad('lista de partidas',k);
     a=k==='catHide'?a.filter(x=>typeof x==='string'):a.filter(x=>x&&typeof x.n==='string').map(x=>{const o=(Array.isArray(x.obr)?x.obr:[]).filter(i=>/^[\w.:-]{1,80}$/.test(i));return {n:x.n,ud:String(x.ud||''),t:+x.t||0,...(o.length?{obr:o}:{}),...(c=>c.length?{con:c}:{})((Array.isArray(x.con)?x.con:[]).filter(i=>o.includes(i))),...(typeof x.cod==='string'?{cod:x.cod}:{}),...(typeof x.tag==='string'&&x.tag.trim()?{tag:x.tag.trim().slice(0,14)}:{})};});d.ls[k]=a;}
+  for(const k of Object.keys(d.ls||{}).filter(k=>k.startsWith('tagPart_'))){let a;try{a=JSON.parse(d.ls[k]);}catch{}if(!/^tagPart_[\w.:-]{1,80}$/.test(k)||!a||typeof a!=='object'||Array.isArray(a)){delete d.ls[k];continue;}d.ls[k]=Object.fromEntries(Object.entries(a).filter(([t,n])=>typeof n==='string'&&t!=='__proto__'&&t.length<60));}
   if(d.ls?.segCfg!=null){let a;try{a=JSON.parse(d.ls.segCfg);}catch{}if(!a||typeof a!=='object'||Array.isArray(a))bad('colores y códigos','segCfg');
     d.ls.segCfg=Object.fromEntries(Object.keys(CATS).filter(k=>Object.hasOwn(a,k)&&a[k]).map(k=>[k,{...(/^#[0-9a-f]{6}$/i.test(a[k].c)?{c:a[k].c}:{}),...(CATS[k].p&&/^[A-Z0-9]{1,4}$/.test(a[k].p)?{p:a[k].p}:{})}]).filter(x=>Object.keys(x[1]).length));}
   return d;}
@@ -5936,6 +6218,8 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
   // lista de partidas: se suman las que falten; con «volver al estado» queda la de la copia
   const L=d.ls||{},cp=catGet();if(old&&!esPil(d)||!cp.length&&!hideGet().length){if(L.catPart)catSet(L.catPart);if(L.catHide)hideSet(L.catHide);}
   else if(L.catPart){const h=new Set(cp.map(c=>c.n));for(const c of L.catPart){const o=cp.find(x=>x.n===c.n);if(!o)continue;const nc=(c.con||[]).filter(i=>!o.obr?.includes(i));if(nc.length)o.con=[...(o.con||[]),...nc];if(c.obr)o.obr=[...new Set([...(o.obr||[]),...c.obr])];if(c.cod&&!o.cod)o.cod=c.cod;if(c.tag&&!o.tag)o.tag=c.tag;}catSet([...cp,...L.catPart.filter(c=>!h.has(c.n))]);}
+  // qué partida se eligió para cada rótulo: lo elegido en este aparato manda, salvo que se vuelva al estado de la copia
+  for(const k of Object.keys(L).filter(k=>k.startsWith('tagPart_'))){let me={};try{me=JSON.parse(localStorage.getItem(k)||'{}');}catch{}localStorage.setItem(k,JSON.stringify(old?{...me,...L[k]}:{...L[k],...me}));}
   // colores y códigos: los propios del dispositivo se conservan, salvo que se vuelva al estado de la copia
   if(L.segCfg){let me={};try{me=JSON.parse(localStorage.getItem('segCfg')||'{}');}catch{}const c={};for(const k of new Set([...Object.keys(L.segCfg),...Object.keys(me)]))c[k]=old?{...me[k],...L.segCfg[k]}:{...L.segCfg[k],...me[k]};localStorage.setItem('segCfg',JSON.stringify(c));cfgLee();}
   // ya hay copia de lo que ha venido entero de ella; lo mezclado con cosas del dispositivo queda pendiente de copiar
@@ -6187,7 +6471,7 @@ $('#fQ').onclick=()=>{if(S.f.q){S.f.q='';$('#txtSearch').value='';updFQ();filtCh
 $('#fGremio').onchange=e=>{S.f.gremio=e.target.value;filtChanged();};
 $('#fMes').onchange=e=>{S.f.mes=e.target.value;filtChanged();};
 $('#fPartida').onchange=e=>{S.f.partida=e.target.value;filtChanged();};
-$('#fReset').onclick=resetFilters;$('#fReport').onclick=buildReport;
+$('#fReset').onclick=resetFilters;$('#fReport').onclick=()=>buildReport();
 $('#btnCam').onclick=()=>$('#fileCam').click();$('#btnGal').onclick=()=>$('#fileGal').click();
 $('#fileCam').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
 $('#fileGal').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
@@ -6196,14 +6480,10 @@ $('#dlgMark').addEventListener('cancel',e=>{e.preventDefault();mkCerrar();});
 $('#btnMenu').onclick=async()=>{
   installHint();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();
   $('#mFilt').textContent=`Modo ${MODS[S.mod]} · Filtro: ${filtText()}`;
-  {const n=S.mod==='med'?S.marks.filter(dudosa).length:0;$('#mRevN').textContent=n?`(${n})`:'';}
-  $('#mReport').textContent=S.mod==='med'?'Justificación de medición (imprimir / guardar PDF)':'Informe de seguimiento (imprimir / guardar PDF)';
-  $('#mCsv').textContent=S.mod==='med'?'Exportar mediciones a Excel (CSV)':'Exportar seguimiento a Excel (CSV)';
   const est=navigator.storage?.estimate?await navigator.storage.estimate():null;
   $('#mStorage').textContent=est?`Espacio usado en este dispositivo: ${(est.usage/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})} MB`:'';
   $('#dlgMenu').showModal();};
 $('#mPencil').onclick=()=>{S.pencil=!S.pencil;localStorage.setItem('pencil',S.pencil?'1':'0');updPencil();setMode(S.mode);toast(S.pencil?'Modo Pencil activado':'Modo Pencil desactivado: el dedo también marca');};
-$('#mReport').onclick=buildReport;
 $('#mCert').onclick=openCert;
 const showRegTxt=()=>$('#mShowReg').textContent=S.showReg?'Zonas del plano: VISIBLES (pulsar para ocultar)':'Zonas del plano: ocultas (pulsar para ver)';
 $('#mShowReg').onclick=()=>{S.showReg=!S.showReg;localStorage.setItem('showReg',S.showReg?'1':'0');showRegTxt();drawMarks();};
@@ -6287,6 +6567,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=73"></script>
+<script src="planificacion.js?v=74"></script>
 </body>
 </html>
