@@ -731,7 +731,7 @@ function out(){
     <div class="only-seg" style="margin-top:8px"><div class="meta"><b>Tipos de marca en el plano</b> · toca para ocultar o mostrar · <a href="#" id="capAll">todos</a> · <a href="#" id="capNone">ninguno</a></div><div class="chips" id="capCats"></div>
       <div class="meta" style="margin-top:6px"><b>Estado</b></div><div class="chips" id="capEst"></div>
       <details style="margin-top:8px"><summary class="meta"><b>Colores y códigos de cada capa</b></summary><div id="capCfg" style="display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 8px;align-items:center;margin-top:6px"></div>
-        <div class="meta">El código se numera solo por capa y empieza en 1 en cada plano. Cambiar el prefijo cambia el código en todas las marcas.</div></details></div>
+        <div class="meta">El código se numera solo, por tipo y para toda la obra: ITF-003 es una sola, esté en el plano que esté. Un código borrado no se vuelve a usar. Cambiar el prefijo cambia el código en todas las marcas.</div></details></div>
     <div id="capDxf"></div></div>
 </dialog>
 <dialog id="dlgExport">
@@ -810,6 +810,7 @@ function out(){
     <button id="mRename">Editar plano actual (nombre, revisión, carpeta)</button>
     <button id="mPages">Páginas: ver, añadir hoja en blanco o escanear</button>
     <button id="mRenum">Renumerar este plano desde 1</button>
+    <button id="mCnDup">Buscar códigos de incidencia repetidos</button>
     <button id="mDelPlan" class="dan">Eliminar plano actual y sus marcas</button>
     <div class="meta" id="mStorage"></div>
   </div>
@@ -936,7 +937,7 @@ function out(){
   <div class="df"><span class="meta" id="scInfo" style="flex:1"></span><button id="scGo" class="pri">Crear PDF</button></div>
 </dialog>
 <dialog id="dlgAct">
-  <div class="dh"><span id="daTitle"></span><button onclick="dlgAct.close()" style="background:none;color:#fff;border:none">✕</button></div>
+  <div class="dh"><span id="daTitle" style="white-space:pre-line;max-height:50vh;overflow:auto"></span><button onclick="dlgAct.close()" style="background:none;color:#fff;border:none">✕</button></div>
   <div class="db menu" id="daList"></div>
 </dialog>
 
@@ -1895,15 +1896,16 @@ async function moveItem(it,fid){fid=fid||null;
     const de=ancestors(it.f).pop(),a=fid?ancestors(fid).pop():null,ops=[];
     // deja de ser obra, o pasa a serlo: el calendario y las empresas son de la obra
     if(!f.parentId){if(!confirm(`«${f.name}» es una obra. Dentro de «${a.name}» pasa a ser una carpeta suya: usará su calendario y su mínimo por pieza. Sus empresas, plantas y partidas se suman a las de «${a.name}».\n\n¿Moverla?`))return false;
-      ops.push(['folders',{...a,...PL.eqMerge(a,f),...(f.cq?{cq:{...f.cq,...a.cq}}:{}),emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
+      ops.push(['folders',{...a,...PL.eqMerge(a,f),...(f.cq?{cq:{...f.cq,...a.cq}}:{}),cnm:cnMx(a.cnm,f.cnm),emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
     else if(!fid){if(!confirm(`«${f.name}» pasa a ser una obra aparte, con el calendario y las empresas de «${de.name}».${PL.obDatos(de.id).part?` Las partidas del contrato se quedan en «${de.name}»: pégalas también en la nueva.`:''}\n\n¿Moverla?`))return false;
-      for(const k of ['emps','cal','min','cxe','aisl','cq'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
+      for(const k of ['emps','cal','min','cxe','aisl','cq','cnm'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
     else if(de.id!==a.id)ops.push(['folders',{...a,emps:[...new Set([...(a.emps||[]),...(de.emps||[])])]}]);
     f.parentId=fid;await fPut([...ops,['folders',f]]);}
   else{const p=S.plans.find(x=>x.id===it.p);if(!p)return false;if((p.folderId||null)===fid){toast('Ya está en esa carpeta');return false;}
     // las revisiones que se ven agrupadas en la misma tarjeta van juntas
     for(const o of S.plans.filter(o=>o.id===p.id||(groupKey(o)===groupKey(p)&&(o.folderId||null)===(p.folderId||null)))){const full=await dbGet('plans',o.id);if(full){full.folderId=fid;await dbPut('plans',full);}}}
-  await refreshPlans(S.plan?.id);if(it.p)await PL.empSigue(it.p);toast(fid?'Movido a '+folderPath(fid):it.f?'Ahora es una obra':'Movido a «Sin obra»');return true;}
+  await refreshPlans(S.plan?.id);if(it.p)await PL.empSigue(it.p);toast(fid?'Movido a '+folderPath(fid):it.f?'Ahora es una obra':'Movido a «Sin obra»');
+  {const Q=S.plans.filter(p=>it.p?p.id===it.p:descIds(it.f).concat(it.f).includes(p.folderId)).map(p=>p.id);await cnSync();await cnRepasa(Q,true);}return true;}
 async function copyPlan(id,fid){const p=await dbGet('plans',id);if(!p)return false;
   const names=new Set(S.plans.map(x=>x.name));let n=p.name+' (copia)',i=2;while(names.has(n))n=`${p.name} (copia ${i++})`;
   const q={...p,id:uid(),name:n,added:Date.now(),folderId:fid||null,vigente:false,group:''};q.group=groupKey(q);
@@ -4624,13 +4626,39 @@ $('#fileQuick').onchange=async e=>{const files=[...e.target.files];e.target.valu
 // planos de la misma obra (carpeta principal); un plano sin carpeta va solo
 const obraPl=pid=>{const de=p=>ancestors(p?.folderId).pop()?.id,r=de(S.plans.find(p=>p.id===pid));return r?S.plans.filter(p=>de(p)===r).map(p=>p.id):[pid];};
 // el número de una incidencia no se repite en toda la obra: ITF-004 es una sola, esté en el plano que esté
-async function nextCn(cat,pid){const O=new Set(obraPl(pid));O.add(pid);return (await marksLite()).filter(m=>m.mod==='seg'&&!m.hl&&m.cat===cat&&O.has(m.planId)).reduce((a,m)=>Math.max(a,m.cn||0),0)+1;}
+const cnRaiz=pid=>ancestors(S.plans.find(p=>p.id===pid)?.folderId).pop()?.id,cnMx=(a,b)=>{const o={...a};for(const k in b||{})o[k]=Math.max(o[k]||0,b[k]);return o;};
+// último número usado de cada tipo. Se queda aunque se borre la marca: un código ya enviado no vuelve a salir en otra. fijo: poner esos números tal cual
+async function cnPut(fid,pid,C,fijo){const s=fid?'folders':'plans',o=await dbGet(s,fid||pid);if(!o)return;const n=fijo?{...o.cnm,...C}:cnMx(o.cnm,C);if(Object.keys(n).every(k=>n[k]===o.cnm?.[k]))return;
+  await fPut([[s,{...o,cnm:n}]]);for(const x of fid?[fById(fid)]:[S.plans.find(p=>p.id===pid),S.plan?.id===pid?S.plan:null])if(x)x.cnm=n;}
+// tipos con el mismo prefijo (de versiones anteriores): comparten cuenta, para que el código sea único
+const cnIg=cat=>Object.keys(CATS).filter(k=>k===cat||CATS[cat]?.p&&CATS[k].p===CATS[cat].p);
+async function cnTop(cat,pid){const O=new Set(obraPl(pid)),K=cnIg(cat);O.add(pid);const f=cnRaiz(pid),h=(f?fById(f):S.plan?.id===pid?S.plan:S.plans.find(p=>p.id===pid))?.cnm||{};
+  return (await marksLite()).filter(m=>m.mod==='seg'&&!m.hl&&K.includes(m.cat)&&O.has(m.planId)).reduce((a,m)=>Math.max(a,m.cn||0),Math.max(0,...K.map(k=>h[k]||0)));}
+async function nextCn(cat,pid){const n=await cnTop(cat,pid)+1;await cnPut(cnRaiz(pid),pid,{[cat]:n});return n;}
+// al abrir: la cuenta de cada obra parte de lo que ya hay
+async function cnSync(){const G=new Map();for(const m of await marksLite()){const f=m.mod==='seg'&&!m.hl&&m.cn&&cnRaiz(m.planId);if(f){const g=G.get(f)||G.set(f,{}).get(f);g[m.cat]=Math.max(g[m.cat]||0,m.cn);}}for(const [f,g] of G)await cnPut(f,null,g);}
+/* Códigos repetidos dentro de una obra: dos aparatos, un plano traído de otra obra o marcas antiguas. La más antigua conserva el suyo */
+async function cnDup(pids){const O=new Set(pids.map(p=>cnRaiz(p)||p)),G=new Map();for(const m of await allMarks()){const o=cnRaiz(m.planId)||m.planId,c=O.has(o)&&S.plans.some(p=>p.id===m.planId)&&segCode(m);if(c){const k=o+'|'+c;(G.get(k)||G.set(k,[]).get(k)).push(m);}}
+  return [...G.values()].filter(L=>L.length>1).map(L=>L.sort((a,b)=>a.created-b.created||(a.id<b.id?-1:1))).sort((a,b)=>cmpN(lbl(a[0]),lbl(b[0])));}
+async function cnRepasa(pids,auto){const D=await cnDup(pids);if(!D.length){if(!auto)toast('No hay códigos repetidos');return;}
+  const sig=JSON.stringify(D.map(L=>L.map(m=>m.id+lbl(m)))),T={},ch=[],pn=m=>planLabel(S.plans.find(p=>p.id===m.planId));if(auto&&localStorage.getItem('cnOk')===sig)return;
+  for(const L of D)for(const m of L.slice(1)){const k=(cnRaiz(m.planId)||m.planId)+'|'+CATS[m.cat].p;T[k]??=await cnTop(m.cat,m.planId);ch.push({m,cn:++T[k]});}
+  if($('#dlgAct').open)await new Promise(r=>$('#dlgAct').addEventListener('close',r,{once:true}));
+  const nv=x=>lbl({...x.m,cn:x.cn}),mas=(L,n)=>L.slice(0,n).join('\n')+(L.length>n?`\n… y ${L.length-n} más`:'');
+  const v=await avPick(`${D.length===1?'Hay un código repetido':`Hay ${D.length} códigos repetidos`} en la obra. La marca más antigua conserva el suyo y la otra pasaría a tener uno nuevo:\n\n${mas(ch.map(x=>`${lbl(x.m)} → ${nv(x)} · ${pn(x.m)}${x.m.name?' · '+x.m.name:''} · ${fday(isoD(new Date(x.m.created)))}`),12)}\n\nSi ya has enviado alguno, avisa del cambio.`,[[ch.length===1?'Cambiar ese código':`Cambiar ${ch.length} códigos`,'si'],['Dejarlos como están','no']]);
+  if(v==='no')localStorage.setItem('cnOk',sig);if(v!=='si')return;
+  const N=[];for(const x of ch){const m=await dbGet('marks',x.m.id);if(m)N.push({...m,cn:x.cn,updated:Date.now(),ts:Date.now()});}await fPut(N.map(m=>['marks',m]));
+  for(const m of N)await cnPut(cnRaiz(m.planId),m.planId,{[m.cat]:m.cn});
+  for(const id of new Set(N.map(m=>m.planId))){touchData(id);if(US.pid===id){US.st=[];US.re=[];updUndo();}US.by.delete(id);}
+  if(S.plan){S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();}toast(`${N.length} código(s) cambiados`);}
+const cnSan=c=>{const o=c&&typeof c==='object'&&!Array.isArray(c)?Object.fromEntries(Object.entries(c).filter(([k,n])=>Object.hasOwn(CATS,k)&&Number.isInteger(n)&&n>0&&n<1e6)):{};return Object.keys(o).length?o:null;};
+const cnAntes=async()=>{if(S.mod==='seg')await cnRepasa([...new Set((await filterSource()).filter(pass).map(m=>m.planId))],true);};
 // marcas de estos planos cuyo número cambiaría al renumerar 1, 2, 3… (en el orden que ya tienen)
 async function renumPlan(pid,save){const g={},ch=[],solo=obraPl(pid).length<2;   // con más planos en la obra, los códigos de incidencia no se tocan: se repetirían
   for(const m of await dbByPlan(pid)){const k=m.mod==='cx'?'cx':solo&&m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p?m.cat:'';if(k)(g[k]??=[]).push(m);}
   for(const [k,L] of Object.entries(g)){const c=k==='cx'?'n':'cn';L.sort((a,b)=>(a[c]||1e9)-(b[c]||1e9)||a.created-b.created).forEach((m,i)=>{if(m[c]!==i+1){m[c]=i+1;ch.push(m);}});}
   if(save&&ch.length){await fPut(ch.map(m=>['marks',{...m,ts:Date.now()}]));touchData(pid);
-    if(US.pid===pid){US.st=[];US.re=[];updUndo();}US.by.delete(pid);
+    if(US.pid===pid){US.st=[];US.re=[];updUndo();}US.by.delete(pid);{const T={};for(const [k,L] of Object.entries(g))if(k!=='cx')T[k]=L.length;if(solo)await cnPut(cnRaiz(pid),pid,T,true);}
     if(S.plan?.id===pid){S.marks=await dbByPlan(pid);updInfo();renderList();drawMarks();}}
   return ch.length;}
 async function renumAsk(){if(!S.plan){toast('Abre primero un plano');return;}const n=await renumPlan(S.plan.id);if(!n){toast('Este plano ya está numerado desde 1, sin saltos');return;}
@@ -4651,7 +4679,9 @@ async function migrateSeg(){const all=(await allMarks()).filter(m=>m.mod==='seg'
 async function pzUndo(){const id=S.pzIds.pop();if(!id){toast('Nada que deshacer');return;}
   await dbBatch([id].flat().map(x=>({s:'marks',del:x})));S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();refreshAct();toast('Última pieza quitada');}
 async function qiUndo(){const id=S.qi.ids.pop();if(!id){toast('Nada que deshacer');return;}
-  S.qi.last=S.qi.ids.at(-1)||null;await dbDel('marks',id);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();toast('Última incidencia quitada');}
+  S.qi.last=S.qi.ids.at(-1)||null;const m=await dbGet('marks',id);await dbDel('marks',id);
+  // deshacer lo que se acaba de tocar sí libera su número: nadie lo ha visto
+  if(m?.cn){const f=cnRaiz(m.planId),h=(f?fById(f):S.plan)?.cnm;if(h?.[m.cat]===m.cn)await cnPut(f,m.planId,{[m.cat]:m.cn-1},true);}S.marks=await dbByPlan(S.plan.id);updInfo();renderList();updMeas();drawMarks();toast('Última incidencia quitada');}
 /* ---------- Compartir: tarjeta (recorte del plano + foto + datos) para WhatsApp, correo… ---------- */
 function wrapTxt(ctx,t,w){const out=[];for(const par of String(t||'').split('\n')){let line='';
   for(const word of par.split(' ')){const tr=line?line+' '+word:word;if(ctx.measureText(tr).width>w&&line){out.push(line);line=word;}else line=tr;}out.push(line);}return out;}
@@ -4930,8 +4960,12 @@ const SHN={cir:'●',sq:'■',tri:'▲',hex:'⬢',dia:'◆',pent:'⬟'};
 function capCfg(){$('#capCfg').innerHTML=Object.entries(CATS).filter(([k,v])=>v.p).map(([k,v])=>`<span style="color:${v.c};font-size:20px">${SHN[v.f]||'●'}</span><span>${v.n}</span>
   <input type="color" data-k="${k}" value="${v.c}" style="width:40px;height:30px;padding:0;border:none"><input data-p="${k}" value="${v.p}" maxlength="4" style="width:56px;text-transform:uppercase">`).join('');
   $('#capCfg').oninput=e=>{const k=e.target.dataset.k||e.target.dataset.p;if(!k)return;const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');cfg[k]??={};
-    if(e.target.dataset.k){CATS[k].c=cfg[k].c=e.target.value;}else{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return;CATS[k].p=cfg[k].p=v;}
-    localStorage.setItem('segCfg',JSON.stringify(cfg));drawMarks();renderList();capChips();};}
+    if(!e.target.dataset.k)return;CATS[k].c=cfg[k].c=e.target.value;
+    localStorage.setItem('segCfg',JSON.stringify(cfg));drawMarks();renderList();capChips();};
+  // el prefijo se aplica al terminar de escribirlo, y no puede ser el de otro tipo
+  $('#capCfg').onchange=e=>{const k=e.target.dataset.p;if(!k)return;const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''),y=Object.entries(CATS).find(([q,c])=>q!==k&&c.p===v);
+    if(!v||y){e.target.value=CATS[k].p;if(y)alert(`«${v}» ya es el prefijo de ${y[1].n}. Dos tipos con el mismo prefijo tendrían códigos repetidos.`);return;}
+    const cfg=JSON.parse(localStorage.getItem('segCfg')||'{}');cfg[k]={...cfg[k],p:v};CATS[k].p=e.target.value=v;localStorage.setItem('segCfg',JSON.stringify(cfg));drawMarks();renderList();capChips();};}
 function capChips(){const sync=()=>{chips('#chipsCat',SEGCATS,S.f.cats);chips('#chipsEst',ESTS,S.f.est);};
   chips('#capCats',SEGCATS,S.f.cats);chips('#capEst',ESTS,S.f.est);
   const wrap=id=>{const h=$(id).onclick;$(id).onclick=e=>{h(e);sync();drawMarks();};};wrap('#capCats');wrap('#capEst');}
@@ -6010,7 +6044,7 @@ $('#capNone').onclick=e=>{e.preventDefault();S.f.cats.clear();capChips();chips('
 lnBtn();
 $('#btnCapas').onclick=()=>{lnBtn();capChips();capCfg();if($('#capQ'))$('#capQ').value='';$('#capDxf').innerHTML='';renderDxfLayers();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();showInkTxt();$('#dlgCapas').showModal();};
 // Informes: «Ver» lo abre en pantalla y «PDF» lo genera y lo entrega de una vez
-const INFS={mRepM:()=>buildReport('m'),mRepC:()=>buildReport('c'),mReport:()=>buildReport('a'),mRepS:()=>buildReport(),mDaily:()=>buildDaily('','',S.f.scope),mActa:()=>buildActa(),mCxRep:()=>buildCx(),mCxHoja:()=>buildCxHoja()};
+const INFS={mRepM:()=>buildReport('m'),mRepC:()=>buildReport('c'),mReport:()=>buildReport('a'),mRepS:async()=>{await cnAntes();await buildReport();},mDaily:()=>buildDaily('','',S.f.scope),mActa:async()=>{await cnAntes();await buildActa();},mCxRep:()=>buildCx(),mCxHoja:()=>buildCxHoja()};
 for(const k in INFS)$('#'+k).onclick=INFS[k];
 $('#dlgInf').addEventListener('click',async e=>{const k=e.target.closest('[data-pdf]')?.dataset.pdf;if(!k)return;await INFS[k]();if(document.body.classList.contains('rep')){await repPdf();closeReport();}});
 async function infPon(){const act=filtActive();await renderList();$('#infSc').innerHTML=$('#fScope').innerHTML;$('#infSc').value=S.f.scope;
@@ -6040,6 +6074,7 @@ function closeReport(){document.body.classList.remove('rep');$('#report').innerH
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
 const stamp=()=>today();
 async function exportCsv(){
+  await cnAntes();
   if(S.mod==='med')await window.PL?.aisSync();
   const rows0=(await filterSource()).filter(pass);
   if(!rows0.length){toast('No hay marcas con este filtro');return;}
@@ -6176,8 +6211,9 @@ function copyCheck(d){
 
     if(f.min!=null){if(typeof f.min!=='object'||Array.isArray(f.min))bad('carpeta','min');for(const k of ['m2','ml']){num(f.min,k,'carpeta');if(f.min[k]!=null&&!(f.min[k]>=0&&f.min[k]<=100))bad('carpeta',k);}}
     if(f.aisl!=null){if(typeof f.aisl!=='object'||Array.isArray(f.aisl))bad('carpeta','aisl');f.aisl={...(f.aisl.eq?{eq:true}:{}),...(f.aisl.jun?{jun:true}:{})};}
+    f.cnm=cnSan(f.cnm);if(!f.cnm)delete f.cnm;
     if(f.cq!=null){if(typeof f.cq!=='object'||Array.isArray(f.cq))bad('carpeta','cq');f.cq=Object.fromEntries(Object.entries(f.cq).filter(([k,q])=>k!=='__proto__'&&typeof q==='number'&&q>0&&isFinite(q)));}}
-  for(const p of d.plans){for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
+  for(const p of d.plans){if(p.cnm!=null){p.cnm=cnSan(p.cnm);if(!p.cnm)delete p.cnm;}for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
     if(p.kind&&!['nb','dxf'].includes(p.kind))bad('plano','kind');}
   for(const m of d.marks){if(m.planId==null)bad('marca','planId');m.planId=String(m.planId);for(const k of ['n','cn','w','h','cant','medido','ejec','ejSt','tol'])num(m,k,'marca');for(const k of ['photos','certs','av','cav','cst','pts','cpts','strokes','otq'])lista(m,k,'marca');
     for(const q of m.otq||[])num(q,'q','marca');
@@ -6200,7 +6236,7 @@ function copyCheck(d){
   return d;}
 // contenido sin fechas técnicas ni archivos, para saber si dos versiones son iguales
 const cpSig=r=>{const f=v=>{if(Array.isArray(v))return v.map(f);if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v).sort()){const x=f(v[k]);if(x!=null&&x!==''&&x!==false&&!(typeof x==='object'&&!Object.keys(x).length))o[k]=x;}return o;}return v;};
-  const {ts,updated,thumb,blob,pdf,pdfFile,pdfSize,photos,group,...o}=r;return JSON.stringify(f(o));};
+  const {ts,updated,thumb,blob,pdf,pdfFile,pdfSize,photos,group,cnm,...o}=r;return JSON.stringify(f(o));};
 const b64n=s=>{const i=s.indexOf(',')+1;return Math.floor((s.length-i)*3/4)-(s.endsWith('==')?2:s.endsWith('=')?1:0);};
 // Compara la copia con lo que hay. st: nuevo · igual · copia (más nueva la copia) · disp (más nuevo el dispositivo) · sf (distinto, sin fecha que decida) · pdf (solo falta el PDF) · hojas (otra paginación)
 async function rsCompare(d,Z){
@@ -6316,9 +6352,10 @@ function rsShow(R){const {d,Z,F,P,M,X,hoj}=R,n=(L,...s)=>L.filter(x=>s.includes(
     $('#rsInfo').innerHTML=two?`<p><b>Vas a sustituir lo que tienes por lo que había en la copia.</b> Se perderá la versión del dispositivo de ${rep.length} elemento(s) y no se puede deshacer.</p>${lst('Se sustituirá',rep)}${blq.length?`<p>No se tocan, porque tienen otras hojas y no se pueden mezclar: ${blq.map(x=>'«'+esc(planLabel(x.o))+'»').join(', ')}.</p>`:''}<p class="meta">Lo que hayas creado después de la copia no se borra.</p>`:base;};
   v(false);$('#rsOld').style.display=rep.length?'':'none';$('#rsNew').textContent=chg?'Conservar lo más reciente':'No hay nada que restaurar';$('#rsNew').disabled=!chg;
   const go=async old=>{const B=['#rsOld','#rsNew','#rsBack','#rsBk','#rsGo'].map($);if(R.busy)return;R.busy=true;B.forEach(b=>b.disabled=true);toast('Restaurando…');let r;
-    try{r=await rsApply(R,old);}catch(e){console.error(e);alert('No se ha restaurado: '+saveErr(e).message+'.\n\nNo se ha cambiado nada.');return;}
+    const H=[...S.folders,...d.folders].filter(f=>f.cnm).map(f=>[f.id,{...f.cnm}]);try{r=await rsApply(R,old);}catch(e){console.error(e);alert('No se ha restaurado: '+saveErr(e).message+'.\n\nNo se ha cambiado nada.');return;}
     finally{R.busy=false;B.forEach(b=>b.disabled=false);$('#dlgRs').close();}
-    if(esPil(d))pilReg(d);await rsAfter(r);};
+    if(esPil(d))pilReg(d);await rsAfter(r);
+    for(const [f,c] of H)if(fById(f)&&!fById(f).parentId)await cnPut(f,null,c);await cnSync();await cnRepasa(r.pids,true);};
   $('#rsNew').onclick=()=>go(false);$('#rsOld').onclick=()=>v(true);$('#rsBack').onclick=()=>v(false);$('#rsGo').onclick=()=>go(true);
   $('#rsBk').onclick=()=>backup(true,[...new Set([...P.filter(x=>x.o).map(x=>x.o.id),...M.filter(x=>x.o).map(x=>x.o.planId)])]);
   $('#dlgRs').showModal();}
@@ -6530,7 +6567,7 @@ $('#mShowAvC').onclick=()=>{S.showAvCx=!S.showAvCx;localStorage.setItem('showAvC
 $('#mShowAvP').onclick=()=>{PL.setLay('av',!PL.lay.av);showAvTxt();drawMarks();};
 $('#mShowAv').onclick=()=>{S.showAvMed=!S.showAvMed;localStorage.setItem('showAvMed',S.showAvMed?'1':'0');showAvTxt();drawMarks();};
 const showMedTxt=()=>$('#mShowMed').textContent=S.showMed?'Capa de medición en el plano: VISIBLE (pulsar para ocultar)':'Capa de medición en el plano: oculta (pulsar para ver)';
-$('#mShowMed').onclick=()=>{S.showMed=!S.showMed;localStorage.setItem('showMed',S.showMed?'1':'0');showMedTxt();drawMarks();};$('#mCsv').onclick=exportCsv;$('#mBackup').onclick=()=>{if(!S.plan){toast('Abre primero un plano');return;}backup(true,[S.plan.id]);};$('#mRenum').onclick=()=>{$('#dlgMenu').close();renumAsk();};
+$('#mShowMed').onclick=()=>{S.showMed=!S.showMed;localStorage.setItem('showMed',S.showMed?'1':'0');showMedTxt();drawMarks();};$('#mCsv').onclick=exportCsv;$('#mBackup').onclick=()=>{if(!S.plan){toast('Abre primero un plano');return;}backup(true,[S.plan.id]);};$('#mCnDup').onclick=()=>{$('#dlgMenu').close();if(!S.plans.length){toast('No hay planos');return;}cnRepasa(S.plans.map(p=>p.id));};$('#mRenum').onclick=()=>{$('#dlgMenu').close();renumAsk();};
 $('#hExp').onclick=()=>expMenu(plansIn(S.homeF).map(p=>p.id),S.homeF?fById(S.homeF).name:'Todos los planos',S.homeF||null);
 $('#mRestore').onclick=()=>$('#fileRestore').click();
 $('#emptyRestore').onclick=()=>$('#fileRestore').click();
@@ -6595,10 +6632,10 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
   await refreshPlans();
   // sin espacio, la app tiene que poder abrirse igual (para ver, exportar o borrar)
   try{await migrateSeg();await migrateCx();}catch(e){console.error(e);alert('No se han podido actualizar datos antiguos: '+saveErr(e).message+'. Se intentará al volver a abrir.');}
-  await window.PL?.reload();arrMod();await dirtyInit();await renumOnce();
+  await window.PL?.reload();arrMod();await dirtyInit();await renumOnce();await cnSync().catch(e=>console.error(e));
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=76"></script>
+<script src="planificacion.js?v=77"></script>
 </body>
 </html>
