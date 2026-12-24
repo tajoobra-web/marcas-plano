@@ -16,8 +16,8 @@
    SEGUIMIENTO: cada marca puede llevar ot (orden), ote (empresa) y otq (reparto de los ml por zona).
    ============================================================================ */
 (()=>{'use strict';
-const VER=72,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
-let R=new Map(),MK=[],UN=new Map(),mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
+const VER=73,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
+let R=new Map(),MK=[],UN=new Map(),UM=new Map(),mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
 const recs=k=>[...R.values()].filter(r=>r.k===k);
 
 /* ---------- Catálogos ---------- */
@@ -84,7 +84,8 @@ const diasOf=o=>recs('dia').filter(d=>d.o===o.id),hA=d=>d.n>0&&d.h>0?d.n*d.h:nul
 const zsOf=d=>d.zs?.length?d.zs:d.z?[{...d.z,h:null}]:[];
 const hDe=(d,z)=>{const L=zsOf(d);return L.length===1?hR(d):z.h??null;};
 const zsNm=(d,n=3)=>{const L=zsOf(d);return L.length>n?`${L.slice(0,n).map(zNm).join(', ')} y ${L.length-n} más`:L.map(zNm).join(', ');};
-const porPlano=o=>o.ud==='ml'&&o.mq!=='parte'||o.ud==='ud'&&o.mq==='cont';   // de dónde sale lo ejecutado: UNA sola fuente por orden
+const MQ={ml:'plano',ud:'cont','m²':'chapa'};
+const porPlano=o=>o.ud==='ml'&&o.mq!=='parte'||o.ud==='ud'&&o.mq==='cont'||o.ud==='m²'&&o.mq==='chapa';   // de dónde sale lo ejecutado: UNA sola fuente por orden
 // zona de la orden donde está un equipo: por su sitio en el plano; si queda fuera de todas las zonas, la que tenga puesta su marca
 const zU=(L,p,pg,x,y,nm)=>{const D=L.filter(z=>z.p===p&&zReg(z)?.page===pg),i=D.find(z=>zReg(z).polys.some(P=>inPoly(P,x,y)));if(i||!nm||(planOf(p)?.regions||[]).some(r=>r.page===pg&&r.polys.some(P=>inPoly(P,x,y))))return i;return D.find(z=>zReg(z).name===nm);};
 function real(o){const z=new Map(),g=k=>{if(!z.has(k))z.set(k,{q:null,h:null});return z.get(k);},ad=(k,f,v)=>{const c=g(k);c[f]=(c[f]||0)+v;};
@@ -94,6 +95,8 @@ function real(o){const z=new Map(),g=k=>{if(!z.has(k))z.set(k,{q:null,h:null});r
   for(const m of MK)if(m.ot===o.id){r.n++;if(!m.hl||m.est!=='res')continue;
     // equipos: las unidades contadas en Medición que ha pintado este avance
     if(o.ud==='ud'&&porPlano(o)){const L=UN.get(m.id);if(!L){r.sin++;continue;}for(const u of L){const z=zU(o.z,u.p,u.pg,u.x,u.y,u.z);r.q=(r.q||0)+1;ad(z?zk(z):'','q',1);}continue;}
+    // conducto: los m² de lo medido en Medición que ha pintado este avance
+    if(o.ud==='m²'){const L=UM.get(m.id);if(!porPlano(o)){r.otra+=sum((L||[]).map(u=>u.q));continue;}if(!L){r.sin++;continue;}for(const u of L){const z=zU(o.z,u.p,u.pg,u.x,u.y,u.z);r.q=(r.q||0)+u.q;ad(z?zk(z):'','q',u.q);}continue;}
     if(!porPlano(o)){r.otra+=m.medido||0;continue;}if(m.medido==null){r.sin++;continue;}
     r.q=(r.q||0)+m.medido;for(const x of m.otq||[{r:'',q:m.medido}])ad(x.r?m.planId+'|'+x.r:'',"q",x.q);}
   for(const k of ['q','h','a'])if(r[k]!=null)r[k]=q2(r[k]);return r;}
@@ -475,7 +478,7 @@ async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R
     <fieldset><legend>Zonas y cantidades</legend>
       ${o.z.length?`<div class="tw"><table class="plt"><tr><th>Zona</th><th>Previsto (${esc(o.ud)})</th><th>Estado</th><th class="n">Ejecutado</th><th></th></tr>${o.z.map((z,i)=>{const c=t.z.get(zk(z))||{};return `<tr><td>${esc(zNm(z))}</td><td>${num(`z.${i}.q`,z.q)}</td><td>${sel(`z.${i}.est`,Object.entries(ZE).map(([k,v])=>[k,v[0]]),z.est)}</td><td class="n">${qt(c.q??null,o.ud)}</td><td><button data-b="zdel" data-i="${i}">✕</button></td></tr>`;}).join('')}</table></div>`:'<p class="meta">Todavía sin zonas.</p>'}
       <div class="inrow" style="align-items:center"><button data-b="zadd">＋ Elegir zonas</button><label style="flex-direction:row;align-items:center;gap:6px">Unidad ${sel('ud',UDP.map(u=>[u,u]),o.ud)}</label>${o.z.length&&o.ud!=='h'?'<button data-b="med0">Traer de Medición</button>':''}</div>${o.qm?`<div class="meta" data-o="qm">Traído de Medición el ${fday(o.qm.f)}: ${esc(o.qm.des.split(' + ').map(pD).join(' + '))}. Si la medición cambia, vuelve a traerlo.</div>`:''}<div class="meta" data-o="qt"></div>
-      ${t.sin?`<div class="meta venc">${o.ud==='ud'?`${t.sin} avance(s) no tocan ninguna unidad contada: cuenta antes los equipos en Medición › Equipamiento y vuelve a pintarlos.`:`${t.sin} avance(s) sin medir: la página no está calibrada. No se cuentan como 0.`}</div>`:''}${t.otra?`<div class="meta venc">Hay ${fnum(t.otra)} registrados por ${porPlano(o)?'el parte diario':'el plano'}: no se suman, para no contar dos veces.</div>`:''}${(t.z.get('')?.q)?`<div class="meta">${qt(t.z.get('').q,o.ud)} no están repartidos entre las zonas de la orden (fuera de ellas o apuntados a toda la orden).</div>`:''}</fieldset>
+      ${t.sin?`<div class="meta venc">${o.ud==='ud'?`${t.sin} avance(s) no tocan ninguna unidad contada: cuenta antes los equipos en Medición › Equipamiento y vuelve a pintarlos.`:o.ud==='m²'?`${t.sin} avance(s) no pisan ningún conducto medido: mídelo antes en Medición › Conducto y vuelve a pintarlos.`:`${t.sin} avance(s) sin medir: la página no está calibrada. No se cuentan como 0.`}</div>`:''}${t.otra?`<div class="meta venc">Hay ${fnum(t.otra)} ${esc(o.ud)} registrados por ${porPlano(o)?'el parte diario':'el plano'}: no se suman, para no contar dos veces.</div>`:''}${(t.z.get('')?.q)?`<div class="meta">${qt(t.z.get('').q,o.ud)} no están repartidos entre las zonas de la orden (fuera de ellas o apuntados a toda la orden).</div>`:''}</fieldset>
     <fieldset><legend>Cuándo y quién</legend><div class="two">${lab('Inicio',dat('ini',o.ini))}${lab('Duración (días laborables)',num('dur',o.dur))}</div><div class="meta" data-o="wd"></div>
       ${o.asg.length?`<div class="tw"><table class="plt"><tr><th>Empresa</th><th>Operarios</th><th>Horas/día</th><th class="n">Horas</th><th></th></tr>${o.asg.map(asr).join('')}</table></div>`:''}
       <div><button data-b="aadd">＋ Empresa</button></div></fieldset>
@@ -483,7 +486,7 @@ async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R
     ${nuevo?'':`<div class="plk">${[['Ejecutado',t.q==null&&qPrev(o)==null?'—':`${qt(t.q,o.ud)} de ${qt(qPrev(o),o.ud)}`],['Horas reales',t.h==null&&hPrev(o)==null?'—':`${ht(t.h)} de ${ht(hPrev(o))}`]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}<button data-b="par">Partes y horas (${diasOf(o).length})</button><button data-b="mks">Marcas de Seguimiento (${t.n})</button></div>`}
     <details class="omas" ${mas?'open':''}><summary><b>Más datos</b> <small class="meta">${esc(masT()||'código, fin, prioridad, dependencias, horas, fechas reales, observaciones…')}</small></summary>
     <div class="three e">${lab('Código',inp('cod',o.cod))}${lab('Fin previsto',dat('fin',o.fin))}${lab('Prioridad',sel('prio',Object.entries(PRIO),o.prio))}</div>
-    <div class="two">${lab('Encargado',inp('enc',o.enc,'list="dlEnc2"'))}<label data-o="mq">Lo ejecutado se mide…${sel('mq',[[o.ud==='ud'?'cont':'plano',o.ud==='ud'?'pintando los equipos contados en Medición':'pintando el avance en el plano'],['parte','escribiéndolo en el parte diario']],porPlano(o)?(o.ud==='ud'?'cont':'plano'):'parte',o.ud==='ml'||o.ud==='ud'?'':'disabled')}</label></div>${dl('dlEnc2',encs())}
+    <div class="two">${lab('Encargado',inp('enc',o.enc,'list="dlEnc2"'))}<label data-o="mq">Lo ejecutado se mide…${sel('mq',[[MQ[o.ud]||'plano',o.ud==='ud'?'pintando los equipos contados en Medición':o.ud==='m²'?'pintando el conducto medido en Medición':'pintando el avance en el plano'],['parte','escribiéndolo en el parte diario']],porPlano(o)?MQ[o.ud]:'parte',MQ[o.ud]?'':'disabled')}</label></div>${dl('dlEnc2',encs())}
       <div class="meta"><b>Depende de:</b> ${o.dep.map(i=>esc(R.get(i)?R.get(i).cod+' '+(R.get(i).des||cat(R.get(i).cat).n):'(orden borrada)')).join(' · ')||'—'} <button data-b="dep">Elegir</button></div>
     <fieldset><legend>Horas</legend><div class="two">${lab('Horas previstas',num('hp',o.hp,'placeholder="se calculan solas"'))}<div class="meta" data-o="hp" style="align-self:end"></div></div><div class="meta"><b>Horas asignadas en partes:</b> ${ht(t.a)}</div>
       ${o.z.length?`<div class="tw"><table class="plt"><tr><th>Zona</th><th>Horas previstas</th><th class="n">Horas reales</th></tr>${o.z.map((z,i)=>`<tr><td>${esc(zNm(z))}</td><td>${num(`z.${i}.h`,z.h)}</td><td class="n">${ht((t.z.get(zk(z))||{}).h??null)}</td></tr>`).join('')}</table></div>`:''}
@@ -509,7 +512,7 @@ async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R
     if(f==='ini'||f==='dur'){if(o.ini&&o.dur>0){o.fin=finOf(o.ini,o.dur,calO(o));setI('fin',o.fin);}else if(f==='ini'&&o.ini&&o.fin){o.dur=wdays(o.ini,o.fin)||null;setI('dur',nf(o.dur));}}
     if(f==='fin'&&o.ini&&o.fin){if(o.fin<o.ini){alert('El fin no puede ser anterior al inicio.');o.fin=finOf(o.ini,o.dur||1,calO(o));setI('fin',o.fin);}else{o.dur=wdays(o.ini,o.fin,calO(o))||null;setI('dur',nf(o.dur));}}
     if(o.qm&&/^z\.\d+\.q$/.test(f)){delete o.qm;O('qm')?.remove();}   // cambiada a mano: ya no es lo medido
-    if(f==='cod')hd();if(f==='ud'){delete o.qm;o.mq=o.ud==='ml'?'plano':o.ud==='ud'?'cont':'parte';body();return;}   // si se puede pintar, cuenta lo pintado
+    if(f==='cod')hd();if(f==='ud'){delete o.qm;o.mq=o.ud==='m²'&&esAis(o)?'parte':MQ[o.ud]||'parte';body();return;}   // si se puede pintar, cuenta lo pintado
     if(/^z\.\d+\.est$/.test(f)){autoEst(o);setI('est',o.est);setI('rfin',o.rfin);if(o.z.some(z=>z.est!=='pen')&&!o.rini&&dates(o)){o.rini=today();setI('rini',o.rini);}}
     if(f==='est'&&o.est==='hec'&&o.z.some(z=>z.est!=='hec')){if(confirm('¿Marcar también todas sus zonas como terminadas?')){o.z.forEach(z=>z.est='hec');o.rfin=o.rfin||maxReal(o)||today();body();return;}autoEst(o);setI('est',o.est);}
     out();});
@@ -579,9 +582,9 @@ function splitZ(m,L,W=S.pw,H=S.ph){const segPt=(a,b)=>Math.hypot((b.x-a.x)*W,(b.
   const r=Object.entries(A).map(([k,v])=>({r:k,q:q2(v/T0*m.medido)})).filter(x=>x.q).sort((a,b)=>b.q-a.q);if(r.length)r[0].q=q2(r[0].q+m.medido-sum(r.map(x=>x.q)));return r;}
 /* Cantidades previstas desde Medición: por partida y zona de la orden, en la unidad de la orden.
    En ml se toman los metros medidos en el plano (los mismos que cuenta el avance), aunque la partida se certifique en m² */
-async function medZonas(o){const g=new Map(),pdfs=new Map(),ps=new Set(o.z.map(z=>z.p));
+async function medZonas(o,porNm){const g=new Map(),pdfs=new Map(),ps=new Set(o.z.map(z=>z.p));
   for(const m of (await allMarks()).filter(m=>m.mod==='med'&&ps.has(m.planId))){const L=o.z.filter(z=>z.p===m.planId).map(z=>[zk(z),zReg(z)]).filter(x=>x[1]?.page===m.page);if(!L.length)continue;
-    const en=(x,y)=>L.find(q=>q[1].polys.some(P=>inPoly(P,x,y)))?.[0],ls=medUd(m)!=='ml'?null:m.strokes?.length?m.strokes:m.geom==='lin'&&m.pts?.length>1?[m.pts]:null,k=m.partida||'',c=()=>g.get(k)||g.set(k,{z:new Map(),n:0,sin:0,man:0}).get(k),ad=(z,v)=>{if(!z||!v)return;const x=c();x.z.set(z,(x.z.get(z)||0)+v);};
+    const en=(x,y)=>L.find(q=>q[1].polys.some(P=>inPoly(P,x,y)))?.[0],ls=medUd(m)!=='ml'?null:m.strokes?.length?m.strokes:m.geom==='lin'&&m.pts?.length>1?[m.pts]:null,k=m.partida||(porNm&&m.name?'\u0001'+m.name:''),c=()=>g.get(k)||g.set(k,{z:new Map(),n:0,sin:0,man:0}).get(k),ad=(z,v)=>{if(!z||!v)return;const x=c();x.z.set(z,(x.z.get(z)||0)+v);};
     let q=null;if(o.ud==='ml')q=ls?m.medido??null:m.ud==='ml'?m.cant:m.pieza?null:undefined;else q=m.ud===o.ud?m.cant:undefined;if(q===undefined)continue;
     if(m.cpts?.length&&o.ud==='ud'){let t=0;for(const p of m.cpts){const z0=zU(o.z,m.planId,m.page,p.x,p.y,m.zona),z=z0&&zk(z0);if(z){ad(z,1);t++;}}if(t){c().n++;if(m.cant!=null&&m.cant!==m.cpts.length)c().man++;}continue;}
     // superficies: por la parte que cae en cada zona
@@ -593,15 +596,17 @@ async function medZonas(o){const g=new Map(),pdfs=new Map(),ps=new Set(o.z.map(z
     let W=S.pw,H=S.ph;if(S.plan?.id!==m.planId||S.page!==m.page)try{const w=m.planId+'|'+m.page;if(!pdfs.has(w)){let d=S.docs.get(m.planId),mio=false;if(!d){d=await loadPdf(await dbGet('plans',m.planId));mio=true;}const v=(await d.getPage(m.page)).getViewport({scale:1});pdfs.set(w,[v.width,v.height]);if(mio)d.destroy?.();}[W,H]=pdfs.get(w);}catch(e){console.warn('cantidades desde Medición',e);c().n++;c().sin++;continue;}
     const r=splitZ({strokes:ls,medido:q},L,W,H).filter(x=>x.r);if(r.length)c().n++;for(const x of r)ad(x.r,x.q);}
   return g;}
-async function medPide(o){if(!o.z.length){alert('Elige primero las zonas de la orden.');return false;}const g=await medZonas(o),t=x=>q2(sum([...x.z.values()])),L=[...g].filter(([,x])=>x.n).sort((a,b)=>cmpN(a[0],b[0]));
+// cantidades para leer: 1.412,86 m² y 53 ud
+const nq=(v,u)=>fnum(v,u==='ud'&&Number.isInteger(v)?0:2),sinP=k=>!k||k[0]==='\u0001',nmP=k=>k?sinP(k)?`${k.slice(1)} (sin partida)`:pD(k)||k:'Sin partida';
+async function medPide(o){if(!o.z.length){alert('Elige primero las zonas de la orden.');return false;}const g=await medZonas(o,true),t=x=>q2(sum([...x.z.values()])),L=[...g].filter(([,x])=>x.n).sort((a,b)=>sinP(a[0])-sinP(b[0])||cmpN(a[0],b[0]));
   if(!L.length){alert(`En Medición no hay nada en ${o.ud} dentro de estas zonas. Mídelo o cuéntalo antes, o escribe la cantidad a mano.`);return false;}
-  const v=await pick(`Partidas de esta orden (${o.ud})`,[['Medido dentro de sus zonas',L.map(([k,x])=>[k||'(sin)',pD(k)||'Sin partida',`${x.z.size?`${nf(t(x))} ${o.ud} en ${x.z.size} zona(s)`:'sin cantidad'}${x.sin?` · ${x.sin} marca(s) sin cantidad: no se suman`:''}${x.man?` · ojo: ${x.man} conteo(s) con la cantidad cambiada a mano en su ficha; aquí se cuentan los puntos`:''}`])]],[],'Traer');if(!v?.length)return false;
+  const v=await pick(`Partidas de esta orden (${o.ud})`,[['Medido dentro de sus zonas',L.map(([k,x])=>[k||'(sin)',nmP(k),`${x.z.size?`${nq(t(x),o.ud)} ${o.ud} en ${x.z.size} zona(s)`:'sin cantidad'}${x.sin?` · ${x.sin} marca(s) sin cantidad: no se suman`:''}${x.man?` · ojo: ${x.man} conteo(s) con la cantidad cambiada a mano en su ficha; aquí se cuentan los puntos`:''}`])]],[],'Traer');if(!v?.length)return false;
   const E=L.filter(([k])=>v.includes(k||'(sin)')),q=new Map();for(const [,x] of E)for(const [z,n] of x.z)q.set(z,(q.get(z)||0)+n);for(const [z,n] of q)q.set(z,q2(n));
   if(!q.size){alert('Lo elegido no tiene ninguna cantidad en Medición. No se ha cambiado nada.');return false;}
   const ch=o.z.filter(z=>z.q!=null&&q.has(zk(z))&&Math.abs(z.q-q.get(zk(z)))>.005);
-  if(ch.length&&!confirm(`Cambian las cantidades que ya había:\n\n${ch.map(z=>`· ${zNm(z)}: ${nf(z.q)} → ${nf(q.get(zk(z)))} ${o.ud}`).join('\n')}\n\n¿Cambiarlas?`))return false;
-  for(const z of o.z)if(q.has(zk(z)))z.q=q.get(zk(z));o.qm={des:E.map(([k])=>k||'Sin partida').join(' + '),f:today()};
-  const s=o.z.filter(z=>!q.has(zk(z))).length,sc=sum(E.map(([,x])=>x.sin));toast(`Traído de Medición: ${nf(q2(sum([...q.values()])))} ${o.ud}${s?` · ${s} zona(s) sin nada medido, no se tocan`:''}${sc?` · ${sc} marca(s) sin cantidad`:''}`);return true;}
+  if(ch.length&&!confirm(`Cambian las cantidades que ya había:\n\n${ch.map(z=>`· ${zNm(z)}: ${nq(z.q,o.ud)} → ${nq(q.get(zk(z)),o.ud)} ${o.ud}`).join('\n')}\n\n¿Cambiarlas?`))return false;
+  for(const z of o.z)if(q.has(zk(z)))z.q=q.get(zk(z));o.qm={des:E.map(([k])=>sinP(k)?nmP(k):k).join(' + '),f:today()};
+  const s=o.z.filter(z=>!q.has(zk(z))).length,sc=sum(E.map(([,x])=>x.sin));toast(`Traído de Medición: ${nq(q2(sum([...q.values()])),o.ud)} ${o.ud}${s?` · ${s} zona(s) sin nada medido, no se tocan`:''}${sc?` · ${sc} marca(s) sin cantidad`:''}`);return true;}
 // si cambian las zonas de una orden o su contorno, lo ya pintado se vuelve a repartir (también en otras páginas y planos)
 async function reparte(L){const O=new Map(L.map(o=>[o.id,o])),ops=[],pdfs=new Map();
   for(const m of (await allMarks()).filter(m=>O.has(m.ot)&&m.hl&&m.medido!=null&&m.strokes?.length)){let W=S.pw,H=S.ph;
@@ -1014,11 +1019,21 @@ function layDlg(){const d=win('Qué se ve en el plano');d.body.innerHTML=`${lab(
 /* ---------- Carga y refresco ---------- */
 async function load(){R=new Map((await dbAll('pln')).map(r=>[r.id,r]));for(const r of R.values())PL.fix(r);mkDirty=true;}   // un dato raro no deja la vista en blanco
 async function reload(){await load();await fijaObras();await fresh();if(S.mod==='pln')view();else nav();}
+// reparte los m² ejecutados de un conducto entre los avances que lo pintan: en cada punto manda el último
+function chapaDe(m){const LP=linePolys(m),E=ejecOf(m);if(!LP||!(E>0)||m.ud!=='m²'||!m.av?.length)return;const [w,h]=S.plan?.id===m.planId&&S.pw?[S.pw,S.ph]:[1.414,1],P=[];let t=0;
+  LP.forEach((L,k)=>{const A=[0];for(let i=1;i<L.length;i++)A.push(A[i-1]+Math.hypot((L[i].x-L[i-1].x)*w,(L[i].y-L[i-1].y)*h));const T=A[A.length-1];if(!T)return;
+    const B=[0,...A.map(a=>a/T)];   // cortes: vértices, bordes de las zonas y principio y fin de lo pintado
+    for(let i=1;i<L.length;i++)for(const r of planOf(m.planId)?.regions||[])if(r.page===m.page)for(const Q of r.polys)Q.forEach((c,n)=>{const e=Q[(n+1)%Q.length],p=L[i-1],q=L[i],dx=q.x-p.x,dy=q.y-p.y,ex=e.x-c.x,ey=e.y-c.y,D=dx*ey-dy*ex;if(!D)return;const f=((c.x-p.x)*ey-(c.y-p.y)*ex)/D,g=((c.x-p.x)*dy-(c.y-p.y)*dx)/D;if(f>0&&f<1&&g>=0&&g<=1)B.push((A[i-1]+f*(A[i]-A[i-1]))/T);});
+    for(const s of m.av)for(const [q,a,b] of s.iv||[])if(q===k)B.push(a,b);B.sort((a,b)=>a-b);let i=1;
+    for(let j=1;j<B.length;j++){const d=B[j]-B[j-1];if(d<1e-9)continue;const u=(B[j]+B[j-1])/2;let g=null;for(const s of m.av)if(s.iv?.some(([q,a,b])=>q===k&&u>=a&&u<=b))g=s;if(g?.s!==2||!g.src)continue;
+      while(i<L.length-1&&A[i]<u*T)i++;const f=(u*T-A[i-1])/(A[i]-A[i-1]||1),l=d*T;t+=l;P.push([g.src,l,L[i-1].x+(L[i].x-L[i-1].x)*f,L[i-1].y+(L[i].y-L[i-1].y)*f]);}});
+  for(const [s,l,x,y] of P)(UM.get(s)||UM.set(s,[]).get(s)).push({p:m.planId,pg:m.page,x,y,z:m.zona||'',q:E*l/t});}
 async function fresh(){if(!mkDirty)return;mkDirty=false;const A=await allMarks();MK=A.filter(m=>m.ot).map(({photos,...m})=>m);
   // cada unidad es del último avance que la dio por hecha
+  UM=new Map();for(const m of A)if(m.mod==='med'&&m.av)chapaDe(m);
   UN=new Map();for(const m of A)if(m.mod==='med'&&m.cpts&&m.cav){const w=[];for(const x of m.cav)for(const i of x.u)w[i]=x.s===2?x.src:null;w.forEach((s,i)=>{if(s&&m.cpts[i])(UN.get(s)||UN.set(s,[]).get(s)).push({p:m.planId,pg:m.page,x:m.cpts[i].x,y:m.cpts[i].y,z:m.zona||''});});}}
 // después de cada guardado de la app: memoria al día sin volver a leerlo todo
-let nT=0;function changed(ops){let p=false,m=false;for(const o of ops){if(o.s==='pln'){p=true;o.v?R.set(o.v.id,clone(o.v)):R.delete(o.del);}if(o.s==='marks'&&(o.del||o.v.ot||o.v.cpts||MK.some(x=>x.id===o.v.id)))m=true;}if(m)mkDirty=true;if(p||m){clearTimeout(nT);nT=setTimeout(async()=>{await fresh();nav();},60);}}
+let nT=0;function changed(ops){let p=false,m=false;for(const o of ops){if(o.s==='pln'){p=true;o.v?R.set(o.v.id,clone(o.v)):R.delete(o.del);}if(o.s==='marks'&&(o.del||o.v.ot||o.v.cpts||o.v.av||MK.some(x=>x.id===o.v.id)))m=true;}if(ops.some(o=>o.s==='plans'))mkDirty=true;if(m)mkDirty=true;if(p||m){clearTimeout(nT);nT=setTimeout(async()=>{await fresh();nav();},60);}}
 
 /* ---------- Pantalla: se añade a la de la app ---------- */
 const css=document.createElement('style');css.textContent=`
@@ -1113,6 +1128,7 @@ const esAis=o=>/aisl/i.test(cat(o.cat).n),esTub=m=>m.mod==='med'&&!m.hl&&!m.ais&
 // lo ejecutado de una orden hasta el día f, por zona
 function qHasta(o,f){const z=new Map(),ad=(k,q)=>z.set(k,(z.get(k)||0)+q);
   if(!porPlano(o)){for(const d of diasOf(o))if(d.q!=null&&d.f<=f)ad(zsOf(d).length===1?zk(zsOf(d)[0]):'',d.q);}
+  else if(o.ud==='m²'){for(const m of MK)if(m.ot===o.id&&m.hl&&m.est==='res'&&(m.cierre||iso(new Date(m.created)))<=f)for(const u of UM.get(m.id)||[]){const z=zU(o.z,u.p,u.pg,u.x,u.y,u.z);ad(z?zk(z):'',u.q);}}
   else for(const m of MK)if(m.ot===o.id&&m.hl&&m.est==='res'&&m.medido!=null&&(m.cierre||iso(new Date(m.created)))<=f)for(const x of m.otq||[{r:'',q:m.medido}])ad(x.r?m.planId+'|'+x.r:'',x.q);
   return z;}
 // reparte lo aislado entre las marcas de su zona según sus metros, sin pasar de lo que hay. q: marca → ejecutado · cub: orden → lo que ha entrado
@@ -1172,9 +1188,9 @@ const eqK=r=>String(r||'').trim().replace(/\s+/g,' ').toUpperCase(),eqZ=r=>fold(
 const eqN=v=>v==null||v===''?'':typeof v==='number'?fnum(v,Math.min(6,(String(v).split('.')[1]||'').length)):String(v);
 const eqCat=n=>/^(grupos? de (bomb|pres)|electrobomb|circulador)/i.test(fold(n))?'bom':cxGuess(n),eqGl=n=>/electric|consumo|motor|peso|ventilador|aire|impulsion|retorno|sonor|estatica|maxim|minim/.test(fold(n));
 /* Atributos de partida de cada clase de equipo; cada obra quita o añade los suyos. g: uno por equipo · nm: solo dato, no se mide */
-const EQBN={uta:'Climatizador',enf:'Enfriadora',ext:'Extractor',ind:'Inductor',exp:'Expansión',ccf:'Regulador de caudal',rej:'Rejilla'};
+const EQBN={uta:'Climatizador',enf:'Enfriadora',ext:'Extractor',ind:'Inductor',exp:'Expansión',ccf:'Regulador de caudal',rej:'Rejilla',icp:'Intercambiador',sil:'Silenciador',crg:'Compuerta'};
 const EQB=(p=>({fcu:[p,['Caudal de agua','l/h'],['Caudal de aire','m³/h'],['Presión estática disponible','Pa']],uta:[p,['Caudal de agua','l/h'],['Caudal de impulsión','m³/h'],['Caudal de retorno','m³/h'],['Presión estática disponible','Pa']],bom:[['Caudal','m³/h'],['Altura manométrica','m.c.a.'],['Potencia eléctrica','kW']],enf:[p,['Caudal de agua','m³/h'],['Potencia eléctrica','kW']],
-  cal:[p,['Caudal de agua','m³/h']],tor:[p,['Caudal de agua','m³/h']],ext:[['Caudal de aire','m³/h'],['Presión estática disponible','Pa'],['Potencia eléctrica','kW']],ind:[p,['Caudal de agua','l/h'],['Caudal de aire primario','m³/h']],ccf:[['Caudal máximo','m³/h'],['Caudal mínimo','m³/h']],rej:[['Caudal de aire','m³/h']]}))(['Potencia térmica','kW']);
+  cal:[p,['Caudal de agua','m³/h']],tor:[p,['Caudal de agua','m³/h']],ext:[['Caudal de aire','m³/h'],['Presión estática disponible','Pa'],['Potencia eléctrica','kW']],ind:[p,['Caudal de agua','l/h'],['Caudal de aire primario','m³/h']],ccf:[['Caudal máximo','m³/h'],['Caudal mínimo','m³/h']],rej:[['Caudal de aire','m³/h']],icp:[p,['Caudal del primario','m³/h'],['Caudal del secundario','m³/h'],['Pérdida de carga del primario','kPa'],['Pérdida de carga del secundario','kPa']],sil:[['Pérdida de carga','Pa']]}))(['Potencia térmica','kW']);
 const eqNm=n=>/^potencia (termica|frigorifica|calorifica|de frio|de calor|en frio|en calor)/.test(fold(n)),eqAt=(n,u)=>({n,u,...(eqGl(n)?{g:1}:{}),...(eqNm(n)?{nm:1}:{})}),eqBas=k=>(EQB[k]||[]).map(([n,u])=>eqAt(n,u));
 const eqD=ob=>{const c=fById(ob)?.cxe;return {sis:[...(c?.sis||EQS)],tip:clone(c?.tip||[]),eq:clone(c?.eq||[])};};
 const eqOf=(D,nm)=>{const k=eqK(nm);return k?D.eq.find(e=>eqK(e.r)===k):null;},eqT=(D,e)=>D.tip.find(t=>t.id===e?.t),eqSs=(D,e)=>Object.keys(e.v).filter(Boolean).sort((a,b)=>D.sis.indexOf(a)-D.sis.indexOf(b));

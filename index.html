@@ -437,6 +437,7 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
     <label>Título<div class="inrow"><input id="mkName" placeholder="Ej.: Habitación tipo 1.12 terminada / Choque con bandeja"><button type="button" class="mic" data-t="mkName" title="Dictar"><svg class="ic"><use href="#i-mic"/></svg></button></div></label>
     <div class="two">
       <label>Zona / UTA / estancia<input id="mkZona" list="dlZonas" placeholder="Ej.: S01 · UTA-24E"><datalist id="dlZonas"></datalist></label>
+      <div id="mkZR" class="meta" style="display:none;grid-column:1/-1"></div>
       <label class="only-seg">Responsable / gremio<input id="mkGremio" list="dlGremios" placeholder="Ej.: Electricidad"><datalist id="dlGremios"></datalist></label>
     </div>
     <div class="two only-seg" id="mkOtBox" style="display:none"><label>Orden de trabajo<span class="inrow"><select id="mkOt"></select><button type="button" id="mkOtGo">Ver</button></span></label><label>Empresa ejecutora<select id="mkOte"></select></label></div>
@@ -1012,6 +1013,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fdate=t=>new Date(t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const fday=s=>s?String(s).replace(/[<>&"']/g,'').split('-').reverse().join('/'):'';
 // Formato español 1.234,56 (también con 4 cifras, que toLocaleString deja sin punto)
+// Un doble toque en un botón de guardar no guarda dos veces. A los 4 s se suelta aunque siga trabajando
+const unaVez=f=>{let t=0;return async(...a)=>{const n=performance.now();if(t&&n-t<4000)return;t=n;try{return await f(...a);}finally{t=0;}};};
 const fnum=(v,n=2)=>{const [e,d]=Math.abs(Number(v)).toFixed(n).split('.');return (v<0?'-':'')+e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'');};
 // porcentaje de avance: el 100 % solo sale cuando está completo de verdad (99,65 % no es terminado)
 const pcAv=(a,b)=>{const v=Math.round(a/b*100);return v>=100&&a<b-.005?99:v;};
@@ -2188,7 +2191,7 @@ function updInfo(){
   $('#pInfo').textContent=S.pdf?`${S.page}/${S.pdf.numPages}`:'–';document.querySelector('#bar .pg').style.display='none';updPill();
   const cal=curCal(),ci=$('#calInfo');
   ci.classList.toggle('ok',!!cal);
-  ci.textContent=!S.pdf?'Sin calibrar':cal?.dxf?'DXF · escala real':cal?`Escala ≈1:${Math.round(cal.mpp/PT_M)}`:'Sin calibrar';
+  ci.textContent=!S.pdf?'Sin calibrar':cal?.dxf?'DXF · escala real':cal?`Escala ≈1:${Math.round(cal.mpp/PT_M)}${cal.vis?` y ${new Set(cal.vis.map(v=>v.e)).size-1} más`:''}`:'Sin calibrar';
   $('#cBlk').style.display=S.pdf?.dxf?'':'none';
   const v=S.marks.filter(pass).length,tot=S.marks.filter(m=>m.mod===S.mod).length;
   $('#nMarks').textContent=filtActive()?`${v}/${tot}`:tot;
@@ -2200,7 +2203,11 @@ function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAt
 /* ---------- Calibración y medición ---------- */
 const curCal=()=>S.plan?.cal?.[S.page]||null;
 const segPt=(a,b)=>Math.hypot((b.x-a.x)*S.pw,(b.y-a.y)*S.ph);
-function measValue(t,pts,mpp){
+/* Hoja con varias vistas a distinta escala (planta 1:200, sección 1:100…): cada medida usa la de su vista.
+   La vista es la del título más cercano por debajo; cal.vis = títulos con su escala, cal.ve = la escala con la que se calibró */
+const visAt=p=>{const c=curCal(),V=c?.vis;if(!V)return null;let b=null;for(const v of V){const dy=(v.y-p.y)*S.ph;if(dy<-8||v.x*S.pw>p.x*S.pw+60)continue;if(!b||dy<b.dy)b={v,dy};}return b?.v||null;};
+const visK=p=>{const v=p&&visAt(p);return v?v.e/curCal().ve:1;},visTx=p=>{const v=p&&visAt(p);return v?` · ${v.n} 1:${v.e}`:'';};
+function measValue(t,pts,mpp){mpp*=visK(pts[0]);
   if(t==='lin'){let L=0;for(let i=1;i<pts.length;i++)L+=segPt(pts[i-1],pts[i]);return L*mpp;}
   let A=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}
   return Math.abs(A)/2*mpp*mpp;
@@ -2245,6 +2252,18 @@ function regionAt(page,x,y){const L=(S.plan?.regions||[]).filter(r=>r.page===pag
 function regionCerca(page,x,y){const z=regionAt(page,x,y);if(z)return {z};const mpp=S.plan?.cal?.[page]?.mpp,tol=mpp?.75/mpp:12,c={x:x*S.pw,y:y*S.ph};let b=null;
   for(const r of S.plan?.regions||[])if(r.page===page)for(const P of r.polys)P.forEach((a,i)=>{const q=P[(i+1)%P.length],d=segDistPt(c,{x:a.x*S.pw,y:a.y*S.ph},{x:q.x*S.pw,y:q.y*S.ph});if(d<=tol&&(!b||d<b.d))b={z:r.name,d,cerca:true};});
   return b||{z:''};}
+/* Trazado que pasa por varias zonas: se corta en los límites. Devuelve [[zona, trozos, metros]] de más a menos; menos de 0,5 m no hace zona aparte */
+function zonaCorta(strokes,page=S.page){if(!(S.plan?.regions||[]).some(r=>r.page===page))return [];const mpp=S.plan.cal?.[page]?.mpp||0,Z=new Map(),z=p=>regionCerca(page,p.x,p.y).z,add=(k,s)=>{if(s.length<2)return;if(!Z.has(k))Z.set(k,[]);Z.get(k).push(s);};
+  for(const s of strokes){if(s.length<2)continue;let a=z(s[0]),c=[{x:s[0].x,y:s[0].y}];
+    for(let i=1;i<s.length;i++){const A=s[i-1],B=s[i],n=Math.max(1,Math.ceil(segPt(A,B)/4)),at=t=>({x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t});
+      for(let k=1;k<=n;k++){const b=z(at(k/n));if(b===a)continue;let lo=(k-1)/n,hi=k/n;for(let g=0;g<12;g++){const md=(lo+hi)/2;if(z(at(md))===a)lo=md;else hi=md;}const q=at(hi);c.push(q);add(a,c);c=[{x:q.x,y:q.y}];a=b;}
+      c.push({x:B.x,y:B.y});}
+    add(a,c);}
+  const L=[...Z].map(([k,T])=>[k,T,mpp?rotValue('lin',T,mpp):0]).sort((a,b)=>b[2]-a[2]);if(!mpp)return L;
+  for(let i=L.length-1;i>0;i--)if(L[i][2]<.5){L[0][1].push(...L[i][1]);L[0][2]+=L[i][2];L.splice(i,1);}
+  return L;}
+// las partes suman exactamente la cantidad de la que salen
+function partes(tot,W){const s=W.reduce((a,b)=>a+b,0),R=W.map(w=>r2(tot*w/s));R[0]=r2(R[0]+tot-R.reduce((a,b)=>a+b,0));return R;}
 const regColor=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return `hsl(${h%360} 70% 40%)`;};
 async function saveRegion(polys){
   const name=await ask('Nombre de la zona del plano','P. ej. Norte, Pasillo P1, Aseos tipo',actZ()||'','dlZonas');
@@ -2515,23 +2534,25 @@ async function quickSave(list){
 }
 /* Partida del contrato que corresponde a un rótulo: «RCC-05» → la que dice RCC-05; «FCU-13.d» → FC-13.
    Solo se da por buena si es una; con otra letra detrás (RCC-06B) se propone para revisar, y si hay varias se elige a mano. Lo elegido se recuerda en la obra */
-const ALIAS={FCU:'FC',FAN:'FC'};
+const ALIAS={FCU:'FC',FAN:'FC'},SIGLA={CCF:/CORTAFUEGO/};
 const tagKey=t=>{const m=String(t||'').toUpperCase().replace(/[–—]/g,'-').match(/^([A-Z]{1,5})[-. ]?0*(\d{1,3})(.*)$/);return m?{b:(ALIAS[m[1]]||m[1])+'-'+m[2],x:m[3].replace(/^[.\-](?=[A-Z])/,'')}:null;};
 const obraCtr=()=>{const A=new Set(ancestors(S.plan?.folderId).map(f=>f.id));return catGet().filter(o=>(o.obr||[]).some(i=>A.has(i)));};
 const tagMem=()=>{try{return JSON.parse(localStorage.getItem('tagPart_'+(obraAct()||'')))||{};}catch{return {};}};
 function ctrPart(tag,C=obraCtr(),M=tagMem()){if(!C.length)return null;const t=normTag(tag);if(!t)return {n:'',st:'no'};if(M[t]&&C.some(o=>o.n===M[t]))return {n:M[t],st:'ok'};
-  const k=tagKey(tag);if(!k){const L=C.filter(o=>(!o.ud||o.ud==='ud')&&new RegExp('(^|[^A-Z0-9])'+t.replace(/[^A-Z0-9]/g,'\\$&')+'([^A-Z0-9]|$)').test(normTag(o.n.replace(/ /g,'|'))));return L.length===1?{n:L[0].n,st:'rev'}:{n:'',st:L.length?'var':'no',L};}
-  const T=o=>[...o.n.replace(/^\S+ · /,'').toUpperCase().matchAll(/(?:^|[^A-Z0-9])([A-Z]{1,5}-\d{1,3}[A-Z]?)(?![A-Z0-9])/g)].map(m=>tagKey(m[1])),L=C.filter(o=>(!o.ud||o.ud==='ud')&&T(o).some(q=>q.b===k.b)),E=L.filter(o=>T(o).some(q=>q.b===k.b&&q.x===k.x));
+  const k=tagKey(tag);if(!k){const L=C.filter(o=>(!o.ud||o.ud==='ud')&&(SIGLA[t]||new RegExp('(^|[^A-Z0-9])'+t.replace(/[^A-Z0-9]/g,'\\$&')+'([^A-Z0-9]|$)')).test(normTag(o.n.replace(/ /g,'|'))));return L.length===1?{n:L[0].n,st:'rev'}:{n:'',st:L.length?'var':'no',L};}
+  const T=o=>[...o.n.replace(/^\S+ · /,'').toUpperCase().replace(/([A-Z]{1,5}-)(\d{1,3})((?:\s?\/\s?\d{1,3})+)(?![A-Z0-9])/g,(_,p,a,r)=>p+a+r.split('/').slice(1).map(x=>' / '+p+x.trim()).join('')).matchAll(/(?:^|[^A-Z0-9])([A-Z]{1,5}-\d{1,3}[A-Z]?)(?![A-Z0-9])/g)].map(m=>tagKey(m[1])),L=C.filter(o=>(!o.ud||o.ud==='ud')&&T(o).some(q=>q.b===k.b)),E=L.filter(o=>T(o).some(q=>q.b===k.b&&q.x===k.x));
+  // mismo número y una letra de más o de menos en las siglas (CRM-01 y CR-01, AA-01 y AAA-01): se enseña, pero no se pone sola
+  if(!L.length){const [p,n]=k.b.split('-'),una=(a,b)=>a.length>b.length?una(b,a):a.length>1&&b.length===a.length+1&&[...b].some((_,i)=>b.slice(0,i)+b.slice(i+1)===a),V=C.filter(o=>(!o.ud||o.ud==='ud')&&T(o).some(q=>{const [a,m]=q.b.split('-');return m===n&&una(a,p);}));return {n:'',st:V.length===1?'cer':V.length?'var':'no',L:V};}
   // izquierda/derecha y vertical/horizontal no cambian de partida; otra letra puede ser otro modelo
   const lado=/^([DI]|[HV]|IZQ|DER|DCHA)?$/.test(k.x),R=E.length?E:L;return R.length===1?{n:R[0].n,st:E.length||lado?'ok':'rev'}:{n:'',st:R.length?'var':'no',L:R};}
-const CTR_T={ok:'',rev:'≈ parecida: revísala',var:'hay varias: elige',no:'no está en el contrato'};
+const CTR_T={ok:'',rev:'≈ parecida: revísala',var:'hay varias: elige',cer:'una con siglas parecidas: elige si es esta',no:'no está en el contrato'};
 // resumen del conteo por elemento antes de guardar
 function openCntSum(groups,cerca){
   S.csGroups=groups;const CT=obraCtr(),CM=tagMem();const ZN=[...new Set([...regs().map(r=>r.name),actZ()].filter(Boolean))].sort(cmpN);
   const zs=v=>`<select class="csz" data-v="${esc(v||'')}">${['',...(v&&!ZN.includes(v)?[v]:[]),...ZN].map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n||'Sin asignar')}</option>`).join('')}<option value="\u0001">✎ Otra…</option></select>`;
   $('#csList').innerHTML=`<table class="cs"><tr><th></th><th>Elemento</th><th>Zona</th><th>Cantidad</th><th>Partida</th></tr>`+groups.map(([k,L],i)=>{const [tag,z]=k.split('\u0001');
     const cp=tag?ctrPart(tag,CT,CM):null;
-    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" list="dlPartidas" value="${esc(cp?pD(cp.n):tag||pD(actP()))}" data-v="${esc(cp?pD(cp.n):tag||pD(actP()))}" placeholder="Sin asignar">${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(pD(o.n))}">${esc(pD(o.n).slice(0,34))}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
+    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" list="dlPartidas" value="${esc(cp?pD(cp.n):tag||pD(actP()))}" data-v="${esc(cp?pD(cp.n):tag||pD(actP()))}" placeholder="Sin asignar">${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(pD(o.n))}">${pH(o.n)}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
     +`<tr><td></td><td><b>Total</b></td><td></td><td><b id="csTot"></b></td><td></td></tr></table>`;
   S.csW=(cerca?`${cerca} equipo(s) junto al borde de una zona, por fuera: se han puesto en la más cercana, compruébalo. `:'')+'Se guarda una marca por elemento y zona del plano: si pones la misma zona en dos filas del mismo elemento, se juntan. Las casillas vacías quedan «Sin asignar» y salen así en el informe.';csPie();
   fillLists();$('#dlgCnt').showModal();
@@ -2545,7 +2566,7 @@ const csQs=()=>[...document.querySelectorAll('#csList .csq')].map(i=>i.value.tri
 function csPie(){const Q=csQs(),K=[...document.querySelectorAll('#csList .csk')],on=Q.filter((q,i)=>K[i].checked),d=S.csGroups.filter(([,L],i)=>K[i].checked&&Q[i]!==L.length).length;
   $('#csTot').textContent=on.every(q=>q>=0)?fnum(on.reduce((a,q)=>a+q,0))+' ud':'—';
   $('#csWarn').textContent=(d?`${d} cantidad(es) distinta(s) de los puntos tocados: las órdenes y el avance cuentan los puntos. Si falta o sobra un equipo, mejor «Seguir contando» y tócalo. `:'')+(S.csW||'');}
-$('#csGo').onclick=async()=>{
+$('#csGo').onclick=unaVez(async()=>{
   const P=[...document.querySelectorAll('#csList .csp')],Z=[...document.querySelectorAll('#csList .csz')];
   const K=[...document.querySelectorAll('#csList .csk')],N=P.map(p=>p.closest('tr').querySelector('.csn'));
   const Q=csQs();if(Q.some((q,i)=>K[i].checked&&!(q>=0))){alert('Hay una cantidad que no es un número.');return;}
@@ -2555,7 +2576,7 @@ $('#csGo').onclick=async()=>{
   for(const g of list)if(g.cant!==g.cpts.length)g.com=[g.com,`Cantidad corregida a mano: ${fnum(g.cant)} ud, con ${g.cpts.length} punto(s) en el plano`].filter(Boolean).join('. ');
   {const C=new Set(obraCtr().map(o=>o.n)),M=tagMem();let n=0;for(const g of list)if(g.name&&C.has(g.partida)&&M[normTag(g.name)]!==g.partida){M[normTag(g.name)]=g.partida;n++;}if(n)localStorage.setItem('tagPart_'+(obraAct()||''),JSON.stringify(M));}
   S.csAv=false;$('#dlgCnt').close();if(!list.length){toast('No se ha marcado nada');return;}await quickSave(list);
-};
+});
 // lastTag: nombre de lo último buscado, para los que se añadan a mano
 const DUD=.12;
 // tocar en Equipamiento: un contado se quita; un dudoso («?») se cuenta
@@ -2571,7 +2592,7 @@ function clearSess(){S.pzIds=[];S.vs=null;S.avEd=null;S.avH=[];S.avd=null;S.gom=
 const polyLenPt=s=>{let L=0;for(let i=1;i<s.length;i++)L+=segPt(s[i-1],s[i]);return L;};
 const polyAreaPt=s=>{let A=0;for(let i=0;i<s.length;i++){const a=s[i],b=s[(i+1)%s.length];A+=(a.x*S.pw)*(b.y*S.ph)-(b.x*S.pw)*(a.y*S.ph);}return Math.abs(A)/2;};
 function rotValue(t,strokes,mpp){
-  return t==='lin'?strokes.reduce((a,s)=>a+polyLenPt(s),0)*mpp:strokes.reduce((a,s)=>a+polyAreaPt(s),0)*mpp*mpp;
+  return t==='lin'?strokes.reduce((a,s)=>a+polyLenPt(s)*visK(s[0]),0)*mpp:strokes.reduce((a,s)=>a+polyAreaPt(s)*visK(s[0])**2,0)*mpp*mpp;
 }
 // Simplifica el trazo a mano (Douglas-Peucker): quita el temblor del pulso para no inflar la longitud
 function simplify(pts,epsPt,ix){
@@ -2636,21 +2657,21 @@ function updMeas(){
   const t=tool==='rot'?S.sk.t:S.meas.t;
   let txt='–';
   if(tool==='medir'){const pts=S.meas.pts,ok=t==='lin'?pts.length>=2:pts.length>=3;
-    txt=ok&&cal?`${fnum(measValue(t,pts,cal.mpp))} ${t==='lin'?'ml':'m²'}`:(t==='lin'?'Toca 2+ puntos':'Toca 3+ puntos');}
+    txt=ok&&cal?`${fnum(measValue(t,pts,cal.mpp))} ${t==='lin'?'ml':'m²'}${visTx(pts[0])}`:(t==='lin'?'Toca 2+ puntos':'Toca 3+ puntos');}
   else if(tool==='rot'){const n=S.sk.strokes.length;
     if(avT()){const a=S.sk.ty.filter(x=>x==='ok').length,b=n-a;
       txt=!n?'Pinta lo '+(t==='ok'?'ejecutado':'que está en curso'):[a?`${a} trazo${a>1?'s':''} ejecutado${a>1?'s':''}`:'',b?`${b} trazo${b>1?'s':''} en curso`:''].filter(Boolean).join(' · ');}
     else if(t==='ud')txt=n?`${n} ud`:'Marca cada elemento';
     else{const P=S.sk.pend,all=[...S.sk.strokes,...(P.length>=(t==='area'?3:2)?[P]:[])],io=inpOf();
       txt=!all.length?(io==='pts'?(P.length?'Sigue tocando puntos':t==='lin'?'Toca los puntos del recorrido':'Toca los vértices'):io==='rect'?'Arrastra un rectángulo':io==='adj'?'Nada que ajustar':t==='lin'?'Repasa el trazado':'Rodea la zona')
-        :t==='area'?`${all.length} contorno${all.length>1?'s':''}`+(cal?` · ${fnum(rotValue('area',all,cal.mpp))} m²`:'')
-        :cal?`${fnum(rotValue(t,all,cal.mpp))} ml · ${all.length} tramo${all.length>1?'s':''}`+(S.editId?' · corrigiendo':''):'Sin calibrar';}}
+        :t==='area'?`${all.length} contorno${all.length>1?'s':''}`+(cal?` · ${fnum(rotValue('area',all,cal.mpp))} m²${visTx(all.at(-1)?.[0])}`:'')
+        :cal?`${fnum(rotValue(t,all,cal.mpp))} ml · ${all.length} tramo${all.length>1?'s':''}`+visTx(all.at(-1)?.[0])+(S.editId?' · corrigiendo':''):'Sin calibrar';}}
   else if(tool==='rep'){const R=S.rep;txt=!R?'–':!R.ref?'Toca el punto de referencia':`${R.hist.length} copia${R.hist.length===1?'':'s'} · ${R.n} marca${R.n===1?'':'s'} por copia`;}
   else if(tool==='pieza'){const n=S.pzIds.length;txt=n?`${n} pieza${n>1?'s':''} anotada${n>1?'s':''}`:'Toca la pieza o arrastra por el tramo';}
   else if(tool==='inc'){const n=S.qi.ids.length;txt=n?`${n} registrada${n>1?'s':''}`:'Toca el plano';}
   else if(tool==='metro'){const P=S.mt.pts;
     if(!cal)txt='Sin calibrar';
-    else if(S.mt.t==='d')txt=P.length<2?(P.length?'Toca el siguiente punto':'Toca 2 puntos'):`Σ ${fnum(measValue('lin',P,cal.mpp))} m`+(P.length>2?` · último ${fnum(measValue('lin',P.slice(-2),cal.mpp))} m`:'');
+    else if(S.mt.t==='d')txt=P.length<2?(P.length?'Toca el siguiente punto':'Toca 2 puntos'):`Σ ${fnum(measValue('lin',P,cal.mpp))} m`+(P.length>2?` · último ${fnum(measValue('lin',P.slice(-2),cal.mpp))} m`:'')+visTx(P[0]);
     else txt=P.length<3?'Toca 3+ vértices':`${fnum(measValue('area',P,cal.mpp))} m² · perímetro ${fnum(measValue('lin',[...P,P[0]],cal.mpp))} m`;}
   else if(tool==='cnt'){const P=cntPts();
     if(!P.length)txt=S.csub==='rot'?'Nada contado':S.csub==='find'?'Rodea una muestra':'Toca cada elemento';
@@ -2768,6 +2789,8 @@ async function finishMeas(){
     // partida en otra unidad (p. ej. conducto en m² medido como trazado): se abre la ficha para la pieza
     const cu=await catUd(actP());
     if(cu&&geo.ud&&cu!==geo.ud){geo.cat='med';clearSess();setMode('ver');newMark(geo);toast(geo.kind==='tub'?`«${pD(actP())}» va en ${cu}: completa la cantidad en la ficha`:`«${pD(actP())}» va en ${cu}: completa la cantidad en la ficha (pieza de conducto)`);return;}
+    const zc=geo.geom==='stroke'&&!actZ()?zonaCorta(geo.strokes):[];
+    if(zc.length>1){const C=partes(geo.cant,zc.map(q=>q[2]));await quickSave(zc.map(([z,T],i)=>({...geo,strokes:T,x:T[0][0].x,y:T[0][0].y,medido:C[i],cant:C[i],zona:z,...(z?{}:{com:'Tramo fuera de las zonas del plano'})})));toast(`Repartido por zonas: ${zc.map((q,i)=>`${q[0]||'fuera de zona'} ${fnum(C[i])} ml`).join(' · ')}`);return;}
     await quickSave([geo]);return;}
   geo.cat='med';clearSess();setMode('ver');newMark(geo);
 }
@@ -2842,7 +2865,10 @@ $('#csList').addEventListener('input',e=>{if(e.target.matches('.csq,.csk'))csPie
 // la partida elegida vale para el mismo elemento en las demás zonas que tuvieran la misma
 $('#csList').addEventListener('change',e=>{const s=e.target;if(!s.matches('.csp'))return;const P=[...document.querySelectorAll('#csList .csp')],i=P.indexOf(s),t=S.csGroups[i]?.[0].split('\u0001')[0],v0=s.dataset.v,v=s.value.trim();s.dataset.v=v;let n=0;
   if(t)P.forEach((p,j)=>{if(j!==i&&S.csGroups[j][0].split('\u0001')[0]===t&&p.value===v0){p.value=p.dataset.v=v;p.parentNode.querySelector('small')?.remove();n++;}});s.parentNode.querySelector('small')?.remove();if(n)toast(`${t}: también en ${n} zona(s) más`);});
-$('#csList').addEventListener('click',e=>{const b=e.target.closest('[data-csp]');if(!b)return;const p=b.closest('td').querySelector('.csp');p.value=b.dataset.csp;p.dispatchEvent(new Event('change',{bubbles:true}));});
+$('#csList').addEventListener('click',e=>{const b=e.target.closest('[data-csp]');if(!b)return;const p=b.closest('td').querySelector('.csp');p.value=b.dataset.csp;p.dispatchEvent(new Event('change',{bubbles:true}));
+  // el mismo elemento en otras zonas, si aún no tiene partida, lleva la misma
+  const T=[...document.querySelectorAll('#csList .csk')].map(k=>k.closest('tr')),i=T.indexOf(b.closest('tr')),tg=j=>S.csGroups[j]?.[0].split('\u0001')[0];let n=0;if(i<0||!tg(i))return;
+  T.forEach((r,j)=>{const q=r.querySelector('.csp');if(j!==i&&tg(j)===tg(i)&&!q.value.trim()){q.value=p.value;q.dispatchEvent(new Event('change',{bubbles:true}));n++;}});if(n)toast(`Puesta también en ${n} zona(s) más de ${tg(i)}`);});
 $('#csList').addEventListener('change',async e=>{const s=e.target;if(!s.matches('.csz')||s.value!=='\u0001'){if(s.matches('.csz'))s.dataset.v=s.value;return;}
   s.value=s.dataset.v||'';const n=(await ask('Zona','Escribe la zona o estancia',''))?.trim();if(!n)return;if(![...s.options].some(o=>o.value===n))s.add(new Option(n,n),1);s.value=s.dataset.v=n;});
 $('#csList').addEventListener('change',e=>{if(!e.target.classList.contains('csn'))return;const R=[...document.querySelectorAll('#csList .csp')].map(p=>p.closest('tr')),v0=e.target.defaultValue,v=e.target.value.trim(),nm=r=>{const n=r.querySelector('.csn'),p=r.querySelector('.csp'),c=v?ctrPart(v):null;
@@ -3080,7 +3106,7 @@ async function pageWords(pid,pg){const key=pid+'|'+pg;if(S.wrd[key])return S.wrd
     if(q&&Math.abs(q.h-r.h)<.1*r.h&&q.ux*r.ux+q.uy*r.uy>.999){const ex=q.x+q.ux*q.w,ey=q.y+q.uy*q.w,al=(x-ex)*q.ux+(y-ey)*q.uy,pe=Math.abs(-(x-ex)*q.uy+(y-ey)*q.ux);
       if(Math.abs(al)<.12*r.h&&pe<.1*r.h){q.t+=r.t;q.w+=al+r.w;continue;}}
     J.push({t:r.t,x,y,ux:r.ux,uy:r.uy,h:r.h,w:r.w});}
-  const out=J.map(q=>{const at=l=>vp.convertToViewportPoint(q.x+q.ux*l-q.uy*q.h*.35,q.y+q.uy*l+q.ux*q.h*.35),[x,y]=at(q.w/2);return {a:at(q.h*.4),b:at(q.w-q.h*.4),t:q.t.replace(/^[(\[«"]+|[)\]»",;:]+$/g,''),x,y,h:q.h,w:q.w};}).filter((q,i,L)=>q.t&&!L.slice(0,i).some(o=>o.t===q.t&&Math.hypot(o.x-q.x,o.y-q.y)<q.h*.7)); // hay planos con el mismo rótulo dos veces en el mismo sitio
+  const out=J.map(q=>{const at=l=>vp.convertToViewportPoint(q.x+q.ux*l-q.uy*q.h*.35,q.y+q.uy*l+q.ux*q.h*.35),[x,y]=at(q.w/2);return {a:at(q.h*.4),b:at(q.w-q.h*.4),t:q.t.replace(/^[(\[«"]+|[)\]»",;:]+$/g,''),...(/^[(\[]/.test(q.t)?{pr:1}:{}),x,y,h:q.h,w:q.w};}).filter((q,i,L)=>q.t&&!L.slice(0,i).some(o=>o.t===q.t&&Math.hypot(o.x-q.x,o.y-q.y)<q.h*.7)); // hay planos con el mismo rótulo dos veces en el mismo sitio
   const ks=Object.keys(S.wrd);if(ks.length>6)delete S.wrd[ks[0]];return S.wrd[key]=out;}
 const sameTag=(a,b)=>normTag(a)===normTag(b);
 const inRect=(w,r,m=0)=>w.x>=r.x*S.pw-m&&w.x<=(r.x+r.w)*S.pw+m&&w.y>=r.y*S.ph-m&&w.y<=(r.y+r.h)*S.ph+m;
@@ -3325,7 +3351,7 @@ function setCHint(){
 }
 
 async function doCal(){
-  const [a,b]=S.calPts;const dpt=segPt(a,b);
+  const [a,b]=S.calPts;const dpt=segPt(a,b),VV=await calVis(S.pdf,S.page).catch(()=>null);
   const s=await ask('Distancia real entre los dos puntos (m)','P. ej. 7,20. O la escala del PDF, p. ej. 1:100 (solo si está a escala exacta).','','',true);
   S.calPts=[];
   if(s==null){setMode('ver');return;}
@@ -3334,7 +3360,7 @@ async function doCal(){
   else{const d=parseNum(s);if(!d||d<=0||Number.isNaN(d)){alert('Valor no válido.');setMode('ver');return;}
     if(dpt<1){alert('Los dos puntos están demasiado juntos.');setMode('ver');return;}
     mpp=d/dpt;how=`Cota conocida: ${fnum(d)} m`;}
-  S.plan.cal={...(S.plan.cal||{}),[S.page]:{mpp,how,date:Date.now()}};
+  S.plan.cal={...(S.plan.cal||{}),[S.page]:{mpp,how,date:Date.now(),...calCon(VV,mpp,a)}};
   await dbPut('plans',S.plan);
   setMode('ver');updInfo();
   toast(`Calibrado (${how}) ≈ 1:${Math.round(mpp/PT_M)}`);
@@ -3346,12 +3372,19 @@ function startCal(){
   if(c&&!confirm(`Esta página ya está calibrada (${c.how}, ≈1:${Math.round(c.mpp/PT_M)}).\n¿Volver a calibrar?`))return;
   setMode('cal');calTxt();
 }
+// títulos de vista con su escala, si la hoja tiene más de una
+async function calVis(pdf,pg){if(!pdf||pdf.dxf)return null;const page=await pdf.getPage(pg),v=page.getViewport({scale:1}),R=calEsc(await page.getTextContent()).filter(r=>r.n&&!/escala|fecha|tama[ñn]o|scale|date/i.test(r.n));
+  if(new Set(R.map(r=>r.e)).size<2)return null;return R.map(r=>{const [x,y]=v.convertToViewportPoint(r.x,r.y);return {n:r.n,e:r.e,x:x/v.width,y:y/v.height};});}
+// con la escala elegida (la escrita) o deducida de la cota marcada en el punto p
+function calCon(V,mpp,p){if(!V)return {};if(!p){const e=Math.round(mpp/PT_M);return V.some(v=>v.e===e)?{vis:V,ve:e}:{};}
+  const c0=S.plan.cal;S.plan.cal={...(c0||{}),[S.page]:{mpp,vis:V,ve:1}};const v=visAt(p);S.plan.cal=c0;return v?{vis:V,ve:v.e}:{};}
+const calEsc=tc=>{const R=[];for(const i of tc.items){const m=(i.str||'').trim().match(/^(?:E(?:SCALA)?\.?\s*[:=]?\s*)?1\s*[:\/]\s*(\d{2,4})$/i);if(!m||+m[1]<20||+m[1]>1000)continue;const [x,y]=i.transform.slice(4),t=tc.items.filter(o=>/[a-zñ]{3}/i.test(o.str||'')&&o.transform[5]>y&&o.transform[5]-y<30&&Math.abs(o.transform[4]-x)<60).sort((a,b)=>a.transform[5]-b.transform[5])[0];R.push({e:+m[1],n:t?t.str.trim().slice(0,40):'',x,y});}return R;};   // con el título de su vista: una leyenda puede ir a otra escala
 // escala escrita en el cajetín («1:125»): se propone, y vale solo si la hoja conserva su tamaño de papel
-async function calTxt(){const p=S.plan,pg=S.page;const E=new Map();if(curCal()||S.pdf?.dxf)return;
-  try{const page=await S.pdf.getPage(pg),tc=await page.getTextContent();for(const i of tc.items){const m=(i.str||'').trim().match(/^(?:E(?:SCALA)?\.?\s*[:=]?\s*)?1\s*[:\/]\s*(\d{2,4})$/i);if(m&&+m[1]>=20&&+m[1]<=1000&&!E.has(+m[1])){const [x,y]=i.transform.slice(4),t=tc.items.filter(o=>/[a-zñ]{3}/i.test(o.str||'')&&o.transform[5]>y&&o.transform[5]-y<30&&Math.abs(o.transform[4]-x)<60).sort((a,b)=>a.transform[5]-b.transform[5])[0];E.set(+m[1],t?t.str.trim().slice(0,40):'');}}   // con el título de su vista: una leyenda puede ir a otra escala
+async function calTxt(){const p=S.plan,pg=S.page;const E=new Map();if(S.pdf?.dxf)return;
+  try{const page=await S.pdf.getPage(pg),tc=await page.getTextContent();const VV=await calVis(S.pdf,pg);for(const r of calEsc(tc))if(!E.has(r.e))E.set(r.e,r.n);
     if(S.plan!==p||S.page!==pg||S.mode!=='cal'||S.calPts.length||!E.size||E.size>3)return;
     const v=page.getViewport({scale:1}),[a,b]=[v.width,v.height].map(x=>x*25.4/72).sort((x,y)=>x-y),iso=[[841,1189,'A0'],[594,841,'A1'],[420,594,'A2'],[297,420,'A3'],[210,297,'A4']].find(q=>Math.abs(q[0]-a)<3&&Math.abs(q[1]-b)<3);
-    actMenu('Escala escrita en el plano',[...[...E].map(([e,n])=>({t:`Usar 1:${e}${n?` (${n})`:''}${iso?` · hoja ${iso[2]}`:` · hoja de ${fnum(a/1000,2)} × ${fnum(b/1000,2)} m`}`,fn:async()=>{if(S.plan!==p||S.page!==pg)return;S.plan.cal={...(S.plan.cal||{}),[pg]:{mpp:PT_M*e,how:`Escala 1:${e} escrita en el plano`,date:Date.now()}};await dbPut('plans',S.plan);setMode('ver');updInfo();toast(`Calibrado a 1:${e}. Comprueba una cota conocida con Medir antes de certificar`);}})),{t:'Marcar una cota conocida',fn:()=>{}}]);
+    actMenu('Escala escrita en el plano',[...[...E].map(([e,n])=>({t:`Usar 1:${e}${n?` (${n})`:''}${iso?` · hoja ${iso[2]}`:` · hoja de ${fnum(a/1000,2)} × ${fnum(b/1000,2)} m`}`,fn:async()=>{if(S.plan!==p||S.page!==pg)return;S.plan.cal={...(S.plan.cal||{}),[pg]:{mpp:PT_M*e,how:`Escala 1:${e} escrita en el plano`,date:Date.now(),...calCon(VV,PT_M*e)}};await dbPut('plans',S.plan);setMode('ver');updInfo();toast(`Calibrado a 1:${e}. ${curCal()?.vis?`La hoja tiene ${curCal().vis.length} vistas: en cada una se mide con su escala. `:''}Comprueba una cota conocida con Medir antes de certificar`);}})),{t:'Marcar una cota conocida',fn:()=>{}}]);
   }catch(e){console.warn(e);}}
 
 // un tramo de conducto más corto que su número: solo un punto, para no tapar el plano (al acercarse sale el número)
@@ -3691,22 +3724,35 @@ $('#mUndo').onclick=()=>{
   else if(S.tool==='cnt'){if(S.cf){S.cf=null;setCHint();}else{const h=S.cHist.pop();if(h==='m')S.cnt.pop();else if(h)S.found=S.found.filter(f=>'f'+f.batch!==h);}}
   else S.meas.pts.pop();updMeas();drawMarks();};
 // lee de una vez los rótulos escritos en el PDF y cuenta los elegidos, cada uno con su nombre
-async function rotTodos(){const pg=S.page,pid=S.plan.id,Z=regs().length,W=(await pageWords(pid,pg)).filter(w=>looksTag(w.t)||/^[A-Z]{3,4}$/.test(w.t)),by=new Map();let fu=0;if(S.plan?.id!==pid||S.page!==pg)return;
-  for(const w of W){if(Z&&!regionCerca(pg,w.x/S.pw,w.y/S.ph).z){fu++;continue;}by.set(w.t,(by.get(w.t)||0)+1);}
+// Rótulos escritos en una tabla del plano (leyenda, recuento) o en el cajetín: no son equipos. Una tabla = tres filas seguidas de texto, o una fila con fecha (revisiones)
+function rotTabla(A,T){const hz=w=>Math.abs(w.a[1]-w.b[1])<.3*w.h,H=A.filter(hz),B=new Map();for(const w of H){const k=Math.round(w.y/8);for(const i of [k-1,k,k+1]){if(!B.has(i))B.set(i,[]);B.get(i).push(w);}}
+  const fila=(y,x0,x1,h)=>{const L=(B.get(Math.round(y/8))||[]).filter(w=>Math.abs(w.y-y)<.45*h&&w.h>.5*h&&w.h<2*h).sort((a,b)=>a.x-b.x),R=[];let ch=true;while(ch){ch=false;for(const w of L)if(!R.includes(w)&&w.x-w.w/2<x1+9*h&&w.x+w.w/2>x0-9*h){R.push(w);x0=Math.min(x0,w.x-w.w/2);x1=Math.max(x1,w.x+w.w/2);ch=true;}}return {R:R.sort((a,b)=>a.x-b.x),x0,x1};};
+  const letras=R=>R.filter(w=>!looksTag(w.t)).reduce((a,w)=>a+w.t.replace(/[^a-zà-ÿ0-9]/gi,'').length,0),out=new Map();
+  for(const w of T){if(!hz(w))continue;const f=fila(w.y,w.x-w.w/2,w.x+w.w/2,w.h);if(letras(f.R)<7)continue;
+    let n=1;for(const s of [-1,1]){let y=w.y;for(let g=0;g<60;g++){const q=H.filter(o=>o.x+o.w/2>f.x0&&o.x-o.w/2<f.x1&&o.h>.5*w.h&&o.h<2*w.h&&(o.y-y)*s>.6*w.h&&(o.y-y)*s<2.6*w.h).sort((a,b)=>(a.y-b.y)*s)[0];if(!q)break;const F=fila(q.y,Math.max(f.x0,q.x-q.w/2),Math.min(f.x1,q.x+q.w/2),w.h);if(letras(F.R)<7)break;n++;y=q.y;}}
+    if(n<3&&!f.R.some(o=>/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(o.t)))continue;
+    // cantidad que dice la tabla: el número de su fila que está bajo «Recuento»
+    const u=H.find(o=>/^\d{1,4}$/.test(o.t)&&o.x>w.x&&o.x-w.x<60*w.h&&Math.abs(o.y-w.y)<.45*w.h&&H.some(c=>/^(recuento|cantidad|count|uds?\.?|unidades)$/i.test(c.t)&&Math.abs(c.x-o.x)<4*w.h&&c.y<o.y&&o.y-c.y<100*w.h));out.set(w,u?+u.t:null);}
+  return out;}
+async function rotTodos(){const pg=S.page,pid=S.plan.id,Z=regs().length,PLT=plantaDe(S.plan).replace(/^B\d+(?=.)/,''),A=await pageWords(pid,pg),W=A.filter(w=>(looksTag(w.t)||/^[A-Z]{3,4}$/.test(w.t))&&!/^m[23l]$/i.test(w.t)&&!(PLT&&/^[SP]-?\d{1,2}$/i.test(w.t)&&pltK(w.t)===PLT)),by=new Map(),TB=rotTabla(A,W),tb=new Map(),dice=new Map();let fu=0;if(S.plan?.id!==pid||S.page!==pg)return;
+  for(const [w,n] of TB){tb.set(w.t,(tb.get(w.t)||0)+1);if(n!=null)dice.set(w.t,(dice.get(w.t)||0)+n);}
+  const ref=t=>{const L=W.filter(w=>w.t===t&&!TB.has(w));return L.length>0&&L.every(w=>w.pr);};   // «IMP-CC1 (GB-10)»: entre paréntesis se cita, el equipo está en otro sitio
+  for(const w of W){if(TB.has(w))continue;if(Z&&!regionCerca(pg,w.x/S.pw,w.y/S.ph).z){fu++;continue;}by.set(w.t,(by.get(w.t)||0)+1);}
   for(const [t,n] of by)if(!/\d/.test(t)&&n<4&&!ctrPart(t)?.n)by.delete(t);   // palabras sueltas; «CCF» se repite
-  if(!by.size){toast(W.length?'Los rótulos del plano quedan fuera de las zonas dibujadas':'Este PDF no tiene los rótulos como texto: usa Etiqueta o Buscar iguales');return;}
-  const C=obraCtr(),M=tagMem(),P=new Map([...by.keys()].map(t=>[t,ctrPart(t,C,M)])),eje=t=>/^[A-Z]{1,2}\d{1,2}$/.test(t)&&!P.get(t)?.n,en=t=>P.get(t)&&P.get(t).st!=='no',L=[...by].filter(([t])=>!eje(t)).sort((a,b)=>!!en(b[0])-!!en(a[0])||cmpN(a[0],b[0])).map(([t,n])=>[t,n,P.get(t)?.n?P.get(t).n.replace(/^\S+ · /,''):CTR_T[P.get(t)?.st]||'']);
+  if(!by.size){toast(TB.size&&!fu?'Los rótulos de este plano están en tablas o en el cajetín: no hay equipos que contar':W.length?'Los rótulos del plano quedan fuera de las zonas dibujadas':'Este PDF no tiene los rótulos como texto: usa Etiqueta o Buscar iguales');return;}
+  const C=obraCtr(),M=tagMem(),P=new Map([...by.keys()].map(t=>[t,ctrPart(t,C,M)])),eje=t=>/^[A-Z]{1,2}\d{1,2}$/.test(t)&&!P.get(t)?.n,en=t=>P.get(t)&&P.get(t).st!=='no',L=[...by].filter(([t])=>!eje(t)).sort((a,b)=>!!en(b[0])-!!en(a[0])||cmpN(a[0],b[0])).map(([t,n])=>[t,n,(P.get(t)?.n?pN(P.get(t).n)+(P.get(t).st==='rev'?' · '+CTR_T.rev:''):CTR_T[P.get(t)?.st]||'')+(dice.has(t)?`${P.get(t)?' · ':''}${dice.get(t)===n?'coincide con la tabla del plano':`la tabla del plano dice ${dice.get(t)}`}`:'')+(ref(t)?' · entre paréntesis: es una referencia, no el equipo':'')]);
   if(!L.length){toast('No hay rótulos de equipos: solo ejes');return;}
-  const v=await blkPick(L,'Rótulos del plano',(C.length?'Marcados, los que tienen partida en el contrato. ':'')+'Desmarca lo que no quieras contar.'+(fu?` ${fu} fuera de las zonas (leyenda, cajetín) no se cuentan.`:''),'Contar',L.filter(([t])=>en(t)||!C.length&&/-/.test(t)).map(x=>x[0]));
+  const faltan=Z?[]:[...dice].filter(([t])=>!by.has(t)&&!eje(t)&&/\d/.test(t)).map(([t,n])=>`${t} (${n})`).sort(cmpN);
+  const v=await blkPick(L,'Rótulos del plano',(C.length?'Marcados, los que tienen partida en el contrato. ':'')+'Desmarca lo que no quieras contar.'+(fu?` ${fu} fuera de las zonas (leyenda, cajetín) no se cuentan.`:'')+(TB.size?` ${TB.size} rótulo(s) escritos en tablas o en el cajetín no se cuentan.`:'')+(faltan.length?` En la tabla del plano pero sin rótulo en el dibujo: ${faltan.slice(0,8).join(', ')}.`:''),'Contar',L.filter(([t])=>!ref(t)&&(en(t)||!C.length&&/-/.test(t))).map(x=>x[0]));
   if(!v?.length||S.plan?.id!==pid)return;const n0=S.found.length,R=[];
-  for(const t of v){const a=S.found.length;S.ctag=t;await tagZone({x:0,y:0,w:1,h:1});if(Z)S.found=S.found.filter((f,i)=>i<a||regionCerca(pg,f.x,f.y).z);R.push([t,S.found.length-a]);}
+  for(const t of v){const a=S.found.length;S.ctag=t;await tagZone({x:0,y:0,w:1,h:1});S.found=S.found.filter((f,i)=>i<a||(!Z||regionCerca(pg,f.x,f.y).z)&&![...TB.keys()].some(w=>Math.hypot(f.x*S.pw-w.x,f.y*S.ph-w.y)<.6*w.h));R.push([t,S.found.length-a]);}
   S.ctag=S.lastTag='';updMeas();drawMarks();const mal=R.filter(([t,n])=>n!==by.get(t));toast(`${S.found.length-n0} contados de ${v.length} rótulo(s) distintos`+(mal.length?` · con diferencia: ${mal.map(([t,n])=>`${t} ${n} de ${by.get(t)}`).slice(0,5).join(', ')} (repetidos, ya contados o muy juntos)`:'')+'. Pulsa Terminar para ver el resumen');}
 $('#cType').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cAv'){avToMed();return;}S.csub=b.dataset.c;S.cf=null;
   if(S.csub==='tag'){const t=await ask('Etiqueta a contar','P. ej. RCC-05, FC-03, VS-25',S.ctag||S.lastTag||'');S.ctag=(t||'').trim();}
   document.querySelectorAll('#cType button').forEach(x=>x.classList.toggle('on',x===b));setCHint();updMeas();drawMarks();if(S.csub==='rot')rotTodos();};
 $('#cAll').onclick=()=>S.csub==='rot'?rotTodos():S.csub==='blk'?blkZone({x:0,y:0,w:1,h:1}):S.csub==='tag'?tagZone({x:0,y:0,w:1,h:1}):cfZone({x:0,y:0,w:1,h:1});
 $('#cThr').oninput=e=>{S.thr=e.target.value/100;$('#cThrV').textContent=e.target.value+' %';updMeas();drawMarks();};
-$('#mDone').onclick=finishMeas;
+$('#mDone').onclick=unaVez(finishMeas);
 $('#mCancel').onclick=()=>{if(hasSess()&&!confirm('¿Descartar la medición en curso?'))return;clearSess();setMode('ver');};
 $('#calInfo').onclick=startCal;
 function updPencil(){kbTxt();const b=$('#mPencil');if(b)b.textContent=S.pencil?'Modo Pencil: ACTIVADO (el lápiz marca, los dedos mueven) — pulsar para desactivar':'Modo Pencil: desactivado — se activa solo al usar el lápiz';}
@@ -4026,8 +4072,9 @@ function avAssign(pts,tr,tol){
 const avTubM=new WeakMap();
 function avTub(s,pi,rw){const ms=S.marks.filter(m=>pi.includes(m.id)&&linePolys(m)),sig=rw+'|'+ms.map(m=>m.id+m.updated).join();let c=avTubM.get(s);
   if(!c||c.sig!==sig){const tr=ms.flatMap(m=>linePolys(m).map((P,k)=>({m,k,P,A:arcs(P)}))).filter(t=>t.A[t.A.length-1]>0);
-    avTubM.set(s,c={sig,L:tr.length>1?avAssign(s,tr,rw*1.5).map(r=>[r.fa,r.fb,tr[r.t].m.id+'#'+tr[r.t].k]):[]});}
-  return f=>c.L.find(x=>f>=x[0]-.002&&f<=x[1]+.002)?.[2]||null;}
+    avTubM.set(s,c={sig,T:arcs(s).pop()||0,L:tr.length>1?avAssign(s,tr,rw*1.5).map(r=>[r.fa,r.fb,tr[r.t].m.id+'#'+tr[r.t].k]):[]});}
+  // en la unión de dos trozos seguidos (un tubo partido por el límite de una zona) queda un hueco: vale el más cercano
+  return f=>{const x=c.L.find(x=>f>=x[0]-.002&&f<=x[1]+.002);if(x)return x[2];let b=null,d=rw*3;for(const y of c.L){const e=Math.max(y[0]-f,f-y[1])*c.T;if(e<d){d=e;b=y;}}return b?.[2]||null;};}
 // Trozos de un trazado entre las distancias dadas, como trazos nuevos
 const avTrozo=(t,[a,b])=>[avAt(t,a),...t.P.filter((_,i)=>t.A[i]>a+.01&&t.A[i]<b-.01).map(p=>({x:p.x*S.pw,y:p.y*S.ph})),avAt(t,b)].map(p=>({x:p.x/S.pw,y:p.y/S.ph}));
 const avPick=(title,items)=>new Promise(res=>{let v=null;actMenu(title,items.map(([t,x])=>({t,fn:()=>{v=x;}})));$('#dlgAct').addEventListener('close',()=>setTimeout(()=>res(v),0),{once:true});});
@@ -4169,7 +4216,9 @@ async function applyAvance(list,viejo,ot){
     m.updated=Date.now();changed.push(m);
   }
   if(viejo&&blocked.length){alert('No se puede dejar por debajo de lo ya certificado:\n'+blocked.join('\n')+'\n\nNo se ha cambiado nada.');return null;}
-  const msg=changed.map(m=>`${lbl(m)} ${pD(m.partida)}: ${ejecOf(m)==null?'—':fnum(ejecOf(m))} de ${m.cant!=null?fnum(m.cant):'—'} ${m.ud||''}`);
+  const msg=changed.length<=3?changed.map(m=>`${lbl(m)} ${pD(m.partida)}: ${ejecOf(m)==null?'—':fnum(ejecOf(m))} de ${m.cant!=null?fnum(m.cant):'—'} ${m.ud||''}`)
+    // muchas marcas a la vez: una línea por partida
+    :[...changed.reduce((g,m)=>{const k=(m.partida||'')+'|'+(m.ud||''),o=g.get(k)||{p:pD(m.partida)||'(sin partida)',u:m.ud||'',e:0,c:0,n:0};o.e+=ejecOf(m)||0;o.c+=m.cant||0;o.n++;return g.set(k,o);},new Map()).values()].map(o=>`${o.p}: ${fnum(o.e)} de ${fnum(o.c)} ${o.u} (${o.n} marca${o.n>1?'s':''})`);
   if(blocked.length)alert('No se puede dejar por debajo de lo ya certificado:\n'+blocked.join('\n'));
   // un trazo de una orden en ud que no da con ningún equipo se dice: si no, parece contado
   if(uO==='ud'){const E=S.marks.filter(m=>m.mod==='med'&&m.page===S.page&&!ajena(m)),n=list.filter((l,i)=>l.st===2&&!nu[i]&&!E.some(m=>isCnt(m)?m.cpts.some(q=>dPoly(q,l.pts)<=l.tol+rU):!linePolys(m)&&dPoly(m,l.pts)<=l.tol+16/S.scale)).length;
@@ -4261,7 +4310,7 @@ function sinMed(L){let n=0,ml=0;const z=new Set(),k=S.pw&&S.ph?S.ph/S.pw:.707,le
     const T=m.strokes.reduce((a,s)=>a+len(s),0);n+=v.length;if(T)ml+=m.medido*v.reduce((a,s)=>a+len(s),0)/T;z.add(m.zona||'sin zona');}
   return {n,ml:r2(ml),z:[...z].sort()};}
 $('#ctMes').onchange=()=>{ctCorte();renderCert();};$('#ctHasta').onchange=renderCert;
-$('#ctGo').onclick=async()=>{
+$('#ctGo').onclick=unaVez(async()=>{
   const mes=$('#ctMes').value;if(!mes){alert('Elige el mes');return;}
   const sel=ctSel();
   if(!sel.length){toast('No hay nada marcado');return;}
@@ -4271,9 +4320,9 @@ $('#ctGo').onclick=async()=>{
     m.certs.sort((a,b)=>a.mes.localeCompare(b.mes));m.updated=Date.now();return {s:'marks',v:m};});
   await dbBatch(ops);
   if(S.plan)S.marks=await dbByPlan(S.plan.id);
-  toast(`Certificado ${fmes(mes)}: ${sel.length} unidad(es)`);renderCert();renderList();drawMarks();
+  toast(`Certificado ${fmes(mes)}: ${sel.length} marca${sel.length>1?'s':''}`);renderCert();renderList();drawMarks();
   if(confirm('Certificación registrada. ¿Hacer ahora una copia de seguridad?')){$('#dlgCert').close();S.f.scope==='p'?backup(true,[S.plan.id]):backup();}
-};
+});
 $('#ctUndo').onclick=async()=>{
   const mes=$('#ctMes').value;const marks=(await filterSource()).filter(m=>m.mod==='med'&&pass(m)&&(m.certs||[]).some(c=>c.mes===mes));
   if(!marks.length){toast(`No hay nada certificado en ${fmes(mes)} con este filtro`);return;}
@@ -4401,6 +4450,9 @@ function fillDlg(){
   $('#mkMeta').textContent=`${S.plans.find(p=>p.id===m.planId)?.name||''} · pág. ${m.page} · ${geoName(m)} · creada ${fdate(m.created)}${m.updated?' · editada '+fdate(m.updated):''}`
     +(m.medido!=null?` · medido sobre plano: ${fnum(m.medido)} ${medUd(m)}`:'')+(m.bruto>m.medido?` (pintado ${fnum(m.bruto)}; ${fnum(m.bruto-m.medido)} ya estaban pintados antes)`:'')+(m.seccion?` · sección ${m.seccion} mm`:'')+(m.mod==='med'&&mCl(m)===1?` · CONTRADICTORIA ${conDe(m.planId)?.get(m.partida)||''}: no estaba en el proyecto`:'');
   pzFill(m);
+  // trazado que cruza zonas: se reparte, salvo que se quite la marca
+  {S.zc=m.mod==='med'&&m.geom==='stroke'&&!m.pieza&&!m.hl&&!(certSum(m)>0)&&!m.av?.length&&m.planId===S.plan?.id?zonaCorta(m.strokes,m.page):[];const o=$('#mkZR'),n=S.zc.length>1;o.style.display=n?'':'none';
+    o.innerHTML=n?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mkZC" style="width:auto" ${m._new&&!actZ()?'checked':''}><span><b>Pasa por ${S.zc.length} zonas</b>: guardar una marca en cada una (${S.zc.map(q=>`${esc(q[0]||'fuera de zona')} ${fnum(q[2])} ml`).join(' · ')})</span></label>`:'';}
   $('#mkShare').style.display=m._new?'none':'';
   $('#mkEditAv').style.display=!m._new&&m.hl&&m.strokes?.length?'':'none';
   $('#mkEditTr').style.display=!m._new&&m.mod==='med'&&(m.geom==='stroke'||(m.geom==='lin'&&m.pts))?'':'none';
@@ -4464,18 +4516,23 @@ async function saveMark(){
     cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:pK($('#mkPartida').value,$('#mkPartida').dataset.k,true),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
   if(RV.on&&RV.id===m.id&&m.partida&&m.cant!=null&&dudosa(m))m.com=rvTx(m.com);
+  const rz=S.zc?.length>1&&$('#mkZC')?.checked&&!m.pieza?S.zc:null,mas=[];
+  if(rz){if(cant==null){alert('Para repartir por zonas hace falta la cantidad.');return;}
+    if(m.ejec>0&&Math.abs(m.ejec-cant)>.005){alert('Hay una parte ejecutada y no se sabe en qué zona está. Guarda sin ejecutado y píntalo después en Seguimiento, o quita el reparto por zonas.');return;}}
   window.PL?.readMark(m);
   if(!m._new)m.updated=Date.now();
   if(m.mod==='seg'&&!m.hl&&CATS[m.cat]?.p&&(!m.cn||m._cat0!==m.cat))m.cn=await nextCn(m.cat,m.planId);
   // avance que pasa de ejecutado a en curso, o al revés
   const pend=m._new&&S.avOps||[],q=m.hl?await avSigue(m,x=>x.s===avSt(m.est)?x:{...x,s:avSt(m.est)},m._new?pend.map(o=>o.v):null):{ops:[],msg:''};if(!q)return;
   const isNew=m._new,tx=q.msg||(S.avTx?' · '+S.avTx:''),{_cat0,_new,...v}=m;
-  await dbBatch([...pend.filter(o=>!q.ops.some(x=>x.v.id===o.v.id)),...q.ops,{s:'marks',v}]);
+  if(rz){const C=partes(cant,rz.map(q=>q[2])),D=partes(m.medido??cant,rz.map(q=>q[2])),n0=S.marks.filter(x=>x.mod===m.mod&&x.id!==m.id).reduce((a,x)=>Math.max(a,x.n),m.n),B=JSON.parse(JSON.stringify({...v,photos:[]}));
+    rz.forEach(([z,T],i)=>{const o={zona:z,strokes:T,x:T[0][0].x,y:T[0][0].y,medido:D[i],cant:C[i],...(m.ejec!=null?{ejec:m.ejec>0?C[i]:0}:{})};if(!i)Object.assign(v,o);else mas.push({s:'marks',v:{...B,...o,id:uid(),n:n0+i}});});}
+  await dbBatch([...pend.filter(o=>!q.ops.some(x=>x.v.id===o.v.id)),...q.ops,{s:'marks',v},...mas]);
   if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);if(!window.PL?.isZ(m.zona))pSet('lastZona',m.zona);
   S.marks=await dbByPlan(S.plan.id);
   const sigue=S.tool==='pieza';if(sigue&&isNew){S.pzIds.push(m.id);S.pzP=m.partida;}if(m.mod==='med'&&m.partida)catTouch(m.partida,m.ud);
   closeDlg();setMode(sigue?'pieza':'ver');updInfo();renderList();if(m.mod==='med'||q.ops.length||pend.length)refreshAct();
-  toast((isNew?'Marca guardada':'Marca actualizada')+tx+(pass(m)?'':' (oculta por el filtro)'));if(RV.on)rvVa(0);
+  toast((rz?`Repartida en ${rz.length} zonas`:isNew?'Marca guardada':'Marca actualizada')+tx+(pass(m)?'':' (oculta por el filtro)'));if(RV.on)rvVa(0);
 }
 async function delMark(){
   const cs=certSum(S.edit);
@@ -5229,15 +5286,26 @@ const CXT={
  ccf:{n:'Regulador / caja de caudal (RCC / RCV / VAV)',pre:['Sentido del flujo correcto','Tramo recto aguas arriba','Soportación','Acceso al regulador','Actuador y control conectados'],
   q:[['Caudal máximo',AIR],['Caudal mínimo',AIR]],pru:['Estanqueidad de conexiones'],pem:['Responde a la demanda','Integrada en el control / BMS']},
  rej:{n:'Rejilla / difusor',pre:['Colocada y nivelada','Plenum o flexible conectado','Compuerta de regulación accesible'],q:[['Caudal de aire',AIR]],pru:['Compuerta regulada'],pem:['Sin ruidos ni corrientes molestas']},
+ crg:{n:'Compuerta de regulación / antirretorno',pre:['Modelo y medida según proyecto','Sentido del aire y posición de las lamas correctos','Actuador en el lado que marca el plano (d derecha, i izquierda), si lo indica','Actuador accesible, con registro si queda oculto','Soportada y unida al conducto sin fugas','Lamas libres: abre y cierra a mano sin rozar','Actuador y finales de carrera cableados (si aplica)','Identificada con su etiqueta'],
+  q:[],pru:['Abre y cierra del todo','La posición real coincide con la que marca el actuador','Antirretorno: cierra sola al parar el ventilador (si aplica)','Posición de regulación marcada y bloqueada (si es manual)'],
+  pem:['Obedece a la maniobra prevista (ventilación, CO, humos)','Su estado llega al control / BMS (si aplica)','Sin ruidos ni vibraciones']},
+ sil:{n:'Silenciador / atenuador acústico',pre:['Modelo y medida según proyecto','Celdillas en el sentido del aire','Soportación propia, sin cargar en el conducto','Uniones selladas','Celdillas limpias y sin golpes','Registro de acceso para limpieza (si aplica)'],
+  q:[['Pérdida de carga','Pa']],pru:['Sin fugas ni vibraciones con el ventilador en marcha'],pem:['Nivel de ruido dentro de proyecto']},
+ icp:{n:'Intercambiador de placas',pre:['Bancada o soportes y espacio para abrir las placas','Circuitos primario y secundario sin cruzar, a contracorriente','Válvulas de corte en las cuatro conexiones','Filtro en las entradas','Termómetros y manómetros en las cuatro conexiones','Purgadores y vaciados','Válvula de control instalada (si aplica)','Circuitos llenos y purgados','Aislamiento desmontable'],
+  q:[['Caudal del primario','m³/h'],['Caudal del secundario','m³/h'],['Pérdida de carga del primario','kPa'],['Pérdida de carga del secundario','kPa']],pru:['Prueba de presión de los dos circuitos','Sin fugas ni paso de un circuito a otro','Válvulas de equilibrado ajustadas'],
+  pem:['Temperaturas de entrada y salida según proyecto','La válvula de control mantiene la consigna','Integrado en el control / BMS']},
  red:{n:'Red de tubería (prueba de presión)',pre:['Tramo montado y completo según plano','Soportes y abrazaderas colocados','Uniones revisadas','Válvulas, purgadores y desagües colocados','Tapones y puntos de prueba identificados','Unidades aisladas o protegidas durante la prueba','Sin aislar hasta acabar la prueba'],
   q:[['Presión inicial (diseño) y final (medida)','bar']],pru:['Aguanta el tiempo del procedimiento aprobado','Sin fugas ni humedades en la inspección','Caída de presión dentro de lo admitido','Limpieza y enjuague hechos','Acta de prueba firmada'],
   pem:['Llena y purgada','Tratamiento de agua (si aplica)','En servicio sin fugas']},
  otr:{n:'Otro equipo',pre:['Montaje correcto','Alimentación eléctrica'],q:[],pru:['Pruebas realizadas'],pem:['Funciona correctamente']}};
 const CXST={none:{n:'Sin empezar',c:'#94a3b8'},wip:{n:'En curso',c:'#ca8a04'},ok:{n:'Conforme',c:'#16a34a'},no:{n:'No conforme',c:'#dc2626'}};
-const cxGuess=t=>{t=String(t||'').toUpperCase().trim();
+// qué es según la partida del contrato: sirve en cualquier obra, sean cuales sean las siglas del plano
+const cxPda=p=>{const t=fold(pN(p||'')).toUpperCase();return !t?'':/INTUMESC/.test(t)?'otr':/INTERCAMBIADOR/.test(t)?'icp':/ATENUADOR|SILENCIADOR/.test(t)?'sil':/CORTAFUEGO/.test(t)?'cft':/COMPUERTA/.test(t)?'crg':/REGULADOR(ES)? DE CAUDAL|CAJAS? DE CAUDAL|CAUDAL VARIABLE/.test(t)?'ccf':/FAN ?-?COIL|VENTILOCONVECTOR/.test(t)?'fcu':/^(REJILLA|REJA|DIFUSOR|TOBERA|BOCA)/.test(t)?'rej':/BOMBA DE CALOR|ENFRIADORA/.test(t)?'enf':
+  /CLIMATIZADOR|TRATAMIENTO DE AIRE|RECUPERADOR/.test(t)?'uta':/^(EXTRACTOR|VENTILADOR|CAJA DE VENT|CAJA DE EXTR)/.test(t)?'ext':/BOMBEO|^BOMBA|CIRCULADOR/.test(t)?'bom':/^TORRE/.test(t)?'tor':/^CALDERA/.test(t)?'cal':/EXPANSION/.test(t)?'exp':/INDUCTOR|VIGA FRIA/.test(t)?'ind':'';};
+const cxGuess=(t,p)=>{const k=cxPda(p);if(k)return k;t=String(t||'').toUpperCase().trim();
   return /^(FCU|FC[-\s\d]|FAN|UNIDAD(ES)? TERM)/.test(t)?'fcu':/^(RED |TRAMO|TUBER|PPR|PRUEBA DE PRES)/.test(t)?'red':/^(UTA|CL[-\s\d]|CLIM|AHU)/.test(t)?'uta':/^(ENF|BC[-\s\d]|CH[-\s\d]|PLANTA)/.test(t)?'enf':/^(TR[-\s\d]|TORRE)/.test(t)?'tor':
     /^(IND|VF[-\s\d]|VIGA)/.test(t)?'ind':/^(CAL|CA[-\s\d])/.test(t)?'cal':/^(VEX|VAS|EXP|DEP)/.test(t)?'exp':/^(LLEN|SLL)/.test(t)?'lle':/^(GB|B[-\s\d]|BOM)/.test(t)?'bom':
-    /^(EX|VE[-\s\d]|VENT)/.test(t)?'ext':/^(CCF|CORTAF)/.test(t)?'cft':/^(RCC|RCV|CCV|VAV|CAJA)/.test(t)?'ccf':/^(REJ|DIF|[RIDSE][-\s\d])/.test(t)?'rej':'otr';};
+    /^(EX|VE[-\s\d]|VENT)/.test(t)?'ext':/^(CCF|CORTAF)/.test(t)?'cft':/^(IP[-\s\d]|INTERCAMB)/.test(t)?'icp':/^(SIL|ATENUA)/.test(t)?'sil':/^COMPUERTA/.test(t)?'crg':/^(RCC|RCV|CCV|VAV|CAJA)/.test(t)?'ccf':/^(REJ|DIF|[RIDSE][-\s\d])/.test(t)?'rej':'otr';};
 const T=m=>CXT[m.cat]||CXT.otr;
 const cxNu=v=>v==null||v===''?'—':fnum(v,v%1?2:0);
 const cxTolOf=m=>m.tol??+(localStorage.getItem('cxTol')||.1);
@@ -5262,20 +5330,22 @@ async function migrateCx(){let ch=0;for(const m of (await allMarks()).filter(m=>
     const o=m.cx,q=T(m).q.map(([n,u])=>({n,u}));if(o.equ&&q[0]){q[0].d=o.equ.qd??undefined;q[0].m=o.equ.qm??undefined;}
     m.cx={pre:{},pru:{q},pem:{}};m.tol??=.1;delete m.nc;await fPut([['marks',m]]);ch++;}
   if(ch&&S.plan){S.marks=await dbByPlan(S.plan.id);drawMarks();renderList();}return ch;}
+// sin partida elegida, pero con varias candidatas del mismo tipo (AA-03: humos o aire): basta para saber qué es
+const cxPa=m=>{if(m.partida)return m.partida;const c=m.name&&ctrPart(m.name),k=c?.st==='var'&&new Set((c.L||[]).map(o=>cxPda(o.n)));return k&&k.size===1?c.L[0].n:'';};
 // unidades contadas en Medición que todavía no tienen su ficha de comisionado
 const cxNm=m=>(m.name||m.partida||'').trim();
-function cxCont(){const C=S.marks.filter(m=>m.mod==='cx'&&m.page===S.page),r=[];for(const m of S.marks)if(m.mod==='med'&&m.page===S.page&&m.cpts)m.cpts.forEach((p,i)=>{if(!C.some(c=>Math.hypot((c.x-p.x)*S.pw,(c.y-p.y)*S.ph)<3))r.push({n:cxNm(m),x:p.x,y:p.y,z:regionAt(S.page,p.x,p.y)||m.zona||'',e:m.cst?.[i]===2});});return r;}
+function cxCont(){const C=S.marks.filter(m=>m.mod==='cx'&&m.page===S.page),r=[];for(const m of S.marks)if(m.mod==='med'&&m.page===S.page&&m.cpts){const pa=cxPa(m);m.cpts.forEach((p,i)=>{if(!C.some(c=>Math.hypot((c.x-p.x)*S.pw,(c.y-p.y)*S.ph)<3))r.push({n:cxNm(m),pa,x:p.x,y:p.y,z:regionAt(S.page,p.x,p.y)||m.zona||'',e:m.cst?.[i]===2});});}return r;}
 async function cxTraer(){if(!S.plan)return;const L=cxCont();if(!L.length){toast('No hay equipos contados en Medición sin su ficha de comisionado');return;}
   const by={};for(const u of L)(by[u.n]??=[]).push(u);const ks=Object.keys(by).sort(cmpN),ej=k=>by[k].filter(u=>u.e).length,hay=L.some(u=>u.e),rows=ks.filter(k=>!hay||ej(k)).map(k=>[k,hay?ej(k):by[k].length]);
   const v=await blkPick(rows,'Traer equipos a Comisionado',hay?'Equipos contados en Medición y ya ejecutados, sin ficha todavía. Se crea una ficha por unidad, en su sitio del plano.':'Equipos contados en Medición (aún no hay ninguno ejecutado). Se crea una ficha por unidad, en su sitio del plano.','Crear fichas',[]);
   if(!v||!v.length)return;let n=await cxNextN(S.plan.id);
-  const N=v.flatMap(k=>by[k].filter(u=>!hay||u.e).sort((a,b)=>cmpN(a.z,b.z)||a.y-b.y||a.x-b.x)).map(u=>norm({id:uid(),planId:S.plan.id,page:S.page,n:n++,created:Date.now(),mod:'cx',cat:cxGuess(u.n),name:u.n,x:u.x,y:u.y,zona:u.z,sis:'',cx:{},photos:[],com:'',tol:+(localStorage.getItem('cxTol')||.1)})).map(m=>PL.eqAp(m));
+  const N=v.flatMap(k=>by[k].filter(u=>!hay||u.e).sort((a,b)=>cmpN(a.z,b.z)||a.y-b.y||a.x-b.x)).map(u=>norm({id:uid(),planId:S.plan.id,page:S.page,n:n++,created:Date.now(),mod:'cx',cat:cxGuess(u.n,u.pa),name:u.n,x:u.x,y:u.y,zona:u.z,sis:'',cx:{},photos:[],com:'',tol:+(localStorage.getItem('cxTol')||.1)})).map(m=>PL.eqAp(m));
   await dbBatch(N.map(v=>({s:'marks',v})));S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast(`${N.length} ficha(s) de comisionado creadas`);}
 $('#mCxTab').onclick=()=>{$('#dlgInf').close();PL.cxTab();};$('#mRev').onclick=()=>{$('#dlgInf').close();rvIni();};$('#mAis').onclick=()=>{$('#dlgInf').close();PL.aisDlg();};
 $('#btnEq').onclick=()=>S.plan?PL.eqDlg(S.plan.folderId):toast('Abre primero un plano');$('#mCxEq').onclick=()=>{$('#dlgInf').close();$('#btnEq').click();};
 $('#mCxTr').onclick=()=>{$('#dlgInf').close();cxTraer();};
 async function cxNew(p){const n=await cxNextN(S.plan.id),R=ov.getBoundingClientRect(),d=u=>Math.hypot((u.x-p.x)*R.width,(u.y-p.y)*R.height),u=cxCont().sort((a,b)=>d(a)-d(b))[0],c=u&&d(u)<24?u:null;if(c)p=c;
-  openCx(norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'cx',cat:c?cxGuess(c.n):'otr',name:c?c.n:'',x:p.x,y:p.y,zona:regionAt(S.page,p.x,p.y)||'',sis:pGet('cxSis')||'',cx:{},photos:[],com:'',_new:true}));}
+  openCx(norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'cx',cat:c?cxGuess(c.n,c.pa):'otr',name:c?c.n:'',x:p.x,y:p.y,zona:regionAt(S.page,p.x,p.y)||'',sis:pGet('cxSis')||'',cx:{},photos:[],com:'',_new:true}));}
 // no conformidades ya corregidas: qué era, cuándo y quién la cerró
 const cxHncT=m=>(m.cx?.hnc||[]).length?`<b>No conformidades corregidas:</b><br>${m.cx.hnc.map(x=>`${esc(x.t)} — corregida el ${fday(x.d)}${x.who?' por '+esc(x.who):''}`).join('<br>')}`:'';
 // une la ficha abierta con la lista de equipos de la obra, por el rótulo
@@ -5322,7 +5392,7 @@ $('#cxTipo').onchange=e=>{const E=S.cxe,n=CXPH.reduce((a,[k])=>a+Object.keys(E.c
   for(const [k] of CXPH){delete E.cx[k].d;delete E.cx[k].who;}E.cat=e.target.value;E._tipoTocado=true;if(!E.cx.pru.q.some(q=>q.d!=null||q.m!=null||q.x))E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));E.cx.pre.i={};E.cx.pem.i={};E.cx.pru.i={};cxDraw(true);};
 $('#cxEq').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eqn){$('#cxName').value=b.dataset.eqn;cxEqN();return;}const E=S.cxe;PL.eqEqDlg(ancestors(S.plan.folderId).pop()?.id,b.dataset.eqe,()=>{if(S.cxe===E&&$('#dlgCx').open)cxEqN();});};
 $('#cxSis').onchange=cxEqR;
-$('#cxName').onchange=e=>{const E=S.cxe;cxEqN();if(E.eqc||E._tipoTocado||cxHay(E))return;const g=cxGuess(e.target.value);if(g!==E.cat){E.cat=g;$('#cxTipo').value=g;E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));cxDraw(true);}};
+$('#cxName').onchange=e=>{const E=S.cxe;cxEqN();if(E.eqc||E._tipoTocado||cxHay(E))return;const g=cxGuess(e.target.value,tagMem()[normTag(e.target.value)]);if(g!==E.cat){E.cat=g;$('#cxTipo').value=g;E.cx.pru.q=T(E).q.map(([n,u])=>({n,u}));cxDraw(true);}};
 $('#cxTol').onchange=e=>{const v=e.target.value;$('#cxTolO').style.display=v==='x'?'':'none';if(v==='x'){$('#cxTolO').focus();return;}S.cxe.tol=+v;localStorage.setItem('cxTol',v);cxDraw();};
 $('#cxTolO').onchange=e=>{const v=parseNum(e.target.value);if(!(v>0)){toast('Escribe el % de tolerancia');return;}S.cxe.tol=v/100;localStorage.setItem('cxTol',String(v/100));cxDraw();};
 $('#cxDel').onclick=async()=>{const e=S.cxe;if(!confirm(`¿Eliminar el equipo nº ${e.n} ${e.name||''}?`))return;
@@ -5337,7 +5407,7 @@ const cxSave=async()=>{const e=S.cxe;e.name=$('#cxName').value.trim();e.cat=$('#
   const {_ph,_tipoTocado,_new,...v}=e;if(!_new)v.updated=Date.now();
   await dbPut('marks',{...v,photos:_ph});$('#dlgCx').close();S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
   const nc=cxNC(e).length;toast(`Equipo nº ${e.n} ${e.name||''}: ${CXST[cxSt(e)].n} · ${cxDone(e)}/${cxTot(e)} fases${nc?` · ${nc} no conformidad(es)`:''}`);return v;};
-$('#cxSave').onclick=cxSave;
+$('#cxSave').onclick=unaVez(cxSave);
 // Las comprobaciones de un equipo, a otros del mismo tipo que las tienen sin hacer. Nunca copia medidas ni no conformidades
 $('#cxIgual').onclick=async()=>{const m=await cxSave();if(!m)return;const F=CXPH.map(([k])=>[k,Object.entries(m.cx[k]?.i||{}).filter(x=>x[1]==='ok'||x[1]==='na')]).filter(x=>x[1].length),who=$('#cxWho').value.trim();
   if(!F.length){toast('Este equipo no tiene comprobaciones que copiar');return;}const L=S.marks.filter(x=>x.mod==='cx'&&x.id!==m.id&&x.cat===m.cat&&F.some(([k,I])=>I.some(([i])=>!x.cx?.[k]?.i?.[i]))),by={};for(const x of L)(by[x.zona||'(sin zona)']??=[]).push(x);
@@ -5607,10 +5677,13 @@ async function exportLegend(doc,PL,p,ms,o){
   if(med.length){T('Medición por partida',40,12,true);nl(18);const g={};
     med.forEach(m=>{const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.ud||'');(g[k]??={n:0,q:0,e:null,sin:0,c:mcolor(m),u:m.ud||medUd(m)||''});g[k].n++;if(m.cant!=null)g[k].q+=m.cant;else g[k].sin++;const e=ejecOf(m);if(e!=null)g[k].e=(g[k].e||0)+e;});
     y+=18;T('Medido',360,9,true);T('Ejecutado',450,9,true);y-=18;
+    // el código, entero en su columna; el nombre, en las líneas que haga falta: su final distingue unas partidas de otras
+    const wt=(t,s)=>F.widthOfTextAtSize(pdfTxt(t),s),wC=Math.min(150,Math.max(52,...Object.keys(g).map(k=>wt(pCN(k.split('\u0000')[0])[0]||'',8))))+8;
+    const ajusta=(t,w)=>{const L=[''];for(let q of String(t).split(/\s+/)){const a=L[L.length-1];if(wt(a?a+' '+q:q,10)<=w){L[L.length-1]=a?a+' '+q:q;continue;}if(a)L.push('');while(wt(q,10)>w){let i=q.length;while(i>1&&wt(q.slice(0,i),10)>w)i--;L[L.length-1]=q.slice(0,i);L.push('');q=q.slice(i);}L[L.length-1]=q;}return L;};
     const cl=k=>partCl(k.split('\u0000')[0],p.folderId),hayC=Object.keys(g).some(k=>cl(k)===1),TG=conTags(p.folderId);let c0='';
     for(const k of Object.keys(g).sort((a,b)=>(hayC?cl(a)-cl(b):0)||a.localeCompare(b,'es',{numeric:true}))){const [pt,ud]=k.split('\u0000'),v=g[k];
       if(hayC&&cl(k)!==c0){c0=cl(k);y-=3;T(PCL[c0],40,9,true);nl();}
-      pg.drawRectangle({x:40,y:y-2,width:10,height:10,color:hex(cl(k)===1?CONC:v.c)});{let [c,n]=pCN(pt);const tg=TG?.get(pt);if(tg)n=`[${tg}] ${n}`;const a=c?118-58:0;if(c)T(c.slice(0,13),58,8);T(n.length>(c?40:52)?n.slice(0,c?38:50)+'...':n,58+a);}T(v.sin===v.n?'sin cantidad':`${fnum(v.q)} ${ud}${v.sin?` (+${v.sin} sin cant.)`:''}`,360);T(v.e==null?'sin registrar':`${fnum(v.e)} ${v.u}`,450);nl();}
+      pg.drawRectangle({x:40,y:y-2,width:10,height:10,color:hex(cl(k)===1?CONC:v.c)});const [c,n0]=pCN(pt),tg=TG?.get(pt),nx=c?58+wC:58,LN=ajusta(tg?`[${tg}] ${n0}`:n0,352-nx);if(c)T(c,58,8);T(LN[0],nx);T(v.sin===v.n?'sin cantidad':`${fnum(v.q)} ${ud}${v.sin?` (+${v.sin} sin cant.)`:''}`,360);T(v.e==null?'sin registrar':`${fnum(v.e)} ${v.u}`,450);for(const t of LN.slice(1)){nl(11);T(t,nx);}nl();}
     nl(10);}
   const av=ms.filter(m=>m.hl);
   if(av.length){T('Avance pintado',40,12,true);nl(18);
@@ -6118,7 +6191,7 @@ $('#fReset').onclick=resetFilters;$('#fReport').onclick=buildReport;
 $('#btnCam').onclick=()=>$('#fileCam').click();$('#btnGal').onclick=()=>$('#fileGal').click();
 $('#fileCam').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
 $('#fileGal').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
-$('#mkSave').onclick=saveMark;$('#mkCancel').onclick=mkCerrar;$('#mkX').onclick=mkCerrar;$('#mkDel').onclick=delMark;
+$('#mkSave').onclick=unaVez(async()=>{if(S.edit&&$('#dlgMark').open)await saveMark();});$('#mkCancel').onclick=mkCerrar;$('#mkX').onclick=mkCerrar;$('#mkDel').onclick=unaVez(delMark);
 $('#dlgMark').addEventListener('cancel',e=>{e.preventDefault();mkCerrar();});
 $('#btnMenu').onclick=async()=>{
   installHint();updPencil();updLoupe();showMedTxt();showRegTxt();showAvTxt();
@@ -6214,6 +6287,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=72"></script>
+<script src="planificacion.js?v=73"></script>
 </body>
 </html>
