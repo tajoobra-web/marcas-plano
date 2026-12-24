@@ -16,7 +16,7 @@
    SEGUIMIENTO: cada marca puede llevar ot (orden), ote (empresa) y otq (reparto de los ml por zona).
    ============================================================================ */
 (()=>{'use strict';
-const VER=74,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
+const VER=75,clone=o=>JSON.parse(JSON.stringify(o)),nz=v=>v==null||v===''?null:v;
 let R=new Map(),MK=[],UN=new Map(),UM=new Map(),mkDirty=true;   // registros de planificación · marcas de Seguimiento con orden
 const recs=k=>[...R.values()].filter(r=>r.k===k);
 
@@ -52,6 +52,7 @@ const nextWD=(s,c=calC())=>{for(let i=0;i<400&&!isWD(s,c);i++)s=addD(s,1);return
 // fin = último día laborable; media jornada ocupa un día entero en el calendario
 const finOf=(ini,dur,c=calC())=>{if(!ini||!(dur>0))return '';let s=nextWD(ini,c);for(let n=Math.ceil(dur)-1,i=0;n>0&&i<4000;i++){s=addD(s,1);if(isWD(s,c))n--;}return s;};
 const wdays=(a,b,c=calC())=>{let n=0;if(a&&b)for(let s=a,i=0;s<=b&&i<4000;s=addD(s,1),i++)if(isWD(s,c))n++;return n;};
+const feMal=s=>!!s&&!(s>='2000-01-01'&&s<='2100-12-31'),feTx=s=>`El año de la fecha ${fday(s)} no es correcto.`;   // «0026» al teclear el año
 const lunes=s=>addD(s,-((D(s).getDay()+6)%7)),fc=s=>s?s.slice(8)+'/'+s.slice(5,7):'—';
 const dw=s=>D(s).toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');
 
@@ -525,6 +526,7 @@ async function ordDlg(o0){if(!o0)return;await fresh();const o=clone(o0),nuevo=!R
   const save=async()=>{err=null;d.querySelectorAll('[data-f]').forEach(read);if(err){nErr(err);return false;}
     if(!o.cod){verF('cod');alert('Pon un código a la orden.');return false;}const mv=!['pla','can'].includes(o.est);if(mv&&!dates(o)){alert('Para pasar de «Pendiente» hacen falta la fecha de inicio y la duración.');return false;}
     if(mv&&!o.z.length){alert('Para pasar de «Pendiente» hace falta al menos una zona.');return false;}if(o.est==='blo'&&!o.bq?.mot){alert('Indica por qué está parada.');return false;}if(o.est!=='blo')o.bq=o.bq?.mot?{...o.bq,fin:o.bq.fin||today()}:null;
+    {const f=['ini','fin','rini','rfin'].find(k=>feMal(o[k]));if(f){verF(f);alert(feTx(o[f]));return false;}const a=(o.asg||[]).find(a=>feMal(a.ini)||feMal(a.fin));if(a){alert(feTx(feMal(a.ini)?a.ini:a.fin));return false;}}
     if(o.rini&&o.rfin&&o.rfin<o.rini){verF('rini');alert('El fin real no puede ser anterior al inicio real.');return false;}
     const x=recs('ord').find(q=>q.id!==o.id&&fold(q.cod)===fold(o.cod)&&obraOf(q.planId)===obraOf(o.planId));if(x){verF('cod');alert(`El código ${o.cod} ya existe en esta obra (${x.des||cat(x.cat).n}).`);return false;}
     localStorage.setItem('plCat',o.cat);await saveOrd(o);return true;};
@@ -680,7 +682,7 @@ function diaDlg(d0,done,sub){const x=clone(d0),nuevo=!R.has(x.id),d=win(nuevo?'N
       // el inicio real lo ponía este parte: pasa al siguiente dato que haya
       if(o1&&o1.rini===x.f){const F=[...diasOf(o1).filter(q=>q.id!==x.id&&(hR(q)!=null||q.q!=null)).map(q=>q.f),...MK.filter(m=>m.ot===o1.id&&m.hl).map(m=>iso(new Date(m.created)))].sort()[0];if(F&&F!==x.f){const n=clone(o1);n.rini=F;op.push({s:'pln',v:n});}}
       await dbBatch(op);d.close();done?.();}
-    if(b==='save'){if(!x.f||!x.e){alert('Faltan la fecha o la empresa.');return;}if(!x.o&&!x.des){alert('Indica la orden o qué se ha hecho.');return;}if(x.ph>0&&!x.pm){alert('Elige el motivo de las horas perdidas.');return;}if(!(x.ph>0)){x.ph=null;x.pm='';}if(hA(x)==null&&hR(x)==null&&x.q==null&&!x.ph){alert('Pon los operarios y las horas, asignadas o reales.');return;}
+    if(b==='save'){if(!x.f||!x.e){alert('Faltan la fecha o la empresa.');return;}if(feMal(x.f)){alert(feTx(x.f));return;}if(!x.o&&!x.des){alert('Indica la orden o qué se ha hecho.');return;}if(x.ph>0&&!x.pm){alert('Elige el motivo de las horas perdidas.');return;}if(!(x.ph>0)){x.ph=null;x.pm='';}if(hA(x)==null&&hR(x)==null&&x.q==null&&!x.ph){alert('Pon los operarios y las horas, asignadas o reales.');return;}
       if((x.rn!=null)!==(x.rh!=null)){alert('En lo real faltan los operarios o las horas por operario.');return;}
       if(x.h>24||x.rh>24){alert('Un operario no puede hacer más de 24 horas en un día.');return;}const cp=R.get(x.e)?.cap,mx=Math.max(x.n||0,x.rn||0);if(cp>0&&mx>cp*2&&!confirm(`${eNm(x.e)} tiene ${nf(cp)} operario(s) y has puesto ${nf(mx)}. ¿Seguir?`))return;if(hR(x)!=null&&x.f>today()&&!confirm('La fecha es futura y has puesto horas reales. ¿Seguir?'))return;
       if(x.zs.length<2)x.zs.forEach(z=>z.h=null);else if(zh()>(hR(x)??0)+.02){alert(`Las horas de las zonas suman ${fnum(zh())} h y el parte tiene ${hR(x)==null?'las horas reales sin poner':fnum(hR(x))+' h'}. Corrígelo antes de guardar.`);return;}
@@ -1405,7 +1407,7 @@ window.PL={VER,otroPlano,verPlano,eqDlg,eqEqDlg,eqAp,eqD,eqPut,eqMerge,eqSan,eqF
   // una copia manipulada o de otra versión no debe traer estados desconocidos
   fix(r){if(r.k==='ord'){r.est=EST0[r.est]||r.est;if(!Object.hasOwn(EST,r.est))r.est='pla';r.z??=[];}for(const q of [...(r.k==='ord'?r.z:[]),...(r.par||[])])if(!Object.hasOwn(ZE,q.est))q.est='pen';if(r.k==='rut')r.par??=[];if(r.k==='uni')r.z??=[];},
   otName:id=>R.get(id)?.cod||'(orden borrada)',cnt(){const c={};for(const o of recs('ord'))for(const p of new Set(o.z.map(z=>z.p)))c[p]=(c[p]||0)+1;return c;},
-  planUse(id){const L=recs('ord').filter(o=>o.z.some(z=>z.p===id));return L.length?`\n\nSus zonas están en ${L.length} orden(es) de Planificación (${L.slice(0,6).map(o=>o.cod).join(', ')}${L.length>6?'…':''}): las órdenes y sus horas se conservan, pero sin zona en el plano.`:'';},
+  planUse(id,Z){const L=recs('ord').filter(o=>o.z.some(z=>z.p===id&&(!Z||Z.has(z.r))));return L.length?`\n\n${Z?'Las zonas de la hoja':'Sus zonas'} están en ${L.length} orden(es) de Planificación (${L.slice(0,6).map(o=>o.cod).join(', ')}${L.length>6?'…':''}): las órdenes y sus horas se conservan, pero sin zona en el plano.`:'';},
   // al quitar o mover hojas, los recorridos dibujados siguen a su página
   async pages(id,mv){const L=recs('rut').filter(t=>t.planId===id&&t.pts?.length&&mv(t.page)!==t.page);if(L.length)await put(...L.map(t=>{const n=mv(t.page);return n?{...t,page:n}:{...t,pts:[],page:1};}));},
   // para las pruebas

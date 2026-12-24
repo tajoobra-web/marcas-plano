@@ -988,6 +988,9 @@ function out(){
   <div class="df"><button id="askNo">Cancelar</button><button id="askOk" class="pri">Aceptar</button></div></dialog>
 
 <script>
+// un ajuste guardado que se haya estropeado no puede dejar la app sin abrir: se aparta y vuelve a su valor inicial
+for(const [k,l] of [['inp',0],['segCfg',0],['dirtyP',0],['parCol',0],['hjFmt',0],['pdfCop',0],['plLay',0],['treeOpen',1],['tabs',1],['catHide',1],['catPart',1]])try{const t=localStorage.getItem(k);if(t==null)continue;let v;try{v=JSON.parse(t);}catch{}
+  if(!v||typeof v!=='object'||Array.isArray(v)!==!!l||k==='tabs'&&v.some(x=>!x?.id)){console.warn('ajuste no válido:',k);localStorage.setItem('roto_'+k,t);localStorage.removeItem(k);}}catch{}
 /* ---------- Catálogos ---------- */
 // Tipos del modo Seguimiento ("med" queda solo para las marcas del modo Medición)
 const CATS={
@@ -1026,13 +1029,13 @@ const fday=s=>s?String(s).replace(/[<>&"']/g,'').split('-').reverse().join('/'):
 // Formato español 1.234,56 (también con 4 cifras, que toLocaleString deja sin punto)
 // Un doble toque en un botón de guardar no guarda dos veces. A los 4 s se suelta aunque siga trabajando
 const unaVez=f=>{let t=0;return async(...a)=>{const n=performance.now();if(t&&n-t<4000)return;t=n;try{return await f(...a);}finally{t=0;}};};
-const fnum=(v,n=2)=>{const [e,d]=Math.abs(Number(v)).toFixed(n).split('.');return (v<0?'-':'')+e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'');};
+const fnum=(v,n=2)=>{const [e,d]=Math.abs(Number(v)).toFixed(n).split('.');return (v<0&&/[1-9]/.test(e+d)?'-':'')+e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'');};
 // porcentaje de avance: el 100 % solo sale cuando está completo de verdad (99,65 % no es terminado)
 const pcAv=(a,b)=>{const v=Math.round(a/b*100);return v>=100&&a<b-.005?99:v;};
 const fmes=s=>{if(!s)return'';const[y,m]=s.split('-');const t=new Date(+y,+m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1);};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const thisMonth=()=>today().slice(0,7);
-const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if(/,.*\./.test(s))return NaN;if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN;};
+const parseNum=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return null;if(/,.*\./.test(s)||!/^[+-]?[\d.,]+$/.test(s))return NaN;if(s.includes(',')||/^[+-]?[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN;};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200);}
 // Completa campos que no existían en marcas antiguas (v1)
 // y asigna el modo a las marcas anteriores a la v4: medición si tenía cantidad, recorrido o era "Avance / medición"
@@ -1187,7 +1190,7 @@ const NOG='(sin gremio)',NOM='(sin certificar)',NOP='(sin partida)';
 const isSeg=()=>S.mod==='seg';
 function pass(m){const f=S.f;
   if(m.mod!==S.mod)return false;
-  if(m.mod==='cx')return !f.q||[m.name,m.sis,m.zona,m.com].join(' ').toLowerCase().includes(f.q);
+  if(m.mod==='cx')return !f.q||[m.name,m.sis,m.zona,m.com].some(v=>bTx(v,f.q));
   if(isSeg()){
     if(!f.cats.has(m.cat)||!f.est.has(m.est))return false;
     if(f.gremio&&(f.gremio===NOG?m.gremio:m.gremio!==f.gremio))return false;
@@ -1195,7 +1198,7 @@ function pass(m){const f=S.f;
     if(f.partida&&(f.partida===NOP?m.partida:m.partida!==f.partida))return false;
     if(f.mes&&(f.mes===NOM?(m.certs||[]).length:!(m.certs||[]).some(c=>c.mes===f.mes)))return false;
   }
-  if(f.q&&![m.name,m.zona,m.com,m.partida,m.gremio].join(' ').toLowerCase().includes(f.q))return false;
+  if(f.q&&![m.name,m.zona,m.com,m.partida,m.gremio].some(v=>bTx(v,f.q)))return false;
   return true;}
 const filtActive=()=>isSeg()?(S.f.cats.size<Object.keys(SEGCATS).length||S.f.est.size<Object.keys(ESTS).length||S.f.gremio||S.f.q)
   :(S.f.partida||S.f.mes||S.f.q);
@@ -1283,6 +1286,8 @@ async function ensurePath(path){
 const REV_RE=/(?:^|[^A-Z0-9])(?:REV\.?\s*|R)(\d{1,2})(?![0-9])/i;
 function detectRev(name){const m=name.match(REV_RE);return m?'R'+m[1].padStart(2,'0'):'';}
 function groupKey(p){return (p.group||p.name.replace(REV_RE,'')).toLowerCase().replace(/[\s_\-.]+/g,' ').trim();}
+// revisiones del mismo plano: mismo nombre y misma obra (dos obras pueden tener las dos su «Planta baja»)
+const obDe=p=>ancestors(p?.folderId).pop()?.id||'',mismoPl=(a,b)=>groupKey(a)===groupKey(b)&&obDe(a)===obDe(b);
 // Propone ruta obra / planta / instalación a partir del nombre del archivo
 const INST=[[/HVAC[_\- ]?COND|CONDUCT|COND(?![A-Z])|VENTIL/,'Climatización · conductos'],[/HVAC[_\- ]?(TUB|HID)|TUBER|HIDR|CLIM.{0,6}TUB/,'Tubería clima'],
   [/FONT|PLUMB|SANEA|\bAFS\b|\bACS\b/,'Fontanería'],[/ESQUEM|ESQ[_\- ]|PRINCIP|SCHEM/,'Esquemas de principio'],[/ELEC/,'Electricidad'],[/PCI|INCEND/,'PCI'],[/HVAC|CLIMA/,'Climatización']];
@@ -1361,7 +1366,7 @@ function dpObH(){const N=dpN(),R=obras(),r=N.length&&R.find(f=>fold(f.name)===fo
 $('#dpOb').onchange=async()=>{const v=$('#dpOb').value,sub=()=>DP?.file?suggestPath(DP.file.name,fById(v)).split(' / ').slice(1):[];let N=dpN();
   if(v==='\u0001'){const n=(await ask('Nueva obra','Nombre de la obra. Sus plantas, empresas y partidas las rellenas después',''))?.trim().replace(/\//g,'-');if(n)N=[n,...N.slice(1)];}
   else if(v==='')N=[];else if(v!=='\u0002')N=[fById(v).name,...sub()];
-  $('#dpPath').value=N.join(' / ');dpObH();dpPltH();};
+  $('#dpPath').value=N.join(' / ');dpObH();dpPltH();updRevsHint();};
 $('#dpSub').oninput=()=>{$('#dpPath').value=[dpN()[0],$('#dpSub').value].join(' / ');dpPltH();};
 const dpPltH=v=>{const s=$('#dpPlt'),N=$('#dpPath').value.split('/').map(t=>t.trim()).filter(Boolean),L=[];if(typeof v!=='string')v=s.value;let par=null,rz='';
   for(const n of N){const f=S.folders.find(f=>(f.parentId||null)===par&&fold(f.name)===fold(n));if(!f)break;L.push(...(f.plts||[]));par=f.id;rz||=f.id;}
@@ -1373,13 +1378,13 @@ async function pltAviso(p){if(!S.pdf||S.pdf.dxf)return;const k=/([PS])0*(\d{1,2}
   if(L.size===1&&!L.has(k[1]+k[2])&&S.plan?.id===p.id){const q=[...L][0];alert(`Este plano se ha guardado en ${plantaDe(p)}, pero dentro pone ${q[0]==='S'?'SÓTANO':'PLANTA'} ${q.slice(1)}. Comprueba que es el plano correcto. La planta se cambia en Inicio › ⋯ del plano.`);}}catch(e){console.warn('planta del cajetín',e);}}
 function updRevsHint(){
   if(!DP)return;
-  const key=groupKey({name:$('#dpName').value});
-  const others=S.plans.filter(p=>p.id!==DP.id&&groupKey(p)===key);
+  const key=groupKey({name:$('#dpName').value}),n0=fold(dpN()[0]||''),ob=n0?obras().find(f=>fold(f.name)===n0)?.id||'nueva':'';
+  const others=S.plans.filter(p=>p.id!==DP.id&&groupKey(p)===key&&obDe(p)===ob);
   $('#dpRevs').textContent=others.length?'Otras revisiones de este plano: '+others.map(p=>(p.rev||'(sin rev.)')+(p.vigente?' ★':'')+' en '+(folderPath(p.folderId)||'Sin obra')).join(' · '):'';
 }
 $('#dpName').oninput=()=>{updRevsHint();dpPltH();};$('#dpPath').addEventListener('input',()=>{dpObH();dpPltH();});
 $('#dpCancel').onclick=$('#dpX').onclick=()=>{DP=null;$('#dlgPlan').close();};
-$('#dpSave').onclick=unaVez(async()=>{
+$('#dpSave').onclick=unaVez(async()=>{if(!DP)return;
   const name=$('#dpName').value.trim();if(!name){alert('Pon un nombre al plano.');return;}
   const rev=$('#dpRev').value.trim().toUpperCase();
   const folderId=await ensurePath($('#dpPath').value);
@@ -1387,23 +1392,22 @@ $('#dpSave').onclick=unaVez(async()=>{
   Object.assign(p,{name,rev,folderId,group:''});p.group=groupKey(p);const plt=$('#dpPlt').value.trim().slice(0,40);if(plt)p.planta=plt;else delete p.planta;
   const vig=$('#dpVig').checked;p.vigente=vig;
   const ops=[{s:'plans',v:p}];
-  if(vig)for(const o of S.plans.filter(o=>o.id!==p.id&&groupKey(o)===p.group&&o.vigente)){const full=await dbGet('plans',o.id);full.vigente=false;ops.push({s:'plans',v:full});}
+  if(vig)for(const o of S.plans.filter(o=>o.id!==p.id&&mismoPl(o,p)&&o.vigente)){const full=await dbGet('plans',o.id);full.vigente=false;ops.push({s:'plans',v:full});}
   await dbBatch(ops);
   const root=ancestors(folderId).pop();if(root){localStorage.setItem('lastRoot',root.id);if(plt)await pltAdd(root.id,[plt]);}
   if(folderId)openTreeTo(folderId);
   const isNew=!!DP.file;DP=null;$('#dlgPlan').close();
   toast(isNew?'Plano cargado':'Plano actualizado');
-  await refreshPlans(isNew||S.plan?.id===p.id?p.id:S.plan?.id);
-  if(!isNew)await window.PL?.empSigue(p.id);
-  if(isNew&&S.plan?.id===p.id)await pltAviso(p);
-  if(isNew&&S.plan?.id===p.id&&!await revOffer())PL.zOffer();
+  // abrirlo y lo que se ofrece después va aparte: no bloquea «Guardar» del plano siguiente ni se pone encima de su ventana
+  const mio=()=>isNew&&!DP&&S.plan?.id===p.id;
+  (async()=>{await refreshPlans(isNew||S.plan?.id===p.id?p.id:S.plan?.id);if(!isNew)await window.PL?.empSigue(p.id);if(mio())await pltAviso(p);if(mio()&&!await revOffer()&&mio())PL.zOffer();})().catch(errAny);
 });
 /* ---------- Revisión nueva: traer lo de la anterior ----------
    Las marcas se TRASPASAN, no se copian: si estuvieran en las dos revisiones, se medirían y se certificarían dos veces */
 async function revSrc(id){const p=S.plans.find(x=>x.id===id);if(!p||p.kind==='nb')return [];const C={},ob=q=>ancestors(q.folderId).pop()?.id||'';for(const m of await allMarks())C[m.planId]=(C[m.planId]||0)+1;
   // solo de la misma obra: dos obras pueden tener un plano con el mismo nombre
   return S.plans.filter(o=>o.id!==id&&o.kind!=='nb'&&groupKey(o)===groupKey(p)&&ob(o)===ob(p)).map(o=>({p:o,n:C[o.id]||0,z:o.regions?.length||0,i:o.ink?.length||0,k:window.PL?.mudar(o.id,id).length||0})).filter(o=>o.n||o.z||o.k||o.i||Object.keys(o.p.cal||{}).length).sort((a,b)=>b.n-a.n||b.k-a.k||b.z-a.z||cmpN(b.p.rev||'',a.p.rev||''));}
-async function revOffer(manual){const L=await revSrc(S.plan.id);if(!L.length){if(manual)toast('No hay otra revisión de este plano, en esta obra, con algo que traer');return;}
+async function revOffer(manual){const id0=S.plan.id,L=await revSrc(id0);if(!manual&&(DP||S.plan?.id!==id0))return true;if(!L.length){if(manual)toast('No hay otra revisión de este plano, en esta obra, con algo que traer');return;}
   const N=o=>`«${o.p.rev||planLabel(o.p)}»`,items=L.slice(0,3).flatMap(o=>[
     ...(o.n||o.k||o.i?[{t:`Traspasar todo de ${N(o)}: escala, ${o.z} zona(s), ${o.n} marca(s) y ${o.k} registro(s) de órdenes y horas${o.i?`, y ${o.i} trazo(s) de notas`:''}`,fn:()=>revTraer(o.p.id,true)}]:[]),
     {t:`Traer solo la escala y las zonas de ${N(o)}`,fn:()=>revTraer(o.p.id,false)}]);
@@ -1574,28 +1578,32 @@ function editPlan(id){
   openPlanDlg({id,name:p.name,rev:p.rev||'',path:folderPath(p.folderId),vigente:!!p.vigente});
 }
 async function setVigente(id){
-  const p=await dbGet('plans',id);const k=groupKey(p);
-  for(const o of S.plans.filter(o=>groupKey(o)===k)){const full=await dbGet('plans',o.id);full.vigente=o.id===id;await dbPut('plans',full);}
+  const p=await dbGet('plans',id);
+  for(const o of S.plans.filter(o=>mismoPl(o,p))){const full=await dbGet('plans',o.id);full.vigente=o.id===id;await dbPut('plans',full);}
   toast('Revisión vigente: '+planLabel(p));await refreshPlans(S.plan?.id);
 }
+const cerTx=(ms,q)=>{const n=ms.filter(m=>certSum(m)).length;return n?`\n\n¡Atención! ${n} de esas marcas ${n===1?'está':'están'} en una CERTIFICACIÓN: al quitar ${q} se pierde lo certificado y el acumulado baja.`:'';};
 async function delPlan(id){
   const p=S.plans.find(x=>x.id===id);if(!p)return;
   const ms=(await allMarks()).filter(m=>m.planId===id);
-  if(!confirm(`¿Eliminar ${p.kind==='nb'?'el documento':'el plano'} "${planLabel(p)}" y sus ${ms.length} marca(s) con fotos?${window.PL?.planUse(id)||''} No se puede deshacer (salvo que tengas copia de seguridad).`))return;
+  if(!confirm(`¿Eliminar ${p.kind==='nb'?'el documento':'el plano'} "${planLabel(p)}" y sus ${ms.length} marca(s) con fotos?${cerTx(ms,'el plano')}${window.PL?.planUse(id)||''}\n\nNo se puede deshacer (salvo que tengas copia de seguridad).`))return;
   await dbBatch([...ms.map(m=>({s:'marks',del:m.id})),{s:'plans',del:id}]);
   if(S.clip?.p===id)S.clip=null;const tu=thumbURL.get(id);if(tu){URL.revokeObjectURL(tu);thumbURL.delete(id);}
   if(S.plan?.id===id){localStorage.removeItem('lastPlan');S.plan=null;}
   await refreshPlans(S.plan?.id);renderList();
 }
 // Carpetas: crear, renombrar, mover, eliminar (solo vacías)
+// la barra separa carpetas en la ruta: dentro de un nombre se cambia por un guion
+const folNm=n=>String(n||'').trim().replace(/\s*\/\s*/g,'-'),folYa=(n,par,yo)=>S.folders.some(f=>f.id!==yo&&(f.parentId||null)===(par||null)&&fold(f.name)===fold(n));
 async function newFolder(parentId){
-  const n=await ask(parentId?'Nueva subcarpeta':'Nueva obra',parentId?`Dentro de «${folderPath(parentId)}»`:'Nombre de la obra','');
-  if(!n||!n.trim())return;
-  if(!parentId&&obras().some(f=>fold(f.name)===fold(n.trim()))){toast('Ya hay una obra con ese nombre');return;}
-  const f={id:uid(),name:n.trim(),parentId:parentId||null,created:Date.now(),...(parentId?{}:obNueva())};await dbPut('folders',f);S.folders.push(f);
+  const n=folNm(await ask(parentId?'Nueva subcarpeta':'Nueva obra',parentId?`Dentro de «${folderPath(parentId)}»`:'Nombre de la obra',''));
+  if(!n)return;
+  if(folYa(n,parentId)){toast(parentId?'Ya hay una carpeta con ese nombre aquí':'Ya hay una obra con ese nombre');return;}
+  const f={id:uid(),name:n,parentId:parentId||null,created:Date.now(),...(parentId?{}:obNueva())};await dbPut('folders',f);S.folders.push(f);
   if(parentId)openTreeTo(parentId);renderTree();
 }
-async function renameFolder(id){const f=fById(id);const n=await ask('Cambiar el nombre','',f.name);if(!n||!n.trim())return;f.name=n.trim();await dbPut('folders',f);renderTree();updCur();}
+async function renameFolder(id){const f=fById(id);const n=folNm(await ask('Cambiar el nombre','',f.name));if(!n||n===f.name)return;if(folYa(n,f.parentId,id)){alert(`Ya hay ${f.parentId?'una carpeta':'una obra'} que se llama «${n}». Pon otro nombre.`);return;}
+  const v={...f,name:n};await dbPut('folders',v);f.name=n;renderTree();updCur();}
 async function moveFolder(id){
   const f=fById(id),bad=new Set([id,...descIds(id)]);
   const opts=S.folders.filter(x=>!bad.has(x.id)).map(x=>({id:x.id,p:folderPath(x.id)})).sort((a,b)=>cmpN(a.p,b.p));
@@ -1604,7 +1612,8 @@ async function moveFolder(id){
 }
 async function delFolder(id){
   if(S.folders.some(f=>f.parentId===id)||S.plans.some(p=>p.folderId===id)){alert('La carpeta no está vacía. Mueve o elimina antes sus planos y subcarpetas.');return;}
-  if(!confirm(`¿Eliminar la carpeta "${fById(id).name}"?`))return;
+  const f=fById(id),np=f.parentId?0:catGet().filter(o=>o.obr?.includes(id)).length,ne=f.parentId?0:(f.emps||[]).length,nq=(f.cxe?.eq||[]).length;
+  if(!confirm(`¿Eliminar la ${f.parentId?'carpeta':'obra'} "${f.name}"?`+(np||ne||nq?`\n\nNo tiene planos, pero se pierden sus datos: ${[np&&np+' partida(s) del contrato',ne&&ne+' empresa(s) asignadas',nq&&nq+' equipo(s) de la lista'].filter(Boolean).join(', ')}, y su calendario.`:'')))return;
   await dbDel('folders',id);S.folders=S.folders.filter(f=>f.id!==id);renderTree();
 }
 function actMenu(title,items){
@@ -1859,8 +1868,8 @@ $('#hGrid').onclick=e=>{
       {t:'Cortar',fn:()=>setClip({op:'cut',p:p.id})},
       {t:'Copiar',fn:()=>setClip({op:'copy',p:p.id})},
       {t:'Cambiar nombre, revisión o carpeta',fn:()=>editPlan(p.id)},
-      ...S.plans.filter(o=>o.id!==p.id&&groupKey(o)===groupKey(p)).map(o=>({t:`Abrir revisión ${o.rev||'(sin rev.)'}`,fn:()=>openTab(o.id)})),
-      ...(p.kind!=='nb'&&S.plans.some(o=>o.id!==p.id&&groupKey(o)===groupKey(p))?[{t:'Traer los datos de otra revisión',fn:async()=>{await openTab(p.id);if(S.plan?.id===p.id)await revOffer(true);}},{t:'Ver qué ha cambiado respecto a otra revisión',fn:async()=>{await openTab(p.id);if(S.plan?.id===p.id)await difVer();}}]:[]),
+      ...S.plans.filter(o=>o.id!==p.id&&mismoPl(o,p)).map(o=>({t:`Abrir revisión ${o.rev||'(sin rev.)'}`,fn:()=>openTab(o.id)})),
+      ...(p.kind!=='nb'&&S.plans.some(o=>o.id!==p.id&&mismoPl(o,p))?[{t:'Traer los datos de otra revisión',fn:async()=>{await openTab(p.id);if(S.plan?.id===p.id)await revOffer(true);}},{t:'Ver qué ha cambiado respecto a otra revisión',fn:async()=>{await openTab(p.id);if(S.plan?.id===p.id)await difVer();}}]:[]),
       ...(p.vigente||p.kind==='nb'?[]:[{t:'Marcar como revisión vigente',fn:()=>setVigente(p.id)}]),
       {t:p.kind==='nb'?'Eliminar documento':'Eliminar plano y sus marcas',dan:true,fn:()=>delPlan(p.id)}]);return;}
   if(fm){const f=fById(fm.dataset.fm);if(!f)return;actMenu(f.name,[
@@ -2011,8 +2020,8 @@ async function addPages(o){if(!S.plan)return;
   await pgWork(async()=>{const n=o.n||1,dim=hjDim(o),np=await editPdf(async(L,D)=>{const at=o.pos==='end'?D.getPageCount():S.page;for(let i=0;i<n;i++)drawTpl(L,D.insertPage(at+i,dim),o.tpl);
       return {map:x=>x>at?x+n:x,own:Array.from({length:n},(_,i)=>at+1+i),go:at+1};});
     if(np)toast(n>1?`${n} hojas añadidas`:'Hoja añadida');});}
-async function delPage(k){const ms=S.marks.filter(m=>m.page===k).length,ink=(S.plan.ink||[]).some(i=>i.page===k);
-  if(!confirm(`¿Quitar la hoja ${k}?${ms||ink?` Se borran también ${[ms&&ms+' marca(s)',ink&&'lo escrito a mano'].filter(Boolean).join(' y ')}.`:''} No se puede deshacer.`))return;
+async function delPage(k){const MS=S.marks.filter(m=>m.page===k),ms=MS.length,ink=(S.plan.ink||[]).some(i=>i.page===k);
+  if(!confirm(`¿Quitar la hoja ${k}?${ms||ink?` Se borran también ${[ms&&ms+' marca(s)',ink&&'lo escrito a mano'].filter(Boolean).join(' y ')}.`:''}${cerTx(MS,'la hoja')}${window.PL?.planUse(S.plan.id,new Set((S.plan.regions||[]).filter(r=>r.page===k).map(r=>r.id)))||''}\n\nNo se puede deshacer.`))return;
   $('#dlgPgs').close();
   await pgWork(async()=>{const np=await editPdf(async(L,D)=>{D.removePage(k-1);return {map:x=>x===k?0:x>k?x-1:x,go:S.page>k?S.page-1:S.page,first:k===1};});if(np)toast('Hoja quitada');});}
 
@@ -3540,13 +3549,14 @@ async function doCal(){
   const s=await ask('Distancia real entre los dos puntos (m)','P. ej. 7,20. O la escala del PDF, p. ej. 1:100 (solo si está a escala exacta).','','',true);
   S.calPts=[];
   if(s==null){setMode('ver');return;}
-  let mpp,how;const e=s.match(/^\s*1\s*:\s*(\d+(?:[.,]\d+)?)\s*$/);
-  if(e){mpp=PT_M*parseNum(e[1]);how='Escala '+s.trim();}
+  let mpp,how;const e=s.match(/^\s*1\s*[:\/]\s*(\d+(?:[.,]\d+)?)\s*$/);
+  if(e){const v=parseNum(e[1]);if(!(v>0)){alert('Escala no válida: escribe, por ejemplo, 1:100.');setMode('ver');return;}mpp=PT_M*v;how='Escala 1:'+e[1];}
   else{const d=parseNum(s);if(!d||d<=0||Number.isNaN(d)){alert('Valor no válido.');setMode('ver');return;}
     if(dpt<1){alert('Los dos puntos están demasiado juntos.');setMode('ver');return;}
     mpp=d/dpt;how=`Cota conocida: ${fnum(d)} m`;}
   if(!e&&!VV&&!S.pdf?.dxf){const E=[...new Set(calEsc(await (await S.pdf.getPage(S.page)).getTextContent().catch(()=>({items:[]}))).map(r=>r.e))],x=mpp/PT_M;
     if(E.length===1&&Math.abs(x/E[0]-1)>.03&&!confirm(`Con esa cota el plano sale a 1:${Math.round(x)}, pero dentro pone 1:${E[0]}.\n\nPuede estar mal la cota, la escala escrita, o la hoja estar reducida. Comprueba con otra cota antes de medir.\n\n¿Usar la cota igualmente?`)){setMode('ver');return;}}
+  {const x=mpp/PT_M;if((x<1||x>5000)&&!confirm(`Sale una escala de 1:${fnum(x,x<10?2:0)}, que no es normal en un plano de obra. Las mediciones saldrían ${x<1?'casi a cero':'enormes'}.\n\n¿Usarla igualmente?`)){setMode('ver');return;}}
   S.plan.cal={...(S.plan.cal||{}),[S.page]:{mpp,how,date:Date.now(),...calCon(VV,mpp,a)}};
   await dbPut('plans',S.plan);
   setMode('ver');updInfo();
@@ -4145,7 +4155,7 @@ function pzCalc(p,mn=pzMin()){
 }
 function pzRead(){
   // en mm se acepta «1.390» como mil trescientos noventa
-  const num=x=>{x=String(x??'').trim();return /^\d{1,3}(\.\d{3})+$/.test(x)?Number(x.replace(/\./g,'')):parseNum(x);};
+  const num=x=>{x=String(x??'').trim();return parseNum(x);};
   const c={};for(const k of PZ_K){const e=$('#pz_'+k);c[k]=e&&e.closest('label').style.display!=='none'?num(e.value):null;}
   return {tipo:$('#pzTipo').value,n:num($('#pzN').value),c,ut:$('#pzUT').value,utm:num($('#pzUTm').value),e:num($('#pzE').value),eu:!!$('#pzEU').value};
 }
@@ -5314,16 +5324,18 @@ async function openFind(){if(!S.plan){toast('Carga primero un plano');return;}
   if(!matchMedia('(pointer:coarse)').matches)$('#fdQ').focus();if(S.fdLast)runFind();}
 let fdT=0;$('#fdQ').oninput=()=>{clearTimeout(fdT);fdT=setTimeout(runFind,250);};
 $('#fdQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(fdT);runFind().then(()=>$('#fdList button')?.click());}};
+// «rcc 01», «rcc01» y «RCC-01» son lo mismo al buscar
+const bJ=t=>fold(t).replace(/[\s_.\-–—]+/g,''),bTx=(v,q)=>{const t=fold(v);if(t.includes(fold(q)))return true;const k=bJ(q);return k.length>2&&/\d/.test(k)&&bJ(v).includes(k);};
 async function runFind(){
   const q=$('#fdQ').value.trim();S.fdLast=q;if(q.length<2){$('#fdList').innerHTML='';$('#fdInfo').textContent='Escribe al menos 2 caracteres';return;}
-  const nq=normTag(q),fq=fold(q),R=[];
+  const nq=normTag(q),kq=bJ(q);
   // texto del PDF (exacto primero)
   const idx=await textIndex();
-  const tx=idx.filter(t=>t.N.includes(nq)||t.F.includes(fq)).sort((a,b)=>(b.N===nq)-(a.N===nq)||a.pg-b.pg).slice(0,60);
+  const tx=idx.filter(t=>t.N.includes(nq)||bTx(t.str,q)).sort((a,b)=>(b.N===nq)-(a.N===nq)||(bJ(b.str)===kq)-(bJ(a.str)===kq)||a.pg-b.pg).slice(0,60);
   // marcas (todos los planos) y zonas del plano
-  const fl=m=>[m.name,m.partida,m.zona,m.gremio,m.com].some(v=>fold(v).includes(fq));
+  const fl=m=>[m.name,m.partida,m.zona,m.gremio,m.com].some(v=>bTx(v,q));
   const mk=(await allMarks()).filter(fl).slice(0,40);
-  const rg=[];for(const p of S.plans)for(const r of p.regions||[])if(fold(r.name).includes(fq))rg.push({p,r});
+  const rg=[];for(const p of S.plans)for(const r of p.regions||[])if(bTx(r.name,q))rg.push({p,r});
   S.fdRes={tx,mk,rg};
   const multi=S.plans.length>1,pg=n=>S.pdf.numPages>1?` · pág. ${n}`:'';
   let h='';
@@ -5572,7 +5584,7 @@ const T=m=>CXT[m.cat]||CXT.otr;
 const cxNu=v=>v==null||v===''?'—':fnum(v,v%1?2:0);
 const cxTolOf=m=>m.tol??+(localStorage.getItem('cxTol')||.1);
 const cxQ=m=>m.cx?.pru?.q||T(m).q.map(([n,u])=>({n,u}));
-const qDev=q=>q.na||!(q.d>0)||q.m==null||q.m===''?null:(q.m-q.d)/q.d;
+const qDev=q=>q.na||!+q.d||q.m==null||q.m===''?null:(q.m-q.d)/Math.abs(q.d);   // un local en depresión se diseña a −20 Pa
 // en pérdida de carga, consumo o ruido el diseño es un máximo: quedarse por debajo está bien
 const qMax=q=>/^(perdidas? de carga|potencia (electrica|absorbida)|consumo|intensidad|nivel (sonoro|de ruido)|presion sonora|ruido)/.test(fold(q.n)),qFu=(q,tol)=>{const d=qDev(q);return d!=null&&(qMax(q)?d:Math.abs(d))>tol+1e-9;},qTo=(q,tol)=>`${qMax(q)?'máx. +':'±'}${fnum(tol*100,tol*1000%10>.01?1:0)} %`;
 function qSt(q,tol){if(q.na)return 'ok';const d=qDev(q);if(d!=null)return qFu(q,tol)?'no':'ok';return q.m!=null&&q.m!==''?'wip':'none';}/* el dato de diseño solo no es haber empezado */
@@ -6013,7 +6025,7 @@ async function exportCsv(){
   if(S.mod==='med')await window.PL?.aisSync();
   const rows0=(await filterSource()).filter(pass);
   if(!rows0.length){toast('No hay marcas con este filtro');return;}
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const q=v=>{v=String(v??'');return '"'+(/^[=+\-@\t]/.test(v)&&!/^[+-]?[\d.,]+$/.test(v)?"'":'')+v.replace(/"/g,'""')+'"';};   // un texto que empieza por = o − no es una fórmula de Excel
   const dec=(v,d=4)=>v==null?'':String(Math.round(v*10**d)/10**d).replace('.',',');
   const geoCols=m=>[geoName(m),dec(m.x),dec(m.y),dec(m.w),dec(m.h)];
   let rows;
@@ -6202,12 +6214,12 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
   // plantas y empresas de la obra: al mezclar se suman las que falten
   for(const x of R.F)if(!old&&x.o&&x.c.emps?.length&&!x.c.parentId){const v=ops.find(o=>o[1].id===x.o.id)?.[1]||{...x.o},L=[...new Set([...(x.o.emps||[]),...x.c.emps])];if(L.length>(v.emps?.length||0)){v.emps=L;if(!ops.some(o=>o[1]===v))ops.push(['folders',v]);}}
   for(const x of R.F)if(!old&&x.o&&x.c.plts?.length){const v=ops.find(o=>o[1].id===x.o.id)?.[1]||{...x.o},L=pltSort([...x.c.plts,...(x.o.plts||[])]);if(L.length>(v.plts?.length||0)){v.plts=L;if(!ops.some(o=>o[1]===v))ops.push(['folders',v]);}}
-  const P=R.P.filter(x=>put(x)||x.falta),pw=new Set(P.map(x=>x.c.id)),vg=new Set([...R.lp.values()].filter(p=>p.vigente&&!pw.has(p.id)).map(groupKey)),missing=[];
+  const P=R.P.filter(x=>put(x)||x.falta),pw=new Set(P.map(x=>x.c.id)),obR=p=>{let i=p.folderId||'',g=0;while(i&&par.get(i)&&g++<50)i=par.get(i);return i+'|'+groupKey(p);},vg=new Set([...R.lp.values()].filter(p=>p.vigente&&!pw.has(p.id)).map(obR)),missing=[];
   for(const x of P){const {pdf,pdfFile,...c}=x.c,o=x.o,blob=(pdf?await u2b(pdf):await file(pdfFile,/\.pdf$/.test(pdfFile||'')?'application/pdf':'application/octet-stream'))||o?.blob||null;
     // solo se recupera el PDF: lo demás del plano se queda como está en el dispositivo
     if(!put(x)||x.st==='pdf'){ops.push(['plans',{...o,blob}]);continue;}
     const v={...c,blob};if(o?.thumb&&o.blob&&blob&&o.blob.size===blob.size)v.thumb=o.thumb;if(v.folderId&&!par.has(v.folderId))v.folderId=null;
-    if(!old&&v.vigente&&vg.has(groupKey(v)))v.vigente=false;if(!blob)missing.push(x.c);ops.push(['plans',v]);}
+    if(!old&&v.vigente&&vg.has(obR(v)))v.vigente=false;if(!blob)missing.push(x.c);ops.push(['plans',v]);}
   let sinFoto=0;const M=R.M.filter(put);
   for(const x of M){const ph=[];for(const p of x.c.photos||[]){const lo=x.o?.photos?.find(q=>q.id===p.id),blob=p.data?await u2b(p.data):await file(p.file,'image/jpeg')||lo?.blob;if(!blob){sinFoto++;continue;}
       const orig=typeof p.orig==='string'?await u2b(p.orig):await file(p.origFile,'image/jpeg');ph.push({id:p.id,date:p.date,...(p.fase?{fase:p.fase}:{}),blob,...(orig?{orig}:{})});}
@@ -6567,6 +6579,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=74"></script>
+<script src="planificacion.js?v=75"></script>
 </body>
 </html>
