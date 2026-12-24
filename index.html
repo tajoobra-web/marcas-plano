@@ -250,7 +250,7 @@ body.inking.era #ov{cursor:cell}
 #report table{border-collapse:collapse;font-size:12px;margin:4px 0}
 #report td,#report th{border:1px solid #999;padding:3px 8px;text-align:left}
 #report td.n{text-align:right;white-space:nowrap}
-#report tr.sub td{font-weight:700;background:#f1f5f9}
+#report tr.sub td{font-weight:700;background:#f1f5f9}#report tr.el td{font-size:.88em;color:#475569;border-top:none}#report tr.el td:nth-child(2){padding-left:18px}
 #report .pl{width:100%;border:1px solid #999}#report.topdf .plw>*{display:none}
 #report .phf{display:inline-block;margin:4px 6px 0 0;vertical-align:top}#report .phf img{max-height:200px;max-width:300px;display:block}#report .phf figcaption{font-size:11px;font-weight:700;color:#334155}#report .meta{font-size:11px;color:#475569}
 .card .ph .phf img{width:auto;max-width:300px;max-height:200px;object-fit:contain}
@@ -779,6 +779,7 @@ function out(){
     <button id="mCert" class="only-med">Certificar el mes (lo ejecutado pendiente)</button>
     <details class="only-inf not-seg"><summary>Herramientas</summary>
     <button id="mRev" class="only-med">Repasar lo dudoso, uno tras otro <b id="mRevN"></b></button>
+    <button id="mVin" class="only-med">Vincular los elementos del plano con el contrato <b id="mVinN"></b></button>
     <button id="mUta" class="only-med">Poner la UTA a lo filtrado</button>
     <button id="mAis" class="only-med">Aislamiento de tubería y de conducto</button>
     <button id="mCxEq" class="only-cx">Sistemas, tipos de equipo y equipamiento de la obra</button>
@@ -2496,6 +2497,8 @@ const pDL=K=>{const V=new Map();for(const k of new Set(K)){const n=pD(k);V.set(n
 const pK=(t,k,cod)=>{t=(t||'').trim();if(!t||k&&t===pD(k))return t&&k;const A=ancestors(S.plan?.folderId).map(f=>f.id),L=[...pNms().values()].flat();if(L.some(o=>o.n===t))return t;
   const mio=L.filter(o=>o.aq||!o.obr.length||o.obr.some(i=>A.includes(i))),f=fold(t),uno=q=>{const R=mio.filter(q);return R.length===1?R[0].n:'';};
   return uno(o=>pD(o.n)===t)||uno(o=>fold(pD(o.n))===f)||cod&&uno(o=>fold(pCN(o.n)[0])===f)||t;};
+// elemento del plano (rótulo) de un equipo contado; la partida es a qué línea del contrato va. Son dos datos distintos
+const elem=m=>m.mod==='med'&&!m.hl&&!m.ais&&!m.pieza&&(m.geom==='cnt'||m.ud==='ud')?(m.name||'').trim():'',pE=m=>pD(m.partida)||(m.name?`${m.name} (sin vincular)`:'');
 const mkP=k=>{const i=$('#mkPartida');i.value=pD(k);i.dataset.k=k||'';};
 // 0 del contrato · 1 contradictoria · 2 ni una cosa ni la otra
 const partCl=(n,fid)=>{const c=n&&conMap().get(n);if(!c)return 2;const A=ancestors(fid).map(f=>f.id);return A.some(i=>c.con?.includes(i))?1:A.some(i=>c.obr?.includes(i))?0:2;};
@@ -2680,7 +2683,7 @@ async function quickSave(list){
   // sigue en la misma herramienta, lista para la siguiente
   const tool=S.tool;S.avH=[];S.vs=null;S.sk.pend=[];S.meas.pts=[];S.sk.strokes=[];S.sk.ty=[];S.sk.tl=[];S.cnt=[];S.found=[];S.cHist=[];S.cf=null;S.tool=tool;$('#cThrBox').style.display='none';
   updMeas();if(S.mode==='cnt')setCHint();drawMarks();
-  toast('Guardado · '+out.map(m=>`${lbl(m)} ${pD(m.partida)||'(sin partida)'}: ${fnum(m.cant)} ${m.ud}`).join(' · ')+' — toca la marca para completar la ficha');
+  toast('Guardado · '+out.map(m=>`${lbl(m)} ${pE(m)||'(sin partida)'}: ${fnum(m.cant)} ${m.ud}`).join(' · ')+' — toca la marca para completar la ficha');
   refreshAct();return out;
 }
 /* Partida del contrato que corresponde a un rótulo: «RCC-05» → la que dice RCC-05; «FCU-13.d» → FC-13.
@@ -2732,9 +2735,9 @@ function openCntSum(groups,cerca){
   const zs=v=>`<select class="csz" data-v="${esc(v||'')}">${['',...(v&&!ZN.includes(v)?[v]:[]),...ZN].map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n||'Sin asignar')}</option>`).join('')}<option value="\u0001">✎ Otra…</option></select>`;
   $('#csList').innerHTML=`<table class="cs"><tr><th></th><th>Elemento</th><th>Zona</th><th>Cantidad</th><th>Partida</th></tr>`+groups.map(([k,L],i)=>{const [tag,z]=k.split('\u0001');
     const cp=tag?ctrPart(tag,CT,CM):null;
-    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" autocomplete="off" value="${esc(cp?pD(cp.n):tag||pD(actP()))}" data-v="${esc(cp?pD(cp.n):tag||pD(actP()))}" placeholder="Sin asignar">${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(pD(o.n))}">${pH(o.n)}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
+    return `<tr><td><input type="checkbox" class="csk" ${S.csAv&&!tag?'':'checked'}></td><td>${S.csAv||!tag?`<input class="csn" value="${esc(tag)}" placeholder="sin rótulo: ponle nombre" style="width:110px;font-weight:700">`:`<b>${esc(tag||'sin etiqueta')}</b>`}</td><td>${zs(z||actZ())}</td><td style="white-space:nowrap"><input class="csq" inputmode="decimal" value="${L.length}" style="width:64px"> ud</td><td><input class="csp" autocomplete="off" value="${esc(cp?pD(cp.n):tag?'':pD(actP()))}" data-v="${esc(cp?pD(cp.n):tag?'':pD(actP()))}" placeholder="Sin vincular">${tag&&!cp?'<small class="venc">sin vincular: la obra aún no tiene partidas cargadas</small>':''}${cp&&CTR_T[cp.st]?`<small class="venc">${CTR_T[cp.st]}${cp.L?.length?': '+cp.L.slice(0,3).map(o=>`<button type="button" data-csp="${esc(pD(o.n))}">${pH(o.n)}</button>`).join(' '):''}</small>`:''}</td></tr>`;}).join('')
     +`<tr><td></td><td><b>Total</b></td><td></td><td><b id="csTot"></b></td><td></td></tr></table>`;
-  S.csW=(cerca?`${cerca} equipo(s) junto al borde de una zona, por fuera: se han puesto en la más cercana, compruébalo. `:'')+'Se guarda una marca por elemento y zona del plano: si pones la misma zona en dos filas del mismo elemento, se juntan. Las casillas vacías quedan «Sin asignar» y salen así en el informe.';csPie();
+  S.csW=(cerca?`${cerca} equipo(s) junto al borde de una zona, por fuera: se han puesto en la más cercana, compruébalo. `:'')+'Se guarda una marca por elemento y zona del plano: si pones la misma zona en dos filas del mismo elemento, se juntan. Las casillas vacías quedan sin vincular: salen con su rótulo y no se certifican hasta ponerles partida.';csPie();
   fillLists();$('#dlgCnt').showModal();
   // el mismo equipo suele salir en el plano de conductos y en el de tubería: que no se certifique dos veces
   (async()=>{const p=S.plan,g0=S.csGroups,pl=plantaDe(p),ob=obraAct(),O=S.plans.filter(q=>q.id!==p.id&&plantaDe(q)===pl&&ancestors(q.folderId).pop()?.id===ob).map(q=>q.id);if(!O.length||!pl)return;
@@ -3049,7 +3052,7 @@ let i=0;const raw=[];
 $('#csList').addEventListener('input',e=>{if(e.target.matches('.csq,.csk'))csPie();});
 /* Desplegable de partidas: al tocar la casilla salen las parecidas al rótulo de ese equipo; al escribir, las parecidas a lo escrito */
 const PS={d:null,i:null,L:[],k:-1,esc:false};
-const psTag=i=>{const t=i.id==='mkPartida'?$('#mkName').value.trim():(i.closest('tr').querySelector('.csn')?.value??S.csGroups[[...document.querySelectorAll('#csList .csp')].indexOf(i)]?.[0].split('\u0001')[0]??'').trim();return tagKey(t)||SIGLA[normTag(t)]?t:'';};
+const psTag=i=>{const t=i.dataset.tag!=null?i.dataset.tag:i.id==='mkPartida'?$('#mkName').value.trim():(i.closest('tr').querySelector('.csn')?.value??S.csGroups[[...document.querySelectorAll('#csList .csp')].indexOf(i)]?.[0].split('\u0001')[0]??'').trim();return tagKey(t)||SIGLA[normTag(t)]?t:'';};
 function psCierra(){PS.d?.remove();PS.d=PS.i=null;PS.k=-1;}
 function psPon(){const d=PS.d,i=PS.i;if(!d)return;const r=i.getBoundingClientRect(),v=window.visualViewport,H=v?v.offsetTop+v.height:innerHeight,T=v?v.offsetTop:0,w=Math.min(innerWidth-16,Math.max(r.width,380)),ab=H-r.bottom-12,ar=r.top-T-12,up=ab<220&&ar>ab;
   d.style.width=w+'px';d.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';d.style.maxHeight=Math.max(120,Math.min(340,up?ar:ab))+'px';d.style.top=(up?r.top-4-Math.min(d.scrollHeight+2,Math.max(120,Math.min(340,ar))):r.bottom+4)+'px';}
@@ -3059,7 +3062,7 @@ function psPinta(){const i=PS.i,v=i.value.trim(),tag=psTag(i),q=PS.esc?v:'',C=S.
 async function psAbre(i){if(PS.i===i)return;psCierra();PS.i=i;PS.esc=false;const d=PS.d=document.createElement('div');d.className='psug';d.onmousedown=e=>e.preventDefault();
   d.onclick=e=>{const b=e.target.closest('[data-j]');if(b)psElige(PS.L[+b.dataset.j]);};i.closest('dialog').append(d);if(!S.psAll)S.psAll=await partList();if(PS.d===d)psPinta();}
 function psElige(o){const i=PS.i;psCierra();if(i.id==='mkPartida'){mkP(o.n);if(o.ud&&!$('#mkUd').value)$('#mkUd').value=o.ud;}else i.value=pD(o.n);i.dispatchEvent(new Event('change',{bubbles:true}));}
-const psEs=e=>e.target.matches?.('#mkPartida,#csList .csp');
+const psEs=e=>e.target.matches?.('#mkPartida,#csList .csp,.vnp');
 document.addEventListener('focusin',e=>{if(psEs(e))psAbre(e.target);else if(PS.d&&!PS.d.contains(e.target))psCierra();});
 document.addEventListener('focusout',e=>{if(psEs(e))psCierra();});
 document.addEventListener('click',e=>{if(psEs(e)&&!PS.d)psAbre(e.target);});
@@ -3080,7 +3083,7 @@ $('#csList').addEventListener('click',e=>{const b=e.target.closest('[data-csp]')
 $('#csList').addEventListener('change',async e=>{const s=e.target;if(!s.matches('.csz')||s.value!=='\u0001'){if(s.matches('.csz'))s.dataset.v=s.value;return;}
   s.value=s.dataset.v||'';const n=(await ask('Zona','Escribe la zona o estancia',''))?.trim();if(!n)return;if(![...s.options].some(o=>o.value===n))s.add(new Option(n,n),1);s.value=s.dataset.v=n;});
 $('#csList').addEventListener('change',e=>{if(!e.target.classList.contains('csn'))return;const R=[...document.querySelectorAll('#csList .csp')].map(p=>p.closest('tr')),v0=e.target.defaultValue,v=e.target.value.trim(),nm=r=>{const n=r.querySelector('.csn'),p=r.querySelector('.csp'),c=v?ctrPart(v):null;
-    if(p&&p.value===(n.dataset.p??v0))p.value=p.dataset.v=n.dataset.p=c?pD(c.n):v;if(v)r.querySelector('.csk').checked=true;n.value=n.defaultValue=v;};
+    if(p&&p.value===(n.dataset.p??''))p.value=p.dataset.v=n.dataset.p=c?pD(c.n):'';if(v)r.querySelector('.csk').checked=true;n.value=n.defaultValue=v;};
   const r0=e.target.closest('tr');nm(r0);if(!v0&&v&&!S.csAv)for(const r of R)if(r!==r0&&r.querySelector('.csn')&&!r.querySelector('.csn').value)nm(r);});   // lo tocado sin rótulo suele ser el mismo equipo en todas las zonas
 $('#dlgCnt').addEventListener('close',()=>{S.csAv=false;});
 
@@ -4432,7 +4435,7 @@ async function applyAvance(list,viejo,ot){
   const uO=window.PL?.udOt(ot)||'',aisO=!!window.PL?.otAis(ot),ajena=m=>['ml','m²','ud'].includes(uO)&&(uO==='ud')!==((m.ud||medUd(m))==='ud'),nu=list.map(()=>0);
   const rU=9/S.scale,changed=[],blocked=[],pi=list.map(()=>[]),plan=new Map(),hechas=new Map(),extra=[];
   const tr=S.marks.filter(m=>m.mod==='med'&&m.page===S.page&&!isCnt(m)&&linePolys(m)&&!ajena(m)).flatMap(m=>linePolys(m).map((P,k)=>({m,k,P,A:arcs(P)}))).filter(t=>t.A[t.A.length-1]>0);
-  const nom=m=>`${lbl(m)} ${pD(m.partida)||m.name||'(sin partida)'}${m.zona?' · '+m.zona:''}`;
+  const nom=m=>`${lbl(m)} ${pE(m)||'(sin partida)'}${m.zona?' · '+m.zona:''}`;
   for(let i=0,n0=list.length;i<n0;i++)for(const R of avAssign(list[i].pts,tr,list[i].tol)){let U=[R];
     const ids=new Set([R,...R.alt].map(x=>tr[x.t].m.id));
     if(ids.size>1||R.lejos){const key=[...ids].sort().join()+(ids.size>1?'':'|'+R.lejos);let v=hechas.get(key);
@@ -4553,7 +4556,7 @@ async function renderCert(){
     return {m,e,p,cm,ok:p!=null&&p>.004}}).filter(r=>r.ok||r.cm);
   const sinEj=marks.filter(m=>ejecOf(m)==null),av=sinMed(marks.length||S.f.scope!=='p'?await filterSource():S.marks);
   $('#ctList').innerHTML=rows.length?`<table class="ct"><tr><th>${rows.some(r=>r.p>.004)?'<input type="checkbox" id="ctAll" checked title="Marcar o desmarcar todo">':''}</th><th>Nº</th><th>Partida · zona</th><th>Ejecutado</th><th>Cert. antes</th><th>Cert. ${esc(fmes(mes))}</th><th>A certificar</th></tr>`
-    +rows.map(({m,e,p,cm},i)=>`<tr${m.partida?'':' style="background:#fff7e6" title="Sin partida"'}><td>${p>.004?`<input type="checkbox" data-i="${i}" ${m.partida?'checked':''}>`:''}</td><td>${esc(lbl(m))}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pD(m.partida)||NOP)}${conT(m)} · ${esc(ZU(m)||'sin zona')}</td>
+    +rows.map(({m,e,p,cm},i)=>`<tr${m.partida?'':' style="background:#fff7e6" title="Sin partida"'}><td>${p>.004?`<input type="checkbox" data-i="${i}" ${m.partida?'checked':''}>`:''}</td><td>${esc(lbl(m))}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pD(m.partida)||NOP)}${elem(m)?` · <b>${esc(elem(m))}</b>`:''}${conT(m)} · ${esc(ZU(m)||'sin zona')}</td>
       <td class="n">${fnum(e)} ${esc(m.ud)}</td><td class="n">${fnum(certSum(m,c=>c.mes<mes))}</td><td class="n">${fnum(cm)}</td><td class="n"><b>${p>.004?fnum(p):'—'}</b></td></tr>`).join('')+'</table>'
     :'<p class="meta">No hay nada ejecutado pendiente de certificar con el filtro actual.</p>';
   const sp={};for(const m of sinEj){const k=m.partida||NOP;(sp[k]=sp[k]||[]).push(lbl(m));}
@@ -5015,7 +5018,7 @@ async function renderList(){
     if(m.mod==='med'){
       d.className='it';
       d.innerHTML=`<div class="dot" style="background:${mcolor(m)}">${esc(lbl(m))}</div><div class="tx"><div class="t">${esc(m.name||pN(m.partida)||'(sin título)')}</div>
-        <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${esc(pD(m.partida)||NOP)}</div>
+        <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${esc(pD(m.partida)||NOP)}${m.partida&&elem(m)?' · '+esc(elem(m)):''}</div>
         <div class="s">${esc(ZU(m)||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
         <div class="s">${where}</div></div>${img}`;
     }else if(m.mod==='cx'){const st=cxSt(m),t=CXT[m.cat]||CXT.otr;
@@ -5115,10 +5118,10 @@ function quantities(marks,tpI='a'){
   let out='';
   if(!withQ.length)out=tpI==='c'?'<p>No hay nada ejecutado ni certificado con este filtro.</p>':'<p>Ninguna marca del filtro tiene cantidad.</p>';
   else{
-    const g={},z0=()=>({n:0,med:0,ej:0,ejNull:0,ant:0,mes:0,pend:0});
-    for(const m of withQ){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+m.ud+'\u0000'+mCl(m),z=ZU(m)||'Sin asignar (sin zona)';const o=((g[k]??={})[z]??=z0());
-      const e=ejecOf(m);o.n++;o.med+=m.cant;if(e==null)o.ejNull++;else{o.ej+=e;o.pend+=e-certSum(m);}
-      o.ant+=certSum(m,c=>c.mes<M);o.mes+=certSum(m,c=>c.mes===M);}
+    const g={},ge={},z0=()=>({n:0,med:0,ej:0,ejNull:0,ant:0,mes:0,pend:0});
+    for(const m of withQ){const k=(m.partida||(elem(m)?'Sin vincular: '+elem(m):'Sin asignar (sin partida)'))+'\u0000'+m.ud+'\u0000'+mCl(m),z=ZU(m)||'Sin asignar (sin zona)',e=ejecOf(m),L=[(g[k]??={})[z]??=z0()];if(m.partida&&(m.geom==='cnt'||elem(m)))L.push((ge[k]??={})[elem(m)||'sin rótulo']??=z0());
+      for(const o of L){o.n++;o.med+=m.cant;if(e==null)o.ejNull++;else{o.ej+=e;o.pend+=e-certSum(m);}
+      o.ant+=certSum(m,c=>c.mes<M);o.mes+=certSum(m,c=>c.mes===M);}}
     const td=(v,u)=>`<td class="n">${fnum(v)} ${esc(u)}</td>`;
     // si no hay nada registrado, se dice: no es un cero
     const tj=(o,u)=>`<td class="n">${o.ejNull===o.n?'sin registrar':fnum(o.ej)+' '+esc(u)+(o.ejNull?` (+${o.ejNull} sin registrar)`:'')}</td>`,tp=(o,u)=>o.ejNull===o.n?'<td class="n">—</td>':td(o.pend,u);
@@ -5131,8 +5134,9 @@ function quantities(marks,tpI='a'){
         r+=`<tr>${pTd(p)}<td>${esc(z)}</td>${ce(Cz,o,u)}</tr>`;}
       r+=`<tr class="sub"><td class="cd">${esc(pCN(p)[0]||'—')}</td><td colspan="2">Total ${esc(pN(p))}</td>${ce(Cz,T,u)}</tr>`;
       const tg=cl(k)==='1'?conDe(withQ.find(m=>m.partida===p)?.planId)?.get(p):'';
-      rs+=`<tr>${tg?pTd(p).replace(/<\/td>$/,` <span class="con">${esc(tg)}</span></td>`):pTd(p)}${ce(C,T,u)}</tr>`;}
-    out=(Object.keys(g).length>1?`<h3>Resumen por partida</h3>${sumTable(rs,['Código','Partida',...C.map(c=>c[0])])}<h3>Por partida y zona</h3>`:'')+sumTable(r,['Código','Partida','Zona / UTA',...Cz.map(c=>c[0])]);
+      rs+=`<tr>${tg?pTd(p).replace(/<\/td>$/,` <span class="con">${esc(tg)}</span></td>`):pTd(p)}${ce(C,T,u)}</tr>`;
+      const EL=Object.keys(ge[k]||{});if(EL.some(e=>e!=='sin rótulo'))for(const e of EL.sort(cmpN))rs+=`<tr class="el"><td></td><td>↳ ${esc(e)}</td>${ce(C,ge[k][e],u)}</tr>`;}
+    out=(Object.keys(g).length>1||Object.keys(ge).length?`<h3>Resumen por partida</h3>${sumTable(rs,['Código','Partida',...C.map(c=>c[0])])}<h3>Por partida y zona</h3>`:'')+sumTable(r,['Código','Partida','Zona / UTA',...Cz.map(c=>c[0])]);
   }
   const sinCant=marks.filter(m=>m.cant==null),sinEj=marks.filter(m=>m.cant!=null&&ejecOf(m)==null);
   if(sinCant.length)out+=`<p><b>Aviso:</b> ${sinCant.length} marca(s) sin cantidad (${sinCant.map(m=>esc(lbl(m))).join(', ')}): no se suman y no se asumen 0.</p>`;
@@ -5335,7 +5339,7 @@ async function buildDaily(day,per,sc){
     if(ks.length)h+=`<h2>Actividad día a día</h2>`+sumTable(ks.map(k=>{const o=days[k],wd=new Date(k+'T00:00').toLocaleDateString('es-ES',{weekday:'short'});
       return `<tr><td>${wd} ${fday(k)}</td><td class="n">${o.med||''}</td><td class="n">${o.ok?o.ok+(o.okml?' · '+fnum(o.okml)+' ml':'')+(o.okud?' · '+fnum(o.okud)+' ud':''):''}</td><td class="n">${o.wip||''}</td><td class="n">${o.inc||''}</td><td class="n">${o.res||''}</td><td class="n">${o.fot||''}</td></tr>`;}).join(''),
       ['Día','Mediciones','Avance ejecutado','Avance en curso','Incid. nuevas','Incid. resueltas','Fotos']);}
-  if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(pD(m.partida)||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
+  if(medD.length){const g={};for(const m of medD.filter(m=>m.cant!=null)){const k=(pE(m)||'Sin asignar (sin partida)')+'\u0000'+(m.zona||'Sin asignar (sin zona)')+'\u0000'+m.ud;g[k]=(g[k]||0)+m.cant;}
     h+=`<h2>Medido ${one?'hoy':'en el periodo'}</h2>`+sumTable(Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const[p,z,u]=k.split('\u0000');return `<tr><td>${esc(p)}</td><td>${esc(z)}</td><td class="n">${fnum(g[k])} ${esc(u)}</td></tr>`;}).join(''),['Partida','Zona / UTA','Cantidad']);
     const sc2=medD.filter(m=>m.cant==null);if(sc2.length)h+=`<p><b>Sin cantidad:</b> ${sc2.map(m=>esc(lbl(m))).join(', ')} — no se suman (no se asume 0).</p>`;}
   if(avD.length){const g={},Z=await avZonas(avD);let cr=0;for(const m of avD){const L=Z.get(m.id);if(L.length>1)cr++;for(const {z,q} of L){const k=(m.est==='res'?'Ejecutado':'En curso')+'\u0000'+(z||'Sin asignar (sin zona)');(g[k]??={n:0,ml:0,ud:0,sin:0});g[k].n++;if(q==null)g[k].sin++;else if(m.nu!=null)g[k].ud+=q;else g[k].ml+=q;}}
@@ -5669,7 +5673,7 @@ async function cxTraer(){if(!S.plan)return;const L=cxCont();if(!L.length){toast(
   if(!v||!v.length)return;let n=await cxNextN(S.plan.id);
   const N=v.flatMap(k=>by[k].filter(u=>!hay||u.e).sort((a,b)=>cmpN(a.z,b.z)||a.y-b.y||a.x-b.x)).map(u=>norm({id:uid(),planId:S.plan.id,page:S.page,n:n++,created:Date.now(),mod:'cx',cat:cxGuess(u.n,u.pa),name:u.n,x:u.x,y:u.y,zona:u.z,sis:'',cx:{},photos:[],com:'',tol:+(localStorage.getItem('cxTol')||.1)})).map(m=>PL.eqAp(m));
   await dbBatch(N.map(v=>({s:'marks',v})));S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast(`${N.length} ficha(s) de comisionado creadas`);}
-$('#mCxTab').onclick=()=>{$('#dlgInf').close();PL.cxTab();};$('#mUta').onclick=()=>{$('#dlgInf').close();utaPon();};$('#mRev').onclick=()=>{$('#dlgInf').close();rvIni();};$('#mAis').onclick=()=>{$('#dlgInf').close();PL.aisDlg();};
+$('#mCxTab').onclick=()=>{$('#dlgInf').close();PL.cxTab();};$('#mUta').onclick=()=>{$('#dlgInf').close();utaPon();};$('#mRev').onclick=()=>{$('#dlgInf').close();rvIni();};$('#mVin').onclick=()=>{$('#dlgInf').close();PL.vinDlg();};$('#mAis').onclick=()=>{$('#dlgInf').close();PL.aisDlg();};
 $('#btnEq').onclick=()=>S.plan?PL.eqDlg(S.plan.folderId):toast('Abre primero un plano');$('#mCxEq').onclick=()=>{$('#dlgInf').close();$('#btnEq').click();};
 $('#mCxTr').onclick=()=>{$('#dlgInf').close();cxTraer();};
 async function cxNew(p){const n=await cxNextN(S.plan.id),R=ov.getBoundingClientRect(),d=u=>Math.hypot((u.x-p.x)*R.width,(u.y-p.y)*R.height),u=cxCont().sort((a,b)=>d(a)-d(b))[0],c=u&&d(u)<24?u:null;if(c)p=c;
@@ -6010,7 +6014,7 @@ async function exportLegend(doc,PL,p,ms,o){
   T(`Incluye: ${[o.med&&'medición',o.av&&'avance',o.seg&&'seguimiento',o.cx&&'comisionado',o.ink&&'notas a mano'].filter(Boolean).join(', ')}${o.filt?' (con el filtro actual)':''}`,40);nl(24);
   const med=ms.filter(m=>m.mod==='med'&&!m.hl);
   if(med.length){T('Medición por partida',40,12,true);nl(18);const g={};
-    med.forEach(m=>{const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+(m.ud||'');(g[k]??={n:0,q:0,e:null,sin:0,c:mcolor(m),u:m.ud||medUd(m)||''});g[k].n++;if(m.cant!=null)g[k].q+=m.cant;else g[k].sin++;const e=ejecOf(m);if(e!=null)g[k].e=(g[k].e||0)+e;});
+    med.forEach(m=>{const k=(m.partida||(elem(m)?'Sin vincular: '+elem(m):'Sin asignar (sin partida)'))+'\u0000'+(m.ud||'');(g[k]??={n:0,q:0,e:null,sin:0,c:mcolor(m),u:m.ud||medUd(m)||''});g[k].n++;if(m.cant!=null)g[k].q+=m.cant;else g[k].sin++;const e=ejecOf(m);if(e!=null)g[k].e=(g[k].e||0)+e;});
     y+=18;T('Medido',360,9,true);T('Ejecutado',450,9,true);y-=18;
     // el código, entero en su columna; el nombre, en las líneas que haga falta: su final distingue unas partidas de otras
     const wt=(t,s)=>F.widthOfTextAtSize(pdfTxt(t),s),wC=Math.min(150,Math.max(52,...Object.keys(g).map(k=>wt(pCN(k.split('\u0000')[0])[0]||'',8))))+8;
@@ -6051,7 +6055,7 @@ async function infPon(){const act=filtActive();await renderList();$('#infSc').in
   $('#mFilt').innerHTML=act?`<b class="venc">Hay un filtro puesto: solo sale lo filtrado.</b> ${esc(filtText())}<button id="infNo">Quitar filtro</button>`:'Sin filtro: sale todo lo del ámbito elegido.';
   if(act)$('#infNo').onclick=async e=>{e.stopPropagation();const s=S.f.scope;resetFilters();S.f.scope=s;filtChanged();await infPon();};
   if(S.mod==='med'){const L=(await filterSource()).filter(m=>m.mod==='med'),M=mesesCert(L);if(!M.includes(S.repM))S.repM=mesDef(L);const i=$('#infMes');i.innerHTML=[...new Set([repMes(),...M])].sort().reverse().map(x=>`<option value="${x}">${fmes(x)}</option>`).join('');i.value=repMes();i.disabled=!!mesF();
-    const n=L.filter(m=>m.planId===S.plan?.id&&dudosa(m)).length;$('#mRevN').textContent=n?`(${n})`:'';}}
+    const n=L.filter(m=>m.planId===S.plan?.id&&dudosa(m)).length;$('#mRevN').textContent=n?`(${n})`:'';const v=await PL.vinN(obraAct());$('#mVinN').textContent=v?`(${v})`:'';}}
 $('#infSc').onchange=async e=>{S.f.scope=e.target.value;S.repM='';filtChanged();await infPon();};$('#infMes').onchange=e=>{S.repM=e.target.value;};
 $('#btnInf').onclick=async()=>{S.repM='';if(S.mod==='pln')$('#mFilt').textContent='';else await infPon();if(!$('#dlgInf').open)$('#dlgInf').showModal();};
 $('#dlgInf').addEventListener('click',e=>{if(e.target.closest('.db button'))$('#dlgInf').close();});
@@ -6083,9 +6087,9 @@ async function exportCsv(){
   const geoCols=m=>[geoName(m),dec(m.x),dec(m.y),dec(m.w),dec(m.h)];
   let rows;
   if(S.mod==='med'){
-    const M=repMes();rows=[['Plano','Nº','Página','Código','Partida','Cantidad medida','Unidad','Zona','UTA','Ejecutado a origen','Certificado anterior','Certificado '+fmes(M),'Pendiente de certificar','Medido sobre plano','Ud medido','Sección (mm)','Nº piezas','Aislamiento (m²)','Título','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)','Clase de partida']];
-    rows0.sort(byPlanN).forEach(m=>rows.push([pn(m.planId),lbl(m),m.page,...pCN(m.partida),dec(m.cant,2),m.ud||(ejecOf(m)==null?'':medUd(m)),m.zona,m.uta||'',dec(ejecOf(m),2),dec(certSum(m,c=>c.mes<M),2),dec(certSum(m,c=>c.mes===M),2),ejecOf(m)==null?'':dec(pendCert(m),2),dec(m.medido,2),
-      m.medido!=null?(medUd(m)):'',m.seccion,m.pieza?.n??'',dec(m.pieza?.at,2),m.name,m.com,fdate(m.created),m.updated?fdate(m.updated):'',m.photos?.length||0,...geoCols(m),['Contrato','Contradictoria','Sin clasificar'][mCl(m)]]));
+    const M=repMes();rows=[['Plano','Nº','Página','Código','Partida','Elemento del plano','Cantidad medida','Unidad','Zona','UTA','Ejecutado a origen','Certificado anterior','Certificado '+fmes(M),'Pendiente de certificar','Medido sobre plano','Ud medido','Sección (mm)','Nº piezas','Aislamiento (m²)','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)','Clase de partida']];
+    rows0.sort(byPlanN).forEach(m=>rows.push([pn(m.planId),lbl(m),m.page,...pCN(m.partida),m.name,dec(m.cant,2),m.ud||(ejecOf(m)==null?'':medUd(m)),m.zona,m.uta||'',dec(ejecOf(m),2),dec(certSum(m,c=>c.mes<M),2),dec(certSum(m,c=>c.mes===M),2),ejecOf(m)==null?'':dec(pendCert(m),2),dec(m.medido,2),
+      m.medido!=null?(medUd(m)):'',m.seccion,m.pieza?.n??'',dec(m.pieza?.at,2),m.com,fdate(m.created),m.updated?fdate(m.updated):'',m.photos?.length||0,...geoCols(m),['Contrato','Contradictoria','Sin clasificar'][mCl(m)]]));
   }else{
     rows=[['Plano','Nº','Página','Tipo','Estado','Fecha cierre','Título','Zona/UTA','Gremio','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)']];
     rows0.sort(byPlanN).forEach(m=>rows.push([pn(m.planId),lbl(m),m.page,(CATS[m.cat]||CATS.otr).n,(ESTS[m.est]||ESTS.abi).n,fday(m.cierre),
@@ -6640,6 +6644,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=79"></script>
+<script src="planificacion.js?v=80"></script>
 </body>
 </html>
