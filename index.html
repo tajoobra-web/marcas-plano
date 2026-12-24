@@ -1896,9 +1896,9 @@ async function moveItem(it,fid){fid=fid||null;
     const de=ancestors(it.f).pop(),a=fid?ancestors(fid).pop():null,ops=[];
     // deja de ser obra, o pasa a serlo: el calendario y las empresas son de la obra
     if(!f.parentId){if(!confirm(`«${f.name}» es una obra. Dentro de «${a.name}» pasa a ser una carpeta suya: usará su calendario y su mínimo por pieza. Sus empresas, plantas y partidas se suman a las de «${a.name}».\n\n¿Moverla?`))return false;
-      ops.push(['folders',{...a,...PL.eqMerge(a,f),...(f.cq?{cq:{...f.cq,...a.cq}}:{}),cnm:cnMx(a.cnm,f.cnm),ecap:{...f.ecap,...a.ecap},emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
+      ops.push(['folders',{...a,...PL.eqMerge(a,f),...(f.cq?{cq:{...f.cq,...a.cq}}:{}),cnm:cnMx(a.cnm,f.cnm),rt:{...f.rt,...a.rt},ecap:{...f.ecap,...a.ecap},emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
     else if(!fid){if(!confirm(`«${f.name}» pasa a ser una obra aparte, con el calendario y las empresas de «${de.name}».${PL.obDatos(de.id).part?` Las partidas del contrato se quedan en «${de.name}»: pégalas también en la nueva.`:''}\n\n¿Moverla?`))return false;
-      for(const k of ['emps','cal','min','cxe','aisl','cq','cnm','ecap'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
+      for(const k of ['emps','cal','min','cxe','aisl','cq','cnm','ecap','rt'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
     else if(de.id!==a.id)ops.push(['folders',{...a,ecap:{...de.ecap,...a.ecap},emps:[...new Set([...(a.emps||[]),...(de.emps||[])])]}]);
     f.parentId=fid;await fPut([...ops,['folders',f]]);}
   else{const p=S.plans.find(x=>x.id===it.p);if(!p)return false;if((p.folderId||null)===fid){toast('Ya está en esa carpeta');return false;}
@@ -2604,7 +2604,7 @@ async function xlsxLibro(HH){const X=t=>String(t??'').replace(/[\u0000-\u0008\u0
     ...HH.map((h,k)=>[`xl/worksheets/sheet${k+1}.xml`,H+`<worksheet xmlns="${M}">${h.fija?`<sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>`:''}<cols>${h.an.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${h.F.map((f,i)=>`<row r="${i+1}">${f.map((v,j)=>{if(v===''&&h.fija)return '';const r=LT(j)+(i+1),s=i?'':h.fija?' s="2"':' s="1"';return typeof v==='number'?`<c r="${r}"${s}><v>${v}</v></c>`:`<c r="${r}"${s} t="inlineStr"><is><t>${X(v)}</t></is></c>`;}).join('')}</row>`).join('')}</sheetData>${h.dv?`<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="0" sqref="${LT(h.dv[0])}2:${LT(h.dv[0])}5000"><formula1>${X(h.dv[1])}</formula1></dataValidation></dataValidations>`:''}</worksheet>`])]);
   return new Blob([b],{type:ct+'sheet'});}
 // qué columna es cada cosa: por la cabecera y, si no la hay, por lo que contiene
-const XK={get con(){return this.part;},part:[['cod','Código',/^(c[oó]d(igo)?\.?|n[uú]m(ero)?\.?|n[ºo°]\.?|ref(erencia)?\.?|[ií]tem)$/i],['des','Partida',/^(descripci[oó]n.*|resumen|conceptos?|denominaci[oó]n.*|designaci[oó]n.*|partidas?|texto)$/i],['ud','Unidad',/^(u|uds?|un|unid|unidad(es)?|u\.?\s?m)\.?$/i],['cq','Cantidad (opcional)',/^(cantidad(es)?|cant\.?|medici[oó]n(es)?)( (de )?(contrato|cto\.?|proyecto|total))?$/i]],
+const XK={get con(){return this.part;},part:[['cod','Código',/^(c[oó]d(igo)?\.?|n[uú]m(ero)?\.?|n[ºo°]\.?|ref(erencia)?\.?|[ií]tem)$/i],['des','Partida',/^(descripci[oó]n.*|resumen|conceptos?|denominaci[oó]n.*|designaci[oó]n.*|partidas?|texto)$/i],['ud','Unidad',/^(u|uds?|un|unid|unidad(es)?|u\.?\s?m)\.?$/i],['cq','Cantidad (opcional)',/^(cantidad(es)?|cant\.?|medici[oó]n(es)?)( (de )?(contrato|cto\.?|proyecto|total))?$/i],['rt','Rendimiento, en horas por unidad (opcional)',/^(rendimientos?( .*)?|(h|hrs?|horas?)\.? ?(\/|por) ?(u|uds?|unidad)\.?|ratios?( .*)?|horas unitarias)$/i]],
   emp:[['n','Empresa',/^(empresas?|nombre|subcontratas?|raz[oó]n social|contratas?)$/i],['esp','Especialidad',/^(especialidad(es)?|disciplinas?|oficios?|gremios?|actividad)$/i],['cap','Operarios',/^(operarios|personal|plantilla|n[ºo°]\.? ?(de )?operarios|trabajadores)$/i]]};
 const XUD=/^(ml|m|m\.l\.|m2|m²|m3|m³|uds?|ud\.|u|un|kg|h|pa|p\.a\.|pza|jgo|cj|l)$/i;
 function xlCols(R,k){const D=XK[k],C={},N=Math.min(200,R.reduce((a,l)=>Math.max(a,l.length),0));let hd=-1,mj=0;
@@ -6198,7 +6198,7 @@ function copyCheck(d){
     else if(['data','pdf','orig'].includes(k)){if(!/^data:[\w/+.-]*;base64,/.test(v))bad(w,k);}
     else if(!CP_TXT.has(k)&&/[<>"'`&]/.test(v))bad(w,k);};
   const walk=(o,w,pk,dep)=>{if(dep>12)bad(w,pk);
-    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!dep&&k==='cxe'&&w==='carpeta'){o.cxe=window.PL.eqSan(o.cxe);continue;}if(!dep&&(k==='cq'||k==='ecap')&&w==='carpeta')continue;/* sus claves son nombres escritos por la persona */if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
+    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!dep&&k==='cxe'&&w==='carpeta'){o.cxe=window.PL.eqSan(o.cxe);continue;}if(!dep&&(k==='cq'||k==='ecap'||k==='rt')&&w==='carpeta')continue;/* sus claves son nombres escritos por la persona */if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
       if(!arr&&CP_NUM.has(k))num(o,k,w);const v=o[k];
       if(typeof v==='string')str(v,kk,w);else if(v&&typeof v==='object'){if(!arr&&CP_ID.has(k))bad(w,k);walk(v,w,kk,dep+1);}}};
   for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca'],[d.pln??=[],'planificación']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
@@ -6211,6 +6211,7 @@ function copyCheck(d){
 
     if(f.min!=null){if(typeof f.min!=='object'||Array.isArray(f.min))bad('carpeta','min');for(const k of ['m2','ml']){num(f.min,k,'carpeta');if(f.min[k]!=null&&!(f.min[k]>=0&&f.min[k]<=100))bad('carpeta',k);}}
     if(f.aisl!=null){if(typeof f.aisl!=='object'||Array.isArray(f.aisl))bad('carpeta','aisl');f.aisl={...(f.aisl.eq?{eq:true}:{}),...(f.aisl.jun?{jun:true}:{})};}
+    if(f.rt!=null){if(typeof f.rt!=='object'||Array.isArray(f.rt))bad('carpeta','rt');f.rt=Object.fromEntries(Object.entries(f.rt).filter(([k,q])=>k!=='__proto__'&&typeof q==='number'&&q>0&&isFinite(q)));}
     if(f.ecap!=null){if(typeof f.ecap!=='object'||Array.isArray(f.ecap))bad('carpeta','ecap');f.ecap=Object.fromEntries(Object.entries(f.ecap).filter(([k,q])=>k!=='__proto__'&&/^[\w.:-]{1,80}$/.test(k)&&typeof q==='number'&&q>=0&&q<1e5));}
     f.cnm=cnSan(f.cnm);if(!f.cnm)delete f.cnm;
     if(f.cq!=null){if(typeof f.cq!=='object'||Array.isArray(f.cq))bad('carpeta','cq');f.cq=Object.fromEntries(Object.entries(f.cq).filter(([k,q])=>k!=='__proto__'&&typeof q==='number'&&q>0&&isFinite(q)));}}
@@ -6224,8 +6225,9 @@ function copyCheck(d){
     for(const c of m.certs||[])num(c,'q','marca');for(const q of m.cx?.pru?.q||[])for(const k of ['d','m'])if(q[k]==='')delete q[k];else num(q,k,'equipo');
     for(const p of m.photos||[]){if(p.id==null)bad('foto','id');if(p.date!=null&&isNaN(new Date(p.date)))p.date=m.created||Date.now();}}
   for(const r of d.pln){if(!['cfg','emp','uni','ord','dia','rut'].includes(r.k))bad('planificación','k');
-    for(const k of ['cats','asg','dep','lk','hist','pts','par','zs'])lista(r,k,'planificación');if(r.k!=='dia')lista(r,'z','planificación');
-    for(const k of ['dur','hp','prio','h','rn','rh','q','ops','cap'])num(r,k,'planificación');if(r.k==='dia')num(r,'n','planificación');
+    for(const k of ['cats','asg','dep','dt','lk','hist','pts','par','zs'])lista(r,k,'planificación');if(r.k!=='dia')lista(r,'z','planificación');
+    for(const x of r.dt||[])num(x,'p','planificación');
+    for(const k of ['dur','hp','rat','prio','h','rn','rh','q','ops','cap'])num(r,k,'planificación');if(r.k==='dia')num(r,'n','planificación');
     for(const k of ['ini','fin','rini','rfin'])if(r[k]&&!/^\d{4}-\d\d-\d\d$/.test(r[k]))bad('planificación',k);if(r.k==='dia'&&!/^\d{4}-\d\d-\d\d$/.test(r.f||''))bad('planificación','f');
     for(const k of ['cod','des','enc','obs'])if(r[k]!=null&&typeof r[k]!=='string')r[k]=typeof r[k]==='object'?bad('planificación',k):String(r[k]);
     for(const a of r.asg||[])for(const k of ['n','h'])num(a,k,'planificación');for(const a of r.zs||[])num(a,'h','planificación');if(Array.isArray(r.z))for(const a of r.z)for(const k of ['q','h'])num(a,k,'planificación');window.PL?.fix(r);}
@@ -6638,6 +6640,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=78"></script>
+<script src="planificacion.js?v=79"></script>
 </body>
 </html>
