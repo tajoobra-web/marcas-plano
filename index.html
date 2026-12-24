@@ -137,7 +137,7 @@ dialog.ob .db{gap:0}dialog.ob fieldset{border:0;border-top:1px solid var(--li);b
 dialog.ob button:not(.pri):not([data-a]){border-radius:6px;border-color:var(--li);color:#1c2530}dialog.ob button.pri{background:#0f172a;border-color:#0f172a;border-radius:6px}dialog.ob button:disabled{opacity:.4}dialog.ob .wd button.on{background:#0f172a!important;color:#fff!important;border-color:#0f172a!important}
 dialog.ob input,dialog.ob select,dialog.ob textarea{border-radius:6px}dialog.ob input.falta{border-color:#b45309;outline:2px solid #f5c36b}dialog.ob ::placeholder{color:#a9b1bc}
 dialog.ob .ic{width:17px;height:17px;stroke:currentColor;vertical-align:-3px}dialog.ob button.q{border:0!important;background:none;color:#8791a0!important;min-width:42px;flex:none}dialog.ob button.lk{border:0!important;background:none;color:#0f172a!important;text-decoration:underline;text-underline-offset:3px}
-dialog.ob .chips button.on{background:#0f172a!important;color:#fff!important;border-color:#0f172a}dialog.ob .tw.li{max-height:none;overflow:visible}dialog.ob .inrow{flex-wrap:wrap}dialog.ob [data-lp] .inrow{flex-wrap:nowrap;align-items:center;border-bottom:1px solid #e8ebef;margin:0;padding:3px 0}dialog.ob [data-lp] .cd{width:118px;flex:none;overflow-wrap:anywhere}dialog.ob .inrow:has(>.plo){flex-wrap:nowrap}
+dialog.ob .chips button.on{background:#0f172a!important;color:#fff!important;border-color:#0f172a}dialog.ob .tw.li{max-height:none;overflow:visible}dialog.ob .inrow{flex-wrap:wrap}dialog.ob [data-lp] .inrow{flex-wrap:nowrap;align-items:center;border-bottom:1px solid #e8ebef;margin:0;padding:3px 0}dialog.ob [data-lp] .cd{width:118px;flex:none;overflow-wrap:anywhere}@media(max-width:560px){dialog.ob [data-lp] .cd{width:62px}}dialog.ob .inrow:has(>.plo){flex-wrap:nowrap}
 .cd{font-size:12px;color:#5b6675;font-weight:400}td.cd{white-space:nowrap}
 .pts>div{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e8ebef;background:#fff}.pts b{min-width:70px}.pts small{flex:1;color:var(--gr)}.pts .asa{touch-action:none;cursor:grab;padding:11px 10px 11px 2px;color:#8791a0}.pts .asa .ic{width:22px;height:22px}.pts .mv{background:#e9eef5;box-shadow:0 3px 10px #0003;position:relative;z-index:1}.pts button{border:0!important;background:none;color:#8791a0!important;min-width:42px}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -303,7 +303,7 @@ body{--mc:#0f172a}body.mod-pln{--mc:#6f2710}body.mod-seg{--mc:#1c3272}body.mod-m
 #calInfo.ok{background:#dcfce7;color:#166534;border-color:#86efac}
 #mbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px;border-radius:12px;display:none;gap:6px;align-items:center;z-index:6;box-shadow:0 4px 16px #0006;flex-wrap:wrap;justify-content:center}
 body.measuring #mbar{display:flex}
-#actBox{display:flex;gap:4px}#actBox input{width:150px;padding:6px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:14px}#actBox input#actZ{width:95px}#actPB{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#1e293b;color:#fff;border:1px solid #475569}#actPB.set{background:#312e81;border-color:#a78bfa}
+#actBox{display:flex;gap:4px}#actBox input{width:150px;padding:6px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:14px}#actBox input#actZ,#actBox input#actU{width:84px}#actPB{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#1e293b;color:#fff;border:1px solid #475569}#actPB.set{background:#312e81;border-color:#a78bfa}
 body.metro #actBox{display:none}
 #actCnt{flex-basis:100%;text-align:center;font-size:13px;color:#ddd6fe;padding:2px 4px}
 #ppQ{width:100%;font-size:16px;padding:10px}#ppList{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:52vh;overflow:auto}
@@ -380,7 +380,7 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
   <span class="grp" id="cType"><button data-c="tap" class="on">Tocar / tachar</button><button data-c="find">Buscar iguales</button><button data-c="tag">Etiqueta</button><button data-c="rot" title="Lee todos los rótulos del plano y cuenta los que elijas">Todos los rótulos</button><button id="cAv" title="Opcional: contar los equipos pintados como ejecutados en Seguimiento (avance verde)">Desde avance</button><button data-c="blk" id="cBlk" style="display:none">Bloques (DXF)</button></span>
   <button id="cAll" style="display:none">Toda la página</button>
   <label id="cTagB" style="display:none;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:#fff" title="Nombre que se pone a cada elemento que añadas tocando">Al tocar<select id="cTag" style="width:auto;max-width:190px;padding:6px"></select></label>
-  <span id="actBox" class="only-med"><input id="actP" type="hidden"><button type="button" id="actPB"></button><input id="actZ" list="dlZonas" placeholder="Zona/UTA" autocomplete="off"></span>
+  <span id="actBox" class="only-med"><input id="actP" type="hidden"><button type="button" id="actPB"></button><input id="actZ" list="dlZonas" placeholder="Zona" title="Zona de lo que mides. Vacío: la del plano" autocomplete="off"><input id="actU" list="dlUtas" placeholder="UTA" title="UTA o sistema de lo que mides (opcional)" autocomplete="off"><datalist id="dlUtas"></datalist></span>
   <b id="mVal">–</b>
   <div id="actCnt" class="only-med" style="display:none"></div>
   <span id="cThrBox" style="display:none">Parecido<input type="range" id="cThr" min="50" max="95" value="75"><span id="cThrV">75 %</span></span>
@@ -440,7 +440,8 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
     </div>
     <label>Título<div class="inrow"><input id="mkName" placeholder="Ej.: Habitación tipo 1.12 terminada / Choque con bandeja"><button type="button" class="mic" data-t="mkName" title="Dictar"><svg class="ic"><use href="#i-mic"/></svg></button></div></label>
     <div class="two">
-      <label>Zona / UTA / estancia<input id="mkZona" list="dlZonas" placeholder="Ej.: S01 · UTA-24E"><datalist id="dlZonas"></datalist></label>
+      <label>Zona<input id="mkZona" list="dlZonas" placeholder="Ej.: Norte, B1P00, UTA-24E"><datalist id="dlZonas"></datalist></label>
+      <label class="only-med">UTA o sistema (opcional)<input id="mkUta" list="dlUtas" autocomplete="off" placeholder="Ej.: UTA-24E"></label>
       <div id="mkZR" class="meta" style="display:none;grid-column:1/-1"></div>
       <label class="only-seg">Responsable / gremio<input id="mkGremio" list="dlGremios" placeholder="Ej.: Electricidad"><datalist id="dlGremios"></datalist></label>
     </div>
@@ -463,7 +464,7 @@ body.kbon #plv,body.kbon #home{margin-bottom:var(--kbh,300px)}body.kbon #mbar{bo
         <div class="two"><label>Aislamiento (mm)<input id="pzE" inputmode="decimal" placeholder="sin aislar"></label><label>UT del aislamiento<select id="pzEU"><option value="">Sin UT</option><option value="1">UT de la red</option></select></label></div>
         <div id="pzRes"></div>
         <button type="button" id="pzApply" class="pri">Usar como cantidad</button>
-        <div class="meta">Cotas en mm, como en el plano. La cantidad de arriba se rellena sola con el resultado. <span id="pzMinT"></span> Aislamiento: medidas exteriores, sin mínimo.</div>
+        <div class="meta">Cotas en mm, como en el plano. La cantidad de arriba se rellena sola con el resultado. <span id="pzMinT"></span> Aislamiento: según el criterio de la obra (Datos de la obra).</div>
       </details>
       <div id="ejBox"><div class="ejrow"><label>Ejecutado a origen<span class="inrow"><input id="mkEj" inputmode="decimal" placeholder="sin registrar"><b id="ejUd"></b></span></label>
         <button type="button" id="ejAll">Todo ejecutado</button><button type="button" id="ejNone">Nada</button></div>
@@ -778,7 +779,8 @@ function out(){
     <button id="mCert" class="only-med">Certificar el mes (lo ejecutado pendiente)</button>
     <details class="only-inf not-seg"><summary>Herramientas</summary>
     <button id="mRev" class="only-med">Repasar lo dudoso, uno tras otro <b id="mRevN"></b></button>
-    <button id="mAis" class="only-med">Aislamiento a partir del tubo medido</button>
+    <button id="mUta" class="only-med">Poner la UTA a lo filtrado</button>
+    <button id="mAis" class="only-med">Aislamiento de tubería y de conducto</button>
     <button id="mCxEq" class="only-cx">Sistemas, tipos de equipo y equipamiento de la obra</button>
     <button id="mCxTr" class="only-cx">Traer los equipos contados en Medición</button>
     <button id="mCxTab" class="only-cx">Medidas en tabla: diseño y medido de muchos equipos a la vez</button></details></div>
@@ -1174,7 +1176,7 @@ const dbAll=async s=>(await rq(os(s).getAll())).map(v=>fRd(s,v));
 const allMarks=async()=>(await dbAll('marks')).map(norm);
 // lectura rápida para listas y totales: solo los campos de texto y número. Se rehace tras cualquier escritura de marcas (txSt)
 let mLite=null,mLiteN=0;
-async function marksLite(){if(mLite)return mLite;const n=mLiteN,L=(await allMarks()).map(m=>({planId:m.planId,mod:m.mod,partida:m.partida,zona:m.zona,gremio:m.gremio,cant:m.cant,ud:m.ud,created:m.created,cat:m.cat,cn:m.cn,hl:m.hl,ais:!!m.ais}));if(n===mLiteN)mLite=L;return L;}
+async function marksLite(){if(mLite)return mLite;const n=mLiteN,L=(await allMarks()).map(m=>({planId:m.planId,mod:m.mod,partida:m.partida,zona:m.zona,uta:m.uta||'',gremio:m.gremio,cant:m.cant,ud:m.ud,created:m.created,cat:m.cat,cn:m.cn,hl:m.hl,ais:!!m.ais}));if(n===mLiteN)mLite=L;return L;}
 const mLiteX=()=>{mLite=null;mLiteN++;};
 const dbByPlan=async id=>(await rq(os('marks').index('plan').getAll(id))).map(v=>norm(fRd('marks',v)));
 
@@ -1198,7 +1200,7 @@ function pass(m){const f=S.f;
     if(f.partida&&(f.partida===NOP?m.partida:m.partida!==f.partida))return false;
     if(f.mes&&(f.mes===NOM?(m.certs||[]).length:!(m.certs||[]).some(c=>c.mes===f.mes)))return false;
   }
-  if(f.q&&![m.name,m.zona,m.com,m.partida,m.gremio].some(v=>bTx(v,f.q)))return false;
+  if(f.q&&![m.name,m.zona,m.uta,m.com,m.partida,m.gremio].some(v=>bTx(v,f.q)))return false;
   return true;}
 const filtActive=()=>isSeg()?(S.f.cats.size<Object.keys(SEGCATS).length||S.f.est.size<Object.keys(ESTS).length||S.f.gremio||S.f.q)
   :(S.f.partida||S.f.mes||S.f.q);
@@ -1544,7 +1546,7 @@ async function revTraer(id,todo){if(!window.PL){alert('La planificación no se h
   US.uno=true;try{await dbBatch(ops);}finally{US.uno=false;}
   // los pasos guardados de los demás planos ya no valen: deshacerlos borraría o devolvería marcas y órdenes traspasadas
   if(todo){US.by.clear();const g=US.st.at(-1);if(g)g.tr=await trFoto(g);}
-  for(const k of ['plPlt','cxSis','lastZona','actZ']){const v=localStorage.getItem(k+'_'+id);if(v!=null&&localStorage.getItem(k+'_'+d.id)==null)localStorage.setItem(k+'_'+d.id,v);}
+  for(const k of ['plPlt','cxSis','lastZona','actZ','actU']){const v=localStorage.getItem(k+'_'+id);if(v!=null&&localStorage.getItem(k+'_'+d.id)==null)localStorage.setItem(k+'_'+d.id,v);}
   Object.assign(d,nd);S.plans=(await dbAll('plans')).sort((a,b)=>a.added-b.added);S.marks=await dbByPlan(d.id);await window.PL?.reload();
   updInfo();renderTree();renderList();drawMarks();
   alert(todo?`Traspasado: ${M.length} marca(s) y ${nz} zona(s).\n\n${DF?`${DF.bx.length} sitio(s) con cambios: se recorren con la barra de abajo. Rojo, lo que estaba; verde, lo nuevo. Lo nuevo no está medido.`:'No se han podido comparar los dibujos: revísalo entero.'} Si no encaja, pulsa ↶ Deshacer y vuelve a como estaba.`:`Traído: escala y ${nz} zona(s).${DF?.mm?` El dibujo se ha movido ${fnum(DF.mm,1)} mm en la hoja: las zonas se mueven con él.`:''} Mira que las zonas caen en su sitio y mide una cota conocida; si no, pulsa ↶ Deshacer.${DF?difAv(DF).replace('No traspases encima: calibra','Calibra'):`\n\nOJO: no se han podido comparar los dos dibujos${o.kind==='dxf'||d.kind==='dxf'?' (en DXF no se comparan)':''}: las zonas se quedan en la misma posición de la hoja.`}`);
@@ -1893,9 +1895,9 @@ async function moveItem(it,fid){fid=fid||null;
     const de=ancestors(it.f).pop(),a=fid?ancestors(fid).pop():null,ops=[];
     // deja de ser obra, o pasa a serlo: el calendario y las empresas son de la obra
     if(!f.parentId){if(!confirm(`«${f.name}» es una obra. Dentro de «${a.name}» pasa a ser una carpeta suya: usará su calendario y su mínimo por pieza. Sus empresas, plantas y partidas se suman a las de «${a.name}».\n\n¿Moverla?`))return false;
-      ops.push(['folders',{...a,...PL.eqMerge(a,f),emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
+      ops.push(['folders',{...a,...PL.eqMerge(a,f),...(f.cq?{cq:{...f.cq,...a.cq}}:{}),emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
     else if(!fid){if(!confirm(`«${f.name}» pasa a ser una obra aparte, con el calendario y las empresas de «${de.name}».${PL.obDatos(de.id).part?` Las partidas del contrato se quedan en «${de.name}»: pégalas también en la nueva.`:''}\n\n¿Moverla?`))return false;
-      for(const k of ['emps','cal','min','cxe'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
+      for(const k of ['emps','cal','min','cxe','aisl','cq'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
     else if(de.id!==a.id)ops.push(['folders',{...a,emps:[...new Set([...(a.emps||[]),...(de.emps||[])])]}]);
     f.parentId=fid;await fPut([...ops,['folders',f]]);}
   else{const p=S.plans.find(x=>x.id===it.p);if(!p)return false;if((p.folderId||null)===fid){toast('Ya está en esa carpeta');return false;}
@@ -2143,7 +2145,7 @@ async function openPlan(id){
   // primero se lee el PDF: si falla, lo que hay en pantalla y lo guardado no se tocan
   let doc=S.docs.get(id);if(!doc)try{doc=await loadPdf(p);}catch(e){console.error(e);await pdfFalta(p,e);return;}
   if(S.plan?.id!==id||US.pid!==id){S.f.scope='p';undoSwitch(id);}
-  S.plan=p;localStorage.setItem('lastPlan',id);$('#actZ').value=pGet('actZ')||'';updCur();
+  S.plan=p;localStorage.setItem('lastPlan',id);$('#actZ').value=pGet('actZ')||'';$('#actU').value=pGet('actU')||'';updCur();
   if(!S.tabs.some(t=>t.id===id)){S.tabs.push({id});saveTabs();}
   S.home=false;document.body.classList.remove('home');
   // los últimos planos abiertos se quedan en memoria: cambiar de pestaña es inmediato
@@ -2600,7 +2602,7 @@ async function xlsxLibro(HH){const X=t=>String(t??'').replace(/[\u0000-\u0008\u0
     ...HH.map((h,k)=>[`xl/worksheets/sheet${k+1}.xml`,H+`<worksheet xmlns="${M}">${h.fija?`<sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>`:''}<cols>${h.an.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${h.F.map((f,i)=>`<row r="${i+1}">${f.map((v,j)=>{if(v===''&&h.fija)return '';const r=LT(j)+(i+1),s=i?'':h.fija?' s="2"':' s="1"';return typeof v==='number'?`<c r="${r}"${s}><v>${v}</v></c>`:`<c r="${r}"${s} t="inlineStr"><is><t>${X(v)}</t></is></c>`;}).join('')}</row>`).join('')}</sheetData>${h.dv?`<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="0" sqref="${LT(h.dv[0])}2:${LT(h.dv[0])}5000"><formula1>${X(h.dv[1])}</formula1></dataValidation></dataValidations>`:''}</worksheet>`])]);
   return new Blob([b],{type:ct+'sheet'});}
 // qué columna es cada cosa: por la cabecera y, si no la hay, por lo que contiene
-const XK={get con(){return this.part;},part:[['cod','Código',/^(c[oó]d(igo)?\.?|n[uú]m(ero)?\.?|n[ºo°]\.?|ref(erencia)?\.?|[ií]tem)$/i],['des','Partida',/^(descripci[oó]n.*|resumen|conceptos?|denominaci[oó]n.*|designaci[oó]n.*|partidas?|texto)$/i],['ud','Unidad',/^(u|uds?|un|unid|unidad(es)?|u\.?\s?m)\.?$/i]],
+const XK={get con(){return this.part;},part:[['cod','Código',/^(c[oó]d(igo)?\.?|n[uú]m(ero)?\.?|n[ºo°]\.?|ref(erencia)?\.?|[ií]tem)$/i],['des','Partida',/^(descripci[oó]n.*|resumen|conceptos?|denominaci[oó]n.*|designaci[oó]n.*|partidas?|texto)$/i],['ud','Unidad',/^(u|uds?|un|unid|unidad(es)?|u\.?\s?m)\.?$/i],['cq','Cantidad (opcional)',/^(cantidad(es)?|cant\.?|medici[oó]n(es)?)( (de )?(contrato|cto\.?|proyecto|total))?$/i]],
   emp:[['n','Empresa',/^(empresas?|nombre|subcontratas?|raz[oó]n social|contratas?)$/i],['esp','Especialidad',/^(especialidad(es)?|disciplinas?|oficios?|gremios?|actividad)$/i],['cap','Operarios',/^(operarios|personal|plantilla|n[ºo°]\.? ?(de )?operarios|trabajadores)$/i]]};
 const XUD=/^(ml|m|m\.l\.|m2|m²|m3|m³|uds?|ud\.|u|un|kg|h|pa|p\.a\.|pza|jgo|cj|l)$/i;
 function xlCols(R,k){const D=XK[k],C={},N=Math.min(200,R.reduce((a,l)=>Math.max(a,l.length),0));let hd=-1,mj=0;
@@ -2663,11 +2665,12 @@ $('#actPB').onclick=()=>openPart('act');$('#mkPartPick').onclick=()=>openPart('f
 // partida activa: lo que se termina se guarda directamente con ella, sin abrir la ficha
 const actP=()=>$('#actP').value.trim(),actZ=()=>$('#actZ').value.trim();
 $('#actP').value=localStorage.getItem('actP')||'';updActBtn();
-$('#actP').onchange=()=>{localStorage.setItem('actP',actP());drawMarks();};$('#actZ').onchange=()=>{pSet('actZ',actZ());refreshAct();};
+$('#actP').onchange=()=>{localStorage.setItem('actP',actP());drawMarks();};$('#actZ').onchange=()=>{pSet('actZ',actZ());refreshAct();};$('#actU').onchange=async()=>{$('#actU').value=await utaFix(actU());pSet('actU',actU());};$('#actU').onfocus=()=>fillLists();
+$('#mkZona').addEventListener('change',()=>{const u=S.edit?.mod==='med'&&utaDe($('#mkZona').value.trim());if(u&&!$('#mkUta').value.trim())$('#mkUta').value=u;});
 async function quickSave(list){
   let n=S.marks.filter(m=>m.mod==='med').reduce((a,m)=>Math.max(a,m.n),0);const out=[];
   for(const geo of list){n++;const m=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:'med',cat:'med',name:'',
-    zona:actZ()||regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],...geo});if(!m.zona)m.zona=actZ()||regionAt(S.page,geo.x,geo.y)||'';
+    zona:actZ()||regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],...geo});if(!m.zona)m.zona=actZ()||regionAt(S.page,geo.x,geo.y)||'';m.uta=geo.uta??(actU()||utaDe(m.zona));
     out.push(m);}
   await dbBatch(out.map(v=>({s:'marks',v})));out.forEach(m=>{if(m.partida)catTouch(m.partida,m.ud);});
   if(actZ())pSet('lastZona',actZ());
@@ -2682,6 +2685,15 @@ async function quickSave(list){
    Solo se da por buena si es una; con otra letra detrás (RCC-06B) se propone para revisar, y si hay varias se elige a mano. Lo elegido se recuerda en la obra */
 const ALIAS={FCU:'FC',FAN:'FC'},SIGLA={CCF:/CORTAFUEGO/};
 const tagKey=t=>{const m=String(t||'').toUpperCase().replace(/[–—]/g,'-').match(/^([A-Z]{1,5})[-. ]?0*(\d{1,3})(.*)$/);return m?{b:(ALIAS[m[1]]||m[1])+'-'+m[2],x:m[3].replace(/^[.\-](?=[A-Z])/,'')}:null;};
+/* UTA o sistema de lo medido: opcional. La zona puede llevar la suya, puede ser la propia UTA, o no usarse: lo decide cada obra */
+const actU=()=>$('#actU').value.trim(),utaDe=(z,L=S.plan?.regions)=>z&&(L||[]).find(r=>r.name===z&&r.uta)?.uta||'',ZU=m=>[m.zona,m.uta&&m.uta!==m.zona?m.uta:''].filter(Boolean).join(' · ');
+const utaK=t=>fold(t||'').replace(/[^a-z0-9]/g,'').replace(/(^|[a-z])0+(?=\d)/g,'$1');
+async function utas(){const O=new Set(obraPl(S.plan?.id)),L=(await marksLite()).filter(m=>O.has(m.planId)).map(m=>m.uta),R=S.plans.filter(p=>O.has(p.id)).flatMap(p=>(p.id===S.plan?.id?S.plan:p).regions||[]).map(r=>r.uta),E=(ancestors(S.plan?.folderId).pop()?.cxe?.eq||[]).map(e=>e.r).filter(t=>/^(UTA|CL|EX|VE|VA|REC)[-. ]?\d/i.test(t||''));return [...new Set([...L,...R,...E].filter(Boolean))].sort(cmpN);}
+// «uta24e» y «UTA-24E» son la misma: se queda como ya estaba escrita en la obra
+const utaFix=async t=>{t=(t||'').trim().replace(/\s+/g,' ').slice(0,40);if(!t)return '';const k=utaK(t);return (await utas()).find(u=>u===t)||(await utas()).find(u=>k&&utaK(u)===k)||t;};
+async function utaPon(){const M=(await filterSource()).filter(m=>m.mod==='med'&&pass(m)&&!m.hl);if(!M.length){toast('No hay mediciones con este filtro');return;}
+  await fillLists();const con=M.filter(m=>m.uta).length,t=await ask('UTA de lo medido',`Se pone en ${M.length} medición(es): ${filtText()}. Déjalo vacío para quitarla.${con?` ${con} ya tienen una y se cambiará.`:''}`,'','dlUtas');if(t==null)return;const u=await utaFix(t),L=M.filter(m=>(m.uta||'')!==u&&!m.ais);
+  if(!L.length){toast('No cambia nada');return;}await dbBatch(L.map(m=>({s:'marks',v:{...m,uta:u,updated:Date.now()}})));if(S.plan)S.marks=await dbByPlan(S.plan.id);await window.PL?.aisSync();updInfo();renderList();drawMarks();toast(u?`${L.length} medición(es) en ${u}`:`${L.length} medición(es) sin UTA`);}
 const obraCtr=()=>{const A=new Set(ancestors(S.plan?.folderId).map(f=>f.id));return catGet().filter(o=>(o.obr||[]).some(i=>A.has(i)));};
 const tagMem=()=>{try{return JSON.parse(localStorage.getItem('tagPart_'+(obraAct()||'')))||{};}catch{return {};}};
 // rótulos que nombra una partida: «… FC-34» → FC-34 · «VA-01/02» → VA-01 y VA-02
@@ -2968,7 +2980,7 @@ async function finishMeas(){
 async function saveCounts(list,mod='med',mas=[]){
   let n=S.marks.filter(m=>m.mod===mod).reduce((a,m)=>Math.max(a,m.n),0);
   const ops=[...mas];for(const geo of list){n++;ops.push({s:'marks',v:norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod,name:'',cierre:geo.est==='res'?today():'',
-    zona:regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...(isSeg()?window.PL?.tag(mod):{}),...geo})});}
+    zona:regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...(isSeg()?window.PL?.tag(mod):{}),...geo})});if(mod==='med'){const v=ops.at(-1).v;v.uta??=actU()||utaDe(v.zona);}}
   await dbBatch(ops);S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();
   toast(mod==='seg'?`${list.length} marcas de avance guardadas (verde y naranja)`:`${list.length} marcas de conteo guardadas: revisa zona y mes en ☰ Marcas`);
 }
@@ -4008,7 +4020,7 @@ function newMark(geo){
   const n=S.marks.filter(m=>m.mod===S.mod).reduce((a,m)=>Math.max(a,m.n),0)+1;
   const lc=localStorage.getItem('lastCat');
   S.edit=norm({id:uid(),planId:S.plan.id,page:S.page,n,created:Date.now(),mod:S.mod,cat:S.mod==='med'?'med':(SEGCATS[lc]&&lc!=='ava'?lc:'ins'),name:'',
-    zona:(S.mod==='med'&&actZ())||regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...window.PL?.tag(S.mod),...geo,_new:true});
+    zona:(S.mod==='med'&&actZ())||regionAt(S.page,geo.x,geo.y)||pGet('lastZona')||'',gremio:'',com:'',photos:[],mes:thisMonth(),...window.PL?.tag(S.mod),...geo,_new:true});if(S.mod==='med')S.edit.uta=actU()||utaDe(S.edit.zona);
   S.drag=null;fillDlg();
 }
 const geoName=m=>({lin:'medición lineal',area:'medición de área',stroke:'trazado a mano',lasso:'área a mano',cnt:'conteo'})[m.geom]||(m.w?'zona':'punto');
@@ -4088,7 +4100,7 @@ function pzAis(p,{fam,v,ut,ang,tv,dm}){
 const PZ_OLD={'Tramo':'Tubo'};
 // cotas en mm (como se leen en el plano); la plantilla trabaja en metros
 // mínimo por pieza de la obra del plano (Datos de la obra). Sin elegir: 1 m² de chapa y 1 ml de circular
-const pzMin=(f=S.plan?.folderId)=>{const m=ancestors(f).pop()?.min;return {m2:m?.m2??1,ml:m?.ml??1};};
+const pzMin=(f=S.plan?.folderId)=>{const m=ancestors(f).pop()?.min;return {m2:m?.m2??1,ml:m?.ml??1,eq:!!ancestors(f).pop()?.aisl?.eq};};
 function pzCalc(p,mn=pzMin()){
   const row=pzRow(p.tipo);if(!row)return {err:'Elige el tipo de pieza'};
   const [tipo,fam,usaUT,req,tpl,ang]=row;
@@ -4151,7 +4163,7 @@ function pzCalc(p,mn=pzMin()){
   }
   // mínimo por pieza de la obra (salvo el deflector de codo) y redondeo a 2 decimales antes de multiplicar
   const sp=xr2(fam===19?s:Math.max(s,mn.m2));
-  return {fam,tipo,s,sp,total:xr2(sp*n),ud:'m²',f:'S = '+f,lect,lm,esp,ut,utTxt,min:fam!==19&&s<mn.m2,...ais};
+  return {fam,tipo,s,sp,total:xr2(sp*n),ud:'m²',f:'S = '+f,lect,lm,esp,ut,utTxt,min:fam!==19&&s<mn.m2,...(ais.at!=null&&mn.eq?{as:s,asp:sp,at:xr2(sp*n)}:ais)};   // criterio de la obra: el aislamiento, los mismos m² que la chapa
 }
 function pzRead(){
   // en mm se acepta «1.390» como mil trescientos noventa
@@ -4176,7 +4188,7 @@ function pzShow(){pzAncho();
   o.innerHTML=`<b>${esc(r.tipo)} ${esc(r.lect)}</b><br>${esc(r.f)}${r.utTxt?` · UT ${fnum(r.ut,3)} m (${esc(r.utTxt)})`:''}`
     +`<br>${r.ud==='ml'?'ml':'m²'} por pieza: <b>${fnum(r.sp)}</b>${r.min?` (mínimo ${fnum(pzMin().m2)} m²)`:''} × ${r.fam===-1?0:pzRead().n} = <b>${fnum(r.total)} ${r.ud}</b>`
     +(r.esp?` · chapa ${fnum(r.esp,1)} mm (lado mayor ${fnum(r.lm,0)} mm)`:'')
-    +(r.at!=null?`<br>Aislamiento ${fnum(pzRead().e,0)} mm: ${fnum(r.asp)} m² por pieza → <b>${fnum(r.at)} m²</b>`:r.aErr?`<br><span class="pzErr">Aislamiento sin calcular: ${esc(r.aErr)}</span>`:'');
+    +(r.at!=null?`<br>Aislamiento ${fnum(pzRead().e,0)} mm: ${fnum(r.asp)} m² por pieza → <b>${fnum(r.at)} m²</b>${pzMin().eq&&r.ud==='m²'?' (como la chapa)':''}`:r.aErr?`<br><span class="pzErr">Aislamiento sin calcular: ${esc(r.aErr)}</span>`:'');
 }
 // secciones escritas en el plano cerca de lo que se mide: se proponen, no se ponen solas (puede haber dos conductos juntos)
 /* Ancho del conducto en el dibujo (mm): los dos bordes más cercanos al trazo. Si no es ninguno de los lados puestos, o la sección o la escala están mal */
@@ -4218,7 +4230,7 @@ function pzFill(m){
   let last=localStorage.getItem('pzTipo')||'Tubo';last=PZ_OLD[last]||last;if(!pzRow(last))last='Tubo';
   $('#pzTipo').value=p?.tipo?PZ_OLD[p.tipo]||p.tipo:last;$('#pzN').value=p?.n??(m.geom==='cnt'&&m.medido?m.medido:1);
   $('#pzUT').value=p?.ut||localStorage.getItem('pzUT')||'Vaina';$('#pzUTm').value=p?.utm??'';
-  const le=localStorage.getItem('pzE');$('#pzE').value=p?(p.e>0?p.e:''):m._new?(le??'30'):'';$('#pzEU').value=(p?p.eu:localStorage.getItem('pzEU')==='1')?'1':'';
+  const le=localStorage.getItem('pzE');$('#pzE').value=p?(p.e>0?p.e:''):m._new?(le??''):'';$('#pzEU').value=(p?p.eu:localStorage.getItem('pzEU')==='1')?'1':'';
   for(const k of PZ_K)$('#pz_'+k).value=p?.c?.[k]!=null&&!Number.isNaN(p.c[k])?String(p.c[k]).replace('.',','):'';
   if(!p){
     const sc=(m.seccion||'').replace('Ø','').split('x');if(sc[0])$('#pz_A').value=sc[0];if(sc[1])$('#pz_B').value=sc[1];
@@ -4539,21 +4551,25 @@ async function renderCert(){
     return {m,e,p,cm,ok:p!=null&&p>.004}}).filter(r=>r.ok||r.cm);
   const sinEj=marks.filter(m=>ejecOf(m)==null),av=sinMed(marks.length||S.f.scope!=='p'?await filterSource():S.marks);
   $('#ctList').innerHTML=rows.length?`<table class="ct"><tr><th>${rows.some(r=>r.p>.004)?'<input type="checkbox" id="ctAll" checked title="Marcar o desmarcar todo">':''}</th><th>Nº</th><th>Partida · zona</th><th>Ejecutado</th><th>Cert. antes</th><th>Cert. ${esc(fmes(mes))}</th><th>A certificar</th></tr>`
-    +rows.map(({m,e,p,cm},i)=>`<tr${m.partida?'':' style="background:#fff7e6" title="Sin partida"'}><td>${p>.004?`<input type="checkbox" data-i="${i}" ${m.partida?'checked':''}>`:''}</td><td>${esc(lbl(m))}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pD(m.partida)||NOP)}${conT(m)} · ${esc(m.zona||'sin zona')}</td>
+    +rows.map(({m,e,p,cm},i)=>`<tr${m.partida?'':' style="background:#fff7e6" title="Sin partida"'}><td>${p>.004?`<input type="checkbox" data-i="${i}" ${m.partida?'checked':''}>`:''}</td><td>${esc(lbl(m))}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pD(m.partida)||NOP)}${conT(m)} · ${esc(ZU(m)||'sin zona')}</td>
       <td class="n">${fnum(e)} ${esc(m.ud)}</td><td class="n">${fnum(certSum(m,c=>c.mes<mes))}</td><td class="n">${fnum(cm)}</td><td class="n"><b>${p>.004?fnum(p):'—'}</b></td></tr>`).join('')+'</table>'
     :'<p class="meta">No hay nada ejecutado pendiente de certificar con el filtro actual.</p>';
   const sp={};for(const m of sinEj){const k=m.partida||NOP;(sp[k]=sp[k]||[]).push(lbl(m));}
-  const nRv=rows.filter(r=>r.p>.004&&r.m.rv).length;
-  $('#ctWarn').innerHTML=`${nRv?`<p class="venc" style="margin:4px 0"><b>${nRv} medición(es) sin repasar tras el cambio de plano.</b> Repásalas antes: Informes › Herramientas › Repasar lo dudoso.</p>`:''}<p style="margin:4px 0">Cuenta lo hecho hasta el <b>${fday(fc)}</b>.${tras?` En ${tras} marca(s) hay avance posterior que queda para el mes siguiente.`:''}${sd?` <b>${sd} marca(s) tienen la ejecución escrita a mano, sin día:</b> entran enteras.`:''}</p>`+(L=>L.length?`<p class="venc" style="margin:4px 0">Hecho según los partes y fuera de esta certificación, porque no sale de Medición: ${L.map(esc).join('; ')}. Mídelo o certifícalo aparte.</p>`:'')(window.PL?.enPartes?.(new Set(S.f.scope!=='p'?src.map(m=>m.planId):[S.plan?.id]),fc,AI?.cub)||[])+(L=>L.length?`<p class="venc" style="margin:4px 0">${L.length} marca(s) sin partida: salen sin marcar. Ponles su partida antes de certificarlas (${esc(L.slice(0,12).map(r=>lbl(r.m)).join(', '))}${L.length>12?'…':''}).</p>`:'')(rows.filter(r=>!r.m.partida&&r.p>.004))+(av.n?`<p class="venc" style="margin:4px 0">Avance pintado sin medición debajo: ${av.n} trazo(s)${av.ml?`, ${fnum(av.ml)} ml`:''} en ${esc(av.z.join(', '))}. No entra en la certificación hasta que se mida.</p>`:'')
+  const nRv=rows.filter(r=>r.p>.004&&r.m.rv).length,aF=window.PL?.aisFalta(src.filter(m=>m.mod==='med'))||{n:0};
+  $('#ctWarn').innerHTML=`${aF.n?`<p class="venc" style="margin:4px 0"><b>${fnum(aF.q)} m² de aislamiento de conducto sin partida.</b> Están medidos en ${aF.n} pieza(s) y no entran aquí. Ponles la suya en Informes › Herramientas › Aislamiento.</p>`:''}${nRv?`<p class="venc" style="margin:4px 0"><b>${nRv} medición(es) sin repasar tras el cambio de plano.</b> Repásalas antes: Informes › Herramientas › Repasar lo dudoso.</p>`:''}<p style="margin:4px 0">Cuenta lo hecho hasta el <b>${fday(fc)}</b>.${tras?` En ${tras} marca(s) hay avance posterior que queda para el mes siguiente.`:''}${sd?` <b>${sd} marca(s) tienen la ejecución escrita a mano, sin día:</b> entran enteras.`:''}</p>`+(L=>L.length?`<p class="venc" style="margin:4px 0">Hecho según los partes y fuera de esta certificación, porque no sale de Medición: ${L.map(esc).join('; ')}. Mídelo o certifícalo aparte.</p>`:'')(window.PL?.enPartes?.(new Set(S.f.scope!=='p'?src.map(m=>m.planId):[S.plan?.id]),fc,AI?.cub)||[])+(L=>L.length?`<p class="venc" style="margin:4px 0">${L.length} marca(s) sin partida: salen sin marcar. Ponles su partida antes de certificarlas (${esc(L.slice(0,12).map(r=>lbl(r.m)).join(', '))}${L.length>12?'…':''}).</p>`:'')(rows.filter(r=>!r.m.partida&&r.p>.004))+(av.n?`<p class="venc" style="margin:4px 0">Avance pintado sin medición debajo: ${av.n} trazo(s)${av.ml?`, ${fnum(av.ml)} ml`:''} en ${esc(av.z.join(', '))}. No entra en la certificación hasta que se mida.</p>`:'')
     +(sinEj.length?`<details><summary><b>Sin ejecución registrada: ${sinEj.length}</b> (no se certifican ni se asume 0)</summary>${Object.entries(sp).map(([k,L])=>`${esc(k===NOP?k:pD(k))}: ${L.slice(0,12).map(esc).join(', ')}${L.length>12?` y ${L.length-12} más`:''}`).join('<br>')}</details>`:'');
-  $('#ctList').dataset.rows='';S.ctRows=rows;ctSuma();
+  $('#ctList').dataset.rows='';S.ctRows=rows;S.ctC=await ctrEst(rows.map(r=>r.m));ctSuma();
   $('#ctUndo').textContent=`Anular la certificación de ${fmes(mes)}`;
 }
+// lo certificado con la app en toda la obra, por partida, frente a su cantidad de contrato. Sin cantidad cargada, no se controla
+async function ctrEst(marks,hasta){const O=new Map(),ob=id=>ancestors(S.plans.find(p=>p.id===id)?.folderId).pop();for(const m of marks){const o=ob(m.planId);if(o&&o.cq&&m.partida&&o.cq[m.partida]>0){const u=conMap().get(m.partida)?.ud;if(!u||u===m.ud)O.set(o.id+'\u0001'+m.partida,{ob:o,p:m.partida,ud:m.ud,q:o.cq[m.partida],med:0,cer:0});}}
+  if(O.size)for(const m of await allMarks()){if(m.mod!=='med'||!m.partida)continue;const x=O.get((ob(m.planId)?.id||'')+'\u0001'+m.partida);if(!x||m.ud!==x.ud)continue;x.med+=m.cant||0;x.cer+=certSum(m,c=>!hasta||c.mes<=hasta);}
+  return [...O.values()].map(x=>({...x,med:r2(x.med),cer:r2(x.cer)})).sort((a,b)=>cmpN(a.p,b.p));}
 // totales por partida de lo que está marcado
 const ctSel=()=>[...document.querySelectorAll('#ctList input[data-i]:checked')].map(x=>S.ctRows[+x.dataset.i]);
 function ctTot(sel){const T=new Map();for(const r of sel){const c=mCl(r.m),k=(r.m.partida||NOP)+'\u0001'+(r.m.ud||'')+c,t=T.get(k)||T.set(k,{c,p:r.m.partida||NOP,ud:r.m.ud||'',n:0,q:0}).get(k);t.n++;t.q=r2(t.q+r.p);}return [...T.values()].sort((a,b)=>a.c-b.c||a.p.localeCompare(b.p,'es',{numeric:true}));}
 function ctSuma(){const T=ctTot(ctSel()),nm=pDL(T.map(t=>t.p)),ca=$('#ctAll');if(ca){const n=document.querySelectorAll('#ctList input[data-i]').length,k=ctSel().length;ca.checked=k===n;ca.indeterminate=k>0&&k<n;}
-  $('#ctSum').innerHTML=T.length?`<table class="ct"><tr><th style="text-align:left">Total por partida</th><th>Marcas</th><th>A certificar</th></tr>${T.map((t,i)=>`${T.some(x=>x.c===1)&&t.c!==T[i-1]?.c?`<tr class="cl"><td colspan="3">${PCL[t.c]}</td></tr>`:''}<tr><td>${esc(nm(t.p))}</td><td class="n">${t.n}</td><td class="n"><b>${fnum(t.q)} ${esc(t.ud)}</b></td></tr>`).join('')}</table>`:'';}
+  $('#ctSum').innerHTML=T.length?`<table class="ct"><tr><th style="text-align:left">Total por partida</th><th>Marcas</th><th>A certificar</th></tr>${T.map((t,i)=>`${T.some(x=>x.c===1)&&t.c!==T[i-1]?.c?`<tr class="cl"><td colspan="3">${PCL[t.c]}</td></tr>`:''}<tr><td>${esc(nm(t.p))}</td><td class="n">${t.n}</td><td class="n"><b>${fnum(t.q)} ${esc(t.ud)}</b></td></tr>`).join('')}</table>`+(L=>L.length?`<p class="venc"><b>Se pasa del contrato:</b> ${L.map(x=>`${esc(nm(x.p))}: ${fnum(x.t)} de ${fnum(x.q)} ${esc(x.ud)}`).join('; ')}. Cuenta lo certificado con la app en toda la obra.</p>`:'')((S.ctC||[]).map(x=>({...x,t:r2(x.cer+ctSel().filter(r=>r.m.partida===x.p&&ancestors(S.plans.find(p=>p.id===r.m.planId)?.folderId).pop()?.id===x.ob.id).reduce((a,r)=>a+r.p,0))})).filter(x=>x.t>x.q+.005)):'';}
 $('#ctList').addEventListener('change',e=>{if(e.target.id==='ctAll')for(const x of document.querySelectorAll('#ctList input[data-i]'))x.checked=e.target.checked;ctSuma();});
 // avance de metros pintado donde no había nada medido: es obra hecha que no se certificaría
 // lo dudoso se ve en color de aviso: sin partida, sin cantidad, «por confirmar» o «ambiguo» en el comentario, y avance pintado sin medición debajo
@@ -4712,7 +4728,7 @@ function fillDlg(){
   $('#mkShare').style.display=m._new?'none':'';
   $('#mkEditAv').style.display=!m._new&&m.hl&&m.strokes?.length?'':'none';
   $('#mkEditTr').style.display=!m._new&&m.mod==='med'&&(m.geom==='stroke'||(m.geom==='lin'&&m.pts))?'':'none';
-  m._cat0=m._new?null:m.cat;$('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkGremio').value=m.gremio;
+  m._cat0=m._new?null:m.cat;$('#mkCat').value=m.cat;$('#mkEst').value=m.est;$('#mkName').value=m.name;$('#mkZona').value=m.zona;$('#mkUta').value=m.uta||'';$('#mkGremio').value=m.gremio;
   $('#mkCierre').value=m.cierre||'';$('#mkPlazo').value=m.plazo||'';mkP(m.partida);$('#mkCant').value=m.cant==null?'':String(m.cant).replace('.',',');
   $('#mkUd').value=m.ud||'';$('#mkCom').value=m.com;
   if(m.mod==='med')ejFill(m);S.ejAll=false;window.PL?.fillMark(m);
@@ -4727,7 +4743,7 @@ async function fillLists(){
   const all=await marksLite();
   const uniq=k=>[...new Set([...(k==='zona'?(S.plan?.regions||[]).map(r=>r.name):[]),...all.map(m=>m[k])].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));   // también las zonas dibujadas que aún no tienen ninguna marca
   const opts=a=>a.map(v=>`<option value="${esc(v)}">`).join('');
-  $('#dlZonas').innerHTML=opts(uniq('zona'));
+  $('#dlZonas').innerHTML=opts(uniq('zona'));$('#dlUtas').innerHTML=opts(await utas());
   S.psAll=await partList();
   $('#dlGremios').innerHTML=opts([...new Set([...GREMIOS,...uniq('gremio')])]);
 }
@@ -4779,6 +4795,7 @@ async function saveMark(){
   Object.assign(m,{cat:m.mod==='med'?'med':$('#mkCat').value,est,name:$('#mkName').value.trim(),zona:$('#mkZona').value.trim(),gremio:$('#mkGremio').value.trim(),
     cierre:['res','ver'].includes(est)?($('#mkCierre').value||today()):'',plazo:m.mod==='seg'?$('#mkPlazo').value:'',partida:pK($('#mkPartida').value,$('#mkPartida').dataset.k,true),cant,ud:cant==null?'':ud,
     com:$('#mkCom').value.trim(),photos:S.photos.map(({url,...p})=>p)});
+  if(m.mod==='med')m.uta=await utaFix($('#mkUta').value);
   if(RV.on&&RV.id===m.id&&m.partida&&m.cant!=null&&dudosa(m)){m.com=rvTx(m.com);delete m.rv;}
   let rz=S.zc?.length>1&&$('#mkZC')?.checked&&zcVale(m)?S.zc:null,mas=[];if(rz&&m.pieza&&Math.abs((cant??0)-m.pieza.total)>.005){alert('La cantidad está corregida a mano y no coincide con la pieza: no se puede repartir por zonas. Pulsa «Usar como cantidad» o quita el reparto.');return;}
   if(rz&&m.pieza){const L=zcPiezas(m,rz);if(L.length<2)rz=null;else rz=L;}
@@ -4791,7 +4808,7 @@ async function saveMark(){
   const pend=m._new&&S.avOps||[],q=m.hl?await avSigue(m,x=>x.s===avSt(m.est)?x:{...x,s:avSt(m.est)},m._new?pend.map(o=>o.v):null):{ops:[],msg:''};if(!q)return;
   const isNew=m._new,tx=q.msg||(S.avTx?' · '+S.avTx:''),{_cat0,_new,...v}=m;
   if(rz){const C=partes(cant,rz.map(q=>q[2])),D=partes(m.medido??cant,rz.map(q=>q[2])),n0=S.marks.filter(x=>x.mod===m.mod&&x.id!==m.id).reduce((a,x)=>Math.max(a,x.n),m.n),B=JSON.parse(JSON.stringify({...v,photos:[]}));
-    rz.forEach(([z,T],i)=>{const X=rz[i][3]||{},c=X.cant??C[i],o={zona:z,...(m.geom==='lin'&&T.length===1?{pts:T[0]}:m.geom==='lin'?{geom:'stroke',strokes:T,pts:null}:{strokes:T}),x:T[0][0].x,y:T[0][0].y,medido:D[i],...X,cant:c,...(m.ejec!=null?{ejec:m.ejec>0?c:0}:{})};if(!i)Object.assign(v,o);else mas.push({s:'marks',v:{...B,...o,id:uid(),n:n0+i}});});}
+    rz.forEach(([z,T],i)=>{const X=rz[i][3]||{},c=X.cant??C[i],o={zona:z,uta:!actU()&&m.uta===utaDe(m.zona)?utaDe(z):m.uta||'',...(m.geom==='lin'&&T.length===1?{pts:T[0]}:m.geom==='lin'?{geom:'stroke',strokes:T,pts:null}:{strokes:T}),x:T[0][0].x,y:T[0][0].y,medido:D[i],...X,cant:c,...(m.ejec!=null?{ejec:m.ejec>0?c:0}:{})};if(!i)Object.assign(v,o);else mas.push({s:'marks',v:{...B,...o,id:uid(),n:n0+i}});});}
   await dbBatch([...pend.filter(o=>!q.ops.some(x=>x.v.id===o.v.id)),...q.ops,{s:'marks',v},...mas]);
   if(m.mod==='seg')localStorage.setItem('lastCat',m.cat);if(!window.PL?.isZ(m.zona))pSet('lastZona',m.zona);
   S.marks=await dbByPlan(S.plan.id);
@@ -4965,7 +4982,7 @@ async function renderList(){
       d.className='it';
       d.innerHTML=`<div class="dot" style="background:${mcolor(m)}">${esc(lbl(m))}</div><div class="tx"><div class="t">${esc(m.name||pN(m.partida)||'(sin título)')}</div>
         <div class="s"><b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b> · ${esc(pD(m.partida)||NOP)}</div>
-        <div class="s">${esc(m.zona||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
+        <div class="s">${esc(ZU(m)||'Sin zona')} · ${ejecOf(m)==null?'ejecución sin registrar':'ejec. '+fnum(ejecOf(m))+(certSum(m)?' · cert. '+fnum(certSum(m)):' · sin certificar')} · ${geoName(m)}</div>
         <div class="s">${where}</div></div>${img}`;
     }else if(m.mod==='cx'){const st=cxSt(m),t=CXT[m.cat]||CXT.otr;
       d.innerHTML=`<div class="dot" style="background:${CXST[st].c}">${esc(m.n)}</div><div class="tx"><div class="t"><b>${esc(m.name||'(sin nombre)')}</b> · ${t.n}</div>
@@ -5065,7 +5082,7 @@ function quantities(marks,tpI='a'){
   if(!withQ.length)out=tpI==='c'?'<p>No hay nada ejecutado ni certificado con este filtro.</p>':'<p>Ninguna marca del filtro tiene cantidad.</p>';
   else{
     const g={},z0=()=>({n:0,med:0,ej:0,ejNull:0,ant:0,mes:0,pend:0});
-    for(const m of withQ){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+m.ud+'\u0000'+mCl(m),z=m.zona||'Sin asignar (sin zona)';const o=((g[k]??={})[z]??=z0());
+    for(const m of withQ){const k=(m.partida||'Sin asignar (sin partida)')+'\u0000'+m.ud+'\u0000'+mCl(m),z=ZU(m)||'Sin asignar (sin zona)';const o=((g[k]??={})[z]??=z0());
       const e=ejecOf(m);o.n++;o.med+=m.cant;if(e==null)o.ejNull++;else{o.ej+=e;o.pend+=e-certSum(m);}
       o.ant+=certSum(m,c=>c.mes<M);o.mes+=certSum(m,c=>c.mes===M);}
     const td=(v,u)=>`<td class="n">${fnum(v)} ${esc(u)}</td>`;
@@ -5142,8 +5159,9 @@ async function buildReport(tp){
     h+=head({m:'Informe de medición',c:'Informe de certificación · '+fmes(M),a:'Informe de medición y certificación · '+fmes(M)}[tp]);
     const sm=sinMed(await filterSource());
     h+=`<h2>Cantidades</h2>${quantities(marks,tp)}${sm.n?`<p><b>Avance pintado sin medición debajo:</b> ${sm.n} trazo(s)${sm.ml?`, ${fnum(sm.ml)} ml`:''} en ${esc(sm.z.join(', '))}. Es obra marcada como hecha que no está en las cantidades de arriba.</p>`:''}${tp==='c'?'':ductSums(marks)}`;
+    {const C=await ctrEst(marks,tp==='m'?null:M);if(C.length)h+=`<h2>Frente al contrato, toda la obra</h2>`+sumTable(C.map(x=>{const v=tp==='m'?x.med:x.cer;return `<tr>${pTd(x.p)}<td class="n">${fnum(x.q)} ${esc(x.ud)}</td><td class="n">${fnum(v)} ${esc(x.ud)}</td><td class="n">${fnum(v/x.q*100,1)} %</td><td class="n${v>x.q+.005?' venc':''}">${fnum(r2(x.q-v))} ${esc(x.ud)}</td></tr>`;}).join(''),['Código','Partida','Contrato',tp==='m'?'Medido':'Certificado a origen','%','Queda'])+`<p class="meta">Solo partidas con cantidad de contrato cargada. Cuenta lo hecho con la app; lo certificado antes o fuera de ella no está aquí.</p>`;}
     if(LP.length)h+=await planImages(LP);else h+=`<p><b>En ${fmes(M)} no hay nada certificado.</b></p>`;
-    h+=`<h2 class="pg">${tp==='c'?'Detalle de lo certificado y pendiente':'Detalle de mediciones'}</h2>`+sumTable(L.map(m=>`<tr><td><b>${esc(lbl(m))}</b></td><td class="cd">${esc(pCN(m.partida)[0]||'—')}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pN(m.partida)||'Sin partida')}${conT(m)}</td><td>${esc(m.zona||'—')}</td>
+    h+=`<h2 class="pg">${tp==='c'?'Detalle de lo certificado y pendiente':'Detalle de mediciones'}</h2>`+sumTable(L.map(m=>`<tr><td><b>${esc(lbl(m))}</b></td><td class="cd">${esc(pCN(m.partida)[0]||'—')}</td><td>${multi?esc(pn(m.planId))+' · ':''}${esc(pN(m.partida)||'Sin partida')}${conT(m)}</td><td>${esc(ZU(m)||'—')}</td>
       ${el(m)}
       ${tp==='c'?'':`<td class="n">${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'<i>sin cantidad</i>'}</td>`}<td class="n">${ejecOf(m)==null?'<i>sin registrar</i>':fnum(ejecOf(m))+' '+esc(m.ud||medUd(m)||'')}</td>${tp==='m'?'':tp==='c'?`<td class="n">${fnum(certSum(m,c=>c.mes<M))}</td><td class="n">${fnum(certSum(m,c=>c.mes===M))}</td><td class="n">${fnum(certSum(m,c=>c.mes<=M))}</td><td class="n">${ejecOf(m)==null?'—':fnum(ejecOf(m)-certSum(m))}</td>`:`<td class="n">${(m.certs||[]).length?m.certs.map(c=>`${c.mes.split('-').reverse().join('/')}: ${fnum(c.q)}`).join('<br>'):'—'}</td>`}<td>${esc(m.com||'')}</td></tr>`).join(''),['Nº','Código','Partida','Zona / UTA','Pieza o elemento',...(tp==='c'?['Ejecutado','Cert. anterior',`Cert. ${esc(fmes(M))}`,'Cert. a origen','Pendiente']:tp==='m'?['Medido','Ejecutado']:['Medido','Ejecutado','Certificado']),'Observaciones']);
     if(LP.some(m=>m.photos?.length))h+='<h2>Mediciones con foto</h2>';
@@ -5151,7 +5169,7 @@ async function buildReport(tp){
       h+=`<div class="card"><b style="color:${c}">● ${esc(lbl(m))} — ${pH(m.partida,'Sin partida')}</b> &nbsp; <b>${m.cant!=null?fnum(m.cant)+' '+esc(m.ud):'Sin cantidad'}</b>
         ${m.name?' &nbsp; '+esc(m.name):''}<br>
         ${multi?esc(pn(m.planId))+' · ':''}Pág. ${m.page} · ${geoName(m)}${m.medido!=null?` (medido sobre plano: ${fnum(m.medido)} ${medUd(m)}${m.seccion&&!m.pieza?', sección '+esc(m.seccion)+' mm':''})`:''}${pzTxt(m)}
-        · Zona/UTA: ${esc(m.zona||'—')} · Ejecutado: ${ejecOf(m)==null?'sin registrar':fnum(ejecOf(m))+' '+esc(m.ud)}${tp==='m'?'':` · Certificado: ${(m.certs||[]).length?m.certs.map(c=>fmes(c.mes)+' '+fnum(c.q)).join(', '):'—'}`} · ${dates(m)}
+        · Zona/UTA: ${esc(ZU(m)||'—')} · Ejecutado: ${ejecOf(m)==null?'sin registrar':fnum(ejecOf(m))+' '+esc(m.ud)}${tp==='m'?'':` · Certificado: ${(m.certs||[]).length?m.certs.map(c=>fmes(c.mes)+' '+fnum(c.q)).join(', '):'—'}`} · ${dates(m)}
         ${comHtml(m)}${photosHtml(m)}</div>`;}
   }else{
     // los avances pintados no son incidencias: cuentan en su tipo, pero no en estados ni gremios
@@ -5333,7 +5351,7 @@ async function runFind(){
   const idx=await textIndex();
   const tx=idx.filter(t=>t.N.includes(nq)||bTx(t.str,q)).sort((a,b)=>(b.N===nq)-(a.N===nq)||(bJ(b.str)===kq)-(bJ(a.str)===kq)||a.pg-b.pg).slice(0,60);
   // marcas (todos los planos) y zonas del plano
-  const fl=m=>[m.name,m.partida,m.zona,m.gremio,m.com].some(v=>bTx(v,q));
+  const fl=m=>[m.name,m.partida,m.zona,m.uta,m.gremio,m.com].some(v=>bTx(v,q));
   const mk=(await allMarks()).filter(fl).slice(0,40);
   const rg=[];for(const p of S.plans)for(const r of p.regions||[])if(bTx(r.name,q))rg.push({p,r});
   S.fdRes={tx,mk,rg};
@@ -5617,7 +5635,7 @@ async function cxTraer(){if(!S.plan)return;const L=cxCont();if(!L.length){toast(
   if(!v||!v.length)return;let n=await cxNextN(S.plan.id);
   const N=v.flatMap(k=>by[k].filter(u=>!hay||u.e).sort((a,b)=>cmpN(a.z,b.z)||a.y-b.y||a.x-b.x)).map(u=>norm({id:uid(),planId:S.plan.id,page:S.page,n:n++,created:Date.now(),mod:'cx',cat:cxGuess(u.n,u.pa),name:u.n,x:u.x,y:u.y,zona:u.z,sis:'',cx:{},photos:[],com:'',tol:+(localStorage.getItem('cxTol')||.1)})).map(m=>PL.eqAp(m));
   await dbBatch(N.map(v=>({s:'marks',v})));S.marks=await dbByPlan(S.plan.id);updInfo();renderList();drawMarks();toast(`${N.length} ficha(s) de comisionado creadas`);}
-$('#mCxTab').onclick=()=>{$('#dlgInf').close();PL.cxTab();};$('#mRev').onclick=()=>{$('#dlgInf').close();rvIni();};$('#mAis').onclick=()=>{$('#dlgInf').close();PL.aisDlg();};
+$('#mCxTab').onclick=()=>{$('#dlgInf').close();PL.cxTab();};$('#mUta').onclick=()=>{$('#dlgInf').close();utaPon();};$('#mRev').onclick=()=>{$('#dlgInf').close();rvIni();};$('#mAis').onclick=()=>{$('#dlgInf').close();PL.aisDlg();};
 $('#btnEq').onclick=()=>S.plan?PL.eqDlg(S.plan.folderId):toast('Abre primero un plano');$('#mCxEq').onclick=()=>{$('#dlgInf').close();$('#btnEq').click();};
 $('#mCxTr').onclick=()=>{$('#dlgInf').close();cxTraer();};
 async function cxNew(p){const n=await cxNextN(S.plan.id),R=ov.getBoundingClientRect(),d=u=>Math.hypot((u.x-p.x)*R.width,(u.y-p.y)*R.height),u=cxCont().sort((a,b)=>d(a)-d(b))[0],c=u&&d(u)<24?u:null;if(c)p=c;
@@ -6030,8 +6048,8 @@ async function exportCsv(){
   const geoCols=m=>[geoName(m),dec(m.x),dec(m.y),dec(m.w),dec(m.h)];
   let rows;
   if(S.mod==='med'){
-    const M=repMes();rows=[['Plano','Nº','Página','Código','Partida','Cantidad medida','Unidad','Zona/UTA','Ejecutado a origen','Certificado anterior','Certificado '+fmes(M),'Pendiente de certificar','Medido sobre plano','Ud medido','Sección (mm)','Nº piezas','Aislamiento (m²)','Título','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)','Clase de partida']];
-    rows0.sort(byPlanN).forEach(m=>rows.push([pn(m.planId),lbl(m),m.page,...pCN(m.partida),dec(m.cant,2),m.ud||(ejecOf(m)==null?'':medUd(m)),m.zona,dec(ejecOf(m),2),dec(certSum(m,c=>c.mes<M),2),dec(certSum(m,c=>c.mes===M),2),ejecOf(m)==null?'':dec(pendCert(m),2),dec(m.medido,2),
+    const M=repMes();rows=[['Plano','Nº','Página','Código','Partida','Cantidad medida','Unidad','Zona','UTA','Ejecutado a origen','Certificado anterior','Certificado '+fmes(M),'Pendiente de certificar','Medido sobre plano','Ud medido','Sección (mm)','Nº piezas','Aislamiento (m²)','Título','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)','Clase de partida']];
+    rows0.sort(byPlanN).forEach(m=>rows.push([pn(m.planId),lbl(m),m.page,...pCN(m.partida),dec(m.cant,2),m.ud||(ejecOf(m)==null?'':medUd(m)),m.zona,m.uta||'',dec(ejecOf(m),2),dec(certSum(m,c=>c.mes<M),2),dec(certSum(m,c=>c.mes===M),2),ejecOf(m)==null?'':dec(pendCert(m),2),dec(m.medido,2),
       m.medido!=null?(medUd(m)):'',m.seccion,m.pieza?.n??'',dec(m.pieza?.at,2),m.name,m.com,fdate(m.created),m.updated?fdate(m.updated):'',m.photos?.length||0,...geoCols(m),['Contrato','Contradictoria','Sin clasificar'][mCl(m)]]));
   }else{
     rows=[['Plano','Nº','Página','Tipo','Estado','Fecha cierre','Título','Zona/UTA','Gremio','Comentario','Creada','Editada','Nº fotos','Geometría','X (0-1)','Y (0-1)','Ancho (0-1)','Alto (0-1)']];
@@ -6132,7 +6150,7 @@ setTimeout(bkCheck,4000);
 // que el navegador no borre los datos de la app por falta de espacio
 navigator.storage?.persist?.().catch(()=>{});
 // Datos de la copia: solo entran con la forma que usa la app. Los textos libres se admiten tal cual (se protegen al mostrarlos)
-const CP_TXT=new Set(['name','com','zona','gremio','partida','sis','seccion','who','how','group','rev','u','ud','c','n','lect','ut','utTxt','f','tipoTxt','fmt','dxfOff','tag','planta','plts','pord','enc','obs','des','cod','ins','nm','esp','cua','mot','hist']),
+const CP_TXT=new Set(['uta','name','com','zona','gremio','partida','sis','seccion','who','how','group','rev','u','ud','c','n','lect','ut','utTxt','f','tipoTxt','fmt','dxfOff','tag','planta','plts','pord','enc','obs','des','cod','ins','nm','esp','cua','mot','hist']),
   CP_ID=new Set(['id','planId','folderId','parentId','of']),CP_NUM=new Set(['x','y','page','created','updated','added','ts','np','pdfSize']),CP_FECHA=new Set(['cierre','plazo','mes']);
 function copyCheck(d){
   const bad=(w,k)=>{throw new Error(`contiene un dato no válido (${w}, campo «${String(k).slice(0,30)}»). Puede estar dañada o manipulada`);};
@@ -6145,7 +6163,7 @@ function copyCheck(d){
     else if(['data','pdf','orig'].includes(k)){if(!/^data:[\w/+.-]*;base64,/.test(v))bad(w,k);}
     else if(!CP_TXT.has(k)&&/[<>"'`&]/.test(v))bad(w,k);};
   const walk=(o,w,pk,dep)=>{if(dep>12)bad(w,pk);
-    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!dep&&k==='cxe'&&w==='carpeta'){o.cxe=window.PL.eqSan(o.cxe);continue;}/* sus claves son nombres escritos por la persona */if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
+    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!dep&&k==='cxe'&&w==='carpeta'){o.cxe=window.PL.eqSan(o.cxe);continue;}if(!dep&&k==='cq'&&w==='carpeta')continue;/* sus claves son nombres escritos por la persona */if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
       if(!arr&&CP_NUM.has(k))num(o,k,w);const v=o[k];
       if(typeof v==='string')str(v,kk,w);else if(v&&typeof v==='object'){if(!arr&&CP_ID.has(k))bad(w,k);walk(v,w,kk,dep+1);}}};
   for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca'],[d.pln??=[],'planificación']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
@@ -6156,12 +6174,14 @@ function copyCheck(d){
     if(f.cal!=null){const c=f.cal;if(typeof c!=='object'||Array.isArray(c))bad('carpeta','cal');num(c,'h','carpeta');const D=[...new Set((Array.isArray(c.dias)?c.dias:[]).filter(k=>Number.isInteger(k)&&k>=0&&k<7))];
       f.cal={dias:D.length?D:[1,2,3,4,5],h:c.h>0&&c.h<=24?c.h:8,fest:(Array.isArray(c.fest)?c.fest:[]).filter(t=>/^\d{4}-\d\d-\d\d$/.test(t))};}
 
-    if(f.min!=null){if(typeof f.min!=='object'||Array.isArray(f.min))bad('carpeta','min');for(const k of ['m2','ml']){num(f.min,k,'carpeta');if(f.min[k]!=null&&!(f.min[k]>=0&&f.min[k]<=100))bad('carpeta',k);}}}
+    if(f.min!=null){if(typeof f.min!=='object'||Array.isArray(f.min))bad('carpeta','min');for(const k of ['m2','ml']){num(f.min,k,'carpeta');if(f.min[k]!=null&&!(f.min[k]>=0&&f.min[k]<=100))bad('carpeta',k);}}
+    if(f.aisl!=null){if(typeof f.aisl!=='object'||Array.isArray(f.aisl))bad('carpeta','aisl');f.aisl={...(f.aisl.eq?{eq:true}:{}),...(f.aisl.jun?{jun:true}:{})};}
+    if(f.cq!=null){if(typeof f.cq!=='object'||Array.isArray(f.cq))bad('carpeta','cq');f.cq=Object.fromEntries(Object.entries(f.cq).filter(([k,q])=>k!=='__proto__'&&typeof q==='number'&&q>0&&isFinite(q)));}}
   for(const p of d.plans){for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
     if(p.kind&&!['nb','dxf'].includes(p.kind))bad('plano','kind');}
   for(const m of d.marks){if(m.planId==null)bad('marca','planId');m.planId=String(m.planId);for(const k of ['n','cn','w','h','cant','medido','ejec','ejSt','tol'])num(m,k,'marca');for(const k of ['photos','certs','av','cav','cst','pts','cpts','strokes','otq'])lista(m,k,'marca');
     for(const q of m.otq||[])num(q,'q','marca');
-    for(const k of ['name','com','zona','gremio','partida','sis','ud'])if(m[k]!=null&&typeof m[k]!=='string')m[k]=typeof m[k]==='object'?bad('marca',k):String(m[k]);
+    for(const k of ['name','com','zona','uta','gremio','partida','sis','ud'])if(m[k]!=null&&typeof m[k]!=='string')m[k]=typeof m[k]==='object'?bad('marca',k):String(m[k]);
     if(m.mod&&!Object.hasOwn(MODS,m.mod))bad('marca','mod');
     if(m.cat&&!Object.hasOwn(CATS,m.cat)&&!Object.hasOwn(OLDCAT,m.cat)&&!Object.hasOwn(CXT,m.cat))m.cat='otr';if(m.est&&!Object.hasOwn(ESTS,m.est))m.est='abi';
     for(const c of m.certs||[])num(c,'q','marca');for(const q of m.cx?.pru?.q||[])for(const k of ['d','m'])if(q[k]==='')delete q[k];else num(q,k,'equipo');
@@ -6579,6 +6599,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=75"></script>
+<script src="planificacion.js?v=76"></script>
 </body>
 </html>
