@@ -1896,10 +1896,10 @@ async function moveItem(it,fid){fid=fid||null;
     const de=ancestors(it.f).pop(),a=fid?ancestors(fid).pop():null,ops=[];
     // deja de ser obra, o pasa a serlo: el calendario y las empresas son de la obra
     if(!f.parentId){if(!confirm(`«${f.name}» es una obra. Dentro de «${a.name}» pasa a ser una carpeta suya: usará su calendario y su mínimo por pieza. Sus empresas, plantas y partidas se suman a las de «${a.name}».\n\n¿Moverla?`))return false;
-      ops.push(['folders',{...a,...PL.eqMerge(a,f),...(f.cq?{cq:{...f.cq,...a.cq}}:{}),cnm:cnMx(a.cnm,f.cnm),emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
+      ops.push(['folders',{...a,...PL.eqMerge(a,f),...(f.cq?{cq:{...f.cq,...a.cq}}:{}),cnm:cnMx(a.cnm,f.cnm),ecap:{...f.ecap,...a.ecap},emps:[...new Set([...(a.emps||[]),...(f.emps||[])])]}]);}
     else if(!fid){if(!confirm(`«${f.name}» pasa a ser una obra aparte, con el calendario y las empresas de «${de.name}».${PL.obDatos(de.id).part?` Las partidas del contrato se quedan en «${de.name}»: pégalas también en la nueva.`:''}\n\n¿Moverla?`))return false;
-      for(const k of ['emps','cal','min','cxe','aisl','cq','cnm'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
-    else if(de.id!==a.id)ops.push(['folders',{...a,emps:[...new Set([...(a.emps||[]),...(de.emps||[])])]}]);
+      for(const k of ['emps','cal','min','cxe','aisl','cq','cnm','ecap'])if(de[k])f[k]=structuredClone(de[k]);f.plts=pltSort([...(de.plts||[]),...(f.plts||[])]);}
+    else if(de.id!==a.id)ops.push(['folders',{...a,ecap:{...de.ecap,...a.ecap},emps:[...new Set([...(a.emps||[]),...(de.emps||[])])]}]);
     f.parentId=fid;await fPut([...ops,['folders',f]]);}
   else{const p=S.plans.find(x=>x.id===it.p);if(!p)return false;if((p.folderId||null)===fid){toast('Ya está en esa carpeta');return false;}
     // las revisiones que se ven agrupadas en la misma tarjeta van juntas
@@ -6059,14 +6059,14 @@ $('#btnJor').onclick=async()=>{if(!S.plan){toast('Abre primero un plano');return
   if(hasSess()&&!confirm('Hay una medición sin terminar. ¿Cerrar la jornada igualmente? (no se guarda)'))return;
   if(S.tool){clearSess();setMode('ver');}
   // todo lo trabajado hoy, y lo de otros días que siga sin copia: con el plano abierto solo no basta
-  const {hoy,sin}=await jorPlans(),L=[...new Set([S.plan.id,...hoy,...sin])],sc=comunSc([...new Set([S.plan.id,...hoy])]),pp=new Set(pdfPend().map(p=>p.id));
-  await buildDaily(today(),'d',sc);await backup(L.length===1||L.some(id=>pp.has(id)),L);toast(L.length>1?`Revisa el parte y guarda la copia: lleva ${L.length} planos`:'Revisa el parte y guarda la copia de este plano');};
+  const {hoy,sin}=await jorPlans(),L=[...new Set([S.plan.id,...hoy,...sin])],ob=cnRaiz(S.plan.id),sc=comunSc([...new Set([S.plan.id,...hoy.filter(id=>ob&&cnRaiz(id)===ob)])]),pp=new Set(pdfPend().map(p=>p.id));
+  await buildDaily(today(),'d',sc);await backup(L.length===1||L.some(id=>pp.has(id)),L);const ot=L.filter(id=>cnRaiz(id)!==ob).length;toast(L.length>1?`Revisa el parte${ob?' de '+fById(ob).name:''} y guarda la copia: lleva ${L.length} planos${ot?`, ${ot} de otras obras`:''}`:'Revisa el parte y guarda la copia de este plano');};
 // planos con algo hecho hoy (marcas, avance, fotos, incidencias cerradas, partes de horas) y planos con cambios sin copia
 async function jorPlans(){const t0=new Date(today()+'T00:00').getTime(),h=t=>t>=t0,d=dirtyGet(),ex=new Set(S.plans.map(p=>p.id)),s=new Set();
   for(const m of await allMarks())if(h(m.created)||h(m.updated)||m.cierre===today()||(m.photos||[]).some(p=>h(p.date)))s.add(m.planId);
   for(const r of await dbAll('pln'))if(r.k==='dia'&&r.f===today()){if(r.planId)s.add(r.planId);for(const z of r.zs||[])s.add(z.p);}
   return {hoy:[...s].filter(id=>ex.has(id)),sin:Object.keys(d).filter(id=>ex.has(id))};}
-// ámbito del parte: el plano, la carpeta más pequeña que los contiene a todos o, si no hay, todos los planos
+// ámbito del parte: solo la obra del plano abierto, aunque hoy se haya trabajado en otras. El plano, la carpeta más pequeña que los contiene a todos o, si no hay, todos los planos
 function comunSc(L){if(L.length===1&&L[0]===S.plan?.id)return 'p';const A=L.map(id=>ancestors(S.plans.find(p=>p.id===id)?.folderId).map(f=>f.id)),c=A[0]?.find(f=>A.every(x=>x.includes(f)));return c?'f:'+c:'all';}
 function closeReport(){document.body.classList.remove('rep');$('#report').innerHTML='';}
 
@@ -6198,7 +6198,7 @@ function copyCheck(d){
     else if(['data','pdf','orig'].includes(k)){if(!/^data:[\w/+.-]*;base64,/.test(v))bad(w,k);}
     else if(!CP_TXT.has(k)&&/[<>"'`&]/.test(v))bad(w,k);};
   const walk=(o,w,pk,dep)=>{if(dep>12)bad(w,pk);
-    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!dep&&k==='cxe'&&w==='carpeta'){o.cxe=window.PL.eqSan(o.cxe);continue;}if(!dep&&k==='cq'&&w==='carpeta')continue;/* sus claves son nombres escritos por la persona */if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
+    for(const k of Object.keys(o)){const arr=Array.isArray(o),kk=arr?pk:k;if(!dep&&k==='cxe'&&w==='carpeta'){o.cxe=window.PL.eqSan(o.cxe);continue;}if(!dep&&(k==='cq'||k==='ecap')&&w==='carpeta')continue;/* sus claves son nombres escritos por la persona */if(!arr&&!/^(?!__proto__$|constructor$|prototype$)[\w-]{1,40}$/.test(k))bad(w,k);
       if(!arr&&CP_NUM.has(k))num(o,k,w);const v=o[k];
       if(typeof v==='string')str(v,kk,w);else if(v&&typeof v==='object'){if(!arr&&CP_ID.has(k))bad(w,k);walk(v,w,kk,dep+1);}}};
   for(const [L,w] of [[d.folders,'carpeta'],[d.plans,'plano'],[d.marks,'marca'],[d.pln??=[],'planificación']])for(const r of L){if(!r||typeof r!=='object'||r.id==null)bad(w,'id');walk(r,w,'',0);if(typeof r.id!=='string')r.id=String(r.id);}
@@ -6211,6 +6211,7 @@ function copyCheck(d){
 
     if(f.min!=null){if(typeof f.min!=='object'||Array.isArray(f.min))bad('carpeta','min');for(const k of ['m2','ml']){num(f.min,k,'carpeta');if(f.min[k]!=null&&!(f.min[k]>=0&&f.min[k]<=100))bad('carpeta',k);}}
     if(f.aisl!=null){if(typeof f.aisl!=='object'||Array.isArray(f.aisl))bad('carpeta','aisl');f.aisl={...(f.aisl.eq?{eq:true}:{}),...(f.aisl.jun?{jun:true}:{})};}
+    if(f.ecap!=null){if(typeof f.ecap!=='object'||Array.isArray(f.ecap))bad('carpeta','ecap');f.ecap=Object.fromEntries(Object.entries(f.ecap).filter(([k,q])=>k!=='__proto__'&&/^[\w.:-]{1,80}$/.test(k)&&typeof q==='number'&&q>=0&&q<1e5));}
     f.cnm=cnSan(f.cnm);if(!f.cnm)delete f.cnm;
     if(f.cq!=null){if(typeof f.cq!=='object'||Array.isArray(f.cq))bad('carpeta','cq');f.cq=Object.fromEntries(Object.entries(f.cq).filter(([k,q])=>k!=='__proto__'&&typeof q==='number'&&q>0&&isFinite(q)));}}
   for(const p of d.plans){if(p.cnm!=null){p.cnm=cnSan(p.cnm);if(!p.cnm)delete p.cnm;}for(const k of ['name','rev','group'])if(p[k]!=null&&typeof p[k]!=='string')p[k]=String(p[k]);p.name??='Plano';for(const k of ['regions','ink','own','dxfOff'])lista(p,k,'plano');
@@ -6269,6 +6270,7 @@ async function rsApply(R,old){const {d,Z}=R,put=x=>x.st==='nuevo'||x.st==='copia
     par.set(v.id,v.parentId||null);ops.push(['folders',v]);}
   // plantas y empresas de la obra: al mezclar se suman las que falten
   for(const x of R.F)if(!old&&x.o&&x.c.emps?.length&&!x.c.parentId){const v=ops.find(o=>o[1].id===x.o.id)?.[1]||{...x.o},L=[...new Set([...(x.o.emps||[]),...x.c.emps])];if(L.length>(v.emps?.length||0)){v.emps=L;if(!ops.some(o=>o[1]===v))ops.push(['folders',v]);}}
+  for(const x of R.F)if(!old&&x.o&&x.c.ecap&&!x.c.parentId){const v=ops.find(o=>o[1].id===x.o.id)?.[1]||{...x.o},E={...x.c.ecap,...x.o.ecap,...v.ecap};if(Object.keys(E).length>Object.keys(v.ecap||{}).length){v.ecap=E;if(!ops.some(o=>o[1]===v))ops.push(['folders',v]);}}
   for(const x of R.F)if(!old&&x.o&&x.c.plts?.length){const v=ops.find(o=>o[1].id===x.o.id)?.[1]||{...x.o},L=pltSort([...x.c.plts,...(x.o.plts||[])]);if(L.length>(v.plts?.length||0)){v.plts=L;if(!ops.some(o=>o[1]===v))ops.push(['folders',v]);}}
   const P=R.P.filter(x=>put(x)||x.falta),pw=new Set(P.map(x=>x.c.id)),obR=p=>{let i=p.folderId||'',g=0;while(i&&par.get(i)&&g++<50)i=par.get(i);return i+'|'+groupKey(p);},vg=new Set([...R.lp.values()].filter(p=>p.vigente&&!pw.has(p.id)).map(obR)),missing=[];
   for(const x of P){const {pdf,pdfFile,...c}=x.c,o=x.o,blob=(pdf?await u2b(pdf):await file(pdfFile,/\.pdf$/.test(pdfFile||'')?'application/pdf':'application/octet-stream'))||o?.blob||null;
@@ -6636,6 +6638,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','12
 })();
 </script>
 <!-- Módulo PLANIFICACIÓN (V53) -->
-<script src="planificacion.js?v=77"></script>
+<script src="planificacion.js?v=78"></script>
 </body>
 </html>
